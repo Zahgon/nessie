@@ -26,47 +26,25 @@ import org.projectnessie.model.GetMultipleContentsResponse;
 import org.projectnessie.model.Reference;
 
 final class CombinedGetContent extends BaseGetContentBuilder {
-  private final TreeApi treeApi;
 
-  CombinedGetContent(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  @Override
-  public Map<ContentKey, Content> get() throws NessieNotFoundException {
-    return getWithResponse().toContentsMap();
-  }
-
-  @Override
-  public ContentResponse getSingle(ContentKey key) throws NessieNotFoundException {
-    if (!request.build().getRequestedKeys().isEmpty()) {
-      throw new IllegalStateException(
-          "Must not use getSingle() with key() or keys(), pass the single key to getSingle()");
+    CombinedGetContent(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
-    try {
-      String ref = Reference.toPathString(refName, hashOnRef);
-      if (ref.isEmpty()) {
-        ref = "-";
-      }
-      return treeApi.getContent(key, ref, false, forWrite);
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
-    }
-  }
 
-  @Override
-  public GetMultipleContentsResponse getWithResponse() throws NessieNotFoundException {
-    try {
-      String ref = Reference.toPathString(refName, hashOnRef);
-      if (ref.isEmpty()) {
-        // This is rather a hack to make
-        // org.projectnessie.jaxrs.tests.BaseTestNessieApi.contentsOnDefaultBranch[V1]
-        // pass.
-        ref = "-";
-      }
-      return treeApi.getMultipleContents(ref, request.build(), false, forWrite);
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    @Override
+    public Map<ContentKey, Content> get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public ContentResponse getSingle(ContentKey key) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetMultipleContentsResponse getWithResponse() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

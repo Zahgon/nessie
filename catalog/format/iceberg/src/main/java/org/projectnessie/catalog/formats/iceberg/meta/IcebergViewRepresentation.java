@@ -28,40 +28,35 @@ import org.immutables.value.Value;
 import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
-@JsonSubTypes({
-  @JsonSubTypes.Type(
-      value = IcebergViewRepresentation.IcebergSQLViewRepresentation.class,
-      name = "sql"),
-})
+@JsonSubTypes({ @JsonSubTypes.Type(value = IcebergViewRepresentation.IcebergSQLViewRepresentation.class, name = "sql") })
 public interface IcebergViewRepresentation {
 
-  @JsonIgnore
-  @Value.NonAttribute
-  String representationKey();
+    @JsonIgnore
+    @Value.NonAttribute
+    String representationKey();
 
-  @NessieImmutable
-  @JsonTypeName("sql")
-  @JsonSerialize(as = ImmutableIcebergSQLViewRepresentation.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergSQLViewRepresentation.class)
-  @JsonDeserialize(as = ImmutableIcebergSQLViewRepresentation.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(
-      as = ImmutableIcebergSQLViewRepresentation.class)
-  interface IcebergSQLViewRepresentation extends IcebergViewRepresentation {
-    String sql();
+    @NessieImmutable
+    @JsonTypeName("sql")
+    @JsonSerialize(as = ImmutableIcebergSQLViewRepresentation.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergSQLViewRepresentation.class)
+    @JsonDeserialize(as = ImmutableIcebergSQLViewRepresentation.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSQLViewRepresentation.class)
+    interface IcebergSQLViewRepresentation extends IcebergViewRepresentation {
 
-    String dialect();
+        String sql();
 
-    @Override
-    default String representationKey() {
-      return dialect();
+        String dialect();
+
+        @Override
+        default String representationKey() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static IcebergSQLViewRepresentation icebergSqlViewRepresentation(String sql, String dialect) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    static IcebergSQLViewRepresentation icebergSqlViewRepresentation(String sql, String dialect) {
-      return ImmutableIcebergSQLViewRepresentation.of(sql, dialect);
-    }
-  }
 }

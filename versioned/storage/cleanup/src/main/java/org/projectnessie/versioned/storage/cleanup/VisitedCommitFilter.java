@@ -27,27 +27,28 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
  * used to decide which implementation is being used.
  */
 public interface VisitedCommitFilter {
-  boolean mustVisit(ObjId commitObjId);
 
-  boolean alreadyVisited(ObjId commitObjId);
+    boolean mustVisit(ObjId commitObjId);
 
-  long estimatedHeapPressure();
+    boolean alreadyVisited(ObjId commitObjId);
 
-  VisitedCommitFilter ALLOW_DUPLICATE_TRAVERSALS =
-      new VisitedCommitFilter() {
+    long estimatedHeapPressure();
+
+    VisitedCommitFilter ALLOW_DUPLICATE_TRAVERSALS = new VisitedCommitFilter() {
+
         @Override
         public boolean mustVisit(ObjId commitObjId) {
-          return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean alreadyVisited(ObjId commitObjId) {
-          return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long estimatedHeapPressure() {
-          return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 }

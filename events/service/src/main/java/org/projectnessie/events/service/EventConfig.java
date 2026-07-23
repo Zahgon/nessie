@@ -27,34 +27,19 @@ import org.projectnessie.model.NessieConfiguration;
 
 public interface EventConfig {
 
-  /**
-   * The {@link EventSystemConfiguration} for this server. This is used to create event
-   * subscriptions.
-   */
-  default EventSystemConfiguration getSystemConfiguration() {
-    NessieConfiguration modelNessieConfig = NessieConfiguration.getBuiltInConfig();
-    return ImmutableEventSystemConfiguration.builder()
-        .specVersion(modelNessieConfig.getSpecVersion())
-        .minSupportedApiVersion(modelNessieConfig.getMinSupportedApiVersion())
-        .maxSupportedApiVersion(modelNessieConfig.getMaxSupportedApiVersion())
-        .build();
-  }
+    default EventSystemConfiguration getSystemConfiguration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * A map of static {@linkplain Event#getProperties() event properties} that will be included in
-   * every event produced by this server.
-   */
-  default Map<String, String> getStaticProperties() {
-    return Collections.emptyMap();
-  }
+    default Map<String, String> getStaticProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The UUID generator for event IDs. */
-  default Supplier<UUID> getIdGenerator() {
-    return UUID::randomUUID;
-  }
+    default Supplier<UUID> getIdGenerator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The clock used to generate timestamps for events. */
-  default Clock getClock() {
-    return Clock.systemUTC();
-  }
+    default Clock getClock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -20,7 +20,6 @@ import static java.util.Objects.requireNonNull;
 import static org.projectnessie.model.Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE;
 import static org.projectnessie.model.Validation.HASH_OR_RELATIVE_COMMIT_SPEC_PATTERN;
 import static org.projectnessie.versioned.RelativeCommitSpec.parseRelativeSpecs;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.List;
@@ -38,42 +37,23 @@ import org.projectnessie.versioned.RelativeCommitSpec;
 @Value.Immutable
 public interface ParsedHash {
 
-  Optional<Hash> getAbsolutePart();
+    Optional<Hash> getAbsolutePart();
 
-  List<RelativeCommitSpec> getRelativeParts();
+    List<RelativeCommitSpec> getRelativeParts();
 
-  static ParsedHash of(Hash absolutePart) {
-    return ImmutableParsedHash.builder().absolutePart(absolutePart).build();
-  }
-
-  static ParsedHash of(RelativeCommitSpec... relativeParts) {
-    return ImmutableParsedHash.builder().addRelativeParts(relativeParts).build();
-  }
-
-  static ParsedHash of(Hash absolutePart, RelativeCommitSpec... relativeParts) {
-    return ImmutableParsedHash.builder()
-        .absolutePart(absolutePart)
-        .addRelativeParts(relativeParts)
-        .build();
-  }
-
-  static Optional<ParsedHash> parse(
-      @Nullable String hashOrRelativeSpec, @Nonnull Hash noAncestorHash) {
-    requireNonNull(noAncestorHash, "noAncestorHash");
-    if (hashOrRelativeSpec == null || hashOrRelativeSpec.isEmpty()) {
-      return Optional.empty();
+    static ParsedHash of(Hash absolutePart) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Matcher matcher = HASH_OR_RELATIVE_COMMIT_SPEC_PATTERN.matcher(hashOrRelativeSpec);
-    checkArgument(matcher.matches(), HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE);
-    Optional<Hash> absolutePart =
-        Optional.ofNullable(matcher.group(1))
-            .map(Hash::of)
-            .map(h -> h.equals(noAncestorHash) ? noAncestorHash : h);
-    List<RelativeCommitSpec> relativePart = parseRelativeSpecs(matcher.group(2));
-    return Optional.of(
-        ImmutableParsedHash.builder()
-            .absolutePart(absolutePart)
-            .relativeParts(relativePart)
-            .build());
-  }
+
+    static ParsedHash of(RelativeCommitSpec... relativeParts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static ParsedHash of(Hash absolutePart, RelativeCommitSpec... relativeParts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Optional<ParsedHash> parse(@Nullable String hashOrRelativeSpec, @Nonnull Hash noAncestorHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

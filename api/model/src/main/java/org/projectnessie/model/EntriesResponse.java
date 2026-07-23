@@ -32,85 +32,77 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableEntriesResponse.class)
 public interface EntriesResponse extends PaginatedResponse {
 
-  static ImmutableEntriesResponse.Builder builder() {
-    return ImmutableEntriesResponse.builder();
-  }
-
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  List<Entry> getEntries();
-
-  /**
-   * The effective reference (for example a branch or tag) including the commit ID from which the
-   * entries were fetched. Never null when using REST API v2.
-   */
-  @Nullable // Only nullable in V1
-  @jakarta.annotation.Nullable
-  @JsonView(Views.V2.class)
-  Reference getEffectiveReference();
-
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableEntry.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableEntry.class)
-  @JsonDeserialize(as = ImmutableEntry.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableEntry.class)
-  interface Entry {
-
-    static ImmutableEntry.Builder builder() {
-      return ImmutableEntry.builder();
+    static ImmutableEntriesResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @NotNull
     @jakarta.validation.constraints.NotNull
-    @Value.Parameter(order = 2)
-    @Schema(ref = "#/components/schemas/Type") // workaround self-referencing 'ref'
-    Content.Type getType();
+    List<Entry> getEntries();
 
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    @Value.Parameter(order = 1)
-    ContentKey getName();
-
-    @JsonView(Views.V2.class)
-    @Value.Parameter(order = 3)
+    /**
+     * The effective reference (for example a branch or tag) including the commit ID from which the
+     * entries were fetched. Never null when using REST API v2.
+     */
+    // Only nullable in V1
     @Nullable
-    @jakarta.annotation.Nullable // for V1 backwards compatibility
-    String getContentId();
-
+    @jakarta.annotation.Nullable
     @JsonView(Views.V2.class)
-    @Value.Parameter(order = 4)
-    @Nullable
-    @jakarta.annotation.Nullable // for V1 backwards compatibility
-    @tools.jackson.databind.annotation.JsonTypeIdResolver(
-        org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-    Content getContent();
+    Reference getEffectiveReference();
 
-    @Value.Check
-    default void verify() {
-      Content content = getContent();
-      if (content == null) {
-        return;
-      }
-      if (!content.getType().equals(getType())) {
-        throw new IllegalArgumentException(
-            "Content type '" + getType() + "' does not match actual type of content: " + content);
-      }
-      if (!content.getId().equals(getContentId())) {
-        throw new IllegalArgumentException(
-            "Content id '" + getContentId() + "' does not match actual id of content: " + content);
-      }
-    }
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableEntry.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableEntry.class)
+    @JsonDeserialize(as = ImmutableEntry.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableEntry.class)
+    interface Entry {
 
-    static Entry entry(ContentKey name, Content.Type type) {
-      return entry(name, type, (String) null);
-    }
+        static ImmutableEntry.Builder builder() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    static Entry entry(ContentKey name, Content.Type type, String contentId) {
-      return ImmutableEntry.of(name, type, contentId, null);
-    }
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        @Value.Parameter(order = 2)
+        // workaround self-referencing 'ref'
+        @Schema(ref = "#/components/schemas/Type")
+        Content.Type getType();
 
-    static Entry entry(ContentKey name, Content.Type type, Content content) {
-      return ImmutableEntry.of(name, type, content.getId(), content);
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        @Value.Parameter(order = 1)
+        ContentKey getName();
+
+        @JsonView(Views.V2.class)
+        @Value.Parameter(order = 3)
+        @Nullable
+        // for V1 backwards compatibility
+        @jakarta.annotation.Nullable
+        String getContentId();
+
+        @JsonView(Views.V2.class)
+        @Value.Parameter(order = 4)
+        @Nullable
+        // for V1 backwards compatibility
+        @jakarta.annotation.Nullable
+        @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+        Content getContent();
+
+        @Value.Check
+        default void verify() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static Entry entry(ContentKey name, Content.Type type) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static Entry entry(ContentKey name, Content.Type type, String contentId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static Entry entry(ContentKey name, Content.Type type, Content content) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

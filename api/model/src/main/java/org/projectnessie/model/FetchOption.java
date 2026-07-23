@@ -24,42 +24,18 @@ import javax.annotation.Nullable;
  * depends on the usage context.
  */
 public enum FetchOption {
-  MINIMAL,
-  ALL;
 
-  /**
-   * Will return <code>true</code> if the given <code>fetchOption</code> is {@link FetchOption#ALL},
-   * <code>false</code> otherwise.
-   *
-   * @param fetchOption the {@link FetchOption} to evaluate.
-   * @return <code>true</code> if the given <code>fetchOption</code> is {@link FetchOption#ALL},
-   *     <code>false</code> otherwise.
-   */
-  public static boolean isFetchAll(@Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    return ALL == fetchOption;
-  }
+    MINIMAL, ALL;
 
-  /**
-   * Will return the name from the given <code>fetchOption</code> or {@link FetchOption#MINIMAL} if
-   * the given <code>fetchOption</code> is <code>null</code>.
-   *
-   * @param fetchOption The {@link FetchOption} to evaluate and potentially return.
-   * @return The name of the given <code>fetchOption</code> or {@link FetchOption#MINIMAL} if the
-   *     given <code>fetchOption</code> is <code>null</code>
-   */
-  public static String getFetchOptionName(
-      @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    return null == fetchOption ? FetchOption.MINIMAL.name() : fetchOption.name();
-  }
-
-  public static FetchOption parse(String fetchOption) {
-    try {
-      if (fetchOption != null) {
-        return FetchOption.valueOf(fetchOption.toUpperCase(Locale.ROOT));
-      }
-      return null;
-    } catch (IllegalArgumentException e) {
-      return ALL;
+    public static boolean isFetchAll(@Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static String getFetchOptionName(@Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static FetchOption parse(String fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

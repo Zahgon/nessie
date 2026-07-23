@@ -16,7 +16,6 @@
 package org.projectnessie.api.v2.params;
 
 import static org.projectnessie.api.v2.doc.ApiDoc.REQUESTED_KEY_PARAMETER_DESCRIPTION;
-
 import java.util.List;
 import javax.annotation.Nullable;
 import javax.ws.rs.QueryParam;
@@ -34,83 +33,60 @@ import org.projectnessie.model.ContentKey;
  */
 public class EntriesParams extends KeyRangeParams<EntriesParams> {
 
-  @Parameter(description = REQUESTED_KEY_PARAMETER_DESCRIPTION)
-  @QueryParam("key")
-  @jakarta.ws.rs.QueryParam("key")
-  private List<ContentKey> requestedKeys;
+    @Parameter(description = REQUESTED_KEY_PARAMETER_DESCRIPTION)
+    @QueryParam("key")
+    @jakarta.ws.rs.QueryParam("key")
+    private List<ContentKey> requestedKeys;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Parameter(
-      description =
-          "A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.\n"
-              + "Usable variables within the expression are 'entry.namespace' (string) & 'entry.contentType' (string)",
-      examples = {
-        @ExampleObject(ref = "expr_by_namespace"),
-        @ExampleObject(ref = "expr_by_contentType"),
-        @ExampleObject(ref = "expr_by_namespace_and_contentType")
-      })
-  @QueryParam("filter")
-  @jakarta.ws.rs.QueryParam("filter")
-  private String filter;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Parameter(description = "A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.\n" + "Usable variables within the expression are 'entry.namespace' (string) & 'entry.contentType' (string)", examples = { @ExampleObject(ref = "expr_by_namespace"), @ExampleObject(ref = "expr_by_contentType"), @ExampleObject(ref = "expr_by_namespace_and_contentType") })
+    @QueryParam("filter")
+    @jakarta.ws.rs.QueryParam("filter")
+    private String filter;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Parameter(description = "Optionally request to return 'Content' objects for the returned keys.")
-  @QueryParam("content")
-  @jakarta.ws.rs.QueryParam("content")
-  private Boolean withContent;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Parameter(description = "Optionally request to return 'Content' objects for the returned keys.")
+    @QueryParam("content")
+    @jakarta.ws.rs.QueryParam("content")
+    private Boolean withContent;
 
-  public EntriesParams() {}
+    public EntriesParams() {
+    }
 
-  @Constructor
-  EntriesParams(
-      @Nullable @jakarta.annotation.Nullable Integer maxRecords,
-      @Nullable @jakarta.annotation.Nullable String pageToken,
-      @Nullable @jakarta.annotation.Nullable ContentKey minKey,
-      @Nullable @jakarta.annotation.Nullable ContentKey maxKey,
-      @Nullable @jakarta.annotation.Nullable ContentKey prefixKey,
-      @Nullable @jakarta.annotation.Nullable List<ContentKey> requestedKeys,
-      @Nullable @jakarta.annotation.Nullable String filter,
-      @Nullable @jakarta.annotation.Nullable Boolean withContent) {
-    super(maxRecords, pageToken, minKey, maxKey, prefixKey);
-    this.filter = filter;
-    this.withContent = withContent;
-    this.requestedKeys = requestedKeys;
-  }
+    @Constructor
+    EntriesParams(@Nullable @jakarta.annotation.Nullable Integer maxRecords, @Nullable @jakarta.annotation.Nullable String pageToken, @Nullable @jakarta.annotation.Nullable ContentKey minKey, @Nullable @jakarta.annotation.Nullable ContentKey maxKey, @Nullable @jakarta.annotation.Nullable ContentKey prefixKey, @Nullable @jakarta.annotation.Nullable List<ContentKey> requestedKeys, @Nullable @jakarta.annotation.Nullable String filter, @Nullable @jakarta.annotation.Nullable Boolean withContent) {
+        super(maxRecords, pageToken, minKey, maxKey, prefixKey);
+        this.filter = filter;
+        this.withContent = withContent;
+        this.requestedKeys = requestedKeys;
+    }
 
-  public static EntriesParamsBuilder builder() {
-    return new EntriesParamsBuilder();
-  }
+    public static EntriesParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static EntriesParams empty() {
-    return builder().build();
-  }
+    public static EntriesParams empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public List<ContentKey> getRequestedKeys() {
-    return requestedKeys;
-  }
+    public List<ContentKey> getRequestedKeys() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String filter() {
-    return filter;
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String filter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean withContent() {
-    return withContent != null && withContent;
-  }
+    public boolean withContent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public EntriesParams forNextPage(String pageToken) {
-    return new EntriesParams(
-        maxRecords(),
-        pageToken,
-        minKey(),
-        maxKey(),
-        prefixKey(),
-        requestedKeys,
-        filter,
-        withContent);
-  }
+    @Override
+    public EntriesParams forNextPage(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

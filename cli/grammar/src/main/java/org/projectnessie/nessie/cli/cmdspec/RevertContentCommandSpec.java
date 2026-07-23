@@ -22,48 +22,49 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface RevertContentCommandSpec extends RefWithTypeCommandSpec, CatalogAware {
-  @Override
-  default CommandType commandType() {
-    return CommandType.REVERT_CONTENT;
-  }
 
-  @Nullable
-  @Override
-  String getInCatalog();
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return RefWithTypeCommandSpec.super.sourceNode();
-  }
+    @Nullable
+    @Override
+    String getInCatalog();
 
-  @Value.Default
-  default boolean isDryRun() {
-    return false;
-  }
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  default boolean isAllowDeletes() {
-    return false;
-  }
+    @Value.Default
+    default boolean isDryRun() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  String getRef();
+    @Value.Default
+    default boolean isAllowDeletes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  String getRefType();
+    @Nullable
+    @Override
+    String getRef();
 
-  @Nullable
-  String getSourceRef();
+    @Nullable
+    @Override
+    String getRefType();
 
-  @Nullable
-  String getSourceRefType();
+    @Nullable
+    String getSourceRef();
 
-  @Nullable
-  String getSourceRefTimestampOrHash();
+    @Nullable
+    String getSourceRefType();
 
-  List<String> getContentKeys();
+    @Nullable
+    String getSourceRefTimestampOrHash();
+
+    List<String> getContentKeys();
 }

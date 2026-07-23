@@ -33,34 +33,34 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergCreateTableRequest.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergCreateTableRequest.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergCreateTableRequest {
 
-  String name();
+    String name();
 
-  @Nullable
-  String location();
+    @Nullable
+    String location();
 
-  IcebergSchema schema();
+    IcebergSchema schema();
 
-  @Nullable
-  IcebergPartitionSpec partitionSpec();
+    @Nullable
+    IcebergPartitionSpec partitionSpec();
 
-  @Nullable
-  IcebergSortOrder writeOrder();
+    @Nullable
+    IcebergSortOrder writeOrder();
 
-  Map<String, String> properties();
+    Map<String, String> properties();
 
-  boolean stageCreate();
+    boolean stageCreate();
 
-  static Builder builder() {
-    return ImmutableIcebergCreateTableRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    IcebergCreateTableRequest build();
-  }
+    @SuppressWarnings("unused")
+    interface Builder {
+
+        IcebergCreateTableRequest build();
+    }
 }

@@ -26,68 +26,66 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 @JsonSerialize(as = ImmutableIcebergUpdateNamespacePropertiesResponse.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    as = ImmutableIcebergUpdateNamespacePropertiesResponse.class)
+@tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergUpdateNamespacePropertiesResponse.class)
 @JsonDeserialize(as = ImmutableIcebergUpdateNamespacePropertiesResponse.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    as = ImmutableIcebergUpdateNamespacePropertiesResponse.class)
+@tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergUpdateNamespacePropertiesResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergUpdateNamespacePropertiesResponse {
 
-  List<String> removed();
+    List<String> removed();
 
-  List<String> updated();
+    List<String> updated();
 
-  List<String> missing();
+    List<String> missing();
 
-  static Builder builder() {
-    return ImmutableIcebergUpdateNamespacePropertiesResponse.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergUpdateNamespacePropertiesResponse instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addRemoved(String element);
+        @CanIgnoreReturnValue
+        Builder from(IcebergUpdateNamespacePropertiesResponse instance);
 
-    @CanIgnoreReturnValue
-    Builder addRemoved(String... elements);
+        @CanIgnoreReturnValue
+        Builder addRemoved(String element);
 
-    @CanIgnoreReturnValue
-    Builder removed(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addRemoved(String... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllRemoved(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder removed(Iterable<String> elements);
 
-    @CanIgnoreReturnValue
-    Builder addUpdated(String element);
+        @CanIgnoreReturnValue
+        Builder addAllRemoved(Iterable<String> elements);
 
-    @CanIgnoreReturnValue
-    Builder addUpdated(String... elements);
+        @CanIgnoreReturnValue
+        Builder addUpdated(String element);
 
-    @CanIgnoreReturnValue
-    Builder updated(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addUpdated(String... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllUpdated(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder updated(Iterable<String> elements);
 
-    @CanIgnoreReturnValue
-    Builder addMissing(String element);
+        @CanIgnoreReturnValue
+        Builder addAllUpdated(Iterable<String> elements);
 
-    @CanIgnoreReturnValue
-    Builder addMissing(String... elements);
+        @CanIgnoreReturnValue
+        Builder addMissing(String element);
 
-    @CanIgnoreReturnValue
-    Builder missing(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addMissing(String... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllMissing(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder missing(Iterable<String> elements);
 
-    IcebergUpdateNamespacePropertiesResponse build();
-  }
+        @CanIgnoreReturnValue
+        Builder addAllMissing(Iterable<String> elements);
+
+        IcebergUpdateNamespacePropertiesResponse build();
+    }
 }

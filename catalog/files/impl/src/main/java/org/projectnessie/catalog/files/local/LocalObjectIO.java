@@ -33,84 +33,52 @@ import org.projectnessie.catalog.files.api.ObjectIO;
 import org.projectnessie.catalog.files.api.StorageLocations;
 import org.projectnessie.storage.uri.StorageUri;
 
-/** An {@link ObjectIO} implementation purely for unit tests - and nothing else. */
+/**
+ * An {@link ObjectIO} implementation purely for unit tests - and nothing else.
+ */
 public class LocalObjectIO implements ObjectIO {
-  @Override
-  public void ping(StorageUri uri) throws IOException {
-    Path path = filePath(uri);
-    if (!Files.isDirectory(path)) {
-      throw new FileNotFoundException(path.toString());
+
+    @Override
+    public void ping(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public InputStream readObject(StorageUri uri) throws IOException {
-    return Files.newInputStream(filePath(uri));
-  }
-
-  @Override
-  public OutputStream writeObject(StorageUri uri) throws IOException {
-    try {
-      Path path = filePath(uri);
-      Files.createDirectories(path.getParent());
-      return Files.newOutputStream(path);
-    } catch (FileSystemNotFoundException e) {
-      throw new UnsupportedOperationException(
-          "Writing to " + uri.scheme() + " URIs is not supported", e);
+    @Override
+    public InputStream readObject(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void deleteObjects(List<StorageUri> uris) throws IOException {
-    IOException ex = null;
-    for (StorageUri uri : uris) {
-      Path path = LocalObjectIO.filePath(uri);
-      try {
-        Files.deleteIfExists(path);
-      } catch (IOException e) {
-        if (ex == null) {
-          ex = e;
-        } else {
-          ex.addSuppressed(e);
-        }
-      }
+    @Override
+    public OutputStream writeObject(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (ex != null) {
-      throw ex;
+
+    @Override
+    public void deleteObjects(List<StorageUri> uris) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void configureIcebergWarehouse(
-      StorageUri warehouse,
-      BiConsumer<String, String> defaultConfig,
-      BiConsumer<String, String> configOverride) {}
+    @Override
+    public void configureIcebergWarehouse(StorageUri warehouse, BiConsumer<String, String> defaultConfig, BiConsumer<String, String> configOverride) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void configureIcebergTable(
-      StorageLocations storageLocations,
-      BiConsumer<String, String> config,
-      BiConsumer<String, Map<String, String>> storageCredential,
-      Predicate<Duration> enableRequestSigning,
-      boolean canDoCredentialsVending) {}
+    @Override
+    public void configureIcebergTable(StorageLocations storageLocations, BiConsumer<String, String> config, BiConsumer<String, Map<String, String>> storageCredential, Predicate<Duration> enableRequestSigning, boolean canDoCredentialsVending) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void trinoSampleConfig(
-      StorageUri warehouse,
-      Map<String, String> icebergConfig,
-      BiConsumer<String, String> properties) {}
+    @Override
+    public void trinoSampleConfig(StorageUri warehouse, Map<String, String> icebergConfig, BiConsumer<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Optional<String> canResolve(StorageUri uri) {
-    Path path = LocalObjectIO.filePath(uri);
-    // We expect a directory here (or non-existing here), because the URI is meant to store other
-    // files
-    return Files.isRegularFile(path)
-        ? Optional.of(path + " does must not be file")
-        : Optional.empty();
-  }
+    @Override
+    public Optional<String> canResolve(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static Path filePath(StorageUri uri) {
-    return Paths.get(uri.requiredPath());
-  }
+    private static Path filePath(StorageUri uri) {
+        return Paths.get(uri.requiredPath());
+    }
 }

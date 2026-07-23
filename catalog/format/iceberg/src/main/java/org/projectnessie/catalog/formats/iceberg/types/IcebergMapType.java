@@ -17,7 +17,6 @@ package org.projectnessie.catalog.formats.iceberg.types;
 
 import static org.projectnessie.catalog.formats.iceberg.manifest.Avro.LogicalMap.logicalMap;
 import static org.projectnessie.catalog.formats.iceberg.manifest.Avro.avroNullable;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -38,96 +37,70 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergMapType.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergMapType.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({"type", "keyId", "key", "valueId", "value", "valueRequired"})
+@JsonPropertyOrder({ "type", "keyId", "key", "valueId", "value", "valueRequired" })
 @JsonTypeName(IcebergMapType.TYPE_NAME)
 public interface IcebergMapType extends IcebergComplexType {
-  String KEY_ID_PROP = "key-id";
-  String VALUE_ID_PROP = "value-id";
-  String TYPE_NAME = "map";
 
-  @Override
-  @Value.Default
-  default String type() {
-    return TYPE_NAME;
-  }
+    String KEY_ID_PROP = "key-id";
 
-  int keyId();
+    String VALUE_ID_PROP = "value-id";
 
-  IcebergType key();
+    String TYPE_NAME = "map";
 
-  int valueId();
-
-  IcebergType value();
-
-  boolean valueRequired();
-
-  @Override
-  @Value.NonAttribute
-  default Schema avroSchema(int fieldId) {
-    Schema keySchema = key().avroSchema(keyId());
-    Schema valueSchema = value().avroSchema(valueId());
-    if (!valueRequired()) {
-      valueSchema = avroNullable(valueSchema);
+    @Override
+    @Value.Default
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (keySchema.getType() == Schema.Type.STRING) {
+    int keyId();
 
-      // "native" Avro map
-      Schema schema = Schema.createMap(valueSchema);
-      schema.addProp(KEY_ID_PROP, keyId());
-      schema.addProp(VALUE_ID_PROP, valueId());
-      return schema;
+    IcebergType key();
+
+    int valueId();
+
+    IcebergType value();
+
+    boolean valueRequired();
+
+    @Override
+    @Value.NonAttribute
+    default Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String keyValueName = "k" + keyId() + "_v" + valueId();
-    Schema.Field keyField = new Schema.Field("key", keySchema, null, null);
-    keyField.addProp(IcebergStructType.FIELD_ID_PROP, keyId());
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Schema.Field valueField =
-        valueRequired()
-            ? new Schema.Field("value", valueSchema, null)
-            : new Schema.Field("value", valueSchema, null, JsonProperties.NULL_VALUE);
-    valueField.addProp(IcebergStructType.FIELD_ID_PROP, valueId());
+    interface Builder {
 
-    return logicalMap()
-        .addToSchema(
-            Schema.createArray(
-                Schema.createRecord(
-                    keyValueName, null, null, false, ImmutableList.of(keyField, valueField))));
-  }
+        @CanIgnoreReturnValue
+        Builder clear();
 
-  static Builder builder() {
-    return ImmutableIcebergMapType.builder();
-  }
+        @CanIgnoreReturnValue
+        Builder from(IcebergType instance);
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder type(String type);
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergType instance);
+        @CanIgnoreReturnValue
+        Builder keyId(int keyId);
 
-    @CanIgnoreReturnValue
-    Builder type(String type);
+        @CanIgnoreReturnValue
+        Builder key(IcebergType key);
 
-    @CanIgnoreReturnValue
-    Builder keyId(int keyId);
+        @CanIgnoreReturnValue
+        Builder valueId(int valueId);
 
-    @CanIgnoreReturnValue
-    Builder key(IcebergType key);
+        @CanIgnoreReturnValue
+        Builder value(IcebergType value);
 
-    @CanIgnoreReturnValue
-    Builder valueId(int valueId);
+        @CanIgnoreReturnValue
+        Builder valueRequired(boolean valueRequired);
 
-    @CanIgnoreReturnValue
-    Builder value(IcebergType value);
-
-    @CanIgnoreReturnValue
-    Builder valueRequired(boolean valueRequired);
-
-    org.projectnessie.catalog.formats.iceberg.types.IcebergMapType build();
-  }
+        org.projectnessie.catalog.formats.iceberg.types.IcebergMapType build();
+    }
 }

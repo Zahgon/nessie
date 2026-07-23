@@ -21,16 +21,14 @@ import org.projectnessie.storage.uri.StorageUri;
 
 @NessieImmutable
 public interface StorageLocations {
-  StorageUri warehouseLocation();
 
-  List<StorageUri> writeableLocations();
+    StorageUri warehouseLocation();
 
-  List<StorageUri> readonlyLocations();
+    List<StorageUri> writeableLocations();
 
-  static StorageLocations storageLocations(
-      StorageUri warehouseLocation,
-      Iterable<StorageUri> writeableLocations,
-      Iterable<StorageUri> readonlyLocations) {
-    return ImmutableStorageLocations.of(warehouseLocation, writeableLocations, readonlyLocations);
-  }
+    List<StorageUri> readonlyLocations();
+
+    static StorageLocations storageLocations(StorageUri warehouseLocation, Iterable<StorageUri> writeableLocations, Iterable<StorageUri> readonlyLocations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

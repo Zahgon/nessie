@@ -30,90 +30,74 @@ import org.projectnessie.model.Validation;
 
 public class GetReferenceParams {
 
-  @Parameter(
-      description = "name of ref to fetch",
-      examples = {@ExampleObject(ref = "ref")})
-  @PathParam("ref")
-  @jakarta.ws.rs.PathParam("ref")
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  private String refName;
+    @Parameter(description = "name of ref to fetch", examples = { @ExampleObject(ref = "ref") })
+    @PathParam("ref")
+    @jakarta.ws.rs.PathParam("ref")
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    private String refName;
 
-  @Parameter(
-      description =
-          """
-          Specify how much information to be returned. Will fetch additional metadata for references if set to 'ALL'.
+    @Parameter(description = """
+        Specify how much information to be returned. Will fetch additional metadata for references if set to 'ALL'.
+        
+        A returned Branch instance will have the following information:
+        
+        - numCommitsAhead (number of commits ahead of the default branch)
+        
+        - numCommitsBehind (number of commits behind the default branch)
+        
+        - commitMetaOfHEAD (the commit metadata of the HEAD commit)
+        
+        - commonAncestorHash (the hash of the common ancestor in relation to the default branch).
+        
+        - numTotalCommits (the total number of commits in this reference).
+        
+        A returned Tag instance will only contain the 'commitMetaOfHEAD' and 'numTotalCommits' fields.
+        
+        Note that computing & fetching additional metadata might be computationally expensive on the server-side, so this flag should be used with care.""")
+    @QueryParam("fetch")
+    @jakarta.ws.rs.QueryParam("fetch")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private FetchOption fetchOption;
 
-          A returned Branch instance will have the following information:
-
-          - numCommitsAhead (number of commits ahead of the default branch)
-
-          - numCommitsBehind (number of commits behind the default branch)
-
-          - commitMetaOfHEAD (the commit metadata of the HEAD commit)
-
-          - commonAncestorHash (the hash of the common ancestor in relation to the default branch).
-
-          - numTotalCommits (the total number of commits in this reference).
-
-          A returned Tag instance will only contain the 'commitMetaOfHEAD' and 'numTotalCommits' fields.
-
-          Note that computing & fetching additional metadata might be computationally expensive on the server-side, so this flag should be used with care.""")
-  @QueryParam("fetch")
-  @jakarta.ws.rs.QueryParam("fetch")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private FetchOption fetchOption;
-
-  public GetReferenceParams() {}
-
-  @Builder.Constructor
-  GetReferenceParams(
-      @NotNull @jakarta.validation.constraints.NotNull String refName,
-      @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    this.refName = refName;
-    this.fetchOption = fetchOption;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public FetchOption fetchOption() {
-    return fetchOption;
-  }
-
-  public String getRefName() {
-    return refName;
-  }
-
-  public static GetReferenceParamsBuilder builder() {
-    return new GetReferenceParamsBuilder();
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public GetReferenceParams() {
     }
-    if (!(o instanceof GetReferenceParams that)) {
-      return false;
+
+    @Builder.Constructor
+    GetReferenceParams(@NotNull @jakarta.validation.constraints.NotNull String refName, @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        this.refName = refName;
+        this.fetchOption = fetchOption;
     }
-    return fetchOption == that.fetchOption && Objects.equals(refName, that.refName);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(refName, fetchOption);
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    public FetchOption fetchOption() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return new StringJoiner(", ", GetReferenceParams.class.getSimpleName() + "[", "]")
-        .add("refName='" + refName + "'")
-        .add("fetchOption=" + fetchOption)
-        .toString();
-  }
+    public String getRefName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static GetReferenceParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

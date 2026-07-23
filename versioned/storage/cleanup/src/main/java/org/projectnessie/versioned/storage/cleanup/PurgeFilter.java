@@ -20,53 +20,50 @@ import java.util.List;
 import org.projectnessie.nessie.immutables.NessieImmutable;
 import org.projectnessie.versioned.storage.common.persist.Obj;
 
-/** Filter to decide whether an {@link Obj} must be kept or whether it can be deleted. */
+/**
+ * Filter to decide whether an {@link Obj} must be kept or whether it can be deleted.
+ */
 public interface PurgeFilter {
-  boolean mustKeep(@NotNull Obj obj);
 
-  @NessieImmutable
-  interface CompositePurgeFilter extends PurgeFilter {
-    List<PurgeFilter> filters();
+    boolean mustKeep(@NotNull Obj obj);
 
-    static CompositePurgeFilter compositePurgeFilter(PurgeFilter... filters) {
-      return ImmutableCompositePurgeFilter.of(List.of(filters));
-    }
+    @NessieImmutable
+    interface CompositePurgeFilter extends PurgeFilter {
 
-    static CompositePurgeFilter compositePurgeFilter(List<PurgeFilter> filters) {
-      return ImmutableCompositePurgeFilter.of(filters);
-    }
+        List<PurgeFilter> filters();
 
-    @Override
-    default boolean mustKeep(Obj obj) {
-      for (PurgeFilter filter : filters()) {
-        if (filter.mustKeep(obj)) {
-          return true;
+        static CompositePurgeFilter compositePurgeFilter(PurgeFilter... filters) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
-      return false;
-    }
-  }
 
-  /**
-   * Recommended default purge filter, which considers a {@link ReferencedObjectsFilter} and a
-   * maximum value of {@link Obj#referenced()}.
-   */
-  @NessieImmutable
-  interface ReferencedObjectsPurgeFilter extends PurgeFilter {
-    ReferencedObjectsFilter referencedObjects();
+        static CompositePurgeFilter compositePurgeFilter(List<PurgeFilter> filters) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    long maxObjReferencedInMicrosSinceEpoch();
-
-    static ReferencedObjectsPurgeFilter referencedObjectsPurgeFilter(
-        ReferencedObjectsFilter referencedObjects, long maxObjReferencedInMicrosSinceEpoch) {
-      return ImmutableReferencedObjectsPurgeFilter.of(
-          referencedObjects, maxObjReferencedInMicrosSinceEpoch);
+        @Override
+        default boolean mustKeep(Obj obj) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    default boolean mustKeep(Obj obj) {
-      return obj.referenced() > maxObjReferencedInMicrosSinceEpoch()
-          || referencedObjects().isProbablyReferenced(obj.id());
+    /**
+     * Recommended default purge filter, which considers a {@link ReferencedObjectsFilter} and a
+     * maximum value of {@link Obj#referenced()}.
+     */
+    @NessieImmutable
+    interface ReferencedObjectsPurgeFilter extends PurgeFilter {
+
+        ReferencedObjectsFilter referencedObjects();
+
+        long maxObjReferencedInMicrosSinceEpoch();
+
+        static ReferencedObjectsPurgeFilter referencedObjectsPurgeFilter(ReferencedObjectsFilter referencedObjects, long maxObjReferencedInMicrosSinceEpoch) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        default boolean mustKeep(Obj obj) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

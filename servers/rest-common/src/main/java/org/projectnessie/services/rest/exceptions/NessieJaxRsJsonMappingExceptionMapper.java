@@ -27,15 +27,15 @@ import jakarta.ws.rs.ext.Provider;
  */
 @Provider
 @ApplicationScoped
-public class NessieJaxRsJsonMappingExceptionMapper
-    extends BaseExceptionMapper<JsonMappingException> {
+public class NessieJaxRsJsonMappingExceptionMapper extends BaseExceptionMapper<JsonMappingException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public NessieJaxRsJsonMappingExceptionMapper() {}
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public NessieJaxRsJsonMappingExceptionMapper() {
+    }
 
-  @Override
-  public Response toResponse(JsonMappingException exception) {
-    return buildBadRequestResponse(exception);
-  }
+    @Override
+    public Response toResponse(JsonMappingException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

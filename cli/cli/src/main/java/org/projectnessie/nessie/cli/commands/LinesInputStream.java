@@ -16,63 +16,35 @@
 package org.projectnessie.nessie.cli.commands;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.io.InputStream;
 import java.util.Spliterator;
 import java.util.stream.Stream;
 
 public class LinesInputStream extends InputStream {
-  private final Spliterator<String> source;
 
-  public LinesInputStream(Stream<String> source) {
-    this(source.spliterator());
-  }
+    private final Spliterator<String> source;
 
-  public LinesInputStream(Spliterator<String> source) {
-    this.source = source;
-  }
-
-  private byte[] current = null;
-  private int pos;
-  private final byte[] single = new byte[1];
-
-  @Override
-  public int read(byte[] b, int off, int len) {
-    int rd = 0;
-
-    while (len > 0) {
-      byte[] c = current;
-      if (c == null) {
-        if (!source.tryAdvance(
-            line -> {
-              current = (line + '\n').getBytes(UTF_8);
-              pos = 0;
-            })) {
-          return rd > 0 ? rd : -1;
-        }
-        c = current;
-      }
-      int remaining = c.length - pos;
-      int canPull = Math.min(remaining, len);
-      System.arraycopy(c, pos, b, off, canPull);
-      rd += canPull;
-      pos += canPull;
-      off += canPull;
-      len -= canPull;
-      if (pos == c.length) {
-        current = null;
-      }
+    public LinesInputStream(Stream<String> source) {
+        this(source.spliterator());
     }
 
-    return rd;
-  }
-
-  @Override
-  public int read() {
-    int rd = read(single, 0, 1);
-    if (rd <= 0) {
-      return -1;
+    public LinesInputStream(Spliterator<String> source) {
+        this.source = source;
     }
-    return ((int) single[0]) & 0xff;
-  }
+
+    private byte[] current = null;
+
+    private int pos;
+
+    private final byte[] single = new byte[1];
+
+    @Override
+    public int read(byte[] b, int off, int len) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int read() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

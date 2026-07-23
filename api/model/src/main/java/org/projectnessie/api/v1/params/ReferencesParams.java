@@ -33,122 +33,96 @@ import org.projectnessie.model.FetchOption;
  */
 public class ReferencesParams extends AbstractParams<ReferencesParams> {
 
-  @Parameter(
-      description =
-          """
-          Specify how much information to be returned. Will fetch additional metadata for references if set to 'ALL'.
+    @Parameter(description = """
+        Specify how much information to be returned. Will fetch additional metadata for references if set to 'ALL'.
+        
+        A returned Branch instance will have the following information:
+        
+        - numCommitsAhead (number of commits ahead of the default branch)
+        
+        - numCommitsBehind (number of commits behind the default branch)
+        
+        - commitMetaOfHEAD (the commit metadata of the HEAD commit)
+        
+        - commonAncestorHash (the hash of the common ancestor in relation to the default branch).
+        
+        - numTotalCommits (the total number of commits in this reference).
+        
+        A returned Tag instance will only contain the 'commitMetaOfHEAD' and 'numTotalCommits' fields.
+        
+        Note that computing & fetching additional metadata might be computationally expensive on the server-side, so this flag should be used with care.""")
+    @QueryParam("fetch")
+    @jakarta.ws.rs.QueryParam("fetch")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private FetchOption fetchOption;
 
-          A returned Branch instance will have the following information:
+    @Parameter(description = """
+        A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.
+        Usable variables within the expression are:
+        
+        - ref (Reference) describes the reference, with fields name (String), hash (String), metadata (ReferenceMetadata)
+        
+        - metadata (ReferenceMetadata) shortcut to ref.metadata, never null, but possibly empty
+        
+        - commit (CommitMeta) - shortcut to ref.metadata.commitMetaOfHEAD, never null, but possibly empty
+        
+        - refType (String) - the reference type, either BRANCH or TAG
+        
+        Note that the expression can only test attributes metadata and commit, if 'fetchOption' is set to 'ALL'.""", examples = { @ExampleObject(ref = "expr_by_refType"), @ExampleObject(ref = "expr_by_ref_name"), @ExampleObject(ref = "expr_by_ref_commit") })
+    @QueryParam("filter")
+    @jakarta.ws.rs.QueryParam("filter")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private String filter;
 
-          - numCommitsAhead (number of commits ahead of the default branch)
-
-          - numCommitsBehind (number of commits behind the default branch)
-
-          - commitMetaOfHEAD (the commit metadata of the HEAD commit)
-
-          - commonAncestorHash (the hash of the common ancestor in relation to the default branch).
-
-          - numTotalCommits (the total number of commits in this reference).
-
-          A returned Tag instance will only contain the 'commitMetaOfHEAD' and 'numTotalCommits' fields.
-
-          Note that computing & fetching additional metadata might be computationally expensive on the server-side, so this flag should be used with care.""")
-  @QueryParam("fetch")
-  @jakarta.ws.rs.QueryParam("fetch")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private FetchOption fetchOption;
-
-  @Parameter(
-      description =
-          """
-          A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.
-          Usable variables within the expression are:
-
-          - ref (Reference) describes the reference, with fields name (String), hash (String), metadata (ReferenceMetadata)
-
-          - metadata (ReferenceMetadata) shortcut to ref.metadata, never null, but possibly empty
-
-          - commit (CommitMeta) - shortcut to ref.metadata.commitMetaOfHEAD, never null, but possibly empty
-
-          - refType (String) - the reference type, either BRANCH or TAG
-
-          Note that the expression can only test attributes metadata and commit, if 'fetchOption' is set to 'ALL'.""",
-      examples = {
-        @ExampleObject(ref = "expr_by_refType"),
-        @ExampleObject(ref = "expr_by_ref_name"),
-        @ExampleObject(ref = "expr_by_ref_commit")
-      })
-  @QueryParam("filter")
-  @jakarta.ws.rs.QueryParam("filter")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private String filter;
-
-  public ReferencesParams() {}
-
-  @org.immutables.builder.Builder.Constructor
-  ReferencesParams(
-      @Nullable @jakarta.annotation.Nullable Integer maxRecords,
-      @Nullable @jakarta.annotation.Nullable String pageToken,
-      @Nullable @jakarta.annotation.Nullable FetchOption fetchOption,
-      @Nullable @jakarta.annotation.Nullable String filter) {
-    super(maxRecords, pageToken);
-    this.fetchOption = fetchOption;
-    this.filter = filter;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public FetchOption fetchOption() {
-    return fetchOption;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String filter() {
-    return filter;
-  }
-
-  public static ReferencesParamsBuilder builder() {
-    return new ReferencesParamsBuilder();
-  }
-
-  public static ReferencesParams empty() {
-    return builder().build();
-  }
-
-  @Override
-  public ReferencesParams forNextPage(String pageToken) {
-    return new ReferencesParams(maxRecords(), pageToken, fetchOption, filter);
-  }
-
-  @Override
-  public String toString() {
-    return new StringJoiner(", ", ReferencesParams.class.getSimpleName() + "[", "]")
-        .add("maxRecords=" + maxRecords())
-        .add("pageToken='" + pageToken() + "'")
-        .add("fetchOption=" + fetchOption)
-        .add("filter=" + filter)
-        .toString();
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public ReferencesParams() {
     }
-    if (!(o instanceof ReferencesParams that)) {
-      return false;
-    }
-    return Objects.equals(maxRecords(), that.maxRecords())
-        && Objects.equals(pageToken(), that.pageToken())
-        && fetchOption == that.fetchOption
-        && Objects.equals(filter, that.filter);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(maxRecords(), pageToken(), fetchOption, filter);
-  }
+    @org.immutables.builder.Builder.Constructor
+    ReferencesParams(@Nullable @jakarta.annotation.Nullable Integer maxRecords, @Nullable @jakarta.annotation.Nullable String pageToken, @Nullable @jakarta.annotation.Nullable FetchOption fetchOption, @Nullable @jakarta.annotation.Nullable String filter) {
+        super(maxRecords, pageToken);
+        this.fetchOption = fetchOption;
+        this.filter = filter;
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public FetchOption fetchOption() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String filter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ReferencesParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ReferencesParams empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferencesParams forNextPage(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

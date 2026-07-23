@@ -15,14 +15,10 @@
  */
 package org.projectnessie.catalog.model.schema;
 
-public final class NessieFieldTransformSerializer3
-    extends tools.jackson.databind.ValueSerializer<NessieFieldTransform> {
-  @Override
-  public void serialize(
-      NessieFieldTransform value,
-      tools.jackson.core.JsonGenerator gen,
-      tools.jackson.databind.SerializationContext serializers)
-      throws tools.jackson.core.JacksonException {
-    gen.writeString(value.toString());
-  }
+public final class NessieFieldTransformSerializer3 extends tools.jackson.databind.ValueSerializer<NessieFieldTransform> {
+
+    @Override
+    public void serialize(NessieFieldTransform value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

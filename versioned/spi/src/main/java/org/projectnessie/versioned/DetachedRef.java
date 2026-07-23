@@ -18,19 +18,21 @@ package org.projectnessie.versioned;
 import jakarta.annotation.Nonnull;
 import org.immutables.value.Value;
 
-/** A named reference representing a branch. */
+/**
+ * A named reference representing a branch.
+ */
 @Value.Immutable
 public interface DetachedRef extends NamedRef {
 
-  String REF_NAME = "DETACHED";
+    String REF_NAME = "DETACHED";
 
-  @SuppressWarnings("ClassInitializationDeadlock")
-  DetachedRef INSTANCE = ImmutableDetachedRef.builder().build();
+    @SuppressWarnings("ClassInitializationDeadlock")
+    DetachedRef INSTANCE = ImmutableDetachedRef.builder().build();
 
-  @Nonnull
-  @Override
-  @Value.Redacted
-  default String getName() {
-    return REF_NAME;
-  }
+    @Nonnull
+    @Override
+    @Value.Redacted
+    default String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

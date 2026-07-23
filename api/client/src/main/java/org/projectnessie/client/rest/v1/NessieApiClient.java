@@ -25,49 +25,51 @@ import org.projectnessie.api.v1.http.HttpTreeApi;
 import org.projectnessie.client.http.HttpClient;
 
 public class NessieApiClient implements Closeable {
-  private final HttpConfigApi config;
-  private final HttpTreeApi tree;
-  private final HttpContentApi content;
-  private final HttpDiffApi diff;
-  private final HttpNamespaceApi namespace;
 
-  public NessieApiClient(
-      HttpConfigApi config,
-      HttpTreeApi tree,
-      HttpContentApi content,
-      HttpDiffApi diff,
-      HttpNamespaceApi namespace) {
-    this.config = config;
-    this.tree = tree;
-    this.content = content;
-    this.diff = diff;
-    this.namespace = namespace;
-  }
+    private final HttpConfigApi config;
 
-  public Optional<HttpClient> httpClient() {
-    return Optional.empty();
-  }
+    private final HttpTreeApi tree;
 
-  public HttpTreeApi getTreeApi() {
-    return tree;
-  }
+    private final HttpContentApi content;
 
-  public HttpContentApi getContentApi() {
-    return content;
-  }
+    private final HttpDiffApi diff;
 
-  public HttpConfigApi getConfigApi() {
-    return config;
-  }
+    private final HttpNamespaceApi namespace;
 
-  public HttpDiffApi getDiffApi() {
-    return diff;
-  }
+    public NessieApiClient(HttpConfigApi config, HttpTreeApi tree, HttpContentApi content, HttpDiffApi diff, HttpNamespaceApi namespace) {
+        this.config = config;
+        this.tree = tree;
+        this.content = content;
+        this.diff = diff;
+        this.namespace = namespace;
+    }
 
-  public HttpNamespaceApi getNamespaceApi() {
-    return namespace;
-  }
+    public Optional<HttpClient> httpClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() {}
+    public HttpTreeApi getTreeApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public HttpContentApi getContentApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public HttpConfigApi getConfigApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public HttpDiffApi getDiffApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public HttpNamespaceApi getNamespaceApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

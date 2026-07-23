@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.common.indexes;
 
 import static java.util.Collections.singletonList;
-
 import com.google.common.collect.AbstractIterator;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -36,198 +35,117 @@ import org.projectnessie.nessie.relocated.protobuf.ByteString;
  */
 final class LayeredIndexImpl<V> implements StoreIndex<V> {
 
-  private final StoreIndex<V> reference;
-  private final StoreIndex<V> updates;
+    private final StoreIndex<V> reference;
 
-  LayeredIndexImpl(StoreIndex<V> reference, StoreIndex<V> updates) {
-    this.reference = reference;
-    this.updates = updates;
-  }
+    private final StoreIndex<V> updates;
 
-  @Override
-  public boolean isModified() {
-    return updates.isModified() || reference.isModified();
-  }
-
-  @Override
-  public StoreIndex<V> loadIfNecessary(Set<StoreKey> keys) {
-    reference.loadIfNecessary(keys);
-    updates.loadIfNecessary(keys);
-    return this;
-  }
-
-  @Override
-  public boolean isLoaded() {
-    return reference.isLoaded() && updates.isLoaded();
-  }
-
-  @Override
-  public StoreIndex<V> asMutableIndex() {
-    throw new UnsupportedOperationException("Layered instance cannot be resolved");
-  }
-
-  @Override
-  public boolean isMutable() {
-    return false;
-  }
-
-  @Override
-  public List<StoreIndex<V>> divide(int parts) {
-    throw new UnsupportedOperationException("Operation not supported for non-mutable indexes");
-  }
-
-  @Override
-  public List<StoreIndex<V>> stripes() {
-    return singletonList(this);
-  }
-
-  @Override
-  @SuppressWarnings("UnusedVariable")
-  public int elementCount() {
-    int cnt = 0;
-    for (StoreIndexElement<V> ignore : this) {
-      cnt++;
+    LayeredIndexImpl(StoreIndex<V> reference, StoreIndex<V> updates) {
+        this.reference = reference;
+        this.updates = updates;
     }
-    return cnt;
-  }
 
-  @Override
-  public List<StoreKey> asKeyList() {
-    List<StoreKey> keys = new ArrayList<>();
-    for (StoreIndexElement<V> el : this) {
-      keys.add(el.key());
+    @Override
+    public boolean isModified() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return keys;
-  }
 
-  @Override
-  public int estimatedSerializedSize() {
-    return reference.estimatedSerializedSize() + updates.estimatedSerializedSize();
-  }
-
-  @Override
-  public boolean contains(@Nonnull StoreKey key) {
-    return updates.contains(key) || reference.contains(key);
-  }
-
-  @Nullable
-  @Override
-  public StoreIndexElement<V> get(@Nonnull StoreKey key) {
-    StoreIndexElement<V> v = updates.get(key);
-    return v != null ? v : reference.get(key);
-  }
-
-  @Nullable
-  @Override
-  public StoreKey first() {
-    StoreKey f = reference.first();
-    StoreKey i = updates.first();
-    if (f == null) {
-      return i;
+    @Override
+    public StoreIndex<V> loadIfNecessary(Set<StoreKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (i == null) {
-      return f;
+
+    @Override
+    public boolean isLoaded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return f.compareTo(i) < 0 ? f : i;
-  }
 
-  @Nullable
-  @Override
-  public StoreKey last() {
-    StoreKey f = reference.last();
-    StoreKey i = updates.last();
-    if (f == null) {
-      return i;
+    @Override
+    public StoreIndex<V> asMutableIndex() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (i == null) {
-      return f;
+
+    @Override
+    public boolean isMutable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return f.compareTo(i) > 0 ? f : i;
-  }
 
-  @Nonnull
-  @Override
-  public Iterator<StoreIndexElement<V>> iterator(
-      @Nullable StoreKey begin, @Nullable StoreKey end, boolean prefetch) {
-    return new AbstractIterator<>() {
-      final Iterator<StoreIndexElement<V>> fullIter = reference.iterator(begin, end, prefetch);
-      final Iterator<StoreIndexElement<V>> incrementalIter = updates.iterator(begin, end, prefetch);
+    @Override
+    public List<StoreIndex<V>> divide(int parts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      StoreIndexElement<V> fullElement;
-      StoreIndexElement<V> incrementalElement;
+    @Override
+    public List<StoreIndex<V>> stripes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      protected StoreIndexElement<V> computeNext() {
-        if (fullElement == null) {
-          if (fullIter.hasNext()) {
-            fullElement = fullIter.next();
-          }
-        }
-        if (incrementalElement == null) {
-          if (incrementalIter.hasNext()) {
-            incrementalElement = incrementalIter.next();
-          }
-        }
+    @Override
+    @SuppressWarnings("UnusedVariable")
+    public int elementCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        int cmp;
-        if (incrementalElement == null) {
-          if (fullElement == null) {
-            return endOfData();
-          }
+    @Override
+    public List<StoreKey> asKeyList() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          cmp = -1;
-        } else if (fullElement == null) {
-          cmp = 1;
-        } else {
-          cmp = fullElement.key().compareTo(incrementalElement.key());
-        }
+    @Override
+    public int estimatedSerializedSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        if (cmp == 0) {
-          fullElement = null;
-          return returnIncremental();
-        }
-        if (cmp < 0) {
-          return returnFull();
-        }
-        return returnIncremental();
-      }
+    @Override
+    public boolean contains(@Nonnull StoreKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      private StoreIndexElement<V> returnFull() {
-        StoreIndexElement<V> e = fullElement;
-        fullElement = null;
-        return e;
-      }
+    @Nullable
+    @Override
+    public StoreIndexElement<V> get(@Nonnull StoreKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      private StoreIndexElement<V> returnIncremental() {
-        StoreIndexElement<V> e = incrementalElement;
-        incrementalElement = null;
-        return e;
-      }
-    };
-  }
+    @Nullable
+    @Override
+    public StoreKey first() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nonnull
-  @Override
-  public ByteString serialize() {
-    throw unsupported();
-  }
+    @Nullable
+    @Override
+    public StoreKey last() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean add(@Nonnull StoreIndexElement<V> element) {
-    throw unsupported();
-  }
+    @Nonnull
+    @Override
+    public Iterator<StoreIndexElement<V>> iterator(@Nullable StoreKey begin, @Nullable StoreKey end, boolean prefetch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void updateAll(Function<StoreIndexElement<V>, V> updater) {
-    throw unsupported();
-  }
+    @Nonnull
+    @Override
+    public ByteString serialize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean remove(@Nonnull StoreKey key) {
-    throw unsupported();
-  }
+    @Override
+    public boolean add(@Nonnull StoreIndexElement<V> element) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static UnsupportedOperationException unsupported() {
-    return new UnsupportedOperationException("Layered indexes do not support updates");
-  }
+    @Override
+    public void updateAll(Function<StoreIndexElement<V>, V> updater) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean remove(@Nonnull StoreKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static UnsupportedOperationException unsupported() {
+        return new UnsupportedOperationException("Layered indexes do not support updates");
+    }
 }

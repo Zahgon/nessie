@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.combined;
 
 import static org.projectnessie.client.NessieClientBuilder.createClientBuilder;
-
 import jakarta.annotation.Nonnull;
 import java.io.Serializable;
 import java.util.Collections;
@@ -47,138 +46,97 @@ import org.projectnessie.versioned.storage.inmemory.InmemoryBackendFactory;
  * JUnit-extension providing a {@link org.projectnessie.client.api.NessieApiV2} instance that
  * directly accesses an in-memory {@link Persist} instance.
  */
-public class CombinedNessieClientFactory
-    implements Extension, ParameterResolver, BeforeEachCallback {
-  private static final ExtensionContext.Namespace NAMESPACE =
-      ExtensionContext.Namespace.create(CombinedNessieClientFactory.class);
+public class CombinedNessieClientFactory implements Extension, ParameterResolver, BeforeEachCallback {
 
-  public static final String API_VERSION_SEGMENT_TYPE = "nessie-api";
-  private static final NessieApiVersion DEFAULT_API_VERSION = NessieApiVersion.V2;
+    private static final ExtensionContext.Namespace NAMESPACE = ExtensionContext.Namespace.create(CombinedNessieClientFactory.class);
 
-  private boolean isNessieClient(ParameterContext parameterContext) {
-    return parameterContext.getParameter().getType().isAssignableFrom(NessieClientFactory.class);
-  }
+    public static final String API_VERSION_SEGMENT_TYPE = "nessie-api";
 
-  @Override
-  public boolean supportsParameter(
-      ParameterContext parameterContext, ExtensionContext extensionContext)
-      throws ParameterResolutionException {
-    return isNessieClient(parameterContext);
-  }
+    private static final NessieApiVersion DEFAULT_API_VERSION = NessieApiVersion.V2;
 
-  @Override
-  public Object resolveParameter(
-      ParameterContext parameterContext, ExtensionContext extensionContext)
-      throws ParameterResolutionException {
-    if (isNessieClient(parameterContext)) {
-      return clientFactoryForContext(extensionContext);
+    private boolean isNessieClient(ParameterContext parameterContext) {
+        return parameterContext.getParameter().getType().isAssignableFrom(NessieClientFactory.class);
     }
 
-    throw new IllegalStateException("Unsupported parameter: " + parameterContext);
-  }
+    @Override
+    public boolean supportsParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private NessieClientFactory clientFactoryForContext(ExtensionContext extensionContext) {
-    NessieApiVersion apiVersion = apiVersion(extensionContext);
-    List<NessieClientCustomizer> customizers =
-        extensionContext
-            .getTestInstances()
-            .map(
-                i ->
-                    i.getAllInstances().stream()
-                        .filter(ti -> ti instanceof NessieClientCustomizer)
-                        .map(ti -> (NessieClientCustomizer) ti)
-                        .collect(Collectors.toList()))
-            .orElse(Collections.emptyList());
+    @Override
+    public Object resolveParameter(ParameterContext parameterContext, ExtensionContext extensionContext) throws ParameterResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Persist persist = persist(extensionContext);
+    private NessieClientFactory clientFactoryForContext(ExtensionContext extensionContext) {
+        NessieApiVersion apiVersion = apiVersion(extensionContext);
+        List<NessieClientCustomizer> customizers = extensionContext.getTestInstances().map(i -> i.getAllInstances().stream().filter(ti -> ti instanceof NessieClientCustomizer).map(ti -> (NessieClientCustomizer) ti).collect(Collectors.toList())).orElse(Collections.emptyList());
+        Persist persist = persist(extensionContext);
+        if (!customizers.isEmpty()) {
+            NessieClientCustomizer testCustomizer = (builder, version) -> {
+                for (NessieClientCustomizer customizer : customizers) {
+                    builder = customizer.configure(builder, version);
+                }
+                return builder;
+            };
+            return new ClientFactory(apiVersion, persist) {
 
-    if (!customizers.isEmpty()) {
-      NessieClientCustomizer testCustomizer =
-          (builder, version) -> {
-            for (NessieClientCustomizer customizer : customizers) {
-              builder = customizer.configure(builder, version);
-            }
-            return builder;
-          };
+                // Note: this object is not serializable
+                @Override
+                @Nonnull
+                public NessieApiV1 make(NessieClientCustomizer customizer) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            };
+        }
+        // We use a serializable impl. here as a workaround for @QuarkusTest instances, whose parameters
+        // are deep-cloned by the Quarkus test extension.
+        return new ClientFactory(apiVersion, persist);
+    }
 
-      return new ClientFactory(apiVersion, persist) {
-        @Override // Note: this object is not serializable
+    private Persist persist(ExtensionContext extensionContext) {
+        return extensionContext.getStore(NAMESPACE).computeIfAbsent("persistSupplier", x -> {
+            PersistFactory persistFactory = backend(extensionContext).createFactory();
+            return persistFactory.newPersist(StoreConfig.Adjustable.empty());
+        }, Persist.class);
+    }
+
+    private Backend backend(ExtensionContext extensionContext) {
+        return extensionContext.getStore(NAMESPACE).computeIfAbsent("backendSupplier", x -> {
+            BackendFactory<InmemoryBackendConfig> backendFactory = new InmemoryBackendFactory();
+            return backendFactory.buildBackend(backendFactory.newConfigInstance());
+        }, Backend.class);
+    }
+
+    @Override
+    public void beforeEach(ExtensionContext extensionContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static NessieApiVersion apiVersion(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static class ClientFactory implements NessieClientFactory, Serializable {
+
+        private final NessieApiVersion apiVersion;
+
+        private final Persist persist;
+
+        private ClientFactory(NessieApiVersion apiVersion, Persist persist) {
+            this.apiVersion = apiVersion;
+            this.persist = persist;
+        }
+
+        @Override
+        public NessieApiVersion apiVersion() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
         @Nonnull
         public NessieApiV1 make(NessieClientCustomizer customizer) {
-          return super.make(
-              (builder, version) ->
-                  customizer.configure(testCustomizer.configure(builder, version), version));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
     }
-
-    // We use a serializable impl. here as a workaround for @QuarkusTest instances, whose parameters
-    // are deep-cloned by the Quarkus test extension.
-    return new ClientFactory(apiVersion, persist);
-  }
-
-  private Persist persist(ExtensionContext extensionContext) {
-    return extensionContext
-        .getStore(NAMESPACE)
-        .computeIfAbsent(
-            "persistSupplier",
-            x -> {
-              PersistFactory persistFactory = backend(extensionContext).createFactory();
-              return persistFactory.newPersist(StoreConfig.Adjustable.empty());
-            },
-            Persist.class);
-  }
-
-  private Backend backend(ExtensionContext extensionContext) {
-    return extensionContext
-        .getStore(NAMESPACE)
-        .computeIfAbsent(
-            "backendSupplier",
-            x -> {
-              BackendFactory<InmemoryBackendConfig> backendFactory = new InmemoryBackendFactory();
-              return backendFactory.buildBackend(backendFactory.newConfigInstance());
-            },
-            Backend.class);
-  }
-
-  @Override
-  public void beforeEach(ExtensionContext extensionContext) {
-    Logics.repositoryLogic(persist(extensionContext)).initialize("main");
-  }
-
-  static NessieApiVersion apiVersion(ExtensionContext context) {
-    return UniqueId.parse(context.getUniqueId()).getSegments().stream()
-        .filter(s -> API_VERSION_SEGMENT_TYPE.equals(s.getType()))
-        .map(UniqueId.Segment::getValue)
-        .findFirst()
-        .map(NessieApiVersion::valueOf)
-        .orElse(DEFAULT_API_VERSION);
-  }
-
-  private static class ClientFactory implements NessieClientFactory, Serializable {
-    private final NessieApiVersion apiVersion;
-    private final Persist persist;
-
-    private ClientFactory(NessieApiVersion apiVersion, Persist persist) {
-      this.apiVersion = apiVersion;
-      this.persist = persist;
-    }
-
-    @Override
-    public NessieApiVersion apiVersion() {
-      return apiVersion;
-    }
-
-    @Override
-    @Nonnull
-    public NessieApiV1 make(NessieClientCustomizer customizer) {
-      NessieClientBuilder clientBuilder =
-          createClientBuilder("Combined", null)
-              .asInstanceOf(CombinedClientBuilder.class)
-              .withPersist(persist);
-
-      NessieClientBuilder builder = customizer.configure(clientBuilder, apiVersion);
-      return apiVersion.build(builder);
-    }
-  }
 }

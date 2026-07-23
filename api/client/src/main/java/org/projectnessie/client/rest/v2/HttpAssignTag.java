@@ -20,16 +20,15 @@ import org.projectnessie.client.http.HttpClient;
 import org.projectnessie.model.Reference.ReferenceType;
 import org.projectnessie.model.Tag;
 
-final class HttpAssignTag extends BaseHttpAssignReference<Tag, AssignTagBuilder>
-    implements AssignTagBuilder {
+final class HttpAssignTag extends BaseHttpAssignReference<Tag, AssignTagBuilder> implements AssignTagBuilder {
 
-  HttpAssignTag(HttpClient client) {
-    super(client);
-    refType(ReferenceType.TAG);
-  }
+    HttpAssignTag(HttpClient client) {
+        super(client);
+        refType(ReferenceType.TAG);
+    }
 
-  @Override
-  public AssignTagBuilder tagName(String tagName) {
-    return refName(tagName);
-  }
+    @Override
+    public AssignTagBuilder tagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

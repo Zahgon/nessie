@@ -37,63 +37,62 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableGetMultipleContentsResponse.class)
 public interface GetMultipleContentsResponse {
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Value.Parameter(order = 1)
-  List<ContentWithKey> getContents();
-
-  /**
-   * The effective reference (for example a branch or tag) including the commit ID from which the
-   * contents were fetched. Never null when using REST API v2.
-   */
-  @Nullable // Only nullable in V1
-  @jakarta.annotation.Nullable
-  @Value.Parameter(order = 2)
-  @JsonView(Views.V2.class)
-  Reference getEffectiveReference();
-
-  @Value.NonAttribute
-  default Map<ContentKey, Content> toContentsMap() {
-    return getContents().stream()
-        .collect(Collectors.toMap(ContentWithKey::getKey, ContentWithKey::getContent));
-  }
-
-  static GetMultipleContentsResponse of(List<ContentWithKey> items, Reference effectiveReference) {
-    return ImmutableGetMultipleContentsResponse.of(items, effectiveReference);
-  }
-
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableContentWithKey.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableContentWithKey.class)
-  @JsonDeserialize(as = ImmutableContentWithKey.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableContentWithKey.class)
-  interface ContentWithKey {
-
     @NotNull
     @jakarta.validation.constraints.NotNull
     @Value.Parameter(order = 1)
-    ContentKey getKey();
+    List<ContentWithKey> getContents();
 
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    @Value.Parameter(order = 2)
-    @tools.jackson.databind.annotation.JsonTypeIdResolver(
-        org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-    Content getContent();
-
+    /**
+     * The effective reference (for example a branch or tag) including the commit ID from which the
+     * contents were fetched. Never null when using REST API v2.
+     */
+    // Only nullable in V1
     @Nullable
     @jakarta.annotation.Nullable
+    @Value.Parameter(order = 2)
     @JsonView(Views.V2.class)
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    @Value.Parameter(order = 3)
-    Documentation getDocumentation();
+    Reference getEffectiveReference();
 
-    static ContentWithKey of(ContentKey key, Content content) {
-      return of(key, content, null);
+    @Value.NonAttribute
+    default Map<ContentKey, Content> toContentsMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static ContentWithKey of(ContentKey key, Content content, Documentation documentation) {
-      return ImmutableContentWithKey.of(key, content, documentation);
+    static GetMultipleContentsResponse of(List<ContentWithKey> items, Reference effectiveReference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableContentWithKey.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableContentWithKey.class)
+    @JsonDeserialize(as = ImmutableContentWithKey.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableContentWithKey.class)
+    interface ContentWithKey {
+
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        @Value.Parameter(order = 1)
+        ContentKey getKey();
+
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        @Value.Parameter(order = 2)
+        @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+        Content getContent();
+
+        @Nullable
+        @jakarta.annotation.Nullable
+        @JsonView(Views.V2.class)
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        @Value.Parameter(order = 3)
+        Documentation getDocumentation();
+
+        static ContentWithKey of(ContentKey key, Content content) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static ContentWithKey of(ContentKey key, Content content, Documentation documentation) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

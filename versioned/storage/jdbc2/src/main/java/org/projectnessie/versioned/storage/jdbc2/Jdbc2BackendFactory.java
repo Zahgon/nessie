@@ -20,24 +20,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class Jdbc2BackendFactory implements BackendFactory<Jdbc2BackendConfig> {
 
-  public static final String NAME = "JDBC2";
+    public static final String NAME = "JDBC2";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public Jdbc2BackendConfig newConfigInstance() {
-    return Jdbc2BackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public Jdbc2BackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public Jdbc2Backend buildBackend(@Nonnull Jdbc2BackendConfig config) {
-    DatabaseSpecific databaseSpecific = DatabaseSpecifics.detect(config.dataSource());
-    return new Jdbc2Backend(config, databaseSpecific, false);
-  }
+    @Override
+    @Nonnull
+    public Jdbc2Backend buildBackend(@Nonnull Jdbc2BackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

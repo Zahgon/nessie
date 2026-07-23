@@ -21,29 +21,20 @@ import org.projectnessie.error.NessieConflictException;
 import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Reference;
 
-abstract class BaseCombinedAssignReference<T extends Reference, B>
-    extends BaseAssignReferenceBuilder<B> {
+abstract class BaseCombinedAssignReference<T extends Reference, B> extends BaseAssignReferenceBuilder<B> {
 
-  private final TreeApi treeApi;
+    private final TreeApi treeApi;
 
-  BaseCombinedAssignReference(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
-
-  public void assign() throws NessieNotFoundException, NessieConflictException {
-    assignAndGet();
-  }
-
-  @SuppressWarnings("unchecked")
-  public T assignAndGet() throws NessieNotFoundException, NessieConflictException {
-    try {
-      String type = super.type != null ? super.type.name() : null;
-      return (T)
-          treeApi
-              .assignReference(type, Reference.toPathString(refName, expectedHash), assignTo)
-              .getReference();
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    BaseCombinedAssignReference(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
-  }
+
+    public void assign() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public T assignAndGet() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

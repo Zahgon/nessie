@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeByte
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeObjIds;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeObjIds;
-
 import com.google.common.collect.ImmutableMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -36,57 +35,35 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class StringObjSerializer implements ObjSerializer<StringObj> {
 
-  public static final ObjSerializer<StringObj> INSTANCE = new StringObjSerializer();
+    public static final ObjSerializer<StringObj> INSTANCE = new StringObjSerializer();
 
-  private static final String COL_STRING_CONTENT_TYPE = "s_content_type";
-  private static final String COL_STRING_COMPRESSION = "s_compression";
-  private static final String COL_STRING_FILENAME = "s_filename";
-  private static final String COL_STRING_PREDECESSORS = "s_predecessors";
-  private static final String COL_STRING_TEXT = "s_text";
+    private static final String COL_STRING_CONTENT_TYPE = "s_content_type";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(
-          COL_STRING_CONTENT_TYPE, JdbcColumnType.NAME,
-          COL_STRING_COMPRESSION, JdbcColumnType.NAME,
-          COL_STRING_FILENAME, JdbcColumnType.NAME,
-          COL_STRING_PREDECESSORS, JdbcColumnType.OBJ_ID_LIST,
-          COL_STRING_TEXT, JdbcColumnType.VARBINARY);
+    private static final String COL_STRING_COMPRESSION = "s_compression";
 
-  private StringObjSerializer() {}
+    private static final String COL_STRING_FILENAME = "s_filename";
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private static final String COL_STRING_PREDECESSORS = "s_predecessors";
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      StringObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    ps.setString(nameToIdx.apply(COL_STRING_CONTENT_TYPE), obj.contentType());
-    ps.setString(nameToIdx.apply(COL_STRING_COMPRESSION), obj.compression().name());
-    ps.setString(nameToIdx.apply(COL_STRING_FILENAME), obj.filename());
-    serializeObjIds(
-        ps, nameToIdx.apply(COL_STRING_PREDECESSORS), obj.predecessors(), databaseSpecific);
-    serializeBytes(ps, nameToIdx.apply(COL_STRING_TEXT), obj.text(), databaseSpecific);
-  }
+    private static final String COL_STRING_TEXT = "s_text";
 
-  @Override
-  public StringObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    return stringData(
-        id,
-        referenced,
-        rs.getString(COL_STRING_CONTENT_TYPE),
-        Compression.valueOf(rs.getString(COL_STRING_COMPRESSION)),
-        rs.getString(COL_STRING_FILENAME),
-        deserializeObjIds(rs, COL_STRING_PREDECESSORS),
-        deserializeBytes(rs, COL_STRING_TEXT));
-  }
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_STRING_CONTENT_TYPE, JdbcColumnType.NAME, COL_STRING_COMPRESSION, JdbcColumnType.NAME, COL_STRING_FILENAME, JdbcColumnType.NAME, COL_STRING_PREDECESSORS, JdbcColumnType.OBJ_ID_LIST, COL_STRING_TEXT, JdbcColumnType.VARBINARY);
+
+    private StringObjSerializer() {
+    }
+
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void serialize(PreparedStatement ps, StringObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StringObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

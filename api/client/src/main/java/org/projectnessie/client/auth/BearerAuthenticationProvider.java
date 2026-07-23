@@ -16,7 +16,6 @@
 package org.projectnessie.client.auth;
 
 import static org.projectnessie.client.NessieConfigConstants.CONF_NESSIE_AUTH_TOKEN;
-
 import java.util.Objects;
 import java.util.function.Function;
 import org.projectnessie.client.http.HttpAuthentication;
@@ -25,40 +24,39 @@ import org.projectnessie.client.http.RequestContext;
 
 public class BearerAuthenticationProvider implements NessieAuthenticationProvider {
 
-  public static final String AUTH_TYPE_VALUE = "BEARER";
+    public static final String AUTH_TYPE_VALUE = "BEARER";
 
-  @Override
-  public String getAuthTypeValue() {
-    return AUTH_TYPE_VALUE;
-  }
-
-  @Override
-  public NessieAuthentication build(Function<String, String> configSupplier) {
-    return create(configSupplier.apply(CONF_NESSIE_AUTH_TOKEN));
-  }
-
-  public static HttpAuthentication create(String token) {
-    return new BearerAuthentication(token);
-  }
-
-  private static class BearerAuthentication implements HttpAuthentication {
-
-    private final String authHeaderValue;
-
-    private BearerAuthentication(String token) {
-      Objects.requireNonNull(
-          token, "Token must not be null for authentication type " + AUTH_TYPE_VALUE);
-      authHeaderValue = "Bearer " + token;
+    @Override
+    public String getAuthTypeValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void applyToHttpClient(HttpClient.Builder client) {
-      client.addRequestFilter(this::applyToHttpRequest);
+    public NessieAuthentication build(Function<String, String> configSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public void applyToHttpRequest(RequestContext context) {
-      context.putHeader("Authorization", authHeaderValue);
+    public static HttpAuthentication create(String token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    private static class BearerAuthentication implements HttpAuthentication {
+
+        private final String authHeaderValue;
+
+        private BearerAuthentication(String token) {
+            Objects.requireNonNull(token, "Token must not be null for authentication type " + AUTH_TYPE_VALUE);
+            authHeaderValue = "Bearer " + token;
+        }
+
+        @Override
+        public void applyToHttpClient(HttpClient.Builder client) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void applyToHttpRequest(RequestContext context) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

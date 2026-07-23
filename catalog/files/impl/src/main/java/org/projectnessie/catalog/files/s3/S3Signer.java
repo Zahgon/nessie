@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.files.s3;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.io.ByteArrayInputStream;
 import java.net.URI;
 import java.util.Optional;
@@ -41,62 +40,22 @@ import software.amazon.awssdk.services.s3.S3Client;
 
 public class S3Signer implements RequestSigner {
 
-  private final AwsV4HttpSigner signer = AwsV4HttpSigner.create();
-  private final S3Options s3Options;
-  private final SecretsProvider secretsProvider;
-  private final S3Sessions s3sessions;
+    private final AwsV4HttpSigner signer = AwsV4HttpSigner.create();
 
-  public S3Signer(S3Options s3Options, SecretsProvider secretsProvider, S3Sessions s3sessions) {
-    this.s3Options = s3Options;
-    this.secretsProvider = secretsProvider;
-    this.s3sessions = s3sessions;
-  }
+    private final S3Options s3Options;
 
-  @Override
-  public SigningResponse sign(SigningRequest clientRequest) {
+    private final SecretsProvider secretsProvider;
 
-    URI uri = clientRequest.uri();
-    Optional<String> body = clientRequest.body();
+    private final S3Sessions s3sessions;
 
-    if (body.isEmpty()
-        && "post".equalsIgnoreCase(clientRequest.method())
-        && uri.getQuery().contains("delete")) {
-      throw new IllegalArgumentException("DELETE requests must have a non-empty body");
+    public S3Signer(S3Options s3Options, SecretsProvider secretsProvider, S3Sessions s3sessions) {
+        this.s3Options = s3Options;
+        this.secretsProvider = secretsProvider;
+        this.s3sessions = s3sessions;
     }
 
-    SdkHttpFullRequest.Builder request =
-        SdkHttpFullRequest.builder()
-            .uri(uri)
-            .protocol(uri.getScheme())
-            .method(SdkHttpMethod.fromValue(clientRequest.method()))
-            .headers(clientRequest.headers());
-
-    S3BucketOptions bucketOptions =
-        s3Options.resolveOptionsForUri(
-            StorageUri.of(S3Utils.asS3Location(clientRequest.uri().toString())));
-    AwsCredentialsProvider credentialsProvider =
-        S3Clients.serverCredentialsProvider(bucketOptions, s3sessions, secretsProvider);
-    AwsCredentialsIdentity credentials = credentialsProvider.resolveCredentials();
-
-    SignRequest.Builder<AwsCredentialsIdentity> signRequest =
-        SignRequest.builder(credentials)
-            .request(request.build())
-            .putProperty(AwsV4HttpSigner.REGION_NAME, clientRequest.region())
-            .putProperty(AwsV4HttpSigner.SERVICE_SIGNING_NAME, S3Client.SERVICE_NAME)
-            .putProperty(AwsV4HttpSigner.DOUBLE_URL_ENCODE, false)
-            .putProperty(AwsV4HttpSigner.NORMALIZE_PATH, false)
-            .putProperty(AwsV4HttpSigner.CHUNK_ENCODING_ENABLED, false)
-            .putProperty(AwsV4HttpSigner.PAYLOAD_SIGNING_ENABLED, false);
-
-    body.map(
-            s -> (ContentStreamProvider) () -> new ByteArrayInputStream(body.get().getBytes(UTF_8)))
-        .ifPresent(signRequest::payload);
-    // Eventually refactor the above line to this one:
-    // body.map(ContentStreamProvider::fromUtf8String).ifPresent(signRequest::payload);
-
-    SignedRequest signed = signer.sign(signRequest.build());
-    SdkHttpRequest signedRequest = signed.request();
-
-    return ImmutableSigningResponse.of(signedRequest.getUri(), signedRequest.headers());
-  }
+    @Override
+    public SigningResponse sign(SigningRequest clientRequest) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

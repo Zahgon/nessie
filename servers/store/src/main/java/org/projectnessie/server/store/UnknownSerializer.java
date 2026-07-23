@@ -24,30 +24,23 @@ import org.projectnessie.server.store.proto.ObjectTypes;
  */
 public final class UnknownSerializer extends BaseSerializer<Content> {
 
-  @Override
-  public Content.Type contentType() {
-    return Content.Type.UNKNOWN;
-  }
+    @Override
+    public Content.Type contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int payload() {
-    return 0;
-  }
+    @Override
+    public int payload() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void toStoreOnRefState(Content table, ObjectTypes.Content.Builder builder) {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    protected void toStoreOnRefState(Content table, ObjectTypes.Content.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Content valueFromStore(ObjectTypes.Content content) {
-    return switch (content.getObjectTypeCase()) {
-      case DELTA_LAKE_TABLE -> valueFromStoreDeltaLakeTable(content);
-      case ICEBERG_REF_STATE -> valueFromStoreIcebergTable(content);
-      case ICEBERG_VIEW_STATE -> valueFromStoreIcebergView(content);
-      case NAMESPACE -> valueFromStoreNamespace(content);
-      case UDF -> valueFromStoreUDF(content);
-      default -> throw new IllegalArgumentException("Unknown type " + content.getObjectTypeCase());
-    };
-  }
+    @Override
+    protected Content valueFromStore(ObjectTypes.Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

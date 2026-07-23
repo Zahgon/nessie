@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.jdbc.serializers;
 
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
-
 import com.google.common.collect.ImmutableMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -33,58 +32,30 @@ import org.projectnessie.versioned.storage.serialize.SmileSerialization;
 
 public class CustomObjSerializer implements ObjSerializer<Obj> {
 
-  public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
+    public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
 
-  // Do not reuse 'x_class' column name
-  private static final String COL_CUSTOM_DATA = "x_data";
-  private static final String COL_CUSTOM_COMPRESSION = "x_compress";
+    // Do not reuse 'x_class' column name
+    private static final String COL_CUSTOM_DATA = "x_data";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(
-          COL_CUSTOM_DATA, JdbcColumnType.VARBINARY, COL_CUSTOM_COMPRESSION, JdbcColumnType.NAME);
+    private static final String COL_CUSTOM_COMPRESSION = "x_compress";
 
-  private CustomObjSerializer() {}
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_CUSTOM_DATA, JdbcColumnType.VARBINARY, COL_CUSTOM_COMPRESSION, JdbcColumnType.NAME);
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private CustomObjSerializer() {
+    }
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      Obj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    serializeBytes(
-        ps,
-        nameToIdx.apply(COL_CUSTOM_DATA),
-        ByteString.copyFrom(
-            SmileSerialization.serializeObj(
-                obj,
-                compression -> {
-                  try {
-                    ps.setString(
-                        nameToIdx.apply(COL_CUSTOM_COMPRESSION), compression.valueString());
-                  } catch (SQLException e) {
-                    throw new RuntimeException(e);
-                  }
-                })),
-        databaseSpecific);
-  }
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Obj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    return SmileSerialization.deserializeObj(
-        id,
-        versionToken,
-        rs.getBytes(COL_CUSTOM_DATA),
-        type,
-        referenced,
-        rs.getString(COL_CUSTOM_COMPRESSION));
-  }
+    @Override
+    public void serialize(PreparedStatement ps, Obj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Obj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -20,67 +20,19 @@ import java.util.NoSuchElementException;
 
 public interface PaginationIterator<T> extends Iterator<T>, AutoCloseable {
 
-  String tokenForCurrent();
+    String tokenForCurrent();
 
-  String tokenForEntry(T entry);
+    String tokenForEntry(T entry);
 
-  @Override
-  void close();
+    @Override
+    void close();
 
-  @SuppressWarnings("unchecked")
-  static <T> PaginationIterator<T> of(T... values) {
-    return new PaginationIterator<T>() {
-      int idx = 0;
+    @SuppressWarnings("unchecked")
+    static <T> PaginationIterator<T> of(T... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public String tokenForCurrent() {
-        return null;
-      }
-
-      @Override
-      public String tokenForEntry(T entry) {
-        return null;
-      }
-
-      @Override
-      public void close() {}
-
-      @Override
-      public boolean hasNext() {
-        return idx < values.length;
-      }
-
-      @Override
-      public T next() {
-        return values[idx++];
-      }
-    };
-  }
-
-  static <T> PaginationIterator<T> empty() {
-    return new PaginationIterator<T>() {
-      @Override
-      public String tokenForCurrent() {
-        return null;
-      }
-
-      @Override
-      public String tokenForEntry(T entry) {
-        return null;
-      }
-
-      @Override
-      public void close() {}
-
-      @Override
-      public boolean hasNext() {
-        return false;
-      }
-
-      @Override
-      public T next() {
-        throw new NoSuchElementException();
-      }
-    };
-  }
+    static <T> PaginationIterator<T> empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

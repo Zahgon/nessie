@@ -22,14 +22,14 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 @Value.Immutable
 public interface ReferencedAndUnreferencedHeads {
-  @Value.Parameter(order = 1)
-  Map<ObjId, Set<String>> getReferencedHeads();
 
-  @Value.Parameter(order = 2)
-  Set<ObjId> getUnreferencedHeads();
+    @Value.Parameter(order = 1)
+    Map<ObjId, Set<String>> getReferencedHeads();
 
-  static ReferencedAndUnreferencedHeads of(
-      Map<ObjId, Set<String>> referencedHeads, Set<ObjId> unreferencedHeads) {
-    return ImmutableReferencedAndUnreferencedHeads.of(referencedHeads, unreferencedHeads);
-  }
+    @Value.Parameter(order = 2)
+    Set<ObjId> getUnreferencedHeads();
+
+    static ReferencedAndUnreferencedHeads of(Map<ObjId, Set<String>> referencedHeads, Set<ObjId> unreferencedHeads) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

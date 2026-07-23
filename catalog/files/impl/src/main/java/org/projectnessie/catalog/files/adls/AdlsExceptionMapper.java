@@ -20,15 +20,14 @@ import org.projectnessie.catalog.files.api.BackendErrorStatus;
 import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 
 public class AdlsExceptionMapper implements BackendExceptionMapper.Analyzer {
-  public static final AdlsExceptionMapper INSTANCE = new AdlsExceptionMapper();
 
-  private AdlsExceptionMapper() {}
+    public static final AdlsExceptionMapper INSTANCE = new AdlsExceptionMapper();
 
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof BlobStorageException blobStorageException) {
-      return BackendErrorStatus.fromHttpStatusCode(blobStorageException.getStatusCode(), th);
+    private AdlsExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

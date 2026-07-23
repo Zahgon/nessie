@@ -21,59 +21,60 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface ObjIdHasher {
-  static ObjIdHasher objIdHasher(String typeName) {
-    return new ObjIdHasherImpl().hash(typeName);
-  }
 
-  static ObjIdHasher objIdHasher(Enum<?> enumValue) {
-    return objIdHasher(enumValue.name());
-  }
+    static ObjIdHasher objIdHasher(String typeName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  ObjIdHasher hash(boolean value);
+    static ObjIdHasher objIdHasher(Enum<?> enumValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  ObjIdHasher hash(char value);
+    ObjIdHasher hash(boolean value);
 
-  ObjIdHasher hash(int value);
+    ObjIdHasher hash(char value);
 
-  ObjIdHasher hash(long value);
+    ObjIdHasher hash(int value);
 
-  ObjIdHasher hash(float value);
+    ObjIdHasher hash(long value);
 
-  ObjIdHasher hash(double value);
+    ObjIdHasher hash(float value);
 
-  ObjIdHasher hash(Enum<?> value);
+    ObjIdHasher hash(double value);
 
-  ObjIdHasher hash(Boolean value);
+    ObjIdHasher hash(Enum<?> value);
 
-  ObjIdHasher hash(Integer value);
+    ObjIdHasher hash(Boolean value);
 
-  ObjIdHasher hash(Long value);
+    ObjIdHasher hash(Integer value);
 
-  ObjIdHasher hash(Float value);
+    ObjIdHasher hash(Long value);
 
-  ObjIdHasher hash(Double value);
+    ObjIdHasher hash(Float value);
 
-  ObjIdHasher hash(String value);
+    ObjIdHasher hash(Double value);
 
-  ObjIdHasher hash(byte[] value);
+    ObjIdHasher hash(String value);
 
-  ObjIdHasher hash(ByteBuffer value);
+    ObjIdHasher hash(byte[] value);
 
-  ObjIdHasher hash(UUID value);
+    ObjIdHasher hash(ByteBuffer value);
 
-  ObjIdHasher hash(Hashable value);
+    ObjIdHasher hash(UUID value);
 
-  ObjIdHasher hash(ObjId value);
+    ObjIdHasher hash(Hashable value);
 
-  ObjIdHasher hashCollection(Collection<? extends Hashable> value);
+    ObjIdHasher hash(ObjId value);
 
-  ObjIdHasher hashUuidCollection(Collection<UUID> value);
+    ObjIdHasher hashCollection(Collection<? extends Hashable> value);
 
-  ObjIdHasher hashIntCollection(Collection<Integer> value);
+    ObjIdHasher hashUuidCollection(Collection<UUID> value);
 
-  ObjIdHasher hashLongCollection(Collection<Long> value);
+    ObjIdHasher hashIntCollection(Collection<Integer> value);
 
-  ObjIdHasher hashStringToStringMap(Map<String, String> map);
+    ObjIdHasher hashLongCollection(Collection<Long> value);
 
-  ObjId generate();
+    ObjIdHasher hashStringToStringMap(Map<String, String> map);
+
+    ObjId generate();
 }

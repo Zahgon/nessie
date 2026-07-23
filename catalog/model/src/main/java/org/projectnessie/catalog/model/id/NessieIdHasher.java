@@ -21,51 +21,52 @@ import java.util.Map;
 import java.util.UUID;
 
 public interface NessieIdHasher {
-  static NessieIdHasher nessieIdHasher(String typeName) {
-    return new IdHasherImpl().hash(typeName);
-  }
 
-  NessieIdHasher hash(boolean value);
+    static NessieIdHasher nessieIdHasher(String typeName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  NessieIdHasher hash(int value);
+    NessieIdHasher hash(boolean value);
 
-  NessieIdHasher hash(long value);
+    NessieIdHasher hash(int value);
 
-  NessieIdHasher hash(float value);
+    NessieIdHasher hash(long value);
 
-  NessieIdHasher hash(double value);
+    NessieIdHasher hash(float value);
 
-  NessieIdHasher hash(Enum<?> value);
+    NessieIdHasher hash(double value);
 
-  NessieIdHasher hash(Boolean value);
+    NessieIdHasher hash(Enum<?> value);
 
-  NessieIdHasher hash(Integer value);
+    NessieIdHasher hash(Boolean value);
 
-  NessieIdHasher hash(Long value);
+    NessieIdHasher hash(Integer value);
 
-  NessieIdHasher hash(Float value);
+    NessieIdHasher hash(Long value);
 
-  NessieIdHasher hash(Double value);
+    NessieIdHasher hash(Float value);
 
-  NessieIdHasher hash(String value);
+    NessieIdHasher hash(Double value);
 
-  NessieIdHasher hash(byte[] value);
+    NessieIdHasher hash(String value);
 
-  NessieIdHasher hash(ByteBuffer value);
+    NessieIdHasher hash(byte[] value);
 
-  NessieIdHasher hash(UUID value);
+    NessieIdHasher hash(ByteBuffer value);
 
-  NessieIdHasher hash(Hashable value);
+    NessieIdHasher hash(UUID value);
 
-  NessieIdHasher hashCollection(Collection<? extends Hashable> value);
+    NessieIdHasher hash(Hashable value);
 
-  NessieIdHasher hashUuidCollection(Collection<UUID> value);
+    NessieIdHasher hashCollection(Collection<? extends Hashable> value);
 
-  NessieIdHasher hashIntCollection(Collection<Integer> value);
+    NessieIdHasher hashUuidCollection(Collection<UUID> value);
 
-  NessieIdHasher hashLongCollection(Collection<Long> value);
+    NessieIdHasher hashIntCollection(Collection<Integer> value);
 
-  NessieIdHasher hashStringToStringMap(Map<String, String> map);
+    NessieIdHasher hashLongCollection(Collection<Long> value);
 
-  NessieId generate();
+    NessieIdHasher hashStringToStringMap(Map<String, String> map);
+
+    NessieId generate();
 }

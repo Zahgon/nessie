@@ -18,25 +18,26 @@ package org.projectnessie.catalog.formats.iceberg.types;
 import org.apache.avro.Schema;
 
 public final class IcebergBooleanType extends IcebergPrimitiveType {
-  private static final Schema BOOLEAN_SCHEMA = Schema.create(Schema.Type.BOOLEAN);
 
-  @Override
-  public String type() {
-    return TYPE_BOOLEAN;
-  }
+    private static final Schema BOOLEAN_SCHEMA = Schema.create(Schema.Type.BOOLEAN);
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return BOOLEAN_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return new byte[] {(Boolean) value ? (byte) 1 : (byte) 0};
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return value[0] != 0;
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.gc.tool.cli.commands;
 
 import static java.lang.String.format;
-
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.file.Files;
@@ -28,41 +27,17 @@ import picocli.CommandLine.ExecutionException;
 import picocli.CommandLine.Help.Ansi;
 import picocli.CommandLine.Model.CommandSpec;
 
-@CommandLine.Command(
-    name = "completion-script",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description = "Extracts the command-line completion script.")
+@CommandLine.Command(name = "completion-script", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "Extracts the command-line completion script.")
 public class CompletionScript implements Callable<Integer> {
-  @CommandLine.Option(
-      names = {"-O", "--output-file"},
-      required = true,
-      description = "Completion script file name.")
-  Path outputFile;
 
-  @CommandLine.Spec CommandSpec commandSpec;
+    @CommandLine.Option(names = { "-O", "--output-file" }, required = true, description = "Completion script file name.")
+    Path outputFile;
 
-  @Override
-  public Integer call() throws Exception {
-    URL scriptUrl =
-        CompletionScript.class
-            .getClassLoader()
-            .getResource("META-INF/completion/nessie-gc-completion");
-    if (scriptUrl == null) {
-      throw new IllegalStateException("Sorry, no completion script available :(");
+    @CommandLine.Spec
+    CommandSpec commandSpec;
+
+    @Override
+    public Integer call() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (Files.exists(outputFile)) {
-      throw new ExecutionException(commandSpec.commandLine(), "File already exists.");
-    }
-    try (InputStream in = scriptUrl.openConnection().getInputStream()) {
-      Files.copy(in, outputFile);
-    }
-    commandSpec
-        .commandLine()
-        .getOut()
-        .println(
-            Ansi.AUTO.string(
-                format("Completion script written to @|bold,underline %s|@%n", outputFile)));
-    return 0;
-  }
 }

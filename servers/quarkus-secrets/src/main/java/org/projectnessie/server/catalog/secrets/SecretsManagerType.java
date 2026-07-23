@@ -21,7 +21,6 @@ import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
 import static java.util.Objects.requireNonNull;
-
 import jakarta.enterprise.util.AnnotationLiteral;
 import jakarta.inject.Qualifier;
 import java.lang.annotation.Documented;
@@ -29,33 +28,40 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 import org.projectnessie.quarkus.config.QuarkusSecretsConfig.ExternalSecretsManagerType;
 
-/** Secrets manager type qualifier. */
-@Target({TYPE, METHOD, PARAMETER, FIELD})
+/**
+ * Secrets manager type qualifier.
+ */
+@Target({ TYPE, METHOD, PARAMETER, FIELD })
 @Retention(RUNTIME)
 @Documented
 @Qualifier
 public @interface SecretsManagerType {
-  /** Gets the secrets supplier type. */
-  String value();
 
-  /** Supports inline instantiation of the {@link SecretsManagerType} qualifier. */
-  @SuppressWarnings("ClassExplicitlyAnnotation")
-  final class Literal extends AnnotationLiteral<SecretsManagerType> implements SecretsManagerType {
+    /**
+     * Gets the secrets supplier type.
+     */
+    String value();
 
-    @SuppressWarnings("ImmutableAnnotationChecker")
-    private final ExternalSecretsManagerType value;
+    /**
+     * Supports inline instantiation of the {@link SecretsManagerType} qualifier.
+     */
+    @SuppressWarnings("ClassExplicitlyAnnotation")
+    final class Literal extends AnnotationLiteral<SecretsManagerType> implements SecretsManagerType {
 
-    public Literal(String value) {
-      this(ExternalSecretsManagerType.valueOf(value));
+        @SuppressWarnings("ImmutableAnnotationChecker")
+        private final ExternalSecretsManagerType value;
+
+        public Literal(String value) {
+            this(ExternalSecretsManagerType.valueOf(value));
+        }
+
+        public Literal(ExternalSecretsManagerType value) {
+            this.value = requireNonNull(value);
+        }
+
+        @Override
+        public String value() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    public Literal(ExternalSecretsManagerType value) {
-      this.value = requireNonNull(value);
-    }
-
-    @Override
-    public String value() {
-      return value.name();
-    }
-  }
 }

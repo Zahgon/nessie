@@ -22,73 +22,67 @@ import org.immutables.value.Value;
 
 public class KeyGenerator {
 
-  @Value.Immutable
-  public interface Params {
-    @Value.Default
-    default long seed() {
-      return new Random().nextLong();
+    @Value.Immutable
+    public interface Params {
+
+        @Value.Default
+        default long seed() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        String pattern();
     }
 
-    String pattern();
-  }
+    @FunctionalInterface
+    public interface Func {
 
-  @FunctionalInterface
-  public interface Func {
-    void apply(Random random, StringBuilder target);
-  }
-
-  public static KeyGenerator newKeyGenerator(@Nonnull String pattern) {
-    return newKeyGenerator(ImmutableParams.builder().pattern(pattern).build());
-  }
-
-  public static KeyGenerator newKeyGenerator(long seed, @Nonnull String pattern) {
-    return newKeyGenerator(ImmutableParams.builder().seed(seed).pattern(pattern).build());
-  }
-
-  public static KeyGenerator newKeyGenerator(@Nonnull Params params) {
-    PatternParser parser = new PatternParser(params.pattern());
-    List<Func> generators = parser.parse();
-    return new KeyGenerator(params, generators);
-  }
-
-  private final Params params;
-  private final Random random;
-  private final List<Func> generators;
-
-  private KeyGenerator(@Nonnull Params params, @Nonnull List<Func> generators) {
-    this.params = params;
-    this.random = new Random(params.seed());
-    this.generators = generators;
-  }
-
-  public String generate() {
-    StringBuilder sb = new StringBuilder();
-    generate(sb);
-    return sb.toString();
-  }
-
-  public void generate(StringBuilder target) {
-    generators.forEach(f -> f.apply(random, target));
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+        void apply(Random random, StringBuilder target);
     }
-    if (!(o instanceof KeyGenerator that)) {
-      return false;
+
+    public static KeyGenerator newKeyGenerator(@Nonnull String pattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return params.equals(that.params);
-  }
 
-  @Override
-  public int hashCode() {
-    return params.hashCode();
-  }
+    public static KeyGenerator newKeyGenerator(long seed, @Nonnull String pattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return "KeyGenerator{" + "params=" + params + '}';
-  }
+    public static KeyGenerator newKeyGenerator(@Nonnull Params params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private final Params params;
+
+    private final Random random;
+
+    private final List<Func> generators;
+
+    private KeyGenerator(@Nonnull Params params, @Nonnull List<Func> generators) {
+        this.params = params;
+        this.random = new Random(params.seed());
+        this.generators = generators;
+    }
+
+    public String generate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void generate(StringBuilder target) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

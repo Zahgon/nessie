@@ -15,34 +15,35 @@
  */
 package org.projectnessie.error;
 
-/** This exception is thrown when the namespace is not empty. */
+/**
+ * This exception is thrown when the namespace is not empty.
+ */
 public class NessieNamespaceNotEmptyException extends NessieConflictException {
-  private final ContentKeyErrorDetails contentKeyErrorDetails;
 
-  public NessieNamespaceNotEmptyException(
-      ContentKeyErrorDetails contentKeyErrorDetails, String message, Throwable cause) {
-    super(message, cause);
-    this.contentKeyErrorDetails = contentKeyErrorDetails;
-  }
+    private final ContentKeyErrorDetails contentKeyErrorDetails;
 
-  public NessieNamespaceNotEmptyException(
-      ContentKeyErrorDetails contentKeyErrorDetails, String message) {
-    super(message);
-    this.contentKeyErrorDetails = contentKeyErrorDetails;
-  }
+    public NessieNamespaceNotEmptyException(ContentKeyErrorDetails contentKeyErrorDetails, String message, Throwable cause) {
+        super(message, cause);
+        this.contentKeyErrorDetails = contentKeyErrorDetails;
+    }
 
-  public NessieNamespaceNotEmptyException(NessieError error) {
-    super(error);
-    this.contentKeyErrorDetails = error.getErrorDetailsAsOrNull(ContentKeyErrorDetails.class);
-  }
+    public NessieNamespaceNotEmptyException(ContentKeyErrorDetails contentKeyErrorDetails, String message) {
+        super(message);
+        this.contentKeyErrorDetails = contentKeyErrorDetails;
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.NAMESPACE_NOT_EMPTY;
-  }
+    public NessieNamespaceNotEmptyException(NessieError error) {
+        super(error);
+        this.contentKeyErrorDetails = error.getErrorDetailsAsOrNull(ContentKeyErrorDetails.class);
+    }
 
-  @Override
-  public ContentKeyErrorDetails getErrorDetails() {
-    return contentKeyErrorDetails;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentKeyErrorDetails getErrorDetails() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

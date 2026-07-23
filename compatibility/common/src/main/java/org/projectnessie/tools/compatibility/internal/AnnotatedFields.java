@@ -18,7 +18,6 @@ package org.projectnessie.tools.compatibility.internal;
 import static org.junit.platform.commons.util.AnnotationUtils.findAnnotatedFields;
 import static org.junit.platform.commons.util.AnnotationUtils.findAnnotation;
 import static org.junit.platform.commons.util.ReflectionUtils.isStatic;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -29,49 +28,33 @@ import org.projectnessie.tools.compatibility.api.NessieAPI;
 import org.projectnessie.tools.compatibility.api.TargetVersion;
 
 final class AnnotatedFields {
-  private AnnotatedFields() {}
 
-  static void populateNessieApiFields(
-      ExtensionContext context,
-      Object instance,
-      TargetVersion targetVersion,
-      Function<Field, Object> fieldValue) {
-    populateAnnotatedFields(
-        context, instance, NessieAPI.class, a -> a.targetVersion() == targetVersion, fieldValue);
-  }
-
-  static <A extends Annotation> void populateAnnotatedFields(
-      ExtensionContext context,
-      Object instance,
-      Class<A> annotationType,
-      Predicate<A> annotationFilter,
-      Function<Field, Object> fieldValue) {
-    Class<?> clazz = context.getRequiredTestClass();
-    boolean isStatic = instance == null;
-
-    Predicate<Field> staticPredicate = field -> isStatic == isStatic(field);
-    Predicate<Field> annotationPredicate =
-        field -> findAnnotation(field, annotationType).map(annotationFilter::test).orElse(true);
-
-    findAnnotatedFields(clazz, annotationType, staticPredicate.and(annotationPredicate))
-        .forEach(f -> setField(f, instance, fieldValue.apply(f)));
-  }
-
-  private static void setField(Field field, Object instance, Object value) {
-    field.setAccessible(true);
-    try {
-      if (Modifier.isStatic(field.getModifiers())) {
-        if (instance != null) {
-          return;
-        }
-      } else {
-        if (instance == null) {
-          return;
-        }
-      }
-      field.set(instance, value);
-    } catch (IllegalAccessException e) {
-      throw new RuntimeException(e);
+    private AnnotatedFields() {
     }
-  }
+
+    static void populateNessieApiFields(ExtensionContext context, Object instance, TargetVersion targetVersion, Function<Field, Object> fieldValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static <A extends Annotation> void populateAnnotatedFields(ExtensionContext context, Object instance, Class<A> annotationType, Predicate<A> annotationFilter, Function<Field, Object> fieldValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static void setField(Field field, Object instance, Object value) {
+        field.setAccessible(true);
+        try {
+            if (Modifier.isStatic(field.getModifiers())) {
+                if (instance != null) {
+                    return;
+                }
+            } else {
+                if (instance == null) {
+                    return;
+                }
+            }
+            field.set(instance, value);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
+        }
+    }
 }

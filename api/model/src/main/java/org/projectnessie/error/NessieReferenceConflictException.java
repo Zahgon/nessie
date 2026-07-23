@@ -21,35 +21,35 @@ package org.projectnessie.error;
  * be completed within the configured time and number of retries due to concurrent operations.
  */
 public class NessieReferenceConflictException extends NessieConflictException {
-  private final ReferenceConflicts referenceConflicts;
 
-  public NessieReferenceConflictException(
-      ReferenceConflicts referenceConflicts, String message, Throwable cause) {
-    super(message, cause);
-    this.referenceConflicts = referenceConflicts;
-  }
+    private final ReferenceConflicts referenceConflicts;
 
-  public NessieReferenceConflictException(String message, Throwable cause) {
-    this(null, message, cause);
-  }
+    public NessieReferenceConflictException(ReferenceConflicts referenceConflicts, String message, Throwable cause) {
+        super(message, cause);
+        this.referenceConflicts = referenceConflicts;
+    }
 
-  public NessieReferenceConflictException(String message) {
-    super(message);
-    this.referenceConflicts = null;
-  }
+    public NessieReferenceConflictException(String message, Throwable cause) {
+        this(null, message, cause);
+    }
 
-  public NessieReferenceConflictException(NessieError error) {
-    super(error);
-    this.referenceConflicts = error.getErrorDetailsAsOrNull(ReferenceConflicts.class);
-  }
+    public NessieReferenceConflictException(String message) {
+        super(message);
+        this.referenceConflicts = null;
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.REFERENCE_CONFLICT;
-  }
+    public NessieReferenceConflictException(NessieError error) {
+        super(error);
+        this.referenceConflicts = error.getErrorDetailsAsOrNull(ReferenceConflicts.class);
+    }
 
-  @Override
-  public ReferenceConflicts getErrorDetails() {
-    return referenceConflicts;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceConflicts getErrorDetails() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -26,33 +26,24 @@ import org.projectnessie.model.CommitMeta;
 
 final class HttpUpdateNamespace extends BaseUpdateNamespaceBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpUpdateNamespace(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpUpdateNamespace(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public void update() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    NamespaceParamsBuilder namespaceParamsBuilder =
-        NamespaceParams.builder().namespace(namespace).refName(refName).hashOnRef(hashOnRef);
-    ImmutableNamespaceUpdate.Builder updateBuilder =
-        ImmutableNamespaceUpdate.builder()
-            .propertyUpdates(propertyUpdates)
-            .propertyRemovals(propertyRemovals);
-    client
-        .getNamespaceApi()
-        .updateProperties(namespaceParamsBuilder.build(), updateBuilder.build());
-  }
+    @Override
+    public void update() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateNamespaceResult updateWithResponse() {
-    throw new UnsupportedOperationException(
-        "Extended commit response data is not available in API v1");
-  }
+    @Override
+    public UpdateNamespaceResult updateWithResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpUpdateNamespace commitMeta(CommitMeta commitMeta) {
-    throw new UnsupportedOperationException("Commit attributes are not available in API v1");
-  }
+    @Override
+    public HttpUpdateNamespace commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

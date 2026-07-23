@@ -16,7 +16,6 @@
 package org.projectnessie.model.types;
 
 import static java.util.Objects.requireNonNull;
-
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -35,162 +34,130 @@ import org.projectnessie.model.RepositoryConfig;
  */
 public final class RepositoryConfigTypes {
 
-  /** Retrieve an array of all registered repository config types. */
-  public static RepositoryConfig.Type[] all() {
-    return Registry.all();
-  }
-
-  @Nonnull
-  @jakarta.annotation.Nonnull
-  public static RepositoryConfig.Type forName(String name) {
-    return Registry.forName(name);
-  }
-
-  static final class RegistryHelper implements RepositoryConfigTypeRegistry {
-
-    private final List<RepositoryConfig.Type> list = new ArrayList<>();
-    private final Map<String, RepositoryConfig.Type> names = new HashMap<>();
-
-    @Override
-    public void register(Class<? extends RepositoryConfig> type) {
-      requireNonNull(type, "Illegal repository config type registration: type must not be null");
-
-      JsonTypeName jsonTypeName = type.getAnnotation(JsonTypeName.class);
-      if (jsonTypeName == null) {
-        throw new IllegalArgumentException(
-            String.format(
-                "Repository config type registration: %s has no @JsonTypeName annotation",
-                type.getName()));
-      }
-
-      String name = jsonTypeName.value();
-      if (name == null || name.trim().isEmpty() || !name.trim().equals(name)) {
-        throw new IllegalArgumentException(
-            String.format(
-                "Illegal repository config type registration: illegal name '%s' for %s",
-                name, type.getName()));
-      }
-      RepositoryConfig.Type repositoryConfigType = new RepositoryConfigTypeImpl(name, type);
-
-      RepositoryConfig.Type ex = names.get(name);
-      if (ex != null) {
-        throw new IllegalStateException(
-            String.format(
-                "Duplicate repository config type registration for %s/%s, existing: %s/%s",
-                name, type.getName(), ex.name(), ex.type().getName()));
-      }
-
-      add(repositoryConfigType);
+    public static RepositoryConfig.Type[] all() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void add(RepositoryConfig.Type unknownRepositoryConfigType) {
-      list.add(unknownRepositoryConfigType);
-      names.put(unknownRepositoryConfigType.name(), unknownRepositoryConfigType);
-    }
-  }
-
-  /**
-   * Internal class providing the actual registry. This is a separate class to implicitly use lazy
-   * initialization.
-   */
-  private static final class Registry {
-
-    private static final RepositoryConfig.Type[] all;
-    private static final Map<String, RepositoryConfig.Type> byName;
-
-    static {
-      RegistryHelper registryHelper = new RegistryHelper();
-
-      // Add the "DEFAULT" type.
-      RepositoryConfig.Type unknownRepositoryConfigType = new DefaultRepositoryConfigTypeImpl();
-      registryHelper.add(unknownRepositoryConfigType);
-
-      for (RepositoryConfigTypeBundle bundle :
-          ServiceLoader.load(RepositoryConfigTypeBundle.class)) {
-        bundle.register(registryHelper);
-      }
-
-      byName = Collections.unmodifiableMap(registryHelper.names);
-      all = registryHelper.list.toArray(new RepositoryConfig.Type[0]);
+    @Nonnull
+    @jakarta.annotation.Nonnull
+    public static RepositoryConfig.Type forName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private static RepositoryConfig.Type[] all() {
-      return all.clone();
+    static final class RegistryHelper implements RepositoryConfigTypeRegistry {
+
+        private final List<RepositoryConfig.Type> list = new ArrayList<>();
+
+        private final Map<String, RepositoryConfig.Type> names = new HashMap<>();
+
+        @Override
+        public void register(Class<? extends RepositoryConfig> type) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        void add(RepositoryConfig.Type unknownRepositoryConfigType) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    private static RepositoryConfig.Type forName(String name) {
-      RepositoryConfig.Type type = byName.get(name);
-      if (type == null) {
-        throw new IllegalArgumentException("No repository config type registered for name " + name);
-      }
-      return type;
-    }
-  }
+    /**
+     * Internal class providing the actual registry. This is a separate class to implicitly use lazy
+     * initialization.
+     */
+    private static final class Registry {
 
-  /** Internally used wrapper for a {@link RepositoryConfig.Type}. */
-  private static final class RepositoryConfigTypeImpl implements RepositoryConfig.Type {
+        private static final RepositoryConfig.Type[] all;
 
-    private final String name;
+        private static final Map<String, RepositoryConfig.Type> byName;
 
-    private final Class<? extends RepositoryConfig> type;
+        static {
+            RegistryHelper registryHelper = new RegistryHelper();
+            // Add the "DEFAULT" type.
+            RepositoryConfig.Type unknownRepositoryConfigType = new DefaultRepositoryConfigTypeImpl();
+            registryHelper.add(unknownRepositoryConfigType);
+            for (RepositoryConfigTypeBundle bundle : ServiceLoader.load(RepositoryConfigTypeBundle.class)) {
+                bundle.register(registryHelper);
+            }
+            byName = Collections.unmodifiableMap(registryHelper.names);
+            all = registryHelper.list.toArray(new RepositoryConfig.Type[0]);
+        }
 
-    private RepositoryConfigTypeImpl(String name, Class<? extends RepositoryConfig> type) {
-      this.name = name;
-      this.type = type;
-    }
+        private static RepositoryConfig.Type[] all() {
+            return all.clone();
+        }
 
-    @Override
-    public String name() {
-      return name;
-    }
-
-    @Override
-    public Class<? extends RepositoryConfig> type() {
-      return type;
-    }
-
-    @Override
-    public String toString() {
-      return name;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-      if (this == o) {
-        return true;
-      }
-      if (!(o instanceof RepositoryConfigTypeImpl that)) {
-        return false;
-      }
-      return name.equals(that.name);
+        private static RepositoryConfig.Type forName(String name) {
+            RepositoryConfig.Type type = byName.get(name);
+            if (type == null) {
+                throw new IllegalArgumentException("No repository config type registered for name " + name);
+            }
+            return type;
+        }
     }
 
-    @Override
-    public int hashCode() {
-      return name.hashCode();
-    }
-  }
+    /**
+     * Internally used wrapper for a {@link RepositoryConfig.Type}.
+     */
+    private static final class RepositoryConfigTypeImpl implements RepositoryConfig.Type {
 
-  /** Internally used wrapper for the {@code UNKNOWN} repository config type. */
-  private static final class DefaultRepositoryConfigTypeImpl implements RepositoryConfig.Type {
-    @Override
-    public int hashCode() {
-      return 0;
+        private final String name;
+
+        private final Class<? extends RepositoryConfig> type;
+
+        private RepositoryConfigTypeImpl(String name, Class<? extends RepositoryConfig> type) {
+            this.name = name;
+            this.type = type;
+        }
+
+        @Override
+        public String name() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Class<? extends RepositoryConfig> type() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public int hashCode() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public String toString() {
-      return name();
-    }
+    /**
+     * Internally used wrapper for the {@code UNKNOWN} repository config type.
+     */
+    private static final class DefaultRepositoryConfigTypeImpl implements RepositoryConfig.Type {
 
-    @Override
-    public String name() {
-      return "UNKNOWN";
-    }
+        @Override
+        public int hashCode() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    public Class<? extends RepositoryConfig> type() {
-      throw new IllegalStateException("UNKNOWN RepositoryConfig.Type has no type");
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String name() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Class<? extends RepositoryConfig> type() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

@@ -20,31 +20,18 @@ import com.google.errorprone.annotations.Var;
 
 abstract class AbstractStoreIndexElement<V> implements StoreIndexElement<V> {
 
-  @Override
-  public boolean equals(Object o) {
-    if (!(o instanceof StoreIndexElement<?> other)) {
-      return false;
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (o == this) {
-      return true;
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return key().equals(other.key()) && content().equals(other.content());
-  }
 
-  @Override
-  public int hashCode() {
-    @Var int h = 5381;
-    h += (h << 5) + key().hashCode();
-    h += (h << 5) + content().hashCode();
-    return h;
-  }
-
-  @Override
-  public String toString() {
-    return MoreObjects.toStringHelper("StoreIndexElement")
-        .omitNullValues()
-        .add("key", key())
-        .add("content", content())
-        .toString();
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

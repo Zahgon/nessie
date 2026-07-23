@@ -19,38 +19,35 @@ import java.util.Objects;
 
 public final class CqlColumn {
 
-  private final String name;
+    private final String name;
 
-  private final CqlColumnType type;
+    private final CqlColumnType type;
 
-  public CqlColumn(String name, CqlColumnType type) {
-    this.name = name;
-    this.type = type;
-  }
+    public CqlColumn(String name, CqlColumnType type) {
+        this.name = name;
+        this.type = type;
+    }
 
-  public String name() {
-    return name;
-  }
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public CqlColumnType type() {
-    return type;
-  }
+    public CqlColumnType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return name();
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
-    CqlColumn cqlColumn = (CqlColumn) o;
-    return Objects.equals(name, cqlColumn.name) && type == cqlColumn.type;
-  }
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(name, type);
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.fixtures;
 
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergTableProperties.AVRO_COMPRESSION;
-
 import java.io.OutputStream;
 import java.util.UUID;
 import java.util.function.Function;
@@ -36,69 +35,45 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
  */
 @NessieImmutable
 public abstract class IcebergManifestListGenerator {
-  public abstract IcebergSchemaGenerator generator();
 
-  public abstract int manifestFileCount();
+    public abstract IcebergSchemaGenerator generator();
 
-  public abstract String basePath();
+    public abstract int manifestFileCount();
 
-  public abstract Function<String, OutputStream> output();
+    public abstract String basePath();
 
-  @Value.Default
-  public long sequenceNumber() {
-    return 1;
-  }
+    public abstract Function<String, OutputStream> output();
 
-  @Value.Default
-  public long snapshotId() {
-    return 1;
-  }
-
-  @Value.Default
-  public UUID commitId() {
-    return UUID.randomUUID();
-  }
-
-  @Value.Default
-  public int attempt() {
-    return 1;
-  }
-
-  @Value.Default
-  public String avroCompression() {
-    return "gzip";
-  }
-
-  public static ImmutableIcebergManifestListGenerator.Builder builder() {
-    return ImmutableIcebergManifestListGenerator.builder();
-  }
-
-  public String generate(Supplier<IcebergManifestFile> manifestFileSupplier) throws Exception {
-
-    String listFile =
-        String.format(
-            "snap-%d-%d-%s%s",
-            snapshotId(), attempt(), commitId(), IcebergFileFormat.AVRO.fileExtension());
-    String listPath = basePath() + listFile;
-
-    IcebergManifestListWriterSpec writerSpec =
-        IcebergManifestListWriterSpec.builder()
-            .sequenceNumber(sequenceNumber())
-            .partitionSpec(generator().getIcebergPartitionSpec())
-            .schema(generator().getIcebergSchema())
-            .snapshotId(snapshotId())
-            .spec(IcebergSpec.V2)
-            .putTableProperty(AVRO_COMPRESSION, avroCompression())
-            .build();
-
-    try (OutputStream listOutput = output().apply(listPath);
-        IcebergManifestListWriter listEntryWriter =
-            IcebergManifestListWriter.openManifestListWriter(writerSpec, listOutput)) {
-      for (int i = 0; i < manifestFileCount(); i++) {
-        listEntryWriter.append(manifestFileSupplier.get());
-      }
+    @Value.Default
+    public long sequenceNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return listPath;
-  }
+    @Value.Default
+    public long snapshotId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public UUID commitId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int attempt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public String avroCompression() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ImmutableIcebergManifestListGenerator.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String generate(Supplier<IcebergManifestFile> manifestFileSupplier) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

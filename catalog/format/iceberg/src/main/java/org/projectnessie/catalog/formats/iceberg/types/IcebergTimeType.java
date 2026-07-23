@@ -19,26 +19,26 @@ import org.apache.avro.LogicalTypes;
 import org.apache.avro.Schema;
 
 public final class IcebergTimeType extends IcebergPrimitiveType {
-  private static final Schema TIME_SCHEMA =
-      LogicalTypes.timeMicros().addToSchema(Schema.create(Schema.Type.LONG));
 
-  @Override
-  public String type() {
-    return TYPE_TIME;
-  }
+    private static final Schema TIME_SCHEMA = LogicalTypes.timeMicros().addToSchema(Schema.create(Schema.Type.LONG));
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return TIME_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return IcebergLongType.serializeLong((Long) value);
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return IcebergLongType.deserializeLong(value);
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

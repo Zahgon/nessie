@@ -27,47 +27,11 @@ import org.immutables.value.Value;
 @Value.Immutable
 public abstract class MockManifestList {
 
-  public abstract List<MockManifestFile> manifestFiles();
+    public abstract List<MockManifestFile> manifestFiles();
 
-  static final Schema V2_SCHEMA =
-      new Schema(
-          ManifestFile.PATH,
-          ManifestFile.LENGTH,
-          ManifestFile.SPEC_ID,
-          ManifestFile.MANIFEST_CONTENT.asRequired(),
-          ManifestFile.SEQUENCE_NUMBER.asRequired(),
-          ManifestFile.MIN_SEQUENCE_NUMBER.asRequired(),
-          ManifestFile.SNAPSHOT_ID.asRequired(),
-          ManifestFile.ADDED_FILES_COUNT.asRequired(),
-          ManifestFile.EXISTING_FILES_COUNT.asRequired(),
-          ManifestFile.DELETED_FILES_COUNT.asRequired(),
-          ManifestFile.ADDED_ROWS_COUNT.asRequired(),
-          ManifestFile.EXISTING_ROWS_COUNT.asRequired(),
-          ManifestFile.DELETED_ROWS_COUNT.asRequired(),
-          ManifestFile.PARTITION_SUMMARIES);
+    static final Schema V2_SCHEMA = new Schema(ManifestFile.PATH, ManifestFile.LENGTH, ManifestFile.SPEC_ID, ManifestFile.MANIFEST_CONTENT.asRequired(), ManifestFile.SEQUENCE_NUMBER.asRequired(), ManifestFile.MIN_SEQUENCE_NUMBER.asRequired(), ManifestFile.SNAPSHOT_ID.asRequired(), ManifestFile.ADDED_FILES_COUNT.asRequired(), ManifestFile.EXISTING_FILES_COUNT.asRequired(), ManifestFile.DELETED_FILES_COUNT.asRequired(), ManifestFile.ADDED_ROWS_COUNT.asRequired(), ManifestFile.EXISTING_ROWS_COUNT.asRequired(), ManifestFile.DELETED_ROWS_COUNT.asRequired(), ManifestFile.PARTITION_SUMMARIES);
 
-  public void write(
-      OutputFile output, long snapshotId, long parentSnapshotId, long sequenceNumber) {
-    try {
-      try (FileAppender<Object> writer =
-          Avro.write(output)
-              .schema(V2_SCHEMA)
-              .named("manifest_file")
-              .meta(
-                  ImmutableMap.of(
-                      "snapshot-id", String.valueOf(snapshotId),
-                      "parent-snapshot-id", String.valueOf(parentSnapshotId),
-                      "sequence-number", String.valueOf(sequenceNumber),
-                      "format-version", "2"))
-              .overwrite()
-              .build()) {
-
-        for (MockManifestFile manifestFile : manifestFiles()) {
-          writer.add(manifestFile);
-        }
-      }
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    public void write(OutputFile output, long snapshotId, long parentSnapshotId, long sequenceNumber) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

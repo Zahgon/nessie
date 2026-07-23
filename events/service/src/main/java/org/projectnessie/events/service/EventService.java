@@ -59,201 +59,120 @@ import org.slf4j.MDC;
  */
 public class EventService implements AutoCloseable {
 
-  public static final String SUBSCRIPTION_ID_MDC_KEY = "nessie.events.subscription.id";
-  public static final String EVENT_ID_MDC_KEY = "nessie.events.event.id";
+    public static final String SUBSCRIPTION_ID_MDC_KEY = "nessie.events.subscription.id";
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(EventService.class);
+    public static final String EVENT_ID_MDC_KEY = "nessie.events.event.id";
 
-  protected final EventConfig config;
-  protected final EventFactory factory;
-  protected final EventSubscribers subscribers;
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventService.class);
 
-  private volatile boolean started;
-  private boolean hasContentSubscribers;
-  private boolean hasCommitSubscribers;
+    protected final EventConfig config;
 
-  public EventService(EventConfig config, EventFactory factory, EventSubscribers subscribers) {
-    this.config = config;
-    this.factory = factory;
-    this.subscribers = subscribers;
-  }
+    protected final EventFactory factory;
 
-  /** Starts event delivery by activating the subscribers. */
-  public synchronized void start() {
-    if (!started) {
-      subscribers.start(
-          eventSubscriber ->
-              ImmutableEventSubscription.builder()
-                  .id(config.getIdGenerator().get())
-                  .systemConfiguration(config.getSystemConfiguration())
-                  .build());
-      hasContentSubscribers =
-          subscribers.hasSubscribersFor(EventType.CONTENT_STORED)
-              || subscribers.hasSubscribersFor(EventType.CONTENT_REMOVED);
-      hasCommitSubscribers =
-          hasContentSubscribers || subscribers.hasSubscribersFor(EventType.COMMIT);
-      started = true;
+    protected final EventSubscribers subscribers;
+
+    private volatile boolean started;
+
+    private boolean hasContentSubscribers;
+
+    private boolean hasCommitSubscribers;
+
+    public EventService(EventConfig config, EventFactory factory, EventSubscribers subscribers) {
+        this.config = config;
+        this.factory = factory;
+        this.subscribers = subscribers;
     }
-  }
 
-  /** Closes the event service by deactivating the subscribers. */
-  @Override
-  public synchronized void close() {
-    subscribers.close();
-  }
-
-  /**
-   * Invoked when a result is received from the version store by {@link ResultCollector}, then
-   * forwarded to this service for delivery.
-   *
-   * @implSpec It is expected that this method is only invoked for results that are relevant to the
-   *     subscribers of this service. For example, if this service is only interested in {@link
-   *     ReferenceCreatedEvent}s, then it should only be invoked for {@link
-   *     ReferenceCreatedResult}s. Similarly, if this service is only interested in {@link
-   *     ContentStoredEvent}s, then it should be invoked for any result that might produce such
-   *     events, namely: {@link CommitResult} and {@link MergeResult}.
-   * @see ResultCollector#accept(Result)
-   * @see ResultCollector#shouldProcess(Result)
-   */
-  public void onVersionStoreEvent(VersionStoreEvent event) {
-    if (!started) {
-      return;
+    public synchronized void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Result result = event.getResult();
-    Principal user = event.getUser().orElse(null);
-    String repositoryId = event.getRepositoryId();
-    switch (result.getResultType()) {
-      case COMMIT -> onCommitResult((CommitResult) result, repositoryId, user);
-      case MERGE -> onMergeResult((MergeResult) result, repositoryId, user);
-      case TRANSPLANT -> onTransplantResult((TransplantResult) result, repositoryId, user);
-      case REFERENCE_CREATED ->
-          onReferenceCreatedResult((ReferenceCreatedResult) result, repositoryId, user);
-      case REFERENCE_ASSIGNED ->
-          onReferenceAssignedResult((ReferenceAssignedResult) result, repositoryId, user);
-      case REFERENCE_DELETED ->
-          onReferenceDeletedResult((ReferenceDeletedResult) result, repositoryId, user);
-      default ->
-          throw new IllegalArgumentException("Unknown result type: " + result.getResultType());
+
+    @Override
+    public synchronized void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void onCommitResult(CommitResult result, String repositoryId, @Nullable Principal user) {
-    LOGGER.debug("Received commit result: {}", result);
-    fireCommitEvent(result.getCommit(), result.getTargetBranch(), repositoryId, user);
-  }
-
-  private void onMergeResult(MergeResult result, String repositoryId, @Nullable Principal user) {
-    LOGGER.debug("Received merge result: {}", result);
-    fireMergeEvent(result, repositoryId, user);
-  }
-
-  private void onTransplantResult(
-      TransplantResult result, String repositoryId, @Nullable Principal user) {
-    LOGGER.debug("Received transplant result: {}", result);
-    fireTransplantEvent(result, repositoryId, user);
-  }
-
-  private void onReferenceCreatedResult(
-      ReferenceCreatedResult result, String repositoryId, @Nullable Principal user) {
-    LOGGER.debug("Received branch created result: {}", result);
-    fireEvent(factory.newReferenceCreatedEvent(result, repositoryId, user));
-  }
-
-  private void onReferenceAssignedResult(
-      ReferenceAssignedResult result, String repositoryId, @Nullable Principal user) {
-    LOGGER.debug("Received reference assigned result: {}", result);
-    fireEvent(factory.newReferenceUpdatedEvent(result, repositoryId, user));
-  }
-
-  private void onReferenceDeletedResult(
-      ReferenceDeletedResult result, String repositoryId, @Nullable Principal user) {
-    LOGGER.debug("Received reference deleted result: {}", result);
-    fireEvent(factory.newReferenceDeletedEvent(result, repositoryId, user));
-  }
-
-  private void fireCommitEvent(
-      Commit commit, BranchName targetBranch, String repositoryId, @Nullable Principal user) {
-    fireEvent(factory.newCommitEvent(commit, targetBranch, repositoryId, user));
-    if (hasContentSubscribers) {
-      fireContentEvents(commit, targetBranch, repositoryId, user);
+    public void onVersionStoreEvent(VersionStoreEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void fireMergeEvent(MergeResult result, String repositoryId, @Nullable Principal user) {
-    fireEvent(factory.newMergeEvent(result, repositoryId, user));
-    if (hasCommitSubscribers) {
-      for (Commit commit : result.getCreatedCommits()) {
-        fireCommitEvent(commit, result.getTargetBranch(), repositoryId, user);
-      }
+    private void onCommitResult(CommitResult result, String repositoryId, @Nullable Principal user) {
+        LOGGER.debug("Received commit result: {}", result);
+        fireCommitEvent(result.getCommit(), result.getTargetBranch(), repositoryId, user);
     }
-  }
 
-  private void fireTransplantEvent(
-      TransplantResult result, String repositoryId, @Nullable Principal user) {
-    fireEvent(factory.newTransplantEvent(result, repositoryId, user));
-    if (hasCommitSubscribers) {
-      for (Commit commit : result.getCreatedCommits()) {
-        fireCommitEvent(commit, result.getTargetBranch(), repositoryId, user);
-      }
+    private void onMergeResult(MergeResult result, String repositoryId, @Nullable Principal user) {
+        LOGGER.debug("Received merge result: {}", result);
+        fireMergeEvent(result, repositoryId, user);
     }
-  }
 
-  private void fireContentEvents(
-      Commit commit, BranchName targetBranch, String repositoryId, @Nullable Principal user) {
-    List<Operation> operations = commit.getOperations();
-    if (operations != null && !operations.isEmpty()) {
-      Hash hash = Objects.requireNonNull(commit.getHash());
-      Instant commitTime = Objects.requireNonNull(commit.getCommitMeta().getCommitTime());
-      for (Operation operation : operations) {
-        ContentKey contentKey = operation.getKey();
-        if (operation instanceof Put put) {
-          Content content = put.getContent();
-          fireEvent(
-              factory.newContentStoredEvent(
-                  targetBranch, hash, commitTime, contentKey, content, repositoryId, user));
-        } else if (operation instanceof Delete) {
-          fireEvent(
-              factory.newContentRemovedEvent(
-                  targetBranch, hash, commitTime, contentKey, repositoryId, user));
+    private void onTransplantResult(TransplantResult result, String repositoryId, @Nullable Principal user) {
+        LOGGER.debug("Received transplant result: {}", result);
+        fireTransplantEvent(result, repositoryId, user);
+    }
+
+    private void onReferenceCreatedResult(ReferenceCreatedResult result, String repositoryId, @Nullable Principal user) {
+        LOGGER.debug("Received branch created result: {}", result);
+        fireEvent(factory.newReferenceCreatedEvent(result, repositoryId, user));
+    }
+
+    private void onReferenceAssignedResult(ReferenceAssignedResult result, String repositoryId, @Nullable Principal user) {
+        LOGGER.debug("Received reference assigned result: {}", result);
+        fireEvent(factory.newReferenceUpdatedEvent(result, repositoryId, user));
+    }
+
+    private void onReferenceDeletedResult(ReferenceDeletedResult result, String repositoryId, @Nullable Principal user) {
+        LOGGER.debug("Received reference deleted result: {}", result);
+        fireEvent(factory.newReferenceDeletedEvent(result, repositoryId, user));
+    }
+
+    private void fireCommitEvent(Commit commit, BranchName targetBranch, String repositoryId, @Nullable Principal user) {
+        fireEvent(factory.newCommitEvent(commit, targetBranch, repositoryId, user));
+        if (hasContentSubscribers) {
+            fireContentEvents(commit, targetBranch, repositoryId, user);
         }
-      }
     }
-  }
 
-  /**
-   * Forwards the event to all subscribers.
-   *
-   * @implNote This implementation is the simplest possible and just invokes all the subscribers one
-   *     by one, synchronously and sequentially. Subclasses may override this method to implement a
-   *     more sophisticated delivery mechanism, e.g. using an asynchronous event bus.
-   */
-  protected void fireEvent(Event event) {
-    LOGGER.debug("Firing {} event: {}", event.getType(), event);
-    for (Map.Entry<EventSubscription, EventSubscriber> entry :
-        subscribers.getSubscriptions().entrySet()) {
-      EventSubscription subscription = entry.getKey();
-      EventSubscriber subscriber = entry.getValue();
-      deliverEvent(event, subscriber, subscription);
+    private void fireMergeEvent(MergeResult result, String repositoryId, @Nullable Principal user) {
+        fireEvent(factory.newMergeEvent(result, repositoryId, user));
+        if (hasCommitSubscribers) {
+            for (Commit commit : result.getCreatedCommits()) {
+                fireCommitEvent(commit, result.getTargetBranch(), repositoryId, user);
+            }
+        }
     }
-  }
 
-  protected void deliverEvent(
-      Event event, EventSubscriber subscriber, EventSubscription subscription) {
-    MDC.put(SUBSCRIPTION_ID_MDC_KEY, subscription.getIdAsText());
-    MDC.put(EVENT_ID_MDC_KEY, event.getIdAsText());
-    try {
-      if (subscriber.accepts(event)) {
-        LOGGER.debug("Delivering event to subscriber {}: {}", subscriber, event);
-        subscriber.onEvent(event);
-        LOGGER.debug("Event successfully delivered: {}", event);
-      } else {
-        LOGGER.debug("Subscriber rejected event: {}", event);
-      }
-    } catch (Exception e) {
-      LOGGER.error("Event could not be delivered: {}", event, e);
-    } finally {
-      MDC.remove(SUBSCRIPTION_ID_MDC_KEY);
-      MDC.remove(EVENT_ID_MDC_KEY);
+    private void fireTransplantEvent(TransplantResult result, String repositoryId, @Nullable Principal user) {
+        fireEvent(factory.newTransplantEvent(result, repositoryId, user));
+        if (hasCommitSubscribers) {
+            for (Commit commit : result.getCreatedCommits()) {
+                fireCommitEvent(commit, result.getTargetBranch(), repositoryId, user);
+            }
+        }
     }
-  }
+
+    private void fireContentEvents(Commit commit, BranchName targetBranch, String repositoryId, @Nullable Principal user) {
+        List<Operation> operations = commit.getOperations();
+        if (operations != null && !operations.isEmpty()) {
+            Hash hash = Objects.requireNonNull(commit.getHash());
+            Instant commitTime = Objects.requireNonNull(commit.getCommitMeta().getCommitTime());
+            for (Operation operation : operations) {
+                ContentKey contentKey = operation.getKey();
+                if (operation instanceof Put put) {
+                    Content content = put.getContent();
+                    fireEvent(factory.newContentStoredEvent(targetBranch, hash, commitTime, contentKey, content, repositoryId, user));
+                } else if (operation instanceof Delete) {
+                    fireEvent(factory.newContentRemovedEvent(targetBranch, hash, commitTime, contentKey, repositoryId, user));
+                }
+            }
+        }
+    }
+
+    protected void fireEvent(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void deliverEvent(Event event, EventSubscriber subscriber, EventSubscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

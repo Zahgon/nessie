@@ -22,17 +22,18 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface HelpCommandSpec extends CommandSpec {
-  @Override
-  default CommandType commandType() {
-    return CommandType.HELP;
-  }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return CommandSpec.super.sourceNode();
-  }
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  List<Node> getArguments();
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    List<Node> getArguments();
 }

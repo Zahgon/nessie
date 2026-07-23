@@ -19,7 +19,6 @@ import static java.lang.String.format;
 import static java.util.Collections.emptyList;
 import static org.projectnessie.model.Content.Type.NAMESPACE;
 import static org.projectnessie.model.Reference.ReferenceType.BRANCH;
-
 import com.google.common.annotations.VisibleForTesting;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -43,193 +42,95 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.Help.ColorScheme;
 import picocli.CommandLine.Option;
 
-/** Deletes content objects. */
-@Command(
-    name = "create-missing-namespaces",
-    mixinStandardHelpOptions = true,
-    description = "Creates missing namespaces for content keys at branch HEADs.")
+/**
+ * Deletes content objects.
+ */
+@Command(name = "create-missing-namespaces", mixinStandardHelpOptions = true, description = "Creates missing namespaces for content keys at branch HEADs.")
 public class CreateMissingNamespaces extends CommittingCommand {
 
-  @Option(
-      names = {"-r", "--branch"},
-      description = "Name(s) of the branch(es) to process, defaults to all branches.")
-  private List<String> branchNames = emptyList();
+    @Option(names = { "-r", "--branch" }, description = "Name(s) of the branch(es) to process, defaults to all branches.")
+    private List<String> branchNames = emptyList();
 
-  @Override
-  public void execute() throws NessieNotFoundException {
-    try (NessieApiV2 api = createNessieApiInstance()) {
-      if (isVerbose()) {
-        spec.commandLine().getOut().println("Start fetching and processing references...");
-      }
-
-      ColorScheme colorScheme = spec.commandLine().getColorScheme();
-
-      Set<String> branchesNotFound = new HashSet<>(branchNames);
-      AggregateResult result =
-          branchesStream(api, n -> (branchNames.isEmpty() || branchesNotFound.remove(n)))
-              .map(r -> processReference(api, r))
-              .sorted(Comparator.comparing(r -> r.branch().getName()))
-              .peek(
-                  r ->
-                      r.error()
-                          .ifPresent(
-                              err -> {
-                                if (r.error().isPresent()) {
-                                  spec.commandLine()
-                                      .getErr()
-                                      .println(
-                                          format(
-                                              "%s%n%s",
-                                              colorScheme.errorText(
-                                                  format(
-                                                      "Failed to handle missing namespaces for branch %s",
-                                                      r.branch())),
-                                              colorScheme.stackTraceText(err)));
-                                }
-                              }))
-              .map(AggregateResult::fromReferenceResult)
-              .reduce(AggregateResult.zero(), AggregateResult::add);
-
-      if (!branchNames.isEmpty() && !branchesNotFound.isEmpty()) {
-        addError(
-            "Could not find branch(es) %s specified as command line arguments.",
-            branchesNotFound.stream().sorted().collect(Collectors.joining(", ")));
-      }
-
-      if (result.errors() == 0) {
-        spec.commandLine()
-            .getOut()
-            .printf(
-                "Successfully processed %d branches, created %d namespaces.%n",
-                result.branches(), result.createdNamespaces());
-      } else {
-        addError(
-            "Processed %d branches, %d branches failed, created %d namespaces.",
-            result.branches(), result.errors(), result.createdNamespaces());
-      }
-    }
-  }
-
-  @Value.Immutable
-  interface AggregateResult {
-    @Value.Parameter(order = 1)
-    int branches();
-
-    @Value.Parameter(order = 2)
-    int errors();
-
-    @Value.Parameter(order = 3)
-    int createdNamespaces();
-
-    static AggregateResult fromReferenceResult(ReferenceResult referenceResult) {
-      return ImmutableAggregateResult.of(
-          1,
-          referenceResult.error().isPresent() ? 1 : 0,
-          referenceResult.createdNamespaces().size());
+    @Override
+    public void execute() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static AggregateResult zero() {
-      return ImmutableAggregateResult.of(0, 0, 0);
-    }
+    @Value.Immutable
+    interface AggregateResult {
 
-    default AggregateResult add(AggregateResult other) {
-      return ImmutableAggregateResult.of(
-          branches() + other.branches(),
-          errors() + other.errors(),
-          createdNamespaces() + other.createdNamespaces());
-    }
-  }
+        @Value.Parameter(order = 1)
+        int branches();
 
-  @Value.Immutable
-  interface ReferenceResult {
-    Branch branch();
+        @Value.Parameter(order = 2)
+        int errors();
 
-    List<ContentKey> createdNamespaces();
+        @Value.Parameter(order = 3)
+        int createdNamespaces();
 
-    Optional<Exception> error();
-  }
-
-  private ReferenceResult processReference(NessieApiV2 api, Branch branch) {
-    if (isVerbose()) {
-      spec.commandLine().getOut().printf("  processing branch %s...%n", branch.getName());
-    }
-
-    ImmutableReferenceResult.Builder result = ImmutableReferenceResult.builder().branch(branch);
-
-    try {
-      List<ContentKey> missingNamespaces = collectMissingNamespaceKeys(api, branch);
-
-      if (!missingNamespaces.isEmpty()) {
-        if (isVerbose()) {
-          spec.commandLine()
-              .getOut()
-              .printf("    creating %d namespaces...%n", missingNamespaces.size());
-          missingNamespaces.forEach(k -> spec.commandLine().getOut().printf("      - %s%n", k));
+        static AggregateResult fromReferenceResult(ReferenceResult referenceResult) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        commitCreateNamespaces(api, branch, missingNamespaces);
-        result.createdNamespaces(missingNamespaces);
-        if (isVerbose()) {
-          spec.commandLine().getOut().println("    ... committed.");
+        static AggregateResult zero() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      } else {
-        if (isVerbose()) {
-          spec.commandLine().getOut().println("    all namespaces present.");
+
+        default AggregateResult add(AggregateResult other) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
-    } catch (Exception e) {
-      result.error(e);
     }
-    return result.build();
-  }
 
-  @VisibleForTesting
-  static Stream<Branch> branchesStream(NessieApiV2 api, Predicate<String> includeBranch)
-      throws NessieNotFoundException {
-    return api.getAllReferences().stream()
-        .filter(r -> includeBranch.test(r.getName()))
-        .filter(r -> r.getType() == BRANCH)
-        .map(Branch.class::cast);
-  }
+    @Value.Immutable
+    interface ReferenceResult {
 
-  @VisibleForTesting
-  void commitCreateNamespaces(NessieApiV2 api, Branch branch, List<ContentKey> missingNamespaces)
-      throws NessieNotFoundException, NessieConflictException {
-    CommitMultipleOperationsBuilder commit = api.commitMultipleOperations().branch(branch);
-    for (ContentKey nsKey : missingNamespaces) {
-      commit.operation(Put.of(nsKey, Namespace.of(nsKey)));
+        Branch branch();
+
+        List<ContentKey> createdNamespaces();
+
+        Optional<Exception> error();
     }
-    commit
-        .commitMeta(
-            commitMetaFromMessage(
-                missingNamespaces.stream()
-                    .map(ContentKey::toString)
-                    .collect(Collectors.joining(", ", "Create namespaces ", ""))))
-        .commit();
-  }
 
-  @VisibleForTesting
-  static List<ContentKey> collectMissingNamespaceKeys(NessieApiV2 api, Branch branch)
-      throws NessieNotFoundException {
-    Set<ContentKey> existing = new HashSet<>();
-    return api.getEntries().refName(branch.getName()).stream()
-        .flatMap(
-            e -> {
-              ContentKey key = e.getName();
-              if (NAMESPACE.equals(e.getType())) {
-                existing.add(key);
-              }
-              if (key.getElementCount() == 1) {
-                return Stream.empty();
-              }
-              return IntStream.range(1, key.getElementCount())
-                  .mapToObj(i -> ContentKey.of(key.getElements().subList(0, i)));
-            })
-        .sorted()
-        .distinct()
-        // The following 'filter' using the 'existing' collection is fine, because the previous
-        // sorted-distinct triggers computation.
-        .filter(k -> !existing.contains(k))
-        .collect(Collectors.toList());
-  }
+    private ReferenceResult processReference(NessieApiV2 api, Branch branch) {
+        if (isVerbose()) {
+            spec.commandLine().getOut().printf("  processing branch %s...%n", branch.getName());
+        }
+        ImmutableReferenceResult.Builder result = ImmutableReferenceResult.builder().branch(branch);
+        try {
+            List<ContentKey> missingNamespaces = collectMissingNamespaceKeys(api, branch);
+            if (!missingNamespaces.isEmpty()) {
+                if (isVerbose()) {
+                    spec.commandLine().getOut().printf("    creating %d namespaces...%n", missingNamespaces.size());
+                    missingNamespaces.forEach(k -> spec.commandLine().getOut().printf("      - %s%n", k));
+                }
+                commitCreateNamespaces(api, branch, missingNamespaces);
+                result.createdNamespaces(missingNamespaces);
+                if (isVerbose()) {
+                    spec.commandLine().getOut().println("    ... committed.");
+                }
+            } else {
+                if (isVerbose()) {
+                    spec.commandLine().getOut().println("    all namespaces present.");
+                }
+            }
+        } catch (Exception e) {
+            result.error(e);
+        }
+        return result.build();
+    }
+
+    @VisibleForTesting
+    static Stream<Branch> branchesStream(NessieApiV2 api, Predicate<String> includeBranch) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    void commitCreateNamespaces(NessieApiV2 api, Branch branch, List<ContentKey> missingNamespaces) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    static List<ContentKey> collectMissingNamespaceKeys(NessieApiV2 api, Branch branch) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

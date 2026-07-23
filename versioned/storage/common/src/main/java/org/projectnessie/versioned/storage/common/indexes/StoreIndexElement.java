@@ -19,15 +19,15 @@ import java.nio.ByteBuffer;
 
 public interface StoreIndexElement<V> {
 
-  StoreKey key();
+    StoreKey key();
 
-  V content();
+    V content();
 
-  static <V> StoreIndexElement<V> indexElement(StoreKey key, V content) {
-    return new DirectStoreIndexElement<>(key, content);
-  }
+    static <V> StoreIndexElement<V> indexElement(StoreKey key, V content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  void serializeContent(ElementSerializer<V> ser, ByteBuffer target);
+    void serializeContent(ElementSerializer<V> ser, ByteBuffer target);
 
-  int contentSerializedSize(ElementSerializer<V> ser);
+    int contentSerializedSize(ElementSerializer<V> ser);
 }

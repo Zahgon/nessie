@@ -21,29 +21,20 @@ import org.projectnessie.error.NessieConflictException;
 import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Reference;
 
-abstract class BaseCombinedDeleteReference<T extends Reference, B>
-    extends BaseChangeReferenceBuilder<B> {
+abstract class BaseCombinedDeleteReference<T extends Reference, B> extends BaseChangeReferenceBuilder<B> {
 
-  private final TreeApi treeApi;
+    private final TreeApi treeApi;
 
-  BaseCombinedDeleteReference(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
-
-  public void delete() throws NessieConflictException, NessieNotFoundException {
-    getAndDelete();
-  }
-
-  @SuppressWarnings("unchecked")
-  public T getAndDelete() throws NessieNotFoundException, NessieConflictException {
-    String type = super.type != null ? super.type.name() : null;
-    try {
-      return (T)
-          treeApi
-              .deleteReference(type, Reference.toPathString(refName, expectedHash))
-              .getReference();
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    BaseCombinedDeleteReference(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
-  }
+
+    public void delete() throws NessieConflictException, NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public T getAndDelete() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

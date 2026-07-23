@@ -21,27 +21,28 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface ShowReferenceCommandSpec extends RefWithHashCommandSpec, CatalogAware {
-  @Override
-  default CommandType commandType() {
-    return CommandType.SHOW_REFERENCE;
-  }
 
-  @Nullable
-  @Override
-  String getInCatalog();
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return RefWithHashCommandSpec.super.sourceNode();
-  }
+    @Nullable
+    @Override
+    String getInCatalog();
 
-  @Nullable
-  @Override
-  String getRef();
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  String getRefTimestampOrHash();
+    @Nullable
+    @Override
+    String getRef();
+
+    @Nullable
+    @Override
+    String getRefTimestampOrHash();
 }

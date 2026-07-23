@@ -19,53 +19,61 @@ import java.util.List;
 import org.projectnessie.model.CommitMeta;
 import org.projectnessie.versioned.storage.common.objtypes.CommitObj;
 
-/** Source commits for merge and transplant operations. */
+/**
+ * Source commits for merge and transplant operations.
+ */
 final class MergeTransplantContext {
 
-  /** Source commits in chronological order, most recent commit last. */
-  private final List<CommitObj> sourceCommits;
+    /**
+     * Source commits in chronological order, most recent commit last.
+     */
+    private final List<CommitObj> sourceCommits;
 
-  /** Parent of the oldest commit. */
-  private final CommitObj baseCommit;
+    /**
+     * Parent of the oldest commit.
+     */
+    private final CommitObj baseCommit;
 
-  private final CommitObj headCommit;
-  private final CommitMeta metadata;
-  private final int numCommits;
+    private final CommitObj headCommit;
 
-  MergeTransplantContext(List<CommitObj> sourceCommits, CommitObj baseCommit, CommitMeta metadata) {
-    this.sourceCommits = sourceCommits;
-    this.baseCommit = baseCommit;
-    int sourceCommitCount = sourceCommits.size();
-    this.headCommit = sourceCommitCount > 0 ? sourceCommits.get(sourceCommitCount - 1) : null;
-    this.metadata = metadata;
-    this.numCommits = sourceCommits.size();
-  }
+    private final CommitMeta metadata;
 
-  MergeTransplantContext(CommitObj headCommit, CommitObj baseCommit, CommitMeta metadata) {
-    this.sourceCommits = null;
-    this.baseCommit = baseCommit;
-    this.headCommit = headCommit;
-    this.metadata = metadata;
-    this.numCommits = 0;
-  }
+    private final int numCommits;
 
-  List<CommitObj> sourceCommits() {
-    return sourceCommits;
-  }
+    MergeTransplantContext(List<CommitObj> sourceCommits, CommitObj baseCommit, CommitMeta metadata) {
+        this.sourceCommits = sourceCommits;
+        this.baseCommit = baseCommit;
+        int sourceCommitCount = sourceCommits.size();
+        this.headCommit = sourceCommitCount > 0 ? sourceCommits.get(sourceCommitCount - 1) : null;
+        this.metadata = metadata;
+        this.numCommits = sourceCommits.size();
+    }
 
-  CommitObj baseCommit() {
-    return baseCommit;
-  }
+    MergeTransplantContext(CommitObj headCommit, CommitObj baseCommit, CommitMeta metadata) {
+        this.sourceCommits = null;
+        this.baseCommit = baseCommit;
+        this.headCommit = headCommit;
+        this.metadata = metadata;
+        this.numCommits = 0;
+    }
 
-  CommitObj headCommit() {
-    return headCommit;
-  }
+    List<CommitObj> sourceCommits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  CommitMeta metadata() {
-    return metadata;
-  }
+    CommitObj baseCommit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  int numCommits() {
-    return numCommits;
-  }
+    CommitObj headCommit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitMeta metadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    int numCommits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

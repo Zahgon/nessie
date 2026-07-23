@@ -16,7 +16,6 @@
 package org.projectnessie.model;
 
 import static org.projectnessie.model.IdentifiedContentKey.IdentifiedElement.identifiedElement;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -34,80 +33,61 @@ import org.immutables.value.Value;
 @JsonDeserialize(as = ImmutableIdentifiedContentKey.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIdentifiedContentKey.class)
 public interface IdentifiedContentKey {
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Size
-  @jakarta.validation.constraints.Size(min = 1)
-  List<IdentifiedElement> elements();
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  ContentKey contentKey();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Size
+    @jakarta.validation.constraints.Size(min = 1)
+    List<IdentifiedElement> elements();
 
-  @JsonIgnore
-  @Value.Redacted
-  default IdentifiedElement lastElement() {
-    List<IdentifiedElement> el = elements();
-    return el.get(el.size() - 1);
-  }
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    ContentKey contentKey();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Content.Type type();
-
-  @Value.Check
-  default void check() {
-    if (contentKey().getElementCount() != elements().size()) {
-      throw new IllegalArgumentException(
-          "Number of content-key elements must match the identified-elements");
+    @JsonIgnore
+    @Value.Redacted
+    default IdentifiedElement lastElement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableIdentifiedElement.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIdentifiedElement.class)
-  @JsonDeserialize(as = ImmutableIdentifiedElement.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIdentifiedElement.class)
-  interface IdentifiedElement {
-    @Value.Parameter(order = 1)
-    String element();
-
-    @Value.Parameter(order = 2)
     @Nullable
     @jakarta.annotation.Nullable
-    String contentId();
+    Content.Type type();
 
-    static IdentifiedElement identifiedElement(String element, String contentId) {
-      return ImmutableIdentifiedElement.of(element, contentId);
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static ImmutableIdentifiedContentKey.Builder builder() {
-    return ImmutableIdentifiedContentKey.builder();
-  }
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableIdentifiedElement.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIdentifiedElement.class)
+    @JsonDeserialize(as = ImmutableIdentifiedElement.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIdentifiedElement.class)
+    interface IdentifiedElement {
 
-  static IdentifiedContentKey identifiedContentKeyFromContent(
-      ContentKey key, Content content, Function<List<String>, String> keyToContentId) {
-    return identifiedContentKeyFromContent(key, content.getType(), content.getId(), keyToContentId);
-  }
+        @Value.Parameter(order = 1)
+        String element();
 
-  static IdentifiedContentKey identifiedContentKeyFromContent(
-      ContentKey key,
-      Content.Type type,
-      String contentId,
-      Function<List<String>, String> keyToContentId) {
-    ImmutableIdentifiedContentKey.Builder identifiedKey =
-        IdentifiedContentKey.builder().contentKey(key).type(type);
-    List<String> path = new ArrayList<>();
-    List<String> keyElements = key.getElements();
-    int elementCount = keyElements.size();
-    for (int i = 0; i < elementCount - 1; i++) {
-      String element = keyElements.get(i);
-      path.add(element);
-      String id = keyToContentId.apply(path);
-      identifiedKey.addElements(identifiedElement(element, id));
+        @Value.Parameter(order = 2)
+        @Nullable
+        @jakarta.annotation.Nullable
+        String contentId();
+
+        static IdentifiedElement identifiedElement(String element, String contentId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    identifiedKey.addElements(identifiedElement(keyElements.get(elementCount - 1), contentId));
-    return identifiedKey.build();
-  }
+
+    static ImmutableIdentifiedContentKey.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IdentifiedContentKey identifiedContentKeyFromContent(ContentKey key, Content content, Function<List<String>, String> keyToContentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IdentifiedContentKey identifiedContentKeyFromContent(ContentKey key, Content.Type type, String contentId, Function<List<String>, String> keyToContentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

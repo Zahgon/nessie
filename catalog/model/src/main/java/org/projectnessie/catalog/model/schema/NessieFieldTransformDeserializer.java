@@ -21,10 +21,9 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import java.io.IOException;
 
 public final class NessieFieldTransformDeserializer extends JsonDeserializer<NessieFieldTransform> {
-  @Override
-  public NessieFieldTransform deserialize(JsonParser p, DeserializationContext ctxt)
-      throws IOException {
-    String str = p.getText();
-    return NessieFieldTransform.fromString(str);
-  }
+
+    @Override
+    public NessieFieldTransform deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

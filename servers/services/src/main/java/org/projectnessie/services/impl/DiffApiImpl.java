@@ -18,7 +18,6 @@ package org.projectnessie.services.impl;
 import static java.util.Collections.singleton;
 import static org.projectnessie.services.authz.Check.canReadContentKey;
 import static org.projectnessie.services.authz.Check.canViewReference;
-
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableSet;
 import java.util.HashSet;
@@ -52,113 +51,12 @@ import org.projectnessie.versioned.paging.PaginationIterator;
 
 public class DiffApiImpl extends BaseApiImpl implements DiffService {
 
-  public DiffApiImpl(
-      ServerConfig config,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext,
-      ApiContext apiContext) {
-    super(config, store, authorizer, accessContext, apiContext);
-  }
-
-  @Override
-  public <R> R getDiff(
-      String fromRef,
-      String fromHash,
-      String toRef,
-      String toHash,
-      String pagingToken,
-      PagedResponseHandler<R, DiffEntry> pagedResponseHandler,
-      Consumer<WithHash<NamedRef>> fromReference,
-      Consumer<WithHash<NamedRef>> toReference,
-      ContentKey minKey,
-      ContentKey maxKey,
-      ContentKey prefixKey,
-      List<ContentKey> requestedKeys,
-      String filter)
-      throws NessieNotFoundException {
-
-    try {
-      ResolvedHash from =
-          getHashResolver().resolveHashOnRef(fromRef, fromHash, new HashValidator("\"From\" hash"));
-      ResolvedHash to =
-          getHashResolver().resolveHashOnRef(toRef, toHash, new HashValidator("\"To\" hash"));
-      NamedRef fromNamedRef = from.getNamedRef();
-      NamedRef toNamedRef = to.getNamedRef();
-      fromReference.accept(from);
-      toReference.accept(to);
-
-      startAccessCheck()
-          .canViewReference(fromNamedRef)
-          .canViewReference(toNamedRef)
-          .checkAndThrow();
-
-      BiPredicate<ContentKey, Content.Type> contentKeyPredicate = null;
-      if (requestedKeys != null && !requestedKeys.isEmpty()) {
-        Set<ContentKey> requestedKeysSet = new HashSet<>(requestedKeys);
-        contentKeyPredicate = (key, type) -> requestedKeysSet.contains(key);
-      }
-      if (!Strings.isNullOrEmpty(filter)) {
-        Predicate<ContentKey> contentKeyFilter = filterOnContentKey(filter);
-        BiPredicate<ContentKey, Content.Type> filterPredicate =
-            (key, type) -> contentKeyFilter.test(key);
-        contentKeyPredicate =
-            contentKeyPredicate != null
-                ? contentKeyPredicate.and(filterPredicate)
-                : filterPredicate;
-      }
-
-      try (PaginationIterator<Diff> diffs =
-          getStore()
-              .getDiffs(
-                  from.getHash(),
-                  to.getHash(),
-                  pagingToken,
-                  KeyRestrictions.builder()
-                      .minKey(minKey)
-                      .maxKey(maxKey)
-                      .prefixKey(prefixKey)
-                      .contentKeyPredicate(contentKeyPredicate)
-                      .build())) {
-
-        AuthzPaginationIterator<Diff> authz =
-            new AuthzPaginationIterator<>(
-                diffs, super::startAccessCheck, getServerConfig().accessChecksBatchSize()) {
-              @Override
-              protected Set<Check> checksForEntry(Diff entry) {
-                if (entry.getFromValue().isPresent()) {
-                  if (entry.getToValue().isPresent()) {
-                    return ImmutableSet.of(
-                        canReadContentKey(fromNamedRef, entry.getFromKey()),
-                        canReadContentKey(toNamedRef, entry.getToKey()));
-                  }
-                  return singleton(canReadContentKey(fromNamedRef, entry.getFromKey()));
-                }
-
-                return singleton(canReadContentKey(toNamedRef, entry.getToKey()));
-              }
-            }.initialCheck(canViewReference(fromNamedRef))
-                .initialCheck(canViewReference(toNamedRef));
-
-        while (authz.hasNext()) {
-          Diff diff = authz.next();
-          ContentKey key = diff.contentKey();
-
-          DiffEntry entry =
-              DiffEntry.diffEntry(
-                  key, diff.getFromValue().orElse(null), diff.getToValue().orElse(null));
-
-          if (!pagedResponseHandler.addEntry(entry)) {
-            pagedResponseHandler.hasMore(authz.tokenForCurrent());
-            break;
-          }
-        }
-
-        return pagedResponseHandler.build();
-      }
-
-    } catch (ReferenceNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
+    public DiffApiImpl(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext, ApiContext apiContext) {
+        super(config, store, authorizer, accessContext, apiContext);
     }
-  }
+
+    @Override
+    public <R> R getDiff(String fromRef, String fromHash, String toRef, String toHash, String pagingToken, PagedResponseHandler<R, DiffEntry> pagedResponseHandler, Consumer<WithHash<NamedRef>> fromReference, Consumer<WithHash<NamedRef>> toReference, ContentKey minKey, ContentKey maxKey, ContentKey prefixKey, List<ContentKey> requestedKeys, String filter) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,21 +17,16 @@ package org.projectnessie.client.api;
 
 import java.util.Optional;
 
-/** Base interface for all Nessie-API versions. */
+/**
+ * Base interface for all Nessie-API versions.
+ */
 public interface NessieApi extends AutoCloseable {
 
-  // Overridden to "remove 'throws Exception'"
-  @Override
-  void close();
+    // Overridden to "remove 'throws Exception'"
+    @Override
+    void close();
 
-  /**
-   * Returns the possibly protocol but definitely implementation specific client instance.
-   *
-   * @param clientType Expected client type.
-   * @return an {@link Optional} with either the client of the requested type or empty.
-   * @param <C> requested/expected client type.
-   */
-  default <C> Optional<C> unwrapClient(Class<C> clientType) {
-    return Optional.empty();
-  }
+    default <C> Optional<C> unwrapClient(Class<C> clientType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

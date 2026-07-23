@@ -30,7 +30,6 @@ import static org.projectnessie.catalog.formats.iceberg.rest.IcebergMetadataUpda
 import static org.projectnessie.catalog.formats.iceberg.rest.IcebergMetadataUpdate.UpgradeFormatVersion.upgradeFormatVersion;
 import static org.projectnessie.model.Content.Type.ICEBERG_VIEW;
 import static org.projectnessie.versioned.RequestMeta.apiWrite;
-
 import com.google.common.collect.Lists;
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Uni;
@@ -81,218 +80,106 @@ import org.projectnessie.services.config.ServerConfig;
 import org.projectnessie.versioned.RequestMeta;
 import org.projectnessie.versioned.VersionStore;
 
-/** Handles Iceberg REST API v1 endpoints that are associated with views. */
+/**
+ * Handles Iceberg REST API v1 endpoints that are associated with views.
+ */
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
-@Produces({MediaType.APPLICATION_JSON})
+@Produces({ MediaType.APPLICATION_JSON })
 @Path("iceberg")
 public class IcebergApiV1ViewResource extends IcebergApiV1ResourceBase {
 
-  @Inject IcebergErrorMapper errorMapper;
+    @Inject
+    IcebergErrorMapper errorMapper;
 
-  @SuppressWarnings("unused")
-  public IcebergApiV1ViewResource() {
-    this(null, null, null, null, null);
-  }
+    @SuppressWarnings("unused")
+    public IcebergApiV1ViewResource() {
+        this(null, null, null, null, null);
+    }
 
-  @SuppressWarnings("CdiInjectionPointsInspection")
-  @Inject
-  public IcebergApiV1ViewResource(
-      ServerConfig serverConfig,
-      LakehouseConfig lakehouseConfig,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext) {
-    super(serverConfig, lakehouseConfig, store, authorizer, accessContext);
-  }
+    @SuppressWarnings("CdiInjectionPointsInspection")
+    @Inject
+    public IcebergApiV1ViewResource(ServerConfig serverConfig, LakehouseConfig lakehouseConfig, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        super(serverConfig, lakehouseConfig, store, authorizer, accessContext);
+    }
 
-  @ServerExceptionMapper
-  public Response mapException(Exception ex) {
-    return errorMapper.toResponse(ex, IcebergEntityKind.VIEW);
-  }
+    @ServerExceptionMapper
+    public Response mapException(Exception ex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Operation(operationId = "iceberg.v1.createView")
-  @POST
-  @Path("/v1/{prefix}/namespaces/{namespace}/views")
-  @Blocking
-  public Uni<IcebergLoadViewResponse> createView(
-      @PathParam("prefix") String prefix,
-      @PathParam("namespace") String namespace,
-      @Valid IcebergCreateViewRequest createViewRequest)
-      throws IOException {
-    TableRef tableRef = decodeTableRef(prefix, namespace, createViewRequest.name());
+    @Operation(operationId = "iceberg.v1.createView")
+    @POST
+    @Path("/v1/{prefix}/namespaces/{namespace}/views")
+    @Blocking
+    public Uni<IcebergLoadViewResponse> createView(@PathParam("prefix") String prefix, @PathParam("namespace") String namespace, @Valid IcebergCreateViewRequest createViewRequest) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    createViewRequest.viewVersion();
+    private IcebergLoadViewResponse loadViewResultFromSnapshotResponse(SnapshotResponse snap, IcebergLoadViewResponse.Builder builder) {
+        IcebergView content = (IcebergView) snap.content();
+        IcebergViewMetadata viewMetadata = (IcebergViewMetadata) snap.entityObject().orElseThrow(() -> new IllegalStateException("entity object missing"));
+        return loadViewResult(content.getMetadataLocation(), viewMetadata, builder);
+    }
 
-    Map<String, String> properties = createEntityProperties(createViewRequest.properties());
+    private IcebergLoadViewResponse loadViewResult(String metadataLocation, IcebergViewMetadata viewMetadata, IcebergLoadViewResponse.Builder builder) {
+        return builder.metadata(viewMetadata).metadataLocation(metadataLocation).build();
+    }
 
-    List<IcebergMetadataUpdate> updates =
-        Lists.newArrayList(
-            assignUUID(randomUUID().toString()),
-            upgradeFormatVersion(1),
-            addSchema(createViewRequest.schema()),
-            setCurrentSchema(-1),
-            setProperties(properties),
-            addViewVersion(createViewRequest.viewVersion()),
-            setCurrentViewVersion(-1L));
+    @Operation(operationId = "iceberg.v1.dropView")
+    @DELETE
+    @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
+    @Blocking
+    public void dropView(@PathParam("prefix") String prefix, @PathParam("namespace") String namespace, @PathParam("view") String view, @QueryParam("purgeRequested") @DefaultValue("false") Boolean purgeRequested) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    createEntityCommonOps(tableRef, ICEBERG_VIEW, updates);
+    private ContentResponse fetchIcebergView(TableRef tableRef) throws NessieNotFoundException {
+        return fetchIcebergEntity(tableRef, ICEBERG_VIEW, "view", false, false);
+    }
 
-    IcebergCommitViewRequest updateTableReq =
-        IcebergCommitViewRequest.builder()
-            .identifier(fromNessieContentKey(tableRef.contentKey()))
-            .addAllUpdates(updates)
-            .addRequirement(IcebergUpdateRequirement.AssertCreate.assertTableDoesNotExist())
-            .build();
+    @Operation(operationId = "iceberg.v1.listViews")
+    @GET
+    @Path("/v1/{prefix}/namespaces/{namespace}/views")
+    @Blocking
+    public IcebergListTablesResponse listViews(@PathParam("prefix") String prefix, @PathParam("namespace") String namespace, @QueryParam("pageToken") String pageToken, @QueryParam("pageSize") Integer pageSize) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return createOrUpdateEntity(tableRef, updateTableReq, ICEBERG_VIEW, CATALOG_CREATE_ENTITY)
-        .map(snap -> loadViewResultFromSnapshotResponse(snap, IcebergLoadViewResponse.builder()));
-  }
+    @Operation(operationId = "iceberg.v1.loadView")
+    @GET
+    @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
+    @Blocking
+    public Uni<IcebergLoadViewResponse> loadView(@PathParam("prefix") String prefix, @PathParam("namespace") String namespace, @PathParam("view") String view) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private IcebergLoadViewResponse loadViewResultFromSnapshotResponse(
-      SnapshotResponse snap, IcebergLoadViewResponse.Builder builder) {
-    IcebergView content = (IcebergView) snap.content();
-    IcebergViewMetadata viewMetadata =
-        (IcebergViewMetadata)
-            snap.entityObject()
-                .orElseThrow(() -> new IllegalStateException("entity object missing"));
-    return loadViewResult(content.getMetadataLocation(), viewMetadata, builder);
-  }
+    private Uni<IcebergLoadViewResponse> loadView(TableRef tableRef) throws NessieNotFoundException {
+        ContentKey key = tableRef.contentKey();
+        return snapshotResponse(key, SnapshotReqParams.forSnapshotHttpReq(tableRef.reference(), "iceberg", null), ICEBERG_VIEW, ICEBERG_V1).map(snap -> loadViewResultFromSnapshotResponse(snap, IcebergLoadViewResponse.builder()));
+    }
 
-  private IcebergLoadViewResponse loadViewResult(
-      String metadataLocation,
-      IcebergViewMetadata viewMetadata,
-      IcebergLoadViewResponse.Builder builder) {
-    return builder.metadata(viewMetadata).metadataLocation(metadataLocation).build();
-  }
+    @Operation(operationId = "iceberg.v1.renameView")
+    @POST
+    @Path("/v1/{prefix}/views/rename")
+    @Blocking
+    public void renameView(@PathParam("prefix") String prefix, @Valid @NotNull IcebergRenameTableRequest renameTableRequest) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Operation(operationId = "iceberg.v1.dropView")
-  @DELETE
-  @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
-  @Blocking
-  public void dropView(
-      @PathParam("prefix") String prefix,
-      @PathParam("namespace") String namespace,
-      @PathParam("view") String view,
-      @QueryParam("purgeRequested") @DefaultValue("false") Boolean purgeRequested)
-      throws IOException {
-    TableRef tableRef = decodeTableRef(prefix, namespace, view);
+    @Operation(operationId = "iceberg.v1.viewExists")
+    @HEAD
+    @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
+    @Blocking
+    public void viewExists(@PathParam("prefix") String prefix, @PathParam("namespace") String namespace, @PathParam("view") String view) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    ContentResponse resp = fetchIcebergView(tableRef);
-    Branch ref = checkBranch(resp.getEffectiveReference());
-
-    Operations ops =
-        ImmutableOperations.builder()
-            .addOperations(Delete.of(tableRef.contentKey()))
-            .commitMeta(updateCommitMeta(format("Drop ICEBERG_VIEW %s", tableRef.contentKey())))
-            .build();
-
-    RequestMeta.RequestMetaBuilder requestMeta =
-        apiWrite().addKeyAction(tableRef.contentKey(), CATALOG_DROP_ENTITY.name());
-    treeService.commitMultipleOperations(ref.getName(), ref.getHash(), ops, requestMeta.build());
-  }
-
-  private ContentResponse fetchIcebergView(TableRef tableRef) throws NessieNotFoundException {
-    return fetchIcebergEntity(tableRef, ICEBERG_VIEW, "view", false, false);
-  }
-
-  @Operation(operationId = "iceberg.v1.listViews")
-  @GET
-  @Path("/v1/{prefix}/namespaces/{namespace}/views")
-  @Blocking
-  public IcebergListTablesResponse listViews(
-      @PathParam("prefix") String prefix,
-      @PathParam("namespace") String namespace,
-      @QueryParam("pageToken") String pageToken,
-      @QueryParam("pageSize") Integer pageSize)
-      throws IOException {
-
-    IcebergListTablesResponse.Builder response = IcebergListTablesResponse.builder();
-
-    NamespaceRef namespaceRef = decodeNamespaceRef(prefix, namespace);
-
-    listContent(namespaceRef, "ICEBERG_VIEW", pageToken, pageSize, false, response::nextPageToken)
-        .map(e -> fromNessieContentKey(e.getName()))
-        .forEach(response::addIdentifier);
-
-    return response.build();
-  }
-
-  @Operation(operationId = "iceberg.v1.loadView")
-  @GET
-  @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
-  @Blocking
-  public Uni<IcebergLoadViewResponse> loadView(
-      @PathParam("prefix") String prefix,
-      @PathParam("namespace") String namespace,
-      @PathParam("view") String view)
-      throws IOException {
-
-    TableRef tableRef = decodeTableRef(prefix, namespace, view);
-    return loadView(tableRef);
-  }
-
-  private Uni<IcebergLoadViewResponse> loadView(TableRef tableRef) throws NessieNotFoundException {
-    ContentKey key = tableRef.contentKey();
-
-    return snapshotResponse(
-            key,
-            SnapshotReqParams.forSnapshotHttpReq(tableRef.reference(), "iceberg", null),
-            ICEBERG_VIEW,
-            ICEBERG_V1)
-        .map(snap -> loadViewResultFromSnapshotResponse(snap, IcebergLoadViewResponse.builder()));
-  }
-
-  @Operation(operationId = "iceberg.v1.renameView")
-  @POST
-  @Path("/v1/{prefix}/views/rename")
-  @Blocking
-  public void renameView(
-      @PathParam("prefix") String prefix,
-      @Valid @NotNull IcebergRenameTableRequest renameTableRequest)
-      throws IOException {
-
-    renameContent(prefix, renameTableRequest, ICEBERG_VIEW);
-  }
-
-  @Operation(operationId = "iceberg.v1.viewExists")
-  @HEAD
-  @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
-  @Blocking
-  public void viewExists(
-      @PathParam("prefix") String prefix,
-      @PathParam("namespace") String namespace,
-      @PathParam("view") String view)
-      throws IOException {
-    TableRef tableRef = decodeTableRef(prefix, namespace, view);
-
-    fetchIcebergEntity(tableRef, ICEBERG_VIEW, "view", false, true);
-  }
-
-  @Operation(operationId = "iceberg.v1.updateView")
-  @POST
-  @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
-  @Blocking
-  public Uni<IcebergLoadViewResponse> updateView(
-      @PathParam("prefix") String prefix,
-      @PathParam("namespace") String namespace,
-      @PathParam("view") String view,
-      @Valid IcebergCommitViewRequest commitViewRequest)
-      throws IOException {
-    TableRef tableRef = decodeTableRef(prefix, namespace, view);
-
-    return createOrUpdateEntity(tableRef, commitViewRequest, ICEBERG_VIEW, CATALOG_UPDATE_ENTITY)
-        .map(
-            snap -> {
-              IcebergViewMetadata viewMetadata =
-                  (IcebergViewMetadata)
-                      snap.entityObject()
-                          .orElseThrow(() -> new IllegalStateException("entity object missing"));
-              IcebergView content = (IcebergView) snap.content();
-              return IcebergLoadViewResponse.builder()
-                  .metadata(viewMetadata)
-                  .metadataLocation(content.getMetadataLocation())
-                  .build();
-            });
-  }
+    @Operation(operationId = "iceberg.v1.updateView")
+    @POST
+    @Path("/v1/{prefix}/namespaces/{namespace}/views/{view}")
+    @Blocking
+    public Uni<IcebergLoadViewResponse> updateView(@PathParam("prefix") String prefix, @PathParam("namespace") String namespace, @PathParam("view") String view, @Valid IcebergCommitViewRequest commitViewRequest) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

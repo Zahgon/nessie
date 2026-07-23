@@ -16,7 +16,6 @@
 package org.projectnessie.client.http.impl.apache;
 
 import static org.projectnessie.client.http.impl.HttpUtils.HEADER_CONTENT_TYPE;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -30,74 +29,56 @@ import org.projectnessie.client.http.impl.ResponseClosingInputStream;
 
 final class ApacheResponseContext implements ResponseContext {
 
-  private final ClassicHttpResponse response;
-  private final URI uri;
-  private InputStream inputStream;
+    private final ClassicHttpResponse response;
 
-  ApacheResponseContext(ClassicHttpResponse response, URI uri) {
-    this.response = response;
-    this.uri = uri;
-  }
+    private final URI uri;
 
-  @Override
-  public Status getStatus() {
-    return Status.fromCode(response.getCode());
-  }
+    private InputStream inputStream;
 
-  @Override
-  public InputStream getInputStream() throws IOException {
-    InputStream base = safeGetInputStream();
-    if (base == null) {
-      return null;
+    ApacheResponseContext(ClassicHttpResponse response, URI uri) {
+        this.response = response;
+        this.uri = uri;
     }
-    if (inputStream == null) {
-      inputStream = new ResponseClosingInputStream(base, response);
+
+    @Override
+    public Status getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return inputStream;
-  }
 
-  @Override
-  public String getContentType() {
-    Header header = response.getFirstHeader(HEADER_CONTENT_TYPE);
-    return header != null ? header.getValue() : null;
-  }
+    @Override
+    public InputStream getInputStream() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public URI getRequestedUri() {
-    return uri;
-  }
+    @Override
+    public String getContentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close(Exception error) {
-    if (error != null) {
-      try {
-        EntityUtils.consume(response.getEntity());
-      } catch (IOException e) {
-        error.addSuppressed(e);
-      } finally {
+    @Override
+    public URI getRequestedUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close(Exception error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private InputStream safeGetInputStream() throws IOException {
         try {
-          response.close();
+            HttpEntity entity = response.getEntity();
+            if (entity == null) {
+                return null;
+            }
+            return entity.getContent();
         } catch (IOException e) {
-          error.addSuppressed(e);
+            try {
+                response.close();
+            } catch (IOException ex) {
+                e.addSuppressed(ex);
+            }
+            throw e;
         }
-      }
     }
-  }
-
-  private InputStream safeGetInputStream() throws IOException {
-    try {
-      HttpEntity entity = response.getEntity();
-      if (entity == null) {
-        return null;
-      }
-      return entity.getContent();
-    } catch (IOException e) {
-      try {
-        response.close();
-      } catch (IOException ex) {
-        e.addSuppressed(ex);
-      }
-      throw e;
-    }
-  }
 }

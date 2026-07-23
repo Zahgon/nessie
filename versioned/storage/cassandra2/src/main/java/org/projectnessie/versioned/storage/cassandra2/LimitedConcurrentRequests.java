@@ -30,97 +30,50 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
  */
 final class LimitedConcurrentRequests implements AutoCloseable {
 
-  /** Currently available "permits" for child queries. */
-  final Semaphore permits;
+    /**
+     * Currently available "permits" for child queries.
+     */
+    final Semaphore permits;
 
-  /** Holds the potential failure. */
-  final Throwable[] failureHolder = new Throwable[1];
+    /**
+     * Holds the potential failure.
+     */
+    final Throwable[] failureHolder = new Throwable[1];
 
-  /** Number of started queries. */
-  @GuardedBy("this")
-  int started;
+    /**
+     * Number of started queries.
+     */
+    @GuardedBy("this")
+    int started;
 
-  /** Number of finished queries. */
-  @GuardedBy("this")
-  int finished;
+    /**
+     * Number of finished queries.
+     */
+    @GuardedBy("this")
+    int finished;
 
-  LimitedConcurrentRequests(int maxChildQueries) {
-    permits = new Semaphore(maxChildQueries);
-  }
-
-  void submitted(CompletionStage<?> cs) {
-    synchronized (this) {
-      // Increment the number of started queries.
-      started++;
+    LimitedConcurrentRequests(int maxChildQueries) {
+        permits = new Semaphore(maxChildQueries);
     }
 
-    // Acquire a permit for the started query.
-    try {
-      permits.acquire();
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new RuntimeException(e);
+    void submitted(CompletionStage<?> cs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    cs.whenComplete(
-        (resultSet, throwable) -> {
-          try {
-            // Release the acquired permit
-            permits.release();
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-            // Record the failure (if the query failed)
-            if (throwable != null) {
-              synchronized (failureHolder) {
-                Throwable ex = failureHolder[0];
-                if (ex == null) {
-                  failureHolder[0] = throwable;
-                } else {
-                  ex.addSuppressed(throwable);
+    private void maybeThrow() {
+        synchronized (failureHolder) {
+            Throwable f = failureHolder[0];
+            if (f != null) {
+                if (f instanceof RuntimeException re) {
+                    throw re;
                 }
-              }
+                throw new RuntimeException(f);
             }
-
-          } finally {
-            synchronized (this) {
-              // Increment the number of finished queries.
-              finished++;
-              // Notify potential waiter (`close()`).
-              notify();
-            }
-          }
-        });
-  }
-
-  @Override
-  public void close() {
-    try {
-      // Wait until all started queries have finished.
-      while (true) {
-        synchronized (this) {
-          if (finished == started) {
-            break;
-          }
-          try {
-            wait();
-          } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-          }
         }
-      }
-    } finally {
-      maybeThrow();
     }
-  }
-
-  private void maybeThrow() {
-    synchronized (failureHolder) {
-      Throwable f = failureHolder[0];
-      if (f != null) {
-        if (f instanceof RuntimeException re) {
-          throw re;
-        }
-        throw new RuntimeException(f);
-      }
-    }
-  }
 }

@@ -21,15 +21,14 @@ import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 import org.projectnessie.error.BaseNessieClientServerException;
 
 public class NessieExceptionMapper implements BackendExceptionMapper.Analyzer {
-  public static final NessieExceptionMapper INSTANCE = new NessieExceptionMapper();
 
-  private NessieExceptionMapper() {}
+    public static final NessieExceptionMapper INSTANCE = new NessieExceptionMapper();
 
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof BaseNessieClientServerException) {
-      return BackendErrorStatus.of(BackendErrorCode.NESSIE_ERROR, th);
+    private NessieExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

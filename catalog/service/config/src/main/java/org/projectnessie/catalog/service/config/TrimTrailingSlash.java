@@ -16,15 +16,12 @@
 package org.projectnessie.catalog.service.config;
 
 import static org.projectnessie.catalog.service.config.CatalogConfig.removeTrailingSlash;
-
 import org.eclipse.microprofile.config.spi.Converter;
 
 public class TrimTrailingSlash implements Converter<String> {
-  @Override
-  public String convert(String s) throws IllegalArgumentException, NullPointerException {
-    if (s == null) {
-      return null;
+
+    @Override
+    public String convert(String s) throws IllegalArgumentException, NullPointerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return removeTrailingSlash(s);
-  }
 }

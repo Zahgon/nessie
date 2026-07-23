@@ -25,35 +25,17 @@ import picocli.CommandLine;
 import picocli.CommandLine.Help.Ansi;
 import picocli.CommandLine.Model.CommandSpec;
 
-@CommandLine.Command(
-    name = "create-sql-schema",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description = "JDBC schema creation.")
+@CommandLine.Command(name = "create-sql-schema", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "JDBC schema creation.")
 public class JdbcCreateSchema extends BaseCommand {
-  @CommandLine.ArgGroup(multiplicity = "1", exclusive = false)
-  JdbcOptions jdbc;
 
-  @CommandLine.Spec CommandSpec commandSpec;
+    @CommandLine.ArgGroup(multiplicity = "1", exclusive = false)
+    JdbcOptions jdbc;
 
-  @Override
-  protected Integer call(Closeables closeables) throws Exception {
-    DataSource dataSource = closeables.maybeAdd(jdbc.createDataSource());
-    SchemaCreateStrategy schemaCreateStrategy = jdbc.getSchemaCreateStrategy();
-    if (schemaCreateStrategy == null) {
-      schemaCreateStrategy = SchemaCreateStrategy.CREATE;
+    @CommandLine.Spec
+    CommandSpec commandSpec;
+
+    @Override
+    protected Integer call(Closeables closeables) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try (Connection conn = dataSource.getConnection()) {
-      schemaCreateStrategy.apply(conn);
-      // by default autocommit is set to false, so we commit here
-      conn.commit();
-    }
-    commandSpec
-        .commandLine()
-        .getOut()
-        .println(
-            Ansi.AUTO.text(
-                "@|bold,green Nessie GC tables for live-content-set storage created.|@"));
-    return 0;
-  }
 }

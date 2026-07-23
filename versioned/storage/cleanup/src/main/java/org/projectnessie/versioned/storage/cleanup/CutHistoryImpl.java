@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.cleanup.ImmutableCutHistorySca
 import static org.projectnessie.versioned.storage.common.logic.Logics.commitLogic;
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.COMMIT;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.EMPTY_OBJ_ID;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -31,120 +30,23 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 import org.projectnessie.versioned.storage.common.persist.Persist;
 
 public class CutHistoryImpl implements CutHistory {
-  private final CutHistoryParams context;
-  private final RateLimit scanRateLimiter;
 
-  public CutHistoryImpl(CutHistoryParams context, IntFunction<RateLimit> rateLimitIntFunction) {
-    this.context = context;
-    this.scanRateLimiter = rateLimitIntFunction.apply(context.scanObjRatePerSecond());
-  }
+    private final CutHistoryParams context;
 
-  @Override
-  public CutHistoryScanResult identifyAffectedCommits() {
-    Builder result = CutHistoryScanResult.builder();
+    private final RateLimit scanRateLimiter;
 
-    Persist persist = context.persist();
-    ObjId cutPoint = context.cutPoint();
-    result.cutPoint(cutPoint);
-
-    long numObjects = 0;
-    // Identify commits, whose "tails" overlap the cut point.
-    // scanAllCommitLogEntries() returns all commits in no specific order, parents may be scanned
-    // before or after their children.
-    try (CloseableIterator<Obj> scan = persist.scanAllObjects(Collections.singleton(COMMIT))) {
-      while (scan.hasNext()) {
-        scanRateLimiter.acquire();
-
-        CommitObj commit = (CommitObj) scan.next();
-        numObjects++;
-
-        var tail = commit.tail();
-        var cutPointIdx = tail.indexOf(cutPoint);
-        // Commits referencing the cut point as their last parent do not need to be rewritten
-        if (cutPointIdx >= 0 && cutPointIdx < tail.size() - 1) {
-          result.addAffectedCommitId(commit.id());
-        }
-      }
-
-      result.numScannedObjs(numObjects);
-      return result.build();
-    }
-  }
-
-  @Override
-  public CutHistoryResult cutHistory(CutHistoryScanResult scanResult) {
-    var result = CutHistoryResult.builder().input(scanResult);
-    var commitLogic = commitLogic(context.persist());
-    var cutPoint = context.cutPoint();
-
-    result.wasHistoryCut(false);
-    var failed = false;
-    for (ObjId id : scanResult.affectedCommitIds()) {
-      try {
-        var commitObj = commitLogic.fetchCommit(id);
-        checkState(commitObj != null, "Commit not found: %s", id);
-
-        if (commitObj.tail().size() <= 1) {
-          continue;
-        }
-
-        var tail = commitObj.tail();
-        var cutPointIdx = tail.indexOf(cutPoint);
-
-        if (cutPointIdx < 0 || cutPointIdx == tail.size() - 1) {
-          // may happen on re-invocation
-          continue;
-        }
-
-        var updatedCommitObj =
-            CommitObj.commitBuilder()
-                .from(commitObj)
-                .tail(commitObj.tail().subList(0, cutPointIdx + 1))
-                .build();
-
-        if (!context.dryRun()) {
-          context.persist().upsertObj(updatedCommitObj);
-          result.addRewrittenCommitId(id);
-        }
-      } catch (Exception e) {
-        result.putFailure(id, e);
-        failed = true;
-      }
+    public CutHistoryImpl(CutHistoryParams context, IntFunction<RateLimit> rateLimitIntFunction) {
+        this.context = context;
+        this.scanRateLimiter = rateLimitIntFunction.apply(context.scanObjRatePerSecond());
     }
 
-    // Do not attempt cutting history if the affected commit tails could not be rewritten
-    if (failed) {
-      return result.build();
+    @Override
+    public CutHistoryScanResult identifyAffectedCommits() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      var commitObj = commitLogic.fetchCommit(cutPoint);
-      checkState(commitObj != null, "Commit not found: %s", cutPoint);
-
-      if (!EMPTY_OBJ_ID.equals(commitObj.directParent())
-          || !commitObj.secondaryParents().isEmpty()) {
-        var msg =
-            String.format(
-                "%s [updated to remove parents on %s]",
-                commitObj.message(), context.persist().config().clock().instant());
-        var updatedCommitObj =
-            CommitObj.commitBuilder()
-                .from(commitObj)
-                .message(msg)
-                .secondaryParents(List.of())
-                .tail(List.of(EMPTY_OBJ_ID))
-                .build();
-
-        if (!context.dryRun()) {
-          context.persist().upsertObj(updatedCommitObj);
-          result.addRewrittenCommitId(cutPoint);
-          result.wasHistoryCut(true);
-        }
-      }
-    } catch (Exception e) {
-      result.putFailure(cutPoint, e);
+    @Override
+    public CutHistoryResult cutHistory(CutHistoryScanResult scanResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return result.build();
-  }
 }

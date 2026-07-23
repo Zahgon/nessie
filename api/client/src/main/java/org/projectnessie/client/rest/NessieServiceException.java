@@ -29,14 +29,14 @@ import org.projectnessie.error.NessieRuntimeException;
  */
 public class NessieServiceException extends RuntimeException {
 
-  private final NessieError error;
+    private final NessieError error;
 
-  public NessieServiceException(NessieError error) {
-    super(error.getFullMessage());
-    this.error = error;
-  }
+    public NessieServiceException(NessieError error) {
+        super(error.getFullMessage());
+        this.error = error;
+    }
 
-  public NessieError getError() {
-    return error;
-  }
+    public NessieError getError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

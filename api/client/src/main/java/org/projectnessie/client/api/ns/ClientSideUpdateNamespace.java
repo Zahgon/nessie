@@ -37,58 +37,20 @@ import org.projectnessie.model.Operation.Put;
  * managed as ordinary content objects.
  */
 public final class ClientSideUpdateNamespace extends BaseUpdateNamespaceBuilder {
-  private final NessieApiV2 api;
 
-  public ClientSideUpdateNamespace(NessieApiV2 api) {
-    this.api = api;
-  }
+    private final NessieApiV2 api;
 
-  @Override
-  public void update() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    updateWithResponse();
-  }
-
-  @Override
-  public UpdateNamespaceResult updateWithResponse()
-      throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    ContentKey key = namespace.toContentKey();
-    Namespace oldNamespace =
-        api.getNamespace().refName(refName).hashOnRef(hashOnRef).namespace(namespace).get();
-
-    HashMap<String, String> newProperties = new HashMap<>(oldNamespace.getProperties());
-    propertyRemovals.forEach(newProperties::remove);
-    newProperties.putAll(propertyUpdates);
-
-    ImmutableNamespace.Builder builder =
-        Namespace.builder().from(oldNamespace).properties(newProperties);
-
-    try {
-      String expectedHash = hashOnRef;
-      if (expectedHash == null) {
-        expectedHash = api.getReference().refName(refName).get().getHash();
-      }
-
-      CommitMeta meta = commitMeta;
-      if (meta == null) {
-        meta = CommitMeta.fromMessage("update namespace " + key);
-      } else if (meta.getMessage().isEmpty()) {
-        meta = CommitMeta.builder().from(meta).message("update namespace " + key).build();
-      }
-
-      Namespace updatedNamespace = builder.build();
-      CommitResponse commit =
-          api.commitMultipleOperations()
-              .branchName(refName)
-              .hash(expectedHash)
-              .commitMeta(meta)
-              .operation(Put.of(key, updatedNamespace))
-              .commitWithResponse();
-
-      return UpdateNamespaceResult.of(updatedNamespace, oldNamespace, commit.getTargetBranch());
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
-    } catch (NessieConflictException e) {
-      throw new IllegalStateException(e.getMessage(), e);
+    public ClientSideUpdateNamespace(NessieApiV2 api) {
+        this.api = api;
     }
-  }
+
+    @Override
+    public void update() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateNamespaceResult updateWithResponse() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -25,43 +25,24 @@ import org.projectnessie.model.MergeResponse;
 
 final class HttpMergeReference extends BaseMergeReferenceBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpMergeReference(NessieApiClient client) {
-    this.client = client;
-  }
-
-  @Override
-  public MergeReferenceBuilder message(String message) {
-    throw new UnsupportedOperationException("Merge message overrides are not supported in API v1.");
-  }
-
-  @Override
-  public MergeReferenceBuilder commitMeta(CommitMeta commitMeta) {
-    throw new UnsupportedOperationException(
-        "Merge commit-meta overrides are not supported in API v1.");
-  }
-
-  @Override
-  public MergeResponse merge() throws NessieNotFoundException, NessieConflictException {
-    @SuppressWarnings("deprecation")
-    ImmutableMerge.Builder merge =
-        ImmutableMerge.builder()
-            .fromHash(fromHash)
-            .fromRefName(fromRefName)
-            .isDryRun(dryRun)
-            .isReturnConflictAsResult(returnConflictAsResult)
-            .isFetchAdditionalInfo(fetchAdditionalInfo)
-            .keepIndividualCommits(keepIndividualCommits);
-
-    if (defaultMergeMode != null) {
-      merge.defaultKeyMergeMode(defaultMergeMode);
+    HttpMergeReference(NessieApiClient client) {
+        this.client = client;
     }
 
-    if (mergeModes != null) {
-      merge.keyMergeModes(mergeModes.values());
+    @Override
+    public MergeReferenceBuilder message(String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return client.getTreeApi().mergeRefIntoBranch(branchName, hash, merge.build());
-  }
+    @Override
+    public MergeReferenceBuilder commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public MergeResponse merge() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

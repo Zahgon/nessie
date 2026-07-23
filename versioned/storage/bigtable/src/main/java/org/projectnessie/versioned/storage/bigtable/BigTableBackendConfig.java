@@ -24,17 +24,20 @@ import org.immutables.value.Value;
 
 @Value.Immutable
 public interface BigTableBackendConfig {
-  BigtableDataClient dataClient();
 
-  @Nullable
-  BigtableTableAdminClient tableAdminClient();
+    BigtableDataClient dataClient();
 
-  Optional<String> tablePrefix();
+    @Nullable
+    BigtableTableAdminClient tableAdminClient();
 
-  /** Total timeout (including retries) for Bigtable API calls. */
-  Optional<Duration> totalApiTimeout();
+    Optional<String> tablePrefix();
 
-  static ImmutableBigTableBackendConfig.Builder builder() {
-    return ImmutableBigTableBackendConfig.builder();
-  }
+    /**
+     * Total timeout (including retries) for Bigtable API calls.
+     */
+    Optional<Duration> totalApiTimeout();
+
+    static ImmutableBigTableBackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

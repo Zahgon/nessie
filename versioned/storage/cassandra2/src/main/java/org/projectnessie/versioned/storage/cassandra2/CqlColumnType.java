@@ -19,33 +19,34 @@ import com.datastax.oss.driver.api.core.type.DataType;
 import com.datastax.oss.driver.api.core.type.DataTypes;
 
 public enum CqlColumnType {
-  // 0
-  NAME(DataTypes.TEXT),
-  // 1
-  OBJ_ID(DataTypes.BLOB),
-  // 3
-  BOOL(DataTypes.BOOLEAN),
-  // 4
-  VARBINARY(DataTypes.BLOB),
-  // 5
-  BIGINT(DataTypes.BIGINT),
-  // 6
-  VARCHAR(DataTypes.TEXT),
-  // 7
-  INT(DataTypes.INT);
 
-  @SuppressWarnings("ImmutableEnumChecker")
-  private final DataType dataType;
+    // 0
+    NAME(DataTypes.TEXT),
+    // 1
+    OBJ_ID(DataTypes.BLOB),
+    // 3
+    BOOL(DataTypes.BOOLEAN),
+    // 4
+    VARBINARY(DataTypes.BLOB),
+    // 5
+    BIGINT(DataTypes.BIGINT),
+    // 6
+    VARCHAR(DataTypes.TEXT),
+    // 7
+    INT(DataTypes.INT);
 
-  CqlColumnType(DataType dataType) {
-    this.dataType = dataType;
-  }
+    @SuppressWarnings("ImmutableEnumChecker")
+    private final DataType dataType;
 
-  public String cqlName() {
-    return dataType.asCql(false, false);
-  }
+    CqlColumnType(DataType dataType) {
+        this.dataType = dataType;
+    }
 
-  public DataType dataType() {
-    return dataType;
-  }
+    public String cqlName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public DataType dataType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.meta;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonView;
@@ -38,123 +37,105 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergSnapshot.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSnapshot.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergSnapshot {
-  static Builder builder() {
-    return ImmutableIcebergSnapshot.builder();
-  }
 
-  static IcebergSnapshot snapshot(
-      Long sequenceNumber,
-      long snapshotId,
-      Long parentSnapshotId,
-      long timestampMs,
-      Map<String, String> summary,
-      List<String> manifests,
-      String manifestList,
-      Integer schemaId) {
-    return ImmutableIcebergSnapshot.of(
-        sequenceNumber,
-        snapshotId,
-        parentSnapshotId,
-        timestampMs,
-        summary,
-        manifests,
-        manifestList,
-        schemaId);
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @JsonView(IcebergSpec.IcebergSpecV2.class)
-  Long sequenceNumber();
+    static IcebergSnapshot snapshot(Long sequenceNumber, long snapshotId, Long parentSnapshotId, long timestampMs, Map<String, String> summary, List<String> manifests, String manifestList, Integer schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long snapshotId();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonView(IcebergSpec.IcebergSpecV2.class)
+    Long sequenceNumber();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Long parentSnapshotId();
+    long snapshotId();
 
-  long timestampMs();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Long parentSnapshotId();
 
-  String OPERATION = "operation";
+    long timestampMs();
 
-  Map<String, String> summary();
+    String OPERATION = "operation";
 
-  @JsonView(IcebergSpec.IcebergSpecV1.class)
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<String> manifests();
+    Map<String, String> summary();
 
-  @JsonView(IcebergSpec.IcebergSpecV2.class)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String manifestList();
+    @JsonView(IcebergSpec.IcebergSpecV1.class)
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<String> manifests();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Integer schemaId();
+    @JsonView(IcebergSpec.IcebergSpecV2.class)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String manifestList();
 
-  @Value.Check
-  default void check() {
-    checkState(
-        summary().containsKey(OPERATION),
-        "summary must contain an entry with the key '%s'",
-        OPERATION);
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Integer schemaId();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergSnapshot instance);
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder sequenceNumber(@Nullable Long sequenceNumber);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(long snapshotId);
+        @CanIgnoreReturnValue
+        Builder from(IcebergSnapshot instance);
 
-    @CanIgnoreReturnValue
-    Builder parentSnapshotId(@Nullable Long parentSnapshotId);
+        @CanIgnoreReturnValue
+        Builder sequenceNumber(@Nullable Long sequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder timestampMs(long timestampMs);
+        @CanIgnoreReturnValue
+        Builder snapshotId(long snapshotId);
 
-    @CanIgnoreReturnValue
-    Builder putSummary(String key, String value);
+        @CanIgnoreReturnValue
+        Builder parentSnapshotId(@Nullable Long parentSnapshotId);
 
-    @CanIgnoreReturnValue
-    Builder putSummary(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder timestampMs(long timestampMs);
 
-    @CanIgnoreReturnValue
-    Builder summary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putSummary(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder putAllSummary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putSummary(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder addManifest(String element);
+        @CanIgnoreReturnValue
+        Builder summary(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder addManifests(String... elements);
+        @CanIgnoreReturnValue
+        Builder putAllSummary(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder manifests(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addManifest(String element);
 
-    @CanIgnoreReturnValue
-    Builder addAllManifests(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addManifests(String... elements);
 
-    @CanIgnoreReturnValue
-    Builder manifestList(@Nullable String manifestList);
+        @CanIgnoreReturnValue
+        Builder manifests(Iterable<String> elements);
 
-    @CanIgnoreReturnValue
-    Builder schemaId(@Nullable Integer schemaId);
+        @CanIgnoreReturnValue
+        Builder addAllManifests(Iterable<String> elements);
 
-    IcebergSnapshot build();
-  }
+        @CanIgnoreReturnValue
+        Builder manifestList(@Nullable String manifestList);
+
+        @CanIgnoreReturnValue
+        Builder schemaId(@Nullable Integer schemaId);
+
+        IcebergSnapshot build();
+    }
 }

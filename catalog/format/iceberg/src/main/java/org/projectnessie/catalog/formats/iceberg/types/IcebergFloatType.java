@@ -18,25 +18,26 @@ package org.projectnessie.catalog.formats.iceberg.types;
 import org.apache.avro.Schema;
 
 public final class IcebergFloatType extends IcebergPrimitiveType {
-  private static final Schema FLOAT_SCHEMA = Schema.create(Schema.Type.FLOAT);
 
-  @Override
-  public String type() {
-    return TYPE_FLOAT;
-  }
+    private static final Schema FLOAT_SCHEMA = Schema.create(Schema.Type.FLOAT);
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return FLOAT_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return IcebergIntegerType.serializeInt(Float.floatToIntBits((Float) value));
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return Float.intBitsToFloat(IcebergIntegerType.deserializeInt(value));
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -35,35 +35,34 @@ import org.projectnessie.catalog.service.rest.IcebergErrorMapper.IcebergEntityKi
  */
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
-@Produces({MediaType.APPLICATION_JSON})
+@Produces({ MediaType.APPLICATION_JSON })
 @Path("iceberg-ext")
 public class IcebergExtV1GenericResource {
 
-  @Inject IcebergConfigurer icebergConfigurer;
-  @Inject IcebergErrorMapper errorMapper;
+    @Inject
+    IcebergConfigurer icebergConfigurer;
 
-  @ServerExceptionMapper
-  public Response mapException(Exception ex) {
-    return errorMapper.toResponse(ex, IcebergEntityKind.UNKNOWN);
-  }
+    @Inject
+    IcebergErrorMapper errorMapper;
 
-  @Operation(operationId = "iceberg-ext.v1.trinoConfig")
-  @GET
-  @Path("/v1/client-template/trino")
-  @Produces(MediaType.TEXT_PLAIN)
-  public Response getTrinoConfig(
-      @QueryParam("warehouse") String warehouse, @QueryParam("format") String format) {
-    return getTrinoConfig(null, warehouse, format);
-  }
+    @ServerExceptionMapper
+    public Response mapException(Exception ex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Operation(operationId = "iceberg-ext.v1.trinoConfig.reference")
-  @GET
-  @Path("{reference}/v1/client-template/trino")
-  @Produces(MediaType.WILDCARD)
-  public Response getTrinoConfig(
-      @PathParam("reference") String reference,
-      @QueryParam("warehouse") String warehouse,
-      @QueryParam("format") String format) {
-    return icebergConfigurer.trinoConfig(reference, warehouse, format);
-  }
+    @Operation(operationId = "iceberg-ext.v1.trinoConfig")
+    @GET
+    @Path("/v1/client-template/trino")
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response getTrinoConfig(@QueryParam("warehouse") String warehouse, @QueryParam("format") String format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg-ext.v1.trinoConfig.reference")
+    @GET
+    @Path("{reference}/v1/client-template/trino")
+    @Produces(MediaType.WILDCARD)
+    public Response getTrinoConfig(@PathParam("reference") String reference, @QueryParam("warehouse") String warehouse, @QueryParam("format") String format) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

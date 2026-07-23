@@ -17,7 +17,6 @@ package org.projectnessie.catalog.formats.iceberg.meta;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Collections.emptyList;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
@@ -39,121 +38,85 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 @JsonSerialize(using = IcebergNamespace.IcebergNamespaceSerializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = IcebergNamespace.IcebergNamespaceSerializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = IcebergNamespace.IcebergNamespaceSerializer3.class)
 @JsonDeserialize(using = IcebergNamespace.IcebergNamespaceDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = IcebergNamespace.IcebergNamespaceDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = IcebergNamespace.IcebergNamespaceDeserializer3.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergNamespace {
-  @Value.Parameter(order = 1)
-  List<String> levels();
 
-  IcebergNamespace EMPTY_ICEBERG_NAMESPACE = icebergNamespace(emptyList());
+    @Value.Parameter(order = 1)
+    List<String> levels();
 
-  static IcebergNamespace fromNessieNamespace(Namespace ns) {
-    return icebergNamespace(ns.getElements());
-  }
+    IcebergNamespace EMPTY_ICEBERG_NAMESPACE = icebergNamespace(emptyList());
 
-  static IcebergNamespace icebergNamespace(List<String> levels) {
-    return ImmutableIcebergNamespace.of(levels);
-  }
+    static IcebergNamespace fromNessieNamespace(Namespace ns) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableIcebergNamespace.builder();
-  }
+    static IcebergNamespace icebergNamespace(List<String> levels) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergNamespace instance);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder addLevel(String element);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addLevels(String... elements);
+        @CanIgnoreReturnValue
+        Builder from(IcebergNamespace instance);
 
-    @CanIgnoreReturnValue
-    Builder levels(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addLevel(String element);
 
-    @CanIgnoreReturnValue
-    Builder addAllLevels(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addLevels(String... elements);
 
-    IcebergNamespace build();
-  }
+        @CanIgnoreReturnValue
+        Builder levels(Iterable<String> elements);
 
-  default Namespace toNessieNamespace() {
-    return Namespace.of(levels());
-  }
+        @CanIgnoreReturnValue
+        Builder addAllLevels(Iterable<String> elements);
 
-  class IcebergNamespaceDeserializer extends JsonDeserializer<IcebergNamespace> {
-    @Override
-    public IcebergNamespace deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      checkArgument(p.currentToken() == JsonToken.START_ARRAY);
-      Builder b = builder();
-      while (true) {
-        switch (p.nextToken()) {
-          case VALUE_STRING -> b.addLevel(p.getText());
-          case END_ARRAY -> {
-            return b.build();
-          }
-          default -> throw new IllegalArgumentException("Unexpected token " + p.currentToken());
+        IcebergNamespace build();
+    }
+
+    default Namespace toNessieNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    class IcebergNamespaceDeserializer extends JsonDeserializer<IcebergNamespace> {
+
+        @Override
+        public IcebergNamespace deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
     }
-  }
 
-  class IcebergNamespaceSerializer extends JsonSerializer<IcebergNamespace> {
-    @Override
-    public void serialize(
-        IcebergNamespace namespace, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeStartArray();
-      for (String level : namespace.levels()) {
-        gen.writeString(level);
-      }
-      gen.writeEndArray();
-    }
-  }
+    class IcebergNamespaceSerializer extends JsonSerializer<IcebergNamespace> {
 
-  class IcebergNamespaceDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<IcebergNamespace> {
-    @Override
-    public IcebergNamespace deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      checkArgument(p.currentToken() == tools.jackson.core.JsonToken.START_ARRAY);
-      Builder b = builder();
-      while (true) {
-        switch (p.nextToken()) {
-          case VALUE_STRING -> b.addLevel(p.getString());
-          case END_ARRAY -> {
-            return b.build();
-          }
-          default -> throw new IllegalArgumentException("Unexpected token " + p.currentToken());
+        @Override
+        public void serialize(IcebergNamespace namespace, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
     }
-  }
 
-  class IcebergNamespaceSerializer3
-      extends tools.jackson.databind.ValueSerializer<IcebergNamespace> {
-    @Override
-    public void serialize(
-        IcebergNamespace namespace,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers)
-        throws tools.jackson.core.JacksonException {
-      gen.writeStartArray();
-      for (String level : namespace.levels()) {
-        gen.writeString(level);
-      }
-      gen.writeEndArray();
+    class IcebergNamespaceDeserializer3 extends tools.jackson.databind.ValueDeserializer<IcebergNamespace> {
+
+        @Override
+        public IcebergNamespace deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    class IcebergNamespaceSerializer3 extends tools.jackson.databind.ValueSerializer<IcebergNamespace> {
+
+        @Override
+        public void serialize(IcebergNamespace namespace, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

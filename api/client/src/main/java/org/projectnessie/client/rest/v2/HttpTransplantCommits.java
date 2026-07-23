@@ -25,46 +25,20 @@ import org.projectnessie.model.MergeResponse;
 import org.projectnessie.model.Reference;
 
 final class HttpTransplantCommits extends BaseTransplantCommitsBuilder {
-  private final HttpClient client;
 
-  public HttpTransplantCommits(HttpClient client) {
-    this.client = client;
-  }
+    private final HttpClient client;
 
-  @Override
-  public TransplantCommitsBuilder keepIndividualCommits(boolean keepIndividualCommits) {
-    if (!keepIndividualCommits) {
-      throw new IllegalArgumentException(
-          "Individual commits are always kept during transplant operations.");
-    }
-    return this;
-  }
-
-  @Override
-  public MergeResponse transplant() throws NessieNotFoundException, NessieConflictException {
-    ImmutableTransplant.Builder transplant =
-        ImmutableTransplant.builder()
-            .message(message)
-            .fromRefName(fromRefName)
-            .hashesToTransplant(hashesToTransplant)
-            .isDryRun(dryRun)
-            .isReturnConflictAsResult(returnConflictAsResult)
-            .isFetchAdditionalInfo(fetchAdditionalInfo);
-
-    if (defaultMergeMode != null) {
-      transplant.defaultKeyMergeMode(defaultMergeMode);
+    public HttpTransplantCommits(HttpClient client) {
+        this.client = client;
     }
 
-    if (mergeModes != null) {
-      transplant.keyMergeModes(mergeModes.values());
+    @Override
+    public TransplantCommitsBuilder keepIndividualCommits(boolean keepIndividualCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return client
-        .newRequest()
-        .path("trees/{ref}/history/transplant")
-        .resolveTemplate("ref", Reference.toPathString(branchName, hash))
-        .unwrap(NessieNotFoundException.class, NessieConflictException.class)
-        .post(transplant.build())
-        .readEntity(MergeResponse.class);
-  }
+    @Override
+    public MergeResponse transplant() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

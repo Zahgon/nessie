@@ -32,89 +32,69 @@ import javax.annotation.Nullable;
  */
 interface TokenResponseBase {
 
-  /** Convert this response to a {@link Tokens} pair using the provided clock. */
-  default Tokens asTokens(Supplier<Instant> clock) {
+    default Tokens asTokens(Supplier<Instant> clock) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Instant now = clock.get();
+    /**
+     * REQUIRED. The type of the token issued as described in <a
+     * href="https://datatracker.ietf.org/doc/html/rfc6749#section-7.1">Section 7.1</a>. Value is
+     * case-insensitive.
+     *
+     * <p>This is typically "Bearer".
+     */
+    @JsonProperty("token_type")
+    String getTokenType();
 
-    Integer accessExpiresIn = getAccessTokenExpiresInSeconds();
-    AccessToken accessToken =
-        ImmutableAccessToken.builder()
-            .tokenType(getTokenType())
-            .payload(getAccessTokenPayload())
-            .expirationTime(accessExpiresIn == null ? null : now.plusSeconds(accessExpiresIn))
-            .build();
+    /**
+     * REQUIRED. The access token issued by the authorization server.
+     */
+    @JsonProperty("access_token")
+    String getAccessTokenPayload();
 
-    String refreshTokenPayload = getRefreshTokenPayload();
-    Integer refreshExpiresIn = getRefreshTokenExpiresInSeconds();
-    RefreshToken refreshToken =
-        refreshTokenPayload == null
-            ? null
-            : ImmutableRefreshToken.builder()
-                .payload(refreshTokenPayload)
-                .expirationTime(refreshExpiresIn == null ? null : now.plusSeconds(refreshExpiresIn))
-                .build();
+    /**
+     * RECOMMENDED. The lifetime in seconds of the access token. For example, the value "3600" denotes
+     * that the access token will expire in one hour from the time the response was generated. If
+     * omitted, the authorization server SHOULD provide the expiration time via other means or
+     * document the default value.
+     */
+    @Nullable
+    @JsonProperty("expires_in")
+    @JsonUnwrapped
+    Integer getAccessTokenExpiresInSeconds();
 
-    return Tokens.of(accessToken, refreshToken);
-  }
+    /**
+     * OPTIONAL. The refresh token, which can be used to obtain new access tokens using the same
+     * authorization grant as described in <a
+     * href="https://datatracker.ietf.org/doc/html/rfc6749#section-6">Section 6</a>.
+     *
+     * <p>Note: in the client credentials flow (grant type {@link GrantType#CLIENT_CREDENTIALS}), as
+     * per <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.3">Section 4.4.3</a>, "A
+     * refresh token SHOULD NOT be included". Keycloak indeed does not include a refresh token in the
+     * response to a client credentials flow, unless the client is configured with the attribute
+     * "client_credentials.use_refresh_token" set to "true".
+     */
+    @Nullable
+    @JsonProperty("refresh_token")
+    String getRefreshTokenPayload();
 
-  /**
-   * REQUIRED. The type of the token issued as described in <a
-   * href="https://datatracker.ietf.org/doc/html/rfc6749#section-7.1">Section 7.1</a>. Value is
-   * case-insensitive.
-   *
-   * <p>This is typically "Bearer".
-   */
-  @JsonProperty("token_type")
-  String getTokenType();
+    /**
+     * Not in the OAuth2 spec, but used by Keycloak. The lifetime in seconds of the refresh token,
+     * when a refresh token is included in the response.
+     */
+    @Nullable
+    @JsonProperty("refresh_expires_in")
+    Integer getRefreshTokenExpiresInSeconds();
 
-  /** REQUIRED. The access token issued by the authorization server. */
-  @JsonProperty("access_token")
-  String getAccessTokenPayload();
+    /**
+     * OPTIONAL, if identical to the scope requested by the client; otherwise, REQUIRED. The scope of
+     * the access token as described by <a
+     * href="https://datatracker.ietf.org/doc/html/rfc6749#section-3.3">Section 3.3</a>.
+     */
+    @Nullable
+    @JsonProperty("scope")
+    String getScope();
 
-  /**
-   * RECOMMENDED. The lifetime in seconds of the access token. For example, the value "3600" denotes
-   * that the access token will expire in one hour from the time the response was generated. If
-   * omitted, the authorization server SHOULD provide the expiration time via other means or
-   * document the default value.
-   */
-  @Nullable
-  @JsonProperty("expires_in")
-  @JsonUnwrapped
-  Integer getAccessTokenExpiresInSeconds();
-
-  /**
-   * OPTIONAL. The refresh token, which can be used to obtain new access tokens using the same
-   * authorization grant as described in <a
-   * href="https://datatracker.ietf.org/doc/html/rfc6749#section-6">Section 6</a>.
-   *
-   * <p>Note: in the client credentials flow (grant type {@link GrantType#CLIENT_CREDENTIALS}), as
-   * per <a href="https://datatracker.ietf.org/doc/html/rfc6749#section-4.4.3">Section 4.4.3</a>, "A
-   * refresh token SHOULD NOT be included". Keycloak indeed does not include a refresh token in the
-   * response to a client credentials flow, unless the client is configured with the attribute
-   * "client_credentials.use_refresh_token" set to "true".
-   */
-  @Nullable
-  @JsonProperty("refresh_token")
-  String getRefreshTokenPayload();
-
-  /**
-   * Not in the OAuth2 spec, but used by Keycloak. The lifetime in seconds of the refresh token,
-   * when a refresh token is included in the response.
-   */
-  @Nullable
-  @JsonProperty("refresh_expires_in")
-  Integer getRefreshTokenExpiresInSeconds();
-
-  /**
-   * OPTIONAL, if identical to the scope requested by the client; otherwise, REQUIRED. The scope of
-   * the access token as described by <a
-   * href="https://datatracker.ietf.org/doc/html/rfc6749#section-3.3">Section 3.3</a>.
-   */
-  @Nullable
-  @JsonProperty("scope")
-  String getScope();
-
-  @JsonAnyGetter
-  Map<String, Object> getExtraParameters();
+    @JsonAnyGetter
+    Map<String, Object> getExtraParameters();
 }

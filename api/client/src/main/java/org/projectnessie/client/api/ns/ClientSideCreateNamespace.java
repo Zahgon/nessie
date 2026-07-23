@@ -16,7 +16,6 @@
 package org.projectnessie.client.api.ns;
 
 import static org.projectnessie.error.ContentKeyErrorDetails.contentKeyErrorDetails;
-
 import java.util.Map;
 import org.projectnessie.client.api.CreateNamespaceResult;
 import org.projectnessie.client.api.NessieApiV2;
@@ -41,72 +40,20 @@ import org.projectnessie.model.Operation.Put;
  * managed as ordinary content objects.
  */
 public final class ClientSideCreateNamespace extends BaseCreateNamespaceBuilder {
-  private final NessieApiV2 api;
 
-  public ClientSideCreateNamespace(NessieApiV2 api) {
-    this.api = api;
-  }
+    private final NessieApiV2 api;
 
-  @Override
-  public Namespace create()
-      throws NessieReferenceNotFoundException, NessieNamespaceAlreadyExistsException {
-    return createWithResponse().getNamespace();
-  }
-
-  @Override
-  public CreateNamespaceResult createWithResponse()
-      throws NessieReferenceNotFoundException, NessieNamespaceAlreadyExistsException {
-    if (namespace.isEmpty()) {
-      throw new IllegalArgumentException("Creating empty namespaces is not supported");
+    public ClientSideCreateNamespace(NessieApiV2 api) {
+        this.api = api;
     }
 
-    Namespace content = Namespace.builder().from(namespace).properties(properties).build();
-    ContentKey key = namespace.toContentKey();
-
-    GetMultipleContentsResponse contentsResponse;
-    try {
-      contentsResponse =
-          api.getContent().refName(refName).hashOnRef(hashOnRef).key(key).getWithResponse();
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
+    @Override
+    public Namespace create() throws NessieReferenceNotFoundException, NessieNamespaceAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Map<ContentKey, Content> contentMap = contentsResponse.toContentsMap();
-    Content existing = contentMap.get(key);
-    if (existing != null) {
-      if (existing instanceof Namespace) {
-        throw new NessieNamespaceAlreadyExistsException(
-            contentKeyErrorDetails(key),
-            String.format("Namespace '%s' already exists", key.toCanonicalString()));
-      } else {
-        throw new NessieNamespaceAlreadyExistsException(
-            contentKeyErrorDetails(key),
-            String.format(
-                "Another content object with name '%s' already exists", key.toCanonicalString()));
-      }
+    @Override
+    public CreateNamespaceResult createWithResponse() throws NessieReferenceNotFoundException, NessieNamespaceAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    try {
-      Branch branch = (Branch) contentsResponse.getEffectiveReference();
-
-      CommitMeta meta = commitMeta;
-      if (meta == null) {
-        meta = CommitMeta.fromMessage("create namespace " + key);
-      } else if (meta.getMessage().isEmpty()) {
-        meta = CommitMeta.builder().from(meta).message("update namespace " + key).build();
-      }
-
-      CommitResponse committed =
-          api.commitMultipleOperations()
-              .commitMeta(meta)
-              .branch(branch)
-              .operation(Put.of(key, content))
-              .commitWithResponse();
-
-      Namespace created = content.withId(committed.toAddedContentsMap().get(key));
-      return CreateNamespaceResult.of(created, committed.getTargetBranch());
-    } catch (NessieNotFoundException | NessieConflictException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
-    }
-  }
 }

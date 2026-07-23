@@ -21,15 +21,16 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface ExitCommandSpec extends CommandSpec {
-  @Override
-  default CommandType commandType() {
-    return CommandType.EXIT;
-  }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return CommandSpec.super.sourceNode();
-  }
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

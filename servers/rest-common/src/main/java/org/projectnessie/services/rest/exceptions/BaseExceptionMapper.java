@@ -28,46 +28,26 @@ import org.projectnessie.error.NessieError;
 import org.projectnessie.services.config.ExceptionConfig;
 import org.projectnessie.services.rest.common.RestCommon;
 
-/** Code shared between concrete exception-mapper implementations. */
+/**
+ * Code shared between concrete exception-mapper implementations.
+ */
 public abstract class BaseExceptionMapper<T extends Throwable> implements ExceptionMapper<T> {
 
-  @Inject ExceptionConfig config;
+    @Inject
+    ExceptionConfig config;
 
-  @Context HttpHeaders headers;
+    @Context
+    HttpHeaders headers;
 
-  protected Response buildBadRequestResponse(Exception e) {
-    return buildExceptionResponse(ErrorCode.BAD_REQUEST, e.getMessage(), e);
-  }
-
-  protected Response buildExceptionResponse(ErrorCode errorCode, String message, Exception e) {
-    return buildExceptionResponse(errorCode, message, e, config.sendStacktraceToClient(), h -> {});
-  }
-
-  protected Response buildExceptionResponse(
-      ErrorCode errorCode,
-      String message,
-      Exception e,
-      boolean includeExceptionStackTrace,
-      Consumer<ResponseBuilder> responseHandler) {
-
-    Response.Status status = Response.Status.fromStatusCode(errorCode.httpStatus());
-    if (status == null) {
-      status = Response.Status.INTERNAL_SERVER_ERROR;
+    protected Response buildBadRequestResponse(Exception e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    NessieError error =
-        RestCommon.buildNessieError(
-            message,
-            status.getStatusCode(),
-            status.getReasonPhrase(),
-            errorCode,
-            e,
-            includeExceptionStackTrace,
-            headers::getHeaderString);
+    protected Response buildExceptionResponse(ErrorCode errorCode, String message, Exception e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    ResponseBuilder responseBuilder =
-        Response.status(status).entity(error).type(MediaType.APPLICATION_JSON_TYPE);
-    responseHandler.accept(responseBuilder);
-    return responseBuilder.build();
-  }
+    protected Response buildExceptionResponse(ErrorCode errorCode, String message, Exception e, boolean includeExceptionStackTrace, Consumer<ResponseBuilder> responseHandler) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

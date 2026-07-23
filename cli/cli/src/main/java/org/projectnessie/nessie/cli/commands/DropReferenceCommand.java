@@ -18,7 +18,6 @@ package org.projectnessie.nessie.cli.commands;
 import static java.lang.String.format;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_BOLD;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_FAINT;
-
 import jakarta.annotation.Nonnull;
 import java.io.PrintWriter;
 import java.util.List;
@@ -32,68 +31,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class DropReferenceCommand extends NessieCommand<DropReferenceCommandSpec> {
-  public DropReferenceCommand() {}
 
-  @Override
-  public void execute(@Nonnull BaseNessieCli cli, DropReferenceCommandSpec spec) throws Exception {
-    @SuppressWarnings("resource")
-    NessieApiV2 api = cli.mandatoryNessieApi();
-
-    Reference reference = api.getReference().refName(spec.getRef()).get();
-
-    if (Reference.ReferenceType.valueOf(spec.getRefType()) != reference.getType()) {
-      throw new IllegalArgumentException(
-          format(
-              "'%s' is not a %s but a %s.", spec.getRef(), spec.getRefType(), reference.getType()));
+    public DropReferenceCommand() {
     }
 
-    if (spec.getRef().equals(cli.getCurrentReference().getName())) {
-      throw new IllegalArgumentException("Must not delete the current reference.");
+    @Override
+    public void execute(@Nonnull BaseNessieCli cli, DropReferenceCommandSpec spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-
-    Reference deleted;
-    try {
-      deleted = api.deleteReference().reference(reference).getAndDelete();
-    } catch (NessieReferenceNotFoundException e) {
-      if (spec.isConditional()) {
-        writer.println(
-            new AttributedStringBuilder()
-                .append("Did not delete reference ")
-                .append(spec.getRef())
-                .append(", because such a reference does not exist."));
-        return;
-      }
-      throw e;
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Deleted ")
-            .append(deleted.getType().name())
-            .append(' ')
-            .append(deleted.getName(), STYLE_BOLD)
-            .append(" at ")
-            .append(deleted.getHash(), STYLE_FAINT));
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.DROP + " " + Token.TokenType.BRANCH + "/" + Token.TokenType.TAG;
-  }
-
-  @Override
-  public String description() {
-    return "Delete a branch or tag.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.DROP),
-        List.of(Token.TokenType.DROP, Token.TokenType.BRANCH),
-        List.of(Token.TokenType.DROP, Token.TokenType.TAG));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

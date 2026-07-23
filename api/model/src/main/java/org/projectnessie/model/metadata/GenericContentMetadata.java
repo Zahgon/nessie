@@ -31,29 +31,29 @@ import org.projectnessie.model.metadata.GenericContentMetadataSerialization.Gene
 import org.projectnessie.model.metadata.GenericContentMetadataSerialization.GenericContentMetadataSerializer;
 import org.projectnessie.model.metadata.GenericContentMetadataSerialization.GenericContentMetadataSerializer3;
 
-/** Default/fallback representation of unknown content-metadata variants. */
+/**
+ * Default/fallback representation of unknown content-metadata variants.
+ */
 @Value.Immutable
 @JsonSerialize(using = GenericContentMetadataSerializer.class)
 @tools.jackson.databind.annotation.JsonSerialize(using = GenericContentMetadataSerializer3.class)
 @JsonDeserialize(using = GenericContentMetadataDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = GenericContentMetadataDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = GenericContentMetadataDeserializer3.class)
 public interface GenericContentMetadata extends ContentMetadata {
 
-  @Override
-  @Value.Parameter(order = 1)
-  String getVariant();
+    @Override
+    @Value.Parameter(order = 1)
+    String getVariant();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Schema(type = SchemaType.OBJECT)
-  @Value.Parameter(order = 2)
-  @JsonInclude(Include.NON_NULL)
-  @JsonUnwrapped
-  Map<String, Object> getAttributes();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Schema(type = SchemaType.OBJECT)
+    @Value.Parameter(order = 2)
+    @JsonInclude(Include.NON_NULL)
+    @JsonUnwrapped
+    Map<String, Object> getAttributes();
 
-  static GenericContentMetadata genericContentMetadata(
-      String variant, Map<String, Object> attributes) {
-    return ImmutableGenericContentMetadata.of(variant, attributes);
-  }
+    static GenericContentMetadata genericContentMetadata(String variant, Map<String, Object> attributes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

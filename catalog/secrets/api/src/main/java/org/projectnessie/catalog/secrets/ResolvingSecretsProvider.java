@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.secrets;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
 import jakarta.annotation.Nonnull;
 import java.net.URI;
 import java.util.Map;
@@ -25,48 +24,15 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public abstract class ResolvingSecretsProvider implements SecretsProvider {
-  abstract Map<String, SecretsManager> secretsManagers();
 
-  @Override
-  public <S extends Secret> Optional<S> getSecret(
-      @Nonnull URI name, @Nonnull SecretType secretType, @Nonnull Class<S> secretJavaType) {
-    String scheme = name.getScheme();
-    String next = name.getSchemeSpecificPart();
-    checkArgument(
-        "urn".equals(scheme) && next != null,
-        "Invalid secret URI, must be in the form 'urn:nessie-secret:<provider>:<secret-name>'");
+    abstract Map<String, SecretsManager> secretsManagers();
 
-    int idxNessieSecret = next.indexOf(':');
-    checkArgument(
-        idxNessieSecret > 0 && idxNessieSecret != next.length() - 1,
-        "Invalid secret URI, must be in the form 'urn:nessie-secret:<provider>:<secret-name>'");
-    scheme = next.substring(0, idxNessieSecret);
-    checkArgument(
-        "nessie-secret".equals(scheme),
-        "Invalid secret URI, must be in the form 'urn:nessie-secret:<provider>:<secret-name>'");
-
-    int idxProvider = next.indexOf(':', idxNessieSecret + 1);
-    checkArgument(
-        idxProvider > 0 && idxProvider != next.length() - 1,
-        "Invalid secret URI, must be in the form 'urn:nessie-secret:<provider>:<secret-name>'");
-    String manager = next.substring(idxNessieSecret + 1, idxProvider);
-    checkArgument(
-        !manager.isBlank(),
-        "Invalid secret URI, must be in the form 'urn:nessie-secret:<provider>:<secret-name>'");
-
-    next = next.substring(idxProvider + 1);
-    checkArgument(
-        !next.isBlank() && next.charAt(0) != ':',
-        "Invalid secret URI, must be in the form 'urn:nessie-secret:<provider>:<secret-name>'");
-
-    SecretsManager secretsProvider = secretsManagers().get(manager);
-    if (secretsProvider == null) {
-      return Optional.empty();
+    @Override
+    public <S extends Secret> Optional<S> getSecret(@Nonnull URI name, @Nonnull SecretType secretType, @Nonnull Class<S> secretJavaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return secretsProvider.getSecret(next, secretType, secretJavaType);
-  }
 
-  public static ImmutableResolvingSecretsProvider.Builder builder() {
-    return ImmutableResolvingSecretsProvider.builder();
-  }
+    public static ImmutableResolvingSecretsProvider.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@ import static javax.tools.DocumentationTool.Location.DOCUMENTATION_OUTPUT;
 import static javax.tools.JavaFileObject.Kind.SOURCE;
 import static javax.tools.StandardLocation.CLASS_PATH;
 import static javax.tools.StandardLocation.SOURCE_PATH;
-
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,90 +47,37 @@ import picocli.CommandLine.Option;
  *
  * <p>This separate tool approach makes the integration into Gradle easier, too.
  */
-@Command(
-    name = "generate",
-    mixinStandardHelpOptions = true,
-    description = "Generate markdown documentation")
+@Command(name = "generate", mixinStandardHelpOptions = true, description = "Generate markdown documentation")
 public class DocGenTool implements Callable<Integer> {
-  @Option(
-      names = {"-cp", "--classpath"},
-      arity = "*",
-      split = ":")
-  List<Path> classpath = new ArrayList<>();
 
-  @Option(
-      names = {"-sp", "--sourcepath"},
-      arity = "*",
-      split = ":")
-  List<Path> sourcepath = new ArrayList<>();
+    @Option(names = { "-cp", "--classpath" }, arity = "*", split = ":")
+    List<Path> classpath = new ArrayList<>();
 
-  @Option(
-      names = {"-d", "--destination"},
-      arity = "1",
-      required = true)
-  Path output;
+    @Option(names = { "-sp", "--sourcepath" }, arity = "*", split = ":")
+    List<Path> sourcepath = new ArrayList<>();
 
-  @Option(names = {"-v", "--verbose"})
-  boolean verbose;
+    @Option(names = { "-d", "--destination" }, arity = "1", required = true)
+    Path output;
 
-  public DocGenTool() {}
+    @Option(names = { "-v", "--verbose" })
+    boolean verbose;
 
-  public DocGenTool(List<Path> sourcepath, List<Path> classpath, Path output, boolean verbose) {
-    this.classpath = classpath;
-    this.sourcepath = sourcepath;
-    this.output = output;
-    this.verbose = verbose;
-  }
+    public DocGenTool() {
+    }
 
-  @Override
-  public Integer call() throws Exception {
-    DocumentationTool docTool =
-        ServiceLoader.load(DocumentationTool.class)
-            .findFirst()
-            .orElseThrow(() -> new IllegalStateException("No DocumentationTool instance present"));
+    public DocGenTool(List<Path> sourcepath, List<Path> classpath, Path output, boolean verbose) {
+        this.classpath = classpath;
+        this.sourcepath = sourcepath;
+        this.output = output;
+        this.verbose = verbose;
+    }
 
-    Files.createDirectories(output);
+    @Override
+    public Integer call() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    StandardJavaFileManager fileManager = docTool.getStandardFileManager(null, null, null);
-    fileManager.setLocationFromPaths(SOURCE_PATH, sourcepath);
-    fileManager.setLocationFromPaths(CLASS_PATH, classpath);
-    fileManager.setLocationFromPaths(DOCUMENTATION_OUTPUT, List.of(output));
-
-    Iterable<JavaFileObject> sourceFiles = fileManager.list(SOURCE_PATH, "", Set.of(SOURCE), true);
-
-    Iterable<String> options =
-        List.of(
-            "--ignore-source-errors",
-            "-Xmaxwarns",
-            verbose ? "100" : "1",
-            "-Xmaxerrs",
-            verbose ? "100" : "1",
-            "-d",
-            output.toString());
-
-    DiagnosticListener<JavaFileObject> diagnostics = verbose ? null : diagnostic -> {};
-    Writer out = verbose ? null : Writer.nullWriter();
-
-    DocumentationTool.DocumentationTask docTask =
-        docTool.getTask(out, fileManager, diagnostics, DocGenDoclet.class, options, sourceFiles);
-
-    Boolean result = docTask.call();
-
-    return result ? 0 : 1;
-  }
-
-  public static void main(String[] args) {
-    DocGenTool tool = new DocGenTool();
-    CommandLine commandLine =
-        new CommandLine(tool)
-            .setExecutionExceptionHandler(
-                (ex, cmd, parseResult) -> {
-                  // Print the full stack trace in all other cases.
-                  cmd.getErr().println(cmd.getColorScheme().richStackTraceString(ex));
-                  return cmd.getExitCodeExceptionMapper() != null
-                      ? cmd.getExitCodeExceptionMapper().getExitCode(ex)
-                      : cmd.getCommandSpec().exitCodeOnExecutionException();
-                });
-    System.exit(commandLine.execute(args));
-  }
+    public static void main(String[] args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

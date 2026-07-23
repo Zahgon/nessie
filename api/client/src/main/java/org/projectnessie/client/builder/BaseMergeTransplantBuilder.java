@@ -23,79 +23,73 @@ import org.projectnessie.model.ContentKey;
 import org.projectnessie.model.MergeBehavior;
 import org.projectnessie.model.MergeKeyBehavior;
 
-public abstract class BaseMergeTransplantBuilder<B extends OnBranchBuilder<B>>
-    extends BaseOnBranchBuilder<B> {
+public abstract class BaseMergeTransplantBuilder<B extends OnBranchBuilder<B>> extends BaseOnBranchBuilder<B> {
 
-  protected String fromRefName;
-  protected Boolean keepIndividualCommits;
-  protected Boolean dryRun;
-  protected Boolean returnConflictAsResult;
-  protected Boolean fetchAdditionalInfo;
-  protected MergeBehavior defaultMergeMode;
-  protected Map<ContentKey, MergeKeyBehavior> mergeModes;
-  protected String message;
-  protected CommitMeta commitMeta;
+    protected String fromRefName;
 
-  @SuppressWarnings("unchecked")
-  public B message(String message) {
-    this.message = message;
-    return (B) this;
-  }
+    protected Boolean keepIndividualCommits;
 
-  @SuppressWarnings("unchecked")
-  public B commitMeta(CommitMeta commitMeta) {
-    this.commitMeta = commitMeta;
-    return (B) this;
-  }
+    protected Boolean dryRun;
 
-  @SuppressWarnings("unchecked")
-  public B fromRefName(String fromRefName) {
-    this.fromRefName = fromRefName;
-    return (B) this;
-  }
+    protected Boolean returnConflictAsResult;
 
-  @SuppressWarnings("unchecked")
-  public B keepIndividualCommits(boolean keepIndividualCommits) {
-    this.keepIndividualCommits = keepIndividualCommits;
-    return (B) this;
-  }
+    protected Boolean fetchAdditionalInfo;
 
-  @SuppressWarnings("unchecked")
-  public B dryRun(boolean dryRun) {
-    this.dryRun = dryRun;
-    return (B) this;
-  }
+    protected MergeBehavior defaultMergeMode;
 
-  @SuppressWarnings("unchecked")
-  public B fetchAdditionalInfo(boolean fetchAdditionalInfo) {
-    this.fetchAdditionalInfo = fetchAdditionalInfo;
-    return (B) this;
-  }
+    protected Map<ContentKey, MergeKeyBehavior> mergeModes;
 
-  @SuppressWarnings("unchecked")
-  public B returnConflictAsResult(boolean returnConflictAsResult) {
-    this.returnConflictAsResult = returnConflictAsResult;
-    return (B) this;
-  }
+    protected String message;
 
-  @SuppressWarnings("unchecked")
-  public B defaultMergeMode(MergeBehavior mergeBehavior) {
-    defaultMergeMode = mergeBehavior;
-    return (B) this;
-  }
+    protected CommitMeta commitMeta;
 
-  @SuppressWarnings("unchecked")
-  public B mergeMode(ContentKey key, MergeBehavior mergeBehavior) {
-    return mergeKeyBehavior(MergeKeyBehavior.of(key, mergeBehavior));
-  }
-
-  @SuppressWarnings("unchecked")
-  public B mergeKeyBehavior(MergeKeyBehavior mergeKeyBehavior) {
-    if (mergeModes == null) {
-      mergeModes = new HashMap<>();
+    @SuppressWarnings("unchecked")
+    public B message(String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    mergeModes.put(mergeKeyBehavior.getKey(), mergeKeyBehavior);
-    return (B) this;
-  }
+    @SuppressWarnings("unchecked")
+    public B commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B fromRefName(String fromRefName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B keepIndividualCommits(boolean keepIndividualCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B dryRun(boolean dryRun) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B fetchAdditionalInfo(boolean fetchAdditionalInfo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B returnConflictAsResult(boolean returnConflictAsResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B defaultMergeMode(MergeBehavior mergeBehavior) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B mergeMode(ContentKey key, MergeBehavior mergeBehavior) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    public B mergeKeyBehavior(MergeKeyBehavior mergeKeyBehavior) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

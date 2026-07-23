@@ -21,19 +21,14 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 final class SecretJsonParser {
-  private static final ObjectMapper MAPPER = JsonMapper.shared();
 
-  private SecretJsonParser() {}
+    private static final ObjectMapper MAPPER = JsonMapper.shared();
 
-  @SuppressWarnings("unchecked")
-  static Map<String, String> parseOrSingle(String s) {
-    if (!s.trim().startsWith("{")) {
-      return Map.of("value", s);
+    private SecretJsonParser() {
     }
-    try {
-      return MAPPER.readValue(s, Map.class);
-    } catch (JacksonException e) {
-      return Map.of("value", s);
+
+    @SuppressWarnings("unchecked")
+    static Map<String, String> parseOrSingle(String s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

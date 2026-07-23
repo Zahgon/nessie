@@ -30,14 +30,9 @@ import org.projectnessie.services.authz.AccessContext;
  * without authentication.
  */
 public class PrincipalExtension implements Extension {
-  @SuppressWarnings("unused")
-  public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
-    AccessContext accessContext = () -> () -> null;
 
-    abd.addBean()
-        .addType(new TypeLiteral<AccessContext>() {})
-        .addQualifier(Default.Literal.INSTANCE)
-        .scope(RequestScoped.class)
-        .produceWith(i -> accessContext);
-  }
+    @SuppressWarnings("unused")
+    public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

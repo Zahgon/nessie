@@ -31,38 +31,40 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableNessieFieldValue.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieFieldValue.class)
 public interface NessieFieldValue extends Hashable {
-  UUID fieldId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Integer icebergFieldId();
+    UUID fieldId();
 
-  byte[] value();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Integer icebergFieldId();
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher.hash(fieldId());
-  }
+    byte[] value();
 
-  static Builder builder() {
-    return ImmutableNessieFieldValue.builder();
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(NessieFieldValue instance);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder fieldId(UUID fieldId);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder icebergFieldId(@Nullable Integer icebergFieldId);
+        @CanIgnoreReturnValue
+        Builder from(NessieFieldValue instance);
 
-    @CanIgnoreReturnValue
-    Builder value(byte[] value);
+        @CanIgnoreReturnValue
+        Builder fieldId(UUID fieldId);
 
-    NessieFieldValue build();
-  }
+        @CanIgnoreReturnValue
+        Builder icebergFieldId(@Nullable Integer icebergFieldId);
+
+        @CanIgnoreReturnValue
+        Builder value(byte[] value);
+
+        NessieFieldValue build();
+    }
 }

@@ -19,7 +19,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import org.immutables.value.Value;
 
-/** Event that is emitted after a reference is created. */
+/**
+ * Event that is emitted after a reference is created.
+ */
 @Value.Immutable
 @JsonSerialize(as = ImmutableReferenceCreatedEvent.class)
 @JsonDeserialize(as = ImmutableReferenceCreatedEvent.class)
@@ -27,9 +29,9 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceCreatedEvent.class)
 public interface ReferenceCreatedEvent extends ReferenceEvent, WithHashAfterEvent {
 
-  @Value.Default
-  @Override
-  default EventType getType() {
-    return EventType.REFERENCE_CREATED;
-  }
+    @Value.Default
+    @Override
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

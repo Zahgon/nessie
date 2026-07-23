@@ -21,33 +21,32 @@ import org.projectnessie.nessie.cli.cmdspec.CommandSpec;
 import org.projectnessie.nessie.cli.cmdspec.CommandType;
 
 public class CommandsFactory {
-  private static final EnumMap<CommandType, Supplier<NessieCommand<?>>> COMMAND_FACTORIES;
 
-  static {
-    COMMAND_FACTORIES = new EnumMap<>(CommandType.class);
-    COMMAND_FACTORIES.put(CommandType.CONNECT, ConnectCommand::new);
-    COMMAND_FACTORIES.put(CommandType.ASSIGN_REFERENCE, AssignReferenceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.CREATE_REFERENCE, CreateReferenceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.DROP_REFERENCE, DropReferenceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.CREATE_NAMESPACE, CreateNamespaceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.ALTER_NAMESPACE, AlterNamespaceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.DROP_CONTENT, DropContentCommand::new);
-    COMMAND_FACTORIES.put(CommandType.EXIT, ExitCommand::new);
-    COMMAND_FACTORIES.put(CommandType.HELP, HelpCommand::new);
-    COMMAND_FACTORIES.put(CommandType.LIST_CONTENTS, ListContentsCommand::new);
-    COMMAND_FACTORIES.put(CommandType.LIST_REFERENCES, ListReferencesCommand::new);
-    COMMAND_FACTORIES.put(CommandType.MERGE_BRANCH, MergeBranchCommand::new);
-    COMMAND_FACTORIES.put(CommandType.SHOW_LOG, ShowLogCommand::new);
-    COMMAND_FACTORIES.put(CommandType.SHOW_CONTENT, ShowContentCommand::new);
-    COMMAND_FACTORIES.put(CommandType.SHOW_REFERENCE, ShowReferenceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.USE_REFERENCE, UseReferenceCommand::new);
-    COMMAND_FACTORIES.put(CommandType.REVERT_CONTENT, RevertContentCommand::new);
-  }
+    private static final EnumMap<CommandType, Supplier<NessieCommand<?>>> COMMAND_FACTORIES;
 
-  @SuppressWarnings({"rawtypes", "unchecked", "UnnecessaryLocalVariable"})
-  public static <SPEC extends CommandSpec> NessieCommand<SPEC> buildCommandInstance(
-      CommandType commandType) {
-    NessieCommand cmd = COMMAND_FACTORIES.get(commandType).get();
-    return cmd;
-  }
+    static {
+        COMMAND_FACTORIES = new EnumMap<>(CommandType.class);
+        COMMAND_FACTORIES.put(CommandType.CONNECT, ConnectCommand::new);
+        COMMAND_FACTORIES.put(CommandType.ASSIGN_REFERENCE, AssignReferenceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.CREATE_REFERENCE, CreateReferenceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.DROP_REFERENCE, DropReferenceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.CREATE_NAMESPACE, CreateNamespaceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.ALTER_NAMESPACE, AlterNamespaceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.DROP_CONTENT, DropContentCommand::new);
+        COMMAND_FACTORIES.put(CommandType.EXIT, ExitCommand::new);
+        COMMAND_FACTORIES.put(CommandType.HELP, HelpCommand::new);
+        COMMAND_FACTORIES.put(CommandType.LIST_CONTENTS, ListContentsCommand::new);
+        COMMAND_FACTORIES.put(CommandType.LIST_REFERENCES, ListReferencesCommand::new);
+        COMMAND_FACTORIES.put(CommandType.MERGE_BRANCH, MergeBranchCommand::new);
+        COMMAND_FACTORIES.put(CommandType.SHOW_LOG, ShowLogCommand::new);
+        COMMAND_FACTORIES.put(CommandType.SHOW_CONTENT, ShowContentCommand::new);
+        COMMAND_FACTORIES.put(CommandType.SHOW_REFERENCE, ShowReferenceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.USE_REFERENCE, UseReferenceCommand::new);
+        COMMAND_FACTORIES.put(CommandType.REVERT_CONTENT, RevertContentCommand::new);
+    }
+
+    @SuppressWarnings({ "rawtypes", "unchecked", "UnnecessaryLocalVariable" })
+    public static <SPEC extends CommandSpec> NessieCommand<SPEC> buildCommandInstance(CommandType commandType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

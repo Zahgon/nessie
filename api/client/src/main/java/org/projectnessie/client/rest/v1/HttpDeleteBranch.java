@@ -22,22 +22,21 @@ import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Branch;
 import org.projectnessie.model.Reference;
 
-final class HttpDeleteBranch extends BaseOnBranchBuilder<DeleteBranchBuilder>
-    implements DeleteBranchBuilder {
-  private final NessieApiClient client;
+final class HttpDeleteBranch extends BaseOnBranchBuilder<DeleteBranchBuilder> implements DeleteBranchBuilder {
 
-  HttpDeleteBranch(NessieApiClient client) {
-    this.client = client;
-  }
+    private final NessieApiClient client;
 
-  @Override
-  public void delete() throws NessieConflictException, NessieNotFoundException {
-    client.getTreeApi().deleteReference(Reference.ReferenceType.BRANCH, branchName, hash);
-  }
+    HttpDeleteBranch(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Branch getAndDelete() {
-    throw new UnsupportedOperationException(
-        "The getAndDelete operation is not supported for branches in API v1");
-  }
+    @Override
+    public void delete() throws NessieConflictException, NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Branch getAndDelete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

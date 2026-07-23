@@ -22,36 +22,28 @@ import org.projectnessie.model.ReferenceHistoryResponse;
 
 final class HttpReferenceHistory implements ReferenceHistoryBuilder {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  HttpReferenceHistory(HttpClient client) {
-    this.client = client;
-  }
+    HttpReferenceHistory(HttpClient client) {
+        this.client = client;
+    }
 
-  private String refName;
-  private Integer headCommitsToScan;
+    private String refName;
 
-  @Override
-  public ReferenceHistoryBuilder refName(String refName) {
-    this.refName = refName;
-    return this;
-  }
+    private Integer headCommitsToScan;
 
-  @Override
-  public ReferenceHistoryBuilder headCommitsToScan(Integer headCommitsToScan) {
-    this.headCommitsToScan = headCommitsToScan;
-    return this;
-  }
+    @Override
+    public ReferenceHistoryBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ReferenceHistoryResponse get() throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("trees/{ref}/recent-changes")
-        .queryParam("scan-commits", headCommitsToScan)
-        .resolveTemplate("ref", refName)
-        .unwrap(NessieNotFoundException.class)
-        .get()
-        .readEntity(ReferenceHistoryResponse.class);
-  }
+    @Override
+    public ReferenceHistoryBuilder headCommitsToScan(Integer headCommitsToScan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceHistoryResponse get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -15,22 +15,24 @@
  */
 package org.projectnessie.error;
 
-/** Represents unchecked exceptions raised by Nessie API endpoints. */
+/**
+ * Represents unchecked exceptions raised by Nessie API endpoints.
+ */
 public abstract class NessieRuntimeException extends RuntimeException implements ErrorCodeAware {
 
-  private final NessieError error;
+    private final NessieError error;
 
-  protected NessieRuntimeException(NessieError error) {
-    super(error.getFullMessage());
-    this.error = error;
-  }
+    protected NessieRuntimeException(NessieError error) {
+        super(error.getFullMessage());
+        this.error = error;
+    }
 
-  public NessieError getError() {
-    return error;
-  }
+    public NessieError getError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return error.getErrorCode();
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

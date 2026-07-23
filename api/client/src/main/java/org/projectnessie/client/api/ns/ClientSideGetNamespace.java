@@ -16,7 +16,6 @@
 package org.projectnessie.client.api.ns;
 
 import static org.projectnessie.error.ContentKeyErrorDetails.contentKeyErrorDetails;
-
 import org.projectnessie.client.api.GetNamespaceResult;
 import org.projectnessie.client.api.NessieApiV2;
 import org.projectnessie.client.builder.BaseGetNamespaceBuilder;
@@ -36,37 +35,20 @@ import org.projectnessie.model.Namespace;
  * managed as ordinary content objects.
  */
 public final class ClientSideGetNamespace extends BaseGetNamespaceBuilder {
-  private final NessieApiV2 api;
 
-  public ClientSideGetNamespace(NessieApiV2 api) {
-    this.api = api;
-  }
+    private final NessieApiV2 api;
 
-  @Override
-  public Namespace get() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    return getWithResponse().getNamespace();
-  }
-
-  @Override
-  public GetNamespaceResult getWithResponse()
-      throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    ContentKey key = namespace.toContentKey();
-    try {
-      ContentResponse contentResponse =
-          api.getContent().refName(refName).hashOnRef(hashOnRef).getSingle(key);
-      Content c = contentResponse.getContent();
-      if (!(c instanceof Namespace namespace)) {
-        throw new NessieNamespaceNotFoundException(
-            contentKeyErrorDetails(key),
-            String.format("Namespace '%s' does not exist", key.toCanonicalString()));
-      }
-      return GetNamespaceResult.of(namespace, contentResponse.getEffectiveReference());
-    } catch (NessieContentNotFoundException e) {
-      throw new NessieNamespaceNotFoundException(
-          contentKeyErrorDetails(key),
-          String.format("Namespace '%s' does not exist", key.toCanonicalString()));
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
+    public ClientSideGetNamespace(NessieApiV2 api) {
+        this.api = api;
     }
-  }
+
+    @Override
+    public Namespace get() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetNamespaceResult getWithResponse() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

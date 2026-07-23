@@ -34,224 +34,185 @@ import org.projectnessie.model.RepositoryConfig;
 import org.projectnessie.versioned.paging.PaginationIterator;
 
 public class ObservingVersionStore implements VersionStore {
-  private final VersionStore delegate;
 
-  private static final String PREFIX = "nessie.versionstore.request";
+    private final VersionStore delegate;
 
-  private static final String TAG_REF = "ref";
-  private static final String TAG_BRANCH = "branch";
-  private static final String TAG_HASH = "hash";
-  private static final String TAG_EXPECTED_HASH = "expected-hash";
-  private static final String TAG_TARGET_HASH = "target-hash";
-  private static final String TAG_FROM = "from";
-  private static final String TAG_TO = "to";
+    private static final String PREFIX = "nessie.versionstore.request";
 
-  public ObservingVersionStore(VersionStore delegate) {
-    this.delegate = delegate;
-  }
+    private static final String TAG_REF = "ref";
 
-  @Nonnull
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public RepositoryInformation getRepositoryInformation() {
-    return delegate.getRepositoryInformation();
-  }
+    private static final String TAG_BRANCH = "branch";
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public Hash hashOnReference(
-      @SpanAttribute(TAG_REF) NamedRef namedReference,
-      @SpanAttribute(TAG_HASH) Optional<Hash> hashOnReference,
-      List<RelativeCommitSpec> relativeLookups)
-      throws ReferenceNotFoundException {
-    return delegate.hashOnReference(namedReference, hashOnReference, relativeLookups);
-  }
+    private static final String TAG_HASH = "hash";
 
-  @Nonnull
-  @Override
-  public Hash noAncestorHash() {
-    return delegate.noAncestorHash();
-  }
+    private static final String TAG_EXPECTED_HASH = "expected-hash";
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public CommitResult commit(
-      @SpanAttribute(TAG_BRANCH) @Nonnull BranchName branch,
-      @SpanAttribute(TAG_HASH) @Nonnull Optional<Hash> referenceHash,
-      @Nonnull CommitMeta metadata,
-      @Nonnull List<Operation> operations,
-      @Nonnull CommitValidator validator,
-      @Nonnull BiConsumer<ContentKey, String> addedContents)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    return delegate.commit(branch, referenceHash, metadata, operations, validator, addedContents);
-  }
+    private static final String TAG_TARGET_HASH = "target-hash";
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public TransplantResult transplant(TransplantOp transplantOp)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    return delegate.transplant(transplantOp);
-  }
+    private static final String TAG_FROM = "from";
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public MergeResult merge(MergeOp mergeOp)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    return delegate.merge(mergeOp);
-  }
+    private static final String TAG_TO = "to";
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public ReferenceAssignedResult assign(
-      @SpanAttribute(TAG_REF) NamedRef ref,
-      @SpanAttribute(TAG_EXPECTED_HASH) Hash expectedHash,
-      @SpanAttribute(TAG_TARGET_HASH) Hash targetHash)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    return delegate.assign(ref, expectedHash, targetHash);
-  }
+    public ObservingVersionStore(VersionStore delegate) {
+        this.delegate = delegate;
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public ReferenceCreatedResult create(
-      @SpanAttribute(TAG_REF) NamedRef ref,
-      @SpanAttribute(TAG_TARGET_HASH) Optional<Hash> targetHash)
-      throws ReferenceNotFoundException, ReferenceAlreadyExistsException {
-    return delegate.create(ref, targetHash);
-  }
+    @Nonnull
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public RepositoryInformation getRepositoryInformation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public ReferenceDeletedResult delete(
-      @SpanAttribute(TAG_REF) NamedRef ref, @SpanAttribute(TAG_HASH) Hash hash)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    return delegate.delete(ref, hash);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public Hash hashOnReference(@SpanAttribute(TAG_REF) NamedRef namedReference, @SpanAttribute(TAG_HASH) Optional<Hash> hashOnReference, List<RelativeCommitSpec> relativeLookups) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public ReferenceInfo<CommitMeta> getNamedRef(
-      @SpanAttribute(TAG_REF) String ref, GetNamedRefsParams params)
-      throws ReferenceNotFoundException {
-    return delegate.getNamedRef(ref, params);
-  }
+    @Nonnull
+    @Override
+    public Hash noAncestorHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public ReferenceHistory getReferenceHistory(String refName, Integer headCommitsToScan)
-      throws ReferenceNotFoundException {
-    return delegate.getReferenceHistory(refName, headCommitsToScan);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public CommitResult commit(@SpanAttribute(TAG_BRANCH) @Nonnull BranchName branch, @SpanAttribute(TAG_HASH) @Nonnull Optional<Hash> referenceHash, @Nonnull CommitMeta metadata, @Nonnull List<Operation> operations, @Nonnull CommitValidator validator, @Nonnull BiConsumer<ContentKey, String> addedContents) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public PaginationIterator<ReferenceInfo<CommitMeta>> getNamedRefs(
-      GetNamedRefsParams params, String pagingToken) throws ReferenceNotFoundException {
-    return delegate.getNamedRefs(params, pagingToken);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public TransplantResult transplant(TransplantOp transplantOp) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public PaginationIterator<Commit> getCommits(
-      @SpanAttribute(TAG_REF) Ref ref, boolean fetchAdditionalInfo)
-      throws ReferenceNotFoundException {
-    return delegate.getCommits(ref, fetchAdditionalInfo);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public MergeResult merge(MergeOp mergeOp) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public PaginationIterator<KeyEntry> getKeys(
-      @SpanAttribute(TAG_REF) Ref ref,
-      String pagingToken,
-      boolean withContent,
-      KeyRestrictions keyRestrictions)
-      throws ReferenceNotFoundException {
-    return delegate.getKeys(ref, pagingToken, withContent, keyRestrictions);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public ReferenceAssignedResult assign(@SpanAttribute(TAG_REF) NamedRef ref, @SpanAttribute(TAG_EXPECTED_HASH) Hash expectedHash, @SpanAttribute(TAG_TARGET_HASH) Hash targetHash) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public List<IdentifiedContentKey> getIdentifiedKeys(
-      @SpanAttribute(TAG_REF) Ref ref, Collection<ContentKey> keys)
-      throws ReferenceNotFoundException {
-    return delegate.getIdentifiedKeys(ref, keys);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public ReferenceCreatedResult create(@SpanAttribute(TAG_REF) NamedRef ref, @SpanAttribute(TAG_TARGET_HASH) Optional<Hash> targetHash) throws ReferenceNotFoundException, ReferenceAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public ContentResult getValue(
-      @SpanAttribute(TAG_REF) Ref ref, ContentKey key, boolean returnNotFound)
-      throws ReferenceNotFoundException {
-    return delegate.getValue(ref, key, returnNotFound);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public ReferenceDeletedResult delete(@SpanAttribute(TAG_REF) NamedRef ref, @SpanAttribute(TAG_HASH) Hash hash) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public Map<ContentKey, ContentResult> getValues(
-      @SpanAttribute(TAG_REF) Ref ref, Collection<ContentKey> keys, boolean returnNotFound)
-      throws ReferenceNotFoundException {
-    return delegate.getValues(ref, keys, returnNotFound);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public ReferenceInfo<CommitMeta> getNamedRef(@SpanAttribute(TAG_REF) String ref, GetNamedRefsParams params) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public PaginationIterator<Diff> getDiffs(
-      @SpanAttribute(TAG_FROM) Ref from,
-      @SpanAttribute(TAG_TO) Ref to,
-      String pagingToken,
-      KeyRestrictions keyRestrictions)
-      throws ReferenceNotFoundException {
-    return delegate.getDiffs(from, to, pagingToken, keyRestrictions);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public ReferenceHistory getReferenceHistory(String refName, Integer headCommitsToScan) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public List<RepositoryConfig> getRepositoryConfig(
-      Set<RepositoryConfig.Type> repositoryConfigTypes) {
-    return delegate.getRepositoryConfig(repositoryConfigTypes);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public PaginationIterator<ReferenceInfo<CommitMeta>> getNamedRefs(GetNamedRefsParams params, String pagingToken) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @WithSpan
-  @Override
-  @Counted(PREFIX)
-  @Timed(value = PREFIX, histogram = true)
-  public RepositoryConfig updateRepositoryConfig(RepositoryConfig repositoryConfig)
-      throws ReferenceConflictException {
-    return delegate.updateRepositoryConfig(repositoryConfig);
-  }
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public PaginationIterator<Commit> getCommits(@SpanAttribute(TAG_REF) Ref ref, boolean fetchAdditionalInfo) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public PaginationIterator<KeyEntry> getKeys(@SpanAttribute(TAG_REF) Ref ref, String pagingToken, boolean withContent, KeyRestrictions keyRestrictions) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public List<IdentifiedContentKey> getIdentifiedKeys(@SpanAttribute(TAG_REF) Ref ref, Collection<ContentKey> keys) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public ContentResult getValue(@SpanAttribute(TAG_REF) Ref ref, ContentKey key, boolean returnNotFound) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public Map<ContentKey, ContentResult> getValues(@SpanAttribute(TAG_REF) Ref ref, Collection<ContentKey> keys, boolean returnNotFound) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public PaginationIterator<Diff> getDiffs(@SpanAttribute(TAG_FROM) Ref from, @SpanAttribute(TAG_TO) Ref to, String pagingToken, KeyRestrictions keyRestrictions) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public List<RepositoryConfig> getRepositoryConfig(Set<RepositoryConfig.Type> repositoryConfigTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @WithSpan
+    @Override
+    @Counted(PREFIX)
+    @Timed(value = PREFIX, histogram = true)
+    public RepositoryConfig updateRepositoryConfig(RepositoryConfig repositoryConfig) throws ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

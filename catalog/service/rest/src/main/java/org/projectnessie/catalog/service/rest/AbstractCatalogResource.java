@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.rest;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.projectnessie.versioned.RequestMeta.API_READ;
-
 import io.smallrye.mutiny.Uni;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.Context;
@@ -40,64 +39,49 @@ import org.projectnessie.services.authz.ApiContext;
 import org.projectnessie.services.rest.common.RestCommon;
 
 abstract class AbstractCatalogResource {
-  @SuppressWarnings("CdiInjectionPointsInspection")
-  @Inject
-  CatalogService catalogService;
 
-  @Inject HttpHeaders httpHeaders;
+    @SuppressWarnings("CdiInjectionPointsInspection")
+    @Inject
+    CatalogService catalogService;
 
-  @Inject ObjectIO objectIO;
+    @Inject
+    HttpHeaders httpHeaders;
 
-  @Context ExternalBaseUri uriInfo;
+    @Inject
+    ObjectIO objectIO;
 
-  Uni<Response> snapshotBased(
-      ContentKey key,
-      SnapshotReqParams snapshotReqParams,
-      Content.Type expectedType,
-      ApiContext apiContext)
-      throws NessieNotFoundException {
-    return snapshotResponse(key, snapshotReqParams, expectedType, apiContext)
-        .map(AbstractCatalogResource::snapshotToResponse);
-  }
+    @Context
+    ExternalBaseUri uriInfo;
 
-  Uni<SnapshotResponse> snapshotResponse(
-      ContentKey key,
-      SnapshotReqParams snapshotReqParams,
-      Content.Type expectedType,
-      ApiContext apiContext)
-      throws NessieNotFoundException {
-    return Uni.createFrom()
-        .completionStage(
-            catalogService.retrieveSnapshot(
-                snapshotReqParams, key, expectedType, API_READ, apiContext));
-  }
-
-  private static Response snapshotToResponse(SnapshotResponse snapshot) {
-    // TODO need the effective Nessie reference incl commit-ID here, add as a HTTP response header?
-
-    Optional<Object> entity = snapshot.entityObject();
-    if (entity.isPresent()) {
-      return finalizeResponse(Response.ok(entity.get()), snapshot);
+    Uni<Response> snapshotBased(ContentKey key, SnapshotReqParams snapshotReqParams, Content.Type expectedType, ApiContext apiContext) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // TODO do we need a BufferedOutputStream via StreamingOutput.write ?
-    return finalizeResponse(Response.ok((StreamingOutput) snapshot::produce), snapshot);
-  }
+    Uni<SnapshotResponse> snapshotResponse(ContentKey key, SnapshotReqParams snapshotReqParams, Content.Type expectedType, ApiContext apiContext) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static Response finalizeResponse(
-      Response.ResponseBuilder response, SnapshotResponse snapshot) {
-    response
-        .header("Content-Disposition", "attachment; filename=\"" + snapshot.fileName() + "\"")
-        .header("Content-Type", snapshot.contentType());
-    nessieResponseHeaders(snapshot.effectiveReference(), response::header);
-    return response.build();
-  }
+    private static Response snapshotToResponse(SnapshotResponse snapshot) {
+        // TODO need the effective Nessie reference incl commit-ID here, add as a HTTP response header?
+        Optional<Object> entity = snapshot.entityObject();
+        if (entity.isPresent()) {
+            return finalizeResponse(Response.ok(entity.get()), snapshot);
+        }
+        // TODO do we need a BufferedOutputStream via StreamingOutput.write ?
+        return finalizeResponse(Response.ok((StreamingOutput) snapshot::produce), snapshot);
+    }
 
-  static void nessieResponseHeaders(Reference reference, BiConsumer<String, String> header) {
-    header.accept("Nessie-Reference", URLEncoder.encode(reference.toPathString(), UTF_8));
-  }
+    private static Response finalizeResponse(Response.ResponseBuilder response, SnapshotResponse snapshot) {
+        response.header("Content-Disposition", "attachment; filename=\"" + snapshot.fileName() + "\"").header("Content-Type", snapshot.contentType());
+        nessieResponseHeaders(snapshot.effectiveReference(), response::header);
+        return response.build();
+    }
 
-  CommitMeta updateCommitMeta(String message) {
-    return RestCommon.updateCommitMeta(CommitMeta.builder().message(message), httpHeaders).build();
-  }
+    static void nessieResponseHeaders(Reference reference, BiConsumer<String, String> header) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitMeta updateCommitMeta(String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

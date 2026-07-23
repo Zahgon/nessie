@@ -31,72 +31,47 @@ import org.projectnessie.error.BaseNessieClientServerException;
 
 public final class RestV1Client extends NessieApiClient {
 
-  private final HttpClient httpClient;
+    private final HttpClient httpClient;
 
-  /**
-   * Create new HTTP Nessie client. All REST api endpoints are mapped here. This client should
-   * support any JAX-RS implementation
-   */
-  public RestV1Client(HttpClient client) {
-    super(
-        wrap(HttpConfigApi.class, new RestV1ConfigClient(client)),
-        wrap(HttpTreeApi.class, new RestV1TreeClient(client)),
-        wrap(HttpContentApi.class, new RestV1ContentClient(client)),
-        wrap(HttpDiffApi.class, new RestV1DiffClient(client)),
-        wrap(HttpNamespaceApi.class, new RestV1NamespaceClient(client)));
-    this.httpClient = client;
-  }
-
-  @Override
-  public void close() {
-    this.httpClient.close();
-  }
-
-  @Override
-  public Optional<HttpClient> httpClient() {
-    return Optional.of(httpClient);
-  }
-
-  @SuppressWarnings("unchecked")
-  private static <T> T wrap(Class<T> iface, T delegate) {
-    return (T)
-        Proxy.newProxyInstance(
-            delegate.getClass().getClassLoader(),
-            new Class[] {iface},
-            new ExceptionRewriter(delegate));
-  }
-
-  /**
-   * This will rewrite exceptions, so they are correctly thrown by the api classes. (since the
-   * filter will cause them to be wrapped in {@link javax.ws.rs.client.ResponseProcessingException})
-   */
-  private static class ExceptionRewriter implements InvocationHandler {
-
-    private final Object delegate;
-
-    ExceptionRewriter(Object delegate) {
-      this.delegate = delegate;
+    /**
+     * Create new HTTP Nessie client. All REST api endpoints are mapped here. This client should
+     * support any JAX-RS implementation
+     */
+    public RestV1Client(HttpClient client) {
+        super(wrap(HttpConfigApi.class, new RestV1ConfigClient(client)), wrap(HttpTreeApi.class, new RestV1TreeClient(client)), wrap(HttpContentApi.class, new RestV1ContentClient(client)), wrap(HttpDiffApi.class, new RestV1DiffClient(client)), wrap(HttpNamespaceApi.class, new RestV1NamespaceClient(client)));
+        this.httpClient = client;
     }
 
     @Override
-    public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
-      try {
-        return method.invoke(delegate, args);
-      } catch (InvocationTargetException ex) {
-        Throwable targetException = ex.getTargetException();
-        if (targetException instanceof HttpClientException) {
-          Throwable cause = targetException.getCause();
-          if (cause instanceof BaseNessieClientServerException) {
-            throw cause;
-          }
-        }
-
-        if (targetException instanceof RuntimeException) {
-          throw targetException;
-        }
-
-        throw ex;
-      }
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public Optional<HttpClient> httpClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> T wrap(Class<T> iface, T delegate) {
+        return (T) Proxy.newProxyInstance(delegate.getClass().getClassLoader(), new Class[] { iface }, new ExceptionRewriter(delegate));
+    }
+
+    /**
+     * This will rewrite exceptions, so they are correctly thrown by the api classes. (since the
+     * filter will cause them to be wrapped in {@link javax.ws.rs.client.ResponseProcessingException})
+     */
+    private static class ExceptionRewriter implements InvocationHandler {
+
+        private final Object delegate;
+
+        ExceptionRewriter(Object delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

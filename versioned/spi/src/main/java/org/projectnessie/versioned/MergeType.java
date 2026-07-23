@@ -16,26 +16,34 @@
 package org.projectnessie.versioned;
 
 public enum MergeType {
-  /** Keys with this merge mode will be merged, conflict detection takes place. */
-  NORMAL(false, true),
-  /** Keys with this merge mode will be merged unconditionally, no conflict detection. */
-  FORCE(true, true),
-  /** Keys with this merge mode will not be merged. */
-  DROP(true, false);
 
-  private final boolean skipCheck;
-  private final boolean merge;
+    /**
+     * Keys with this merge mode will be merged, conflict detection takes place.
+     */
+    NORMAL(false, true),
+    /**
+     * Keys with this merge mode will be merged unconditionally, no conflict detection.
+     */
+    FORCE(true, true),
+    /**
+     * Keys with this merge mode will not be merged.
+     */
+    DROP(true, false);
 
-  MergeType(boolean skipCheck, boolean merge) {
-    this.skipCheck = skipCheck;
-    this.merge = merge;
-  }
+    private final boolean skipCheck;
 
-  public boolean isSkipCheck() {
-    return skipCheck;
-  }
+    private final boolean merge;
 
-  public boolean isMerge() {
-    return merge;
-  }
+    MergeType(boolean skipCheck, boolean merge) {
+        this.skipCheck = skipCheck;
+        this.merge = merge;
+    }
+
+    public boolean isSkipCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isMerge() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

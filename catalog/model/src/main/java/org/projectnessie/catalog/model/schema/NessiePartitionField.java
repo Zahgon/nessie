@@ -31,74 +31,68 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableNessiePartitionField.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessiePartitionField.class)
 public interface NessiePartitionField extends Hashable {
-  int NO_FIELD_ID = -1;
 
-  UUID id();
+    int NO_FIELD_ID = -1;
 
-  UUID sourceFieldId();
+    UUID id();
 
-  String name();
+    UUID sourceFieldId();
 
-  // FIXME there is already a type() method in NessieField, why do we need it here?
-  NessieTypeSpec type();
+    String name();
 
-  @JsonSerialize(using = NessieFieldTransformSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(using = NessieFieldTransformSerializer3.class)
-  @JsonDeserialize(using = NessieFieldTransformDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(
-      using = NessieFieldTransformDeserializer3.class)
-  NessieFieldTransform transformSpec();
+    // FIXME there is already a type() method in NessieField, why do we need it here?
+    NessieTypeSpec type();
 
-  // TODO Iceberg specific
-  // TODO do we want to permanently associate a field to an Iceberg column-ID?
-  @Value.Default
-  default int icebergId() {
-    return NO_FIELD_ID;
-  }
+    @JsonSerialize(using = NessieFieldTransformSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = NessieFieldTransformSerializer3.class)
+    @JsonDeserialize(using = NessieFieldTransformDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = NessieFieldTransformDeserializer3.class)
+    NessieFieldTransform transformSpec();
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher.hash(id());
-  }
+    // TODO Iceberg specific
+    // TODO do we want to permanently associate a field to an Iceberg column-ID?
+    @Value.Default
+    default int icebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessiePartitionField nessiePartitionField(
-      UUID id,
-      UUID sourceFieldId,
-      String name,
-      NessieTypeSpec type,
-      NessieFieldTransform transformSpec,
-      int icebergFieldId) {
-    return ImmutableNessiePartitionField.of(
-        id, sourceFieldId, name, type, transformSpec, icebergFieldId);
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableNessiePartitionField.builder();
-  }
+    static NessiePartitionField nessiePartitionField(UUID id, UUID sourceFieldId, String name, NessieTypeSpec type, NessieFieldTransform transformSpec, int icebergFieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(NessiePartitionField instance);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder id(UUID id);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder sourceFieldId(UUID sourceFieldId);
+        @CanIgnoreReturnValue
+        Builder from(NessiePartitionField instance);
 
-    @CanIgnoreReturnValue
-    Builder name(String name);
+        @CanIgnoreReturnValue
+        Builder id(UUID id);
 
-    @CanIgnoreReturnValue
-    Builder type(NessieTypeSpec type);
+        @CanIgnoreReturnValue
+        Builder sourceFieldId(UUID sourceFieldId);
 
-    @CanIgnoreReturnValue
-    Builder transformSpec(NessieFieldTransform transformSpec);
+        @CanIgnoreReturnValue
+        Builder name(String name);
 
-    @CanIgnoreReturnValue
-    Builder icebergId(int icebergId);
+        @CanIgnoreReturnValue
+        Builder type(NessieTypeSpec type);
 
-    NessiePartitionField build();
-  }
+        @CanIgnoreReturnValue
+        Builder transformSpec(NessieFieldTransform transformSpec);
+
+        @CanIgnoreReturnValue
+        Builder icebergId(int icebergId);
+
+        NessiePartitionField build();
+    }
 }

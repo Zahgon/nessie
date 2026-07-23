@@ -22,29 +22,27 @@ import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Reference.ReferenceType;
 import org.projectnessie.model.Tag;
 
-final class HttpAssignTag extends BaseAssignReferenceBuilder<AssignTagBuilder>
-    implements AssignTagBuilder {
+final class HttpAssignTag extends BaseAssignReferenceBuilder<AssignTagBuilder> implements AssignTagBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpAssignTag(NessieApiClient client) {
-    this.client = client;
-    refType(ReferenceType.TAG);
-  }
+    HttpAssignTag(NessieApiClient client) {
+        this.client = client;
+        refType(ReferenceType.TAG);
+    }
 
-  @Override
-  public AssignTagBuilder tagName(String tagName) {
-    return refName(tagName);
-  }
+    @Override
+    public AssignTagBuilder tagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void assign() throws NessieNotFoundException, NessieConflictException {
-    client.getTreeApi().assignReference(ReferenceType.TAG, refName, expectedHash, assignTo);
-  }
+    @Override
+    public void assign() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Tag assignAndGet() {
-    throw new UnsupportedOperationException(
-        "The assignAndGet operation is not supported for tags in API v1");
-  }
+    @Override
+    public Tag assignAndGet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

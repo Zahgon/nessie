@@ -40,104 +40,80 @@ import org.immutables.value.Value;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface NessieError {
 
-  /** HTTP status code of this error. */
-  int getStatus();
+    /**
+     * HTTP status code of this error.
+     */
+    int getStatus();
 
-  /** Reason phrase for the HTTP status code. */
-  String getReason();
+    /**
+     * Reason phrase for the HTTP status code.
+     */
+    String getReason();
 
-  /** Nessie-specific Error message. */
-  @Value.Default
-  default String getMessage() {
-    return getReason();
-  }
-
-  /** Nessie-specific error code. */
-  @Value.Default
-  @JsonDeserialize(using = ErrorCode.Deserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(using = ErrorCode.Deserializer3.class)
-  default ErrorCode getErrorCode() {
-    return ErrorCode.UNKNOWN;
-  }
-
-  /**
-   * Details for this particular error.
-   *
-   * @since Nessie Client spec 2, only serialized to clients, if clients send the HTTP header {@code
-   *     Nessie-Client-Spec} with an integer value that is at least 2.
-   */
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(Include.NON_NULL)
-  NessieErrorDetails getErrorDetails();
-
-  default <T extends NessieErrorDetails> T getErrorDetailsAsOrNull(Class<T> type) {
-    NessieErrorDetails details = getErrorDetails();
-    return details != null && type.isAssignableFrom(details.getClass()) ? type.cast(details) : null;
-  }
-
-  /** Server-side exception stack trace related to this error (if available). */
-  @Nullable
-  @jakarta.annotation.Nullable
-  String getServerStackTrace();
-
-  /**
-   * Client-side {@link Exception} related to the processing of the error response.
-   *
-   * <p>This {@link Exception} generally represents any errors related to the decoding of the
-   * payload returned by the server to describe the error.
-   *
-   * @deprecated Use {@link #getClientProcessingError()}
-   */
-  @SuppressWarnings("DeprecatedIsStillUsed")
-  @JsonIgnore
-  @Value.Auxiliary
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Deprecated
-  Exception getClientProcessingException();
-
-  /**
-   * Client-side error message related to the processing of the error response.
-   *
-   * <p>This generally represents any errors related to the decoding of the payload returned by the
-   * server to describe the error.
-   */
-  @JsonIgnore
-  @Value.Auxiliary
-  @Nullable
-  @jakarta.annotation.Nullable
-  String getClientProcessingError();
-
-  /**
-   * The full error message, including HTTP status, reason, server- and client-side exception stack
-   * traces.
-   */
-  @JsonIgnore
-  default String getFullMessage() {
-    StringBuilder sb = new StringBuilder();
-    sb.append(getReason()).append(" (HTTP/").append(getStatus()).append(')');
-    sb.append(": ");
-    String serverMessage = getMessage();
-    if (serverMessage == null) {
-      serverMessage = "[no error message found in HTTP response]";
-    }
-    sb.append(serverMessage);
-
-    if (getServerStackTrace() != null) {
-      sb.append("\n").append(getServerStackTrace());
+    @Value.Default
+    default String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (getClientProcessingError() != null) {
-      sb.append(
-              "\nAdditionally, the client-side error below was caught while decoding the HTTP response: ")
-          .append(getClientProcessingError());
-    } else if (getClientProcessingException() != null) {
-      sb.append(
-              "\nAdditionally, the client-side exception below was caught while decoding the HTTP response: ")
-          .append(getClientProcessingException());
+    @Value.Default
+    @JsonDeserialize(using = ErrorCode.Deserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = ErrorCode.Deserializer3.class)
+    default ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
+    /**
+     * Details for this particular error.
+     *
+     * @since Nessie Client spec 2, only serialized to clients, if clients send the HTTP header {@code
+     *     Nessie-Client-Spec} with an integer value that is at least 2.
+     */
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(Include.NON_NULL)
+    NessieErrorDetails getErrorDetails();
+
+    default <T extends NessieErrorDetails> T getErrorDetailsAsOrNull(Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Server-side exception stack trace related to this error (if available).
+     */
+    @Nullable
+    @jakarta.annotation.Nullable
+    String getServerStackTrace();
+
+    /**
+     * Client-side {@link Exception} related to the processing of the error response.
+     *
+     * <p>This {@link Exception} generally represents any errors related to the decoding of the
+     * payload returned by the server to describe the error.
+     *
+     * @deprecated Use {@link #getClientProcessingError()}
+     */
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    @JsonIgnore
+    @Value.Auxiliary
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Deprecated
+    Exception getClientProcessingException();
+
+    /**
+     * Client-side error message related to the processing of the error response.
+     *
+     * <p>This generally represents any errors related to the decoding of the payload returned by the
+     * server to describe the error.
+     */
+    @JsonIgnore
+    @Value.Auxiliary
+    @Nullable
+    @jakarta.annotation.Nullable
+    String getClientProcessingError();
+
+    @JsonIgnore
+    default String getFullMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

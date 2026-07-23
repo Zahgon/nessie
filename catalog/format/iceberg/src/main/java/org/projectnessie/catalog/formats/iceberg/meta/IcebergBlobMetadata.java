@@ -31,49 +31,43 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergBlobMetadata.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergBlobMetadata.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergBlobMetadata {
 
-  static Builder builder() {
-    return ImmutableIcebergBlobMetadata.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergBlobMetadata blobMetadata(
-      String type,
-      long snapshotId,
-      long sequenceNumber,
-      List<Integer> fields,
-      Map<String, String> properties) {
-    return ImmutableIcebergBlobMetadata.of(type, snapshotId, sequenceNumber, fields, properties);
-  }
+    static IcebergBlobMetadata blobMetadata(String type, long snapshotId, long sequenceNumber, List<Integer> fields, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String type();
+    String type();
 
-  long snapshotId();
+    long snapshotId();
 
-  long sequenceNumber();
+    long sequenceNumber();
 
-  List<Integer> fields();
+    List<Integer> fields();
 
-  Map<String, String> properties();
+    Map<String, String> properties();
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder type(String type);
+        @CanIgnoreReturnValue
+        Builder type(String type);
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(long snapshotId);
+        @CanIgnoreReturnValue
+        Builder snapshotId(long snapshotId);
 
-    @CanIgnoreReturnValue
-    Builder sequenceNumber(long sequenceNumber);
+        @CanIgnoreReturnValue
+        Builder sequenceNumber(long sequenceNumber);
 
-    IcebergBlobMetadata build();
-  }
+        IcebergBlobMetadata build();
+    }
 }

@@ -21,46 +21,48 @@ import javax.lang.model.element.Element;
 import javax.lang.model.element.VariableElement;
 
 public class PropertiesConfigItem implements PropertyInfo {
-  private final VariableElement field;
-  private final DocCommentTree doc;
 
-  public PropertiesConfigItem(VariableElement field, DocCommentTree doc) {
-    this.field = field;
-    this.doc = doc;
-  }
+    private final VariableElement field;
 
-  @Override
-  public Element propertyElement() {
-    return field;
-  }
+    private final DocCommentTree doc;
 
-  @Override
-  public DocCommentTree doc() {
-    return doc;
-  }
+    public PropertiesConfigItem(VariableElement field, DocCommentTree doc) {
+        this.field = field;
+        this.doc = doc;
+    }
 
-  @Override
-  public String defaultValue() {
-    return "";
-  }
+    @Override
+    public Element propertyElement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String simplifiedTypeName() {
-    return "";
-  }
+    @Override
+    public DocCommentTree doc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String propertyName() {
-    return field.getConstantValue().toString();
-  }
+    @Override
+    public String defaultValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String propertySuffix() {
-    return "";
-  }
+    @Override
+    public String simplifiedTypeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Optional<Class<?>> groupType() {
-    return Optional.empty();
-  }
+    @Override
+    public String propertyName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String propertySuffix() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<Class<?>> groupType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

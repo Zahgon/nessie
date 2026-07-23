@@ -23,17 +23,18 @@ import org.projectnessie.model.Reference;
 
 @Value.Immutable
 public interface GetNamespaceResult {
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Value.Parameter(order = 1)
-  Namespace getNamespace();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Value.Parameter(order = 2)
-  Reference getEffectiveReference();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Value.Parameter(order = 1)
+    Namespace getNamespace();
 
-  static GetNamespaceResult of(Namespace namespace, Reference effectiveReference) {
-    return ImmutableGetNamespaceResult.of(namespace, effectiveReference);
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Value.Parameter(order = 2)
+    Reference getEffectiveReference();
+
+    static GetNamespaceResult of(Namespace namespace, Reference effectiveReference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

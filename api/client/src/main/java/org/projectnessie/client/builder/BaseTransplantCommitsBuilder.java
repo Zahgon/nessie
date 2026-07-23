@@ -18,15 +18,12 @@ package org.projectnessie.client.builder;
 import java.util.List;
 import org.projectnessie.client.api.TransplantCommitsBuilder;
 
-public abstract class BaseTransplantCommitsBuilder
-    extends BaseMergeTransplantBuilder<TransplantCommitsBuilder>
-    implements TransplantCommitsBuilder {
+public abstract class BaseTransplantCommitsBuilder extends BaseMergeTransplantBuilder<TransplantCommitsBuilder> implements TransplantCommitsBuilder {
 
-  protected List<String> hashesToTransplant;
+    protected List<String> hashesToTransplant;
 
-  @Override
-  public TransplantCommitsBuilder hashesToTransplant(List<String> hashesToTransplant) {
-    this.hashesToTransplant = hashesToTransplant;
-    return this;
-  }
+    @Override
+    public TransplantCommitsBuilder hashesToTransplant(List<String> hashesToTransplant) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

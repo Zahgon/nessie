@@ -20,14 +20,14 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface ReferenceAssignedResult extends Result {
 
-  @Override
-  default ResultType getResultType() {
-    return ResultType.REFERENCE_ASSIGNED;
-  }
+    @Override
+    default ResultType getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  NamedRef getNamedRef();
+    NamedRef getNamedRef();
 
-  Hash getPreviousHash();
+    Hash getPreviousHash();
 
-  Hash getCurrentHash();
+    Hash getCurrentHash();
 }

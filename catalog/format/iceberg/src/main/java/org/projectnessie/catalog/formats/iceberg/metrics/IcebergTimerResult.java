@@ -37,61 +37,58 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergTimerResult.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergTimerResult.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergTimerResult {
 
-  long count();
+    long count();
 
-  @JsonSerialize(using = TimeUnitSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(using = TimeUnitSerializer3.class)
-  @JsonDeserialize(using = TimeUnitDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(using = TimeUnitDeserializer3.class)
-  TimeUnit timeUnit();
+    @JsonSerialize(using = TimeUnitSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = TimeUnitSerializer3.class)
+    @JsonDeserialize(using = TimeUnitDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = TimeUnitDeserializer3.class)
+    TimeUnit timeUnit();
 
-  long totalDuration();
+    long totalDuration();
 
-  static Builder builder() {
-    return ImmutableIcebergTimerResult.builder();
-  }
-
-  interface Builder {
-    IcebergTimerResult build();
-  }
-
-  final class TimeUnitSerializer extends JsonSerializer<TimeUnit> {
-    @Override
-    public void serialize(TimeUnit value, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeString(value.name().toLowerCase(Locale.ROOT));
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  final class TimeUnitDeserializer extends JsonDeserializer<TimeUnit> {
-    @Override
-    public TimeUnit deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-      return TimeUnit.valueOf(p.getText().toUpperCase(Locale.ROOT));
-    }
-  }
+    interface Builder {
 
-  final class TimeUnitSerializer3 extends tools.jackson.databind.ValueSerializer<TimeUnit> {
-    @Override
-    public void serialize(
-        TimeUnit value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers)
-        throws tools.jackson.core.JacksonException {
-      gen.writeString(value.name().toLowerCase(Locale.ROOT));
+        IcebergTimerResult build();
     }
-  }
 
-  final class TimeUnitDeserializer3 extends tools.jackson.databind.ValueDeserializer<TimeUnit> {
-    @Override
-    public TimeUnit deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      return TimeUnit.valueOf(p.getString().toUpperCase(Locale.ROOT));
+    final class TimeUnitSerializer extends JsonSerializer<TimeUnit> {
+
+        @Override
+        public void serialize(TimeUnit value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    final class TimeUnitDeserializer extends JsonDeserializer<TimeUnit> {
+
+        @Override
+        public TimeUnit deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    final class TimeUnitSerializer3 extends tools.jackson.databind.ValueSerializer<TimeUnit> {
+
+        @Override
+        public void serialize(TimeUnit value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    final class TimeUnitDeserializer3 extends tools.jackson.databind.ValueDeserializer<TimeUnit> {
+
+        @Override
+        public TimeUnit deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

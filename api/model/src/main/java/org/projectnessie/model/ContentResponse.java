@@ -31,39 +31,37 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableContentResponse.class)
 public interface ContentResponse {
 
-  static ImmutableContentResponse.Builder builder() {
-    return ImmutableContentResponse.builder();
-  }
+    static ImmutableContentResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Value.Parameter(order = 1)
-  @tools.jackson.databind.annotation.JsonTypeIdResolver(
-      org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-  Content getContent();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Value.Parameter(order = 1)
+    @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+    Content getContent();
 
-  /**
-   * The effective reference (for example a branch or tag) including the commit ID from which the
-   * entries were fetched. Never null.
-   */
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Value.Parameter(order = 2)
-  Reference getEffectiveReference();
+    /**
+     * The effective reference (for example a branch or tag) including the commit ID from which the
+     * entries were fetched. Never null.
+     */
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Value.Parameter(order = 2)
+    Reference getEffectiveReference();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonView(Views.V2.class)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Value.Parameter(order = 3)
-  Documentation getDocumentation();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonView(Views.V2.class)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Value.Parameter(order = 3)
+    Documentation getDocumentation();
 
-  static ContentResponse of(Content content, Reference effectiveReference) {
-    return of(content, effectiveReference, null);
-  }
+    static ContentResponse of(Content content, Reference effectiveReference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ContentResponse of(
-      Content content, Reference effectiveReference, Documentation documentation) {
-    return ImmutableContentResponse.of(content, effectiveReference, documentation);
-  }
+    static ContentResponse of(Content content, Reference effectiveReference, Documentation documentation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

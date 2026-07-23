@@ -19,36 +19,34 @@ import java.nio.ByteBuffer;
 import org.apache.avro.Schema;
 
 public final class IcebergLongType extends IcebergPrimitiveType {
-  private static final Schema LONG_SCHEMA = Schema.create(Schema.Type.LONG);
 
-  @Override
-  public String type() {
-    return TYPE_LONG;
-  }
+    private static final Schema LONG_SCHEMA = Schema.create(Schema.Type.LONG);
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return LONG_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return serializeLong((Long) value);
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return deserializeLong(value);
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static byte[] serializeLong(long value) {
-    byte[] buf = new byte[8];
-    ByteBuffer buffer = ByteBuffer.wrap(buf);
-    buffer.putLong(0, value);
-    return buf;
-  }
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static long deserializeLong(byte[] value) {
-    return ByteBuffer.wrap(value).getLong();
-  }
+    static byte[] serializeLong(long value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static long deserializeLong(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,12 +16,9 @@
 package org.projectnessie.catalog.model.id;
 
 public final class NessieIdSerializer3 extends tools.jackson.databind.ValueSerializer<NessieId> {
-  @Override
-  public void serialize(
-      NessieId value,
-      tools.jackson.core.JsonGenerator gen,
-      tools.jackson.databind.SerializationContext serializers)
-      throws tools.jackson.core.JacksonException {
-    gen.writeBinary(value.idAsBytes());
-  }
+
+    @Override
+    public void serialize(NessieId value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -26,96 +26,71 @@ import org.projectnessie.client.rest.io.CapturingInputStream;
 import org.projectnessie.error.ImmutableNessieError;
 import org.projectnessie.error.NessieError;
 
-/** Simple holder for http response object. */
+/**
+ * Simple holder for http response object.
+ */
 public class HttpResponse {
 
-  private final ResponseContext responseContext;
-  private final ObjectMapper mapper;
+    private final ResponseContext responseContext;
 
-  public HttpResponse(ResponseContext context, ObjectMapper mapper) {
-    this.responseContext = context;
-    this.mapper = mapper;
-  }
+    private final ObjectMapper mapper;
 
-  /**
-   * Read the entity from the underlying HTTP response.
-   *
-   * @return the entity, or null if the response has no content
-   * @throws HttpClientException if the entity cannot be read
-   * @throws NessieBadResponseException if the entity is not JSON compatible
-   */
-  public <V> V readEntity(Class<V> clazz) {
-    ObjectReader reader = mapper.readerFor(clazz);
-    try {
-      return decodeEntity(reader, responseContext.getInputStream());
-    } catch (IOException e) {
-      throw new HttpClientException("Failed to read entity", e);
+    public HttpResponse(ResponseContext context, ObjectMapper mapper) {
+        this.responseContext = context;
+        this.mapper = mapper;
     }
-  }
 
-  @SuppressWarnings("TypeParameterUnusedInFormals")
-  private <V> V decodeEntity(ObjectReader reader, InputStream is) throws IOException {
-    if (is != null) {
-      CapturingInputStream capturing = new CapturingInputStream(is);
-      try {
-        if (responseContext.isJsonCompatibleResponse()) {
-          // readValues tolerates empty responses and returns an empty iterator in that case;
-          // this allows to handle these cases gracefully
-          MappingIterator<V> values = reader.readValues(capturing);
-          if (values.hasNextValue()) {
-            return values.nextValue();
-          }
-        } else {
-          String captured = capturing.capture();
-          if (!captured.isEmpty()) {
-            throw unparseableResponse(captured, null);
-          }
+    public <V> V readEntity(Class<V> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("TypeParameterUnusedInFormals")
+    private <V> V decodeEntity(ObjectReader reader, InputStream is) throws IOException {
+        if (is != null) {
+            CapturingInputStream capturing = new CapturingInputStream(is);
+            try {
+                if (responseContext.isJsonCompatibleResponse()) {
+                    // readValues tolerates empty responses and returns an empty iterator in that case;
+                    // this allows to handle these cases gracefully
+                    MappingIterator<V> values = reader.readValues(capturing);
+                    if (values.hasNextValue()) {
+                        return values.nextValue();
+                    }
+                } else {
+                    String captured = capturing.capture();
+                    if (!captured.isEmpty()) {
+                        throw unparseableResponse(captured, null);
+                    }
+                }
+            } catch (IOException e) {
+                throw unparseableResponse(capturing.capture(), e);
+            } finally {
+                capturing.close();
+            }
         }
-      } catch (IOException e) {
-        throw unparseableResponse(capturing.capture(), e);
-      } finally {
-        capturing.close();
-      }
+        // In case the Nessie server returns no content (e.g. because it's on an older version)
+        // but the client expects a response, just return null here and cross fingers that
+        // the code doesn't expect a non-null value.
+        return null;
     }
-    // In case the Nessie server returns no content (e.g. because it's on an older version)
-    // but the client expects a response, just return null here and cross fingers that
-    // the code doesn't expect a non-null value.
-    return null;
-  }
 
-  private NessieBadResponseException unparseableResponse(String captured, Exception cause) {
-    captured = captured.trim();
-    Status status = responseContext.getStatus();
-    String message =
-        String.format(
-            "Expected the server to return a JSON compatible response, "
-                + "but the server replied with Content-Type '%s' from '%s' %s. "
-                + "Check the Nessie REST API base URI. "
-                + "Nessie REST API base URI usually ends in '/api/v1' or '/api/v2', "
-                + "but your service provider may have a different URL pattern.",
-            responseContext.getContentType(),
-            responseContext.getRequestedUri(),
-            captured.isEmpty()
-                ? "and no response body"
-                : "and a response body beginning with: \"" + captured + "\"");
-    NessieError error =
-        ImmutableNessieError.builder()
-            .message(message)
-            .status(status.getCode())
-            .reason(status.getReason())
-            .build();
-    NessieBadResponseException exception = new NessieBadResponseException(error);
-    if (cause != null) {
-      exception.initCause(cause);
+    private NessieBadResponseException unparseableResponse(String captured, Exception cause) {
+        captured = captured.trim();
+        Status status = responseContext.getStatus();
+        String message = String.format("Expected the server to return a JSON compatible response, " + "but the server replied with Content-Type '%s' from '%s' %s. " + "Check the Nessie REST API base URI. " + "Nessie REST API base URI usually ends in '/api/v1' or '/api/v2', " + "but your service provider may have a different URL pattern.", responseContext.getContentType(), responseContext.getRequestedUri(), captured.isEmpty() ? "and no response body" : "and a response body beginning with: \"" + captured + "\"");
+        NessieError error = ImmutableNessieError.builder().message(message).status(status.getCode()).reason(status.getReason()).build();
+        NessieBadResponseException exception = new NessieBadResponseException(error);
+        if (cause != null) {
+            exception.initCause(cause);
+        }
+        return exception;
     }
-    return exception;
-  }
 
-  public URI getRequestUri() {
-    return responseContext.getRequestedUri();
-  }
+    public URI getRequestUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Status getStatus() {
-    return responseContext.getStatus();
-  }
+    public Status getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

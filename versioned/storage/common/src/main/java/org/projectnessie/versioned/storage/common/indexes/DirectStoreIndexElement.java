@@ -18,31 +18,33 @@ package org.projectnessie.versioned.storage.common.indexes;
 import java.nio.ByteBuffer;
 
 final class DirectStoreIndexElement<V> extends AbstractStoreIndexElement<V> {
-  private final StoreKey key;
-  private final V content;
 
-  DirectStoreIndexElement(StoreKey key, V content) {
-    this.key = key;
-    this.content = content;
-  }
+    private final StoreKey key;
 
-  @Override
-  public StoreKey key() {
-    return key;
-  }
+    private final V content;
 
-  @Override
-  public V content() {
-    return content;
-  }
+    DirectStoreIndexElement(StoreKey key, V content) {
+        this.key = key;
+        this.content = content;
+    }
 
-  @Override
-  public void serializeContent(ElementSerializer<V> ser, ByteBuffer target) {
-    ser.serialize(content, target);
-  }
+    @Override
+    public StoreKey key() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int contentSerializedSize(ElementSerializer<V> ser) {
-    return ser.serializedSize(content);
-  }
+    @Override
+    public V content() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void serializeContent(ElementSerializer<V> ser, ByteBuffer target) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int contentSerializedSize(ElementSerializer<V> ser) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

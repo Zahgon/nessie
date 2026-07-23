@@ -19,7 +19,6 @@ import static com.google.common.base.Preconditions.checkState;
 import static java.util.Arrays.asList;
 import static org.projectnessie.versioned.storage.common.util.Closing.closeMultiple;
 import static org.rocksdb.RocksDB.DEFAULT_COLUMN_FAMILY;
-
 import jakarta.annotation.Nonnull;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -47,163 +46,100 @@ import org.rocksdb.TransactionDB;
 import org.rocksdb.TransactionDBOptions;
 
 public final class RocksDBBackend implements Backend {
-  public static final String CF_REFERENCES = "nessie_refs";
-  public static final String CF_OBJECTS = "nessie_objects";
 
-  private static final List<String> CF_ALL = asList(CF_REFERENCES, CF_OBJECTS);
+    public static final String CF_REFERENCES = "nessie_refs";
 
-  private final RocksDBBackendConfig config;
+    public static final String CF_OBJECTS = "nessie_objects";
 
-  private TransactionDB db;
-  private ColumnFamilyHandle cfReferences;
-  private ColumnFamilyHandle cfObjects;
+    private static final List<String> CF_ALL = asList(CF_REFERENCES, CF_OBJECTS);
 
-  private final Map<String, RocksDBRepo> repositories = new ConcurrentHashMap<>();
+    private final RocksDBBackendConfig config;
 
-  public RocksDBBackend(RocksDBBackendConfig config) {
-    RocksDB.loadLibrary();
-    this.config = config;
-  }
+    private TransactionDB db;
 
-  List<ColumnFamilyHandle> all() {
-    return asList(cfReferences, cfObjects);
-  }
+    private ColumnFamilyHandle cfReferences;
 
-  TransactionDB db() {
-    return db;
-  }
+    private ColumnFamilyHandle cfObjects;
 
-  ColumnFamilyHandle refs() {
-    return cfReferences;
-  }
+    private final Map<String, RocksDBRepo> repositories = new ConcurrentHashMap<>();
 
-  ColumnFamilyHandle objs() {
-    return cfObjects;
-  }
-
-  @Override
-  public synchronized void close() {
-    if (db != null) {
-      try {
-        closeMultiple(cfObjects, cfReferences, db);
-      } catch (Exception e) {
-        throw new RuntimeException(e);
-      } finally {
-        db = null;
-        cfReferences = null;
-        cfObjects = null;
-      }
-    }
-  }
-
-  private synchronized void initialize() {
-    if (db == null) {
-      Path dbPath = config.databasePath();
-
-      checkState(dbPath != null, "RocksDB instance is missing the databasePath option.");
-      checkState(
-          !Files.exists(dbPath) || Files.isDirectory(dbPath),
-          "RocksDB cannot use databasePath %s.",
-          dbPath);
-
-      List<byte[]> columnFamilies = new ArrayList<>();
-      columnFamilies.add(DEFAULT_COLUMN_FAMILY);
-      CF_ALL.stream().map(s -> s.getBytes(StandardCharsets.UTF_8)).forEach(columnFamilies::add);
-
-      List<ColumnFamilyDescriptor> columnFamilyDescriptors =
-          columnFamilies.stream()
-              .map(
-                  c ->
-                      new ColumnFamilyDescriptor(
-                          c, new ColumnFamilyOptions().optimizeUniversalStyleCompaction()))
-              .collect(Collectors.toList());
-
-      try (final DBOptions dbOptions =
-          new DBOptions().setCreateIfMissing(true).setCreateMissingColumnFamilies(true)) {
-        // TODO: Consider setting WAL limits.
-        List<ColumnFamilyHandle> columnFamilyHandles = new ArrayList<>();
-        db =
-            TransactionDB.open(
-                dbOptions,
-                new TransactionDBOptions(),
-                dbPath.toString(),
-                columnFamilyDescriptors,
-                columnFamilyHandles);
-
-        Map<String, ColumnFamilyHandle> columnFamilyHandleMap = new HashMap<>();
-        for (int i = 0; i < CF_ALL.size(); i++) {
-          String cf = CF_ALL.get(i);
-          columnFamilyHandleMap.put(cf, columnFamilyHandles.get(i + 1));
-        }
-
-        cfReferences = columnFamilyHandleMap.get(CF_REFERENCES);
-        cfObjects = columnFamilyHandleMap.get(CF_OBJECTS);
-      } catch (RocksDBException e) {
-        throw new RuntimeException("RocksDB failed to start", e);
-      }
-    }
-  }
-
-  @Override
-  public Optional<String> setupSchema() {
-    initialize();
-    return Optional.of("database path: " + config.databasePath());
-  }
-
-  @Nonnull
-  @Override
-  public PersistFactory createFactory() {
-    initialize();
-    return new RocksDBPersistFactory(this);
-  }
-
-  RocksDBRepo repo(StoreConfig config) {
-    return repositories.computeIfAbsent(config.repositoryId(), r -> new RocksDBRepo());
-  }
-
-  @Override
-  public void eraseRepositories(Set<String> repositoryIds) {
-    if (repositoryIds == null || repositoryIds.isEmpty()) {
-      return;
+    public RocksDBBackend(RocksDBBackendConfig config) {
+        RocksDB.loadLibrary();
+        this.config = config;
     }
 
-    // erase() does not use any lock, it's use is rare, taking the risk of having a corrupted,
-    // erased repo
+    List<ColumnFamilyHandle> all() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @SuppressWarnings("resource")
-    TransactionDB db = db();
+    TransactionDB db() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    List<ByteString> prefixed =
-        repositoryIds.stream().map(RocksDBBackend::keyPrefix).collect(Collectors.toList());
+    ColumnFamilyHandle refs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    all()
-        .forEach(
-            cf -> {
-              try (RocksIterator iter = db.newIterator(cf)) {
-                List<ByteString> deletes = new ArrayList<>();
-                for (iter.seekToFirst(); iter.isValid(); iter.next()) {
-                  ByteString key = ByteString.copyFrom(iter.key());
-                  if (prefixed.stream().anyMatch(key::startsWith)) {
-                    deletes.add(key);
-                  }
+    ColumnFamilyHandle objs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public synchronized void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private synchronized void initialize() {
+        if (db == null) {
+            Path dbPath = config.databasePath();
+            checkState(dbPath != null, "RocksDB instance is missing the databasePath option.");
+            checkState(!Files.exists(dbPath) || Files.isDirectory(dbPath), "RocksDB cannot use databasePath %s.", dbPath);
+            List<byte[]> columnFamilies = new ArrayList<>();
+            columnFamilies.add(DEFAULT_COLUMN_FAMILY);
+            CF_ALL.stream().map(s -> s.getBytes(StandardCharsets.UTF_8)).forEach(columnFamilies::add);
+            List<ColumnFamilyDescriptor> columnFamilyDescriptors = columnFamilies.stream().map(c -> new ColumnFamilyDescriptor(c, new ColumnFamilyOptions().optimizeUniversalStyleCompaction())).collect(Collectors.toList());
+            try (final DBOptions dbOptions = new DBOptions().setCreateIfMissing(true).setCreateMissingColumnFamilies(true)) {
+                // TODO: Consider setting WAL limits.
+                List<ColumnFamilyHandle> columnFamilyHandles = new ArrayList<>();
+                db = TransactionDB.open(dbOptions, new TransactionDBOptions(), dbPath.toString(), columnFamilyDescriptors, columnFamilyHandles);
+                Map<String, ColumnFamilyHandle> columnFamilyHandleMap = new HashMap<>();
+                for (int i = 0; i < CF_ALL.size(); i++) {
+                    String cf = CF_ALL.get(i);
+                    columnFamilyHandleMap.put(cf, columnFamilyHandles.get(i + 1));
                 }
-                deletes.forEach(
-                    key -> {
-                      try {
-                        db.delete(cf, key.toByteArray());
-                      } catch (RocksDBException e) {
-                        throw rocksDbException(e);
-                      }
-                    });
-              }
-            });
-  }
+                cfReferences = columnFamilyHandleMap.get(CF_REFERENCES);
+                cfObjects = columnFamilyHandleMap.get(CF_OBJECTS);
+            } catch (RocksDBException e) {
+                throw new RuntimeException("RocksDB failed to start", e);
+            }
+        }
+    }
 
-  static RuntimeException rocksDbException(RocksDBException e) {
-    throw new RuntimeException("Unhandled RocksDB exception", e);
-  }
+    @Override
+    public Optional<String> setupSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ByteString keyPrefix(String repositoryId) {
-    return ByteString.copyFromUtf8(repositoryId + ':');
-  }
+    @Nonnull
+    @Override
+    public PersistFactory createFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    RocksDBRepo repo(StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void eraseRepositories(Set<String> repositoryIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static RuntimeException rocksDbException(RocksDBException e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static ByteString keyPrefix(String repositoryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

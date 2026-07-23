@@ -17,7 +17,6 @@ package org.projectnessie.client.auth.oauth2;
 
 import static java.net.HttpURLConnection.HTTP_OK;
 import static java.net.HttpURLConnection.HTTP_UNAUTHORIZED;
-
 import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
 import com.sun.net.httpserver.HttpExchange;
@@ -49,228 +48,188 @@ import org.projectnessie.client.http.impl.UriBuilder;
  */
 class AuthorizationCodeFlow extends AbstractFlow {
 
-  static final String CONTEXT_PATH = "/nessie-client/auth";
-  static final String MSG_PREFIX = "[nessie-oauth2-client] ";
+    static final String CONTEXT_PATH = "/nessie-client/auth";
 
-  private static final org.slf4j.Logger LOGGER =
-      org.slf4j.LoggerFactory.getLogger(AuthorizationCodeFlow.class);
+    static final String MSG_PREFIX = "[nessie-oauth2-client] ";
 
-  @SuppressWarnings("InlineFormatString")
-  private static final String HTML_TEMPLATE_OK =
-      "<html><body><h1>Authentication successful</h1><p>You can close this page now.</p></body></html>";
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(AuthorizationCodeFlow.class);
 
-  @SuppressWarnings("InlineFormatString")
-  private static final String HTML_TEMPLATE_FAILED =
-      "<html><body><h1>Authentication failed</h1><p>Could not obtain access token: %s</p></body></html>";
+    @SuppressWarnings("InlineFormatString")
+    private static final String HTML_TEMPLATE_OK = "<html><body><h1>Authentication successful</h1><p>You can close this page now.</p></body></html>";
 
-  private static final int STATE_LENGTH = 16;
+    @SuppressWarnings("InlineFormatString")
+    private static final String HTML_TEMPLATE_FAILED = "<html><body><h1>Authentication failed</h1><p>Could not obtain access token: %s</p></body></html>";
 
-  private final PrintStream console;
-  private final String state;
-  private final HttpServer server;
-  private final String redirectUri;
-  private final URI authorizationUri;
-  private final Duration flowTimeout;
+    private static final int STATE_LENGTH = 16;
 
-  /**
-   * A future that will complete when the redirect URI is called for the first time. It will then
-   * trigger the code extraction then the token fetching. Subsequent calls to the redirect URI will
-   * not trigger any action. Note that the response to the redirect URI will be delayed until the
-   * tokens are received.
-   */
-  private final CompletableFuture<HttpExchange> redirectUriFuture = new CompletableFuture<>();
+    private final PrintStream console;
 
-  /**
-   * A future that will complete when the tokens are received in exchange for the authorization
-   * code. Its completion will release all pending responses to the redirect URI. If the redirect
-   * URI is called again after the tokens are received, the response will be immediate.
-   */
-  private final CompletableFuture<Tokens> tokensFuture;
+    private final String state;
 
-  /**
-   * A future that will complete when the close() method is called. It is used merely to avoid
-   * closing resources multiple times. Its completion stops the internal HTTP server.
-   */
-  private final CompletableFuture<Void> closeFuture = new CompletableFuture<>();
+    private final HttpServer server;
 
-  /**
-   * A phaser that will delay closing the internal HTTP server until all inflight requests have been
-   * processed. It is used to avoid closing the server prematurely and leaving the user's browser
-   * with an aborted HTTP request.
-   */
-  private final Phaser inflightRequestsPhaser = new Phaser(1);
+    private final String redirectUri;
 
-  @SuppressWarnings("FutureReturnValueIgnored")
-  AuthorizationCodeFlow(OAuth2ClientConfig config) {
-    super(config);
-    this.console = config.getConsole();
-    this.flowTimeout = config.getAuthorizationCodeFlowTimeout();
-    tokensFuture =
-        redirectUriFuture
-            .thenApply(this::extractAuthorizationCode)
-            .thenApply(this::fetchNewTokens)
-            .whenComplete((tokens, error) -> log(error));
-    closeFuture.thenRun(this::doClose);
-    server =
-        createServer(config.getAuthorizationCodeFlowWebServerPort().orElse(0), this::doRequest);
-    state = OAuth2Utils.randomAlphaNumString(STATE_LENGTH);
-    redirectUri =
-        String.format("http://localhost:%d%s", server.getAddress().getPort(), CONTEXT_PATH);
-    URI authEndpoint = config.getResolvedAuthEndpoint();
-    UriBuilder uriBuilder =
-        new UriBuilder(authEndpoint.resolve("/"))
-            .path(authEndpoint.getPath())
-            .queryParam("response_type", "code")
-            .queryParam("client_id", config.getClientId())
-            .queryParam(
-                "scope", config.getScopes().stream().reduce((a, b) -> a + " " + b).orElse(null))
-            .queryParam("redirect_uri", redirectUri)
-            .queryParam("state", state);
-    config.getExtraRequestParameters().forEach(uriBuilder::queryParam);
-    authorizationUri = uriBuilder.build();
-    LOGGER.debug("Authorization Code Flow: started, redirect URI: {}", redirectUri);
-  }
+    private final URI authorizationUri;
 
-  @Override
-  public void close() {
-    closeFuture.complete(null);
-  }
+    private final Duration flowTimeout;
 
-  private void doClose() {
-    inflightRequestsPhaser.arriveAndAwaitAdvance();
-    LOGGER.debug("Authorization Code Flow: closing");
-    server.stop(0);
-    // don't close the HTTP client nor the console, they are not ours
-  }
+    /**
+     * A future that will complete when the redirect URI is called for the first time. It will then
+     * trigger the code extraction then the token fetching. Subsequent calls to the redirect URI will
+     * not trigger any action. Note that the response to the redirect URI will be delayed until the
+     * tokens are received.
+     */
+    private final CompletableFuture<HttpExchange> redirectUriFuture = new CompletableFuture<>();
 
-  private void abort() {
-    tokensFuture.cancel(true);
-    redirectUriFuture.cancel(true);
-  }
+    /**
+     * A future that will complete when the tokens are received in exchange for the authorization
+     * code. Its completion will release all pending responses to the redirect URI. If the redirect
+     * URI is called again after the tokens are received, the response will be immediate.
+     */
+    private final CompletableFuture<Tokens> tokensFuture;
 
-  @Override
-  public Tokens fetchNewTokens(@Nullable Tokens ignored) {
-    console.println();
-    console.println(MSG_PREFIX + "======= Nessie authentication required =======");
-    console.println(MSG_PREFIX + "Browse to the following URL to continue:");
-    console.println(MSG_PREFIX + authorizationUri);
-    console.println();
-    console.flush();
-    try {
-      return tokensFuture.get(flowTimeout.toMillis(), TimeUnit.MILLISECONDS);
-    } catch (TimeoutException e) {
-      LOGGER.error("Timed out waiting for authorization code.");
-      abort();
-      throw new RuntimeException("Timed out waiting waiting for authorization code", e);
-    } catch (InterruptedException e) {
-      abort();
-      Thread.currentThread().interrupt();
-      throw new RuntimeException(e);
-    } catch (ExecutionException e) {
-      abort();
-      Throwable cause = e.getCause();
-      LOGGER.error("Authentication failed: {}", cause.toString());
-      if (cause instanceof HttpClientException httpClientException) {
-        throw httpClientException;
-      }
-      throw new RuntimeException(cause);
+    /**
+     * A future that will complete when the close() method is called. It is used merely to avoid
+     * closing resources multiple times. Its completion stops the internal HTTP server.
+     */
+    private final CompletableFuture<Void> closeFuture = new CompletableFuture<>();
+
+    /**
+     * A phaser that will delay closing the internal HTTP server until all inflight requests have been
+     * processed. It is used to avoid closing the server prematurely and leaving the user's browser
+     * with an aborted HTTP request.
+     */
+    private final Phaser inflightRequestsPhaser = new Phaser(1);
+
+    @SuppressWarnings("FutureReturnValueIgnored")
+    AuthorizationCodeFlow(OAuth2ClientConfig config) {
+        super(config);
+        this.console = config.getConsole();
+        this.flowTimeout = config.getAuthorizationCodeFlowTimeout();
+        tokensFuture = redirectUriFuture.thenApply(this::extractAuthorizationCode).thenApply(this::fetchNewTokens).whenComplete((tokens, error) -> log(error));
+        closeFuture.thenRun(this::doClose);
+        server = createServer(config.getAuthorizationCodeFlowWebServerPort().orElse(0), this::doRequest);
+        state = OAuth2Utils.randomAlphaNumString(STATE_LENGTH);
+        redirectUri = String.format("http://localhost:%d%s", server.getAddress().getPort(), CONTEXT_PATH);
+        URI authEndpoint = config.getResolvedAuthEndpoint();
+        UriBuilder uriBuilder = new UriBuilder(authEndpoint.resolve("/")).path(authEndpoint.getPath()).queryParam("response_type", "code").queryParam("client_id", config.getClientId()).queryParam("scope", config.getScopes().stream().reduce((a, b) -> a + " " + b).orElse(null)).queryParam("redirect_uri", redirectUri).queryParam("state", state);
+        config.getExtraRequestParameters().forEach(uriBuilder::queryParam);
+        authorizationUri = uriBuilder.build();
+        LOGGER.debug("Authorization Code Flow: started, redirect URI: {}", redirectUri);
     }
-  }
 
-  /**
-   * Handle the incoming HTTP request to the redirect URI. Since we are using the default executor,
-   * which is a synchronous one, the very first invocation of this method will block the HTTP
-   * server's dispatcher thread, until the authorization code is extracted and exchanged for tokens.
-   * Subsequent requests will be processed immediately. The response to the request will be delayed
-   * until the tokens are received.
-   */
-  @SuppressWarnings("FutureReturnValueIgnored")
-  private void doRequest(HttpExchange exchange) {
-    LOGGER.debug("Authorization Code Flow: received request");
-    inflightRequestsPhaser.register();
-    redirectUriFuture.complete(exchange); // will trigger the token fetching the first time
-    tokensFuture
-        .handle((tokens, error) -> doResponse(exchange, error))
-        .whenComplete((v, error) -> exchange.close())
-        .whenComplete((v, error) -> inflightRequestsPhaser.arriveAndDeregister());
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Send the response to the incoming HTTP request to the redirect URI. */
-  private Void doResponse(HttpExchange exchange, Throwable error) {
-    if (LOGGER.isDebugEnabled()) {
-      LOGGER.debug(
-          "Authorization Code Flow: sending response, error: {}",
-          error == null ? "none" : error.toString());
+    private void doClose() {
+        inflightRequestsPhaser.arriveAndAwaitAdvance();
+        LOGGER.debug("Authorization Code Flow: closing");
+        server.stop(0);
+        // don't close the HTTP client nor the console, they are not ours
     }
-    try {
-      if (error == null) {
-        writeResponse(exchange, HTTP_OK, HTML_TEMPLATE_OK);
-      } else {
-        writeResponse(exchange, HTTP_UNAUTHORIZED, HTML_TEMPLATE_FAILED, error.toString());
-      }
-    } catch (IOException e) {
-      LOGGER.debug("Authorization Code Flow: error writing response", e);
-    }
-    return null;
-  }
 
-  private String extractAuthorizationCode(HttpExchange exchange) {
-    LOGGER.debug("Authorization Code Flow: extracting code");
-    Map<String, String> params = HttpUtils.parseQueryString(exchange.getRequestURI().getQuery());
-    if (!state.equals(params.get("state"))) {
-      throw new IllegalArgumentException("Missing or invalid state");
+    private void abort() {
+        tokensFuture.cancel(true);
+        redirectUriFuture.cancel(true);
     }
-    String code = params.get("code");
-    if (code == null || code.isEmpty()) {
-      throw new IllegalArgumentException("Missing authorization code");
-    }
-    return code;
-  }
 
-  private Tokens fetchNewTokens(String code) {
-    LOGGER.debug("Authorization Code Flow: fetching new tokens");
-    AuthorizationCodeTokenRequest.Builder request =
-        AuthorizationCodeTokenRequest.builder().code(code).redirectUri(redirectUri);
-    Tokens tokens = invokeTokenEndpoint(request, AuthorizationCodeTokenResponse.class);
-    LOGGER.debug("Authorization Code Flow: new tokens received");
-    return tokens;
-  }
-
-  private void log(Throwable error) {
-    if (LOGGER.isDebugEnabled()) {
-      if (error == null) {
-        LOGGER.debug("Authorization Code Flow: tokens received");
-      } else {
-        LOGGER.debug("Authorization Code Flow: error fetching tokens: {}", error.toString());
-      }
+    @Override
+    public Tokens fetchNewTokens(@Nullable Tokens ignored) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static HttpServer createServer(int port, HttpHandler handler) {
-    final HttpServer server;
-    try {
-      server = HttpServer.create();
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    /**
+     * Handle the incoming HTTP request to the redirect URI. Since we are using the default executor,
+     * which is a synchronous one, the very first invocation of this method will block the HTTP
+     * server's dispatcher thread, until the authorization code is extracted and exchanged for tokens.
+     * Subsequent requests will be processed immediately. The response to the request will be delayed
+     * until the tokens are received.
+     */
+    @SuppressWarnings("FutureReturnValueIgnored")
+    private void doRequest(HttpExchange exchange) {
+        LOGGER.debug("Authorization Code Flow: received request");
+        inflightRequestsPhaser.register();
+        // will trigger the token fetching the first time
+        redirectUriFuture.complete(exchange);
+        tokensFuture.handle((tokens, error) -> doResponse(exchange, error)).whenComplete((v, error) -> exchange.close()).whenComplete((v, error) -> inflightRequestsPhaser.arriveAndDeregister());
     }
-    server.createContext(CONTEXT_PATH, handler);
-    InetAddress local = InetAddress.getLoopbackAddress();
-    try {
-      server.bind(new InetSocketAddress(local, port), 0);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-    server.start();
-    return server;
-  }
 
-  @FormatMethod
-  private static void writeResponse(
-      HttpExchange exchange, int status, @FormatString String htmlTemplate, Object... args)
-      throws IOException {
-    String html = String.format(htmlTemplate, args);
-    exchange.getResponseHeaders().add("Content-Type", "text/html");
-    exchange.sendResponseHeaders(status, html.length());
-    exchange.getResponseBody().write(html.getBytes(StandardCharsets.UTF_8));
-  }
+    /**
+     * Send the response to the incoming HTTP request to the redirect URI.
+     */
+    private Void doResponse(HttpExchange exchange, Throwable error) {
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug("Authorization Code Flow: sending response, error: {}", error == null ? "none" : error.toString());
+        }
+        try {
+            if (error == null) {
+                writeResponse(exchange, HTTP_OK, HTML_TEMPLATE_OK);
+            } else {
+                writeResponse(exchange, HTTP_UNAUTHORIZED, HTML_TEMPLATE_FAILED, error.toString());
+            }
+        } catch (IOException e) {
+            LOGGER.debug("Authorization Code Flow: error writing response", e);
+        }
+        return null;
+    }
+
+    private String extractAuthorizationCode(HttpExchange exchange) {
+        LOGGER.debug("Authorization Code Flow: extracting code");
+        Map<String, String> params = HttpUtils.parseQueryString(exchange.getRequestURI().getQuery());
+        if (!state.equals(params.get("state"))) {
+            throw new IllegalArgumentException("Missing or invalid state");
+        }
+        String code = params.get("code");
+        if (code == null || code.isEmpty()) {
+            throw new IllegalArgumentException("Missing authorization code");
+        }
+        return code;
+    }
+
+    private Tokens fetchNewTokens(String code) {
+        LOGGER.debug("Authorization Code Flow: fetching new tokens");
+        AuthorizationCodeTokenRequest.Builder request = AuthorizationCodeTokenRequest.builder().code(code).redirectUri(redirectUri);
+        Tokens tokens = invokeTokenEndpoint(request, AuthorizationCodeTokenResponse.class);
+        LOGGER.debug("Authorization Code Flow: new tokens received");
+        return tokens;
+    }
+
+    private void log(Throwable error) {
+        if (LOGGER.isDebugEnabled()) {
+            if (error == null) {
+                LOGGER.debug("Authorization Code Flow: tokens received");
+            } else {
+                LOGGER.debug("Authorization Code Flow: error fetching tokens: {}", error.toString());
+            }
+        }
+    }
+
+    private static HttpServer createServer(int port, HttpHandler handler) {
+        final HttpServer server;
+        try {
+            server = HttpServer.create();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        server.createContext(CONTEXT_PATH, handler);
+        InetAddress local = InetAddress.getLoopbackAddress();
+        try {
+            server.bind(new InetSocketAddress(local, port), 0);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        server.start();
+        return server;
+    }
+
+    @FormatMethod
+    private static void writeResponse(HttpExchange exchange, int status, @FormatString String htmlTemplate, Object... args) throws IOException {
+        String html = String.format(htmlTemplate, args);
+        exchange.getResponseHeaders().add("Content-Type", "text/html");
+        exchange.sendResponseHeaders(status, html.length());
+        exchange.getResponseBody().write(html.getBytes(StandardCharsets.UTF_8));
+    }
 }

@@ -19,28 +19,28 @@ import org.projectnessie.client.api.ChangeReferenceBuilder;
 import org.projectnessie.model.Reference.ReferenceType;
 
 public abstract class BaseChangeReferenceBuilder<B> implements ChangeReferenceBuilder<B> {
-  protected String refName;
-  protected String expectedHash;
-  protected ReferenceType type;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public B refName(String name) {
-    this.refName = name;
-    return (B) this;
-  }
+    protected String refName;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public B refType(ReferenceType referenceType) {
-    this.type = referenceType;
-    return (B) this;
-  }
+    protected String expectedHash;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public B hash(String hash) {
-    this.expectedHash = hash;
-    return (B) this;
-  }
+    protected ReferenceType type;
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public B refName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public B refType(ReferenceType referenceType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public B hash(String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

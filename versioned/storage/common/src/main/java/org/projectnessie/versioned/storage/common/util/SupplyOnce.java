@@ -23,43 +23,42 @@ import java.util.function.Supplier;
  */
 public final class SupplyOnce {
 
-  private SupplyOnce() {}
-
-  public static <T> Supplier<T> memoize(Supplier<T> loader) {
-    return new NonLockingSupplyOnce<>(loader);
-  }
-
-  private static final class NonLockingSupplyOnce<T> implements Supplier<T> {
-    private int loaded;
-    private Object result;
-    private final Supplier<T> loader;
-
-    private NonLockingSupplyOnce(Supplier<T> loader) {
-      this.loader = loader;
+    private SupplyOnce() {
     }
 
-    @Override
-    @SuppressWarnings("unchecked")
-    public T get() {
-      return switch (loaded) {
-        case 1 -> (T) result;
-        case 2 -> throw (RuntimeException) result;
-        case 0 -> load();
-        default -> throw new IllegalStateException();
-      };
+    public static <T> Supplier<T> memoize(Supplier<T> loader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private T load() {
-      try {
-        loaded = 1;
-        T obj = loader.get();
-        result = obj;
-        return obj;
-      } catch (RuntimeException re) {
-        loaded = 2;
-        result = re;
-        throw re;
-      }
+    private static final class NonLockingSupplyOnce<T> implements Supplier<T> {
+
+        private int loaded;
+
+        private Object result;
+
+        private final Supplier<T> loader;
+
+        private NonLockingSupplyOnce(Supplier<T> loader) {
+            this.loader = loader;
+        }
+
+        @Override
+        @SuppressWarnings("unchecked")
+        public T get() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private T load() {
+            try {
+                loaded = 1;
+                T obj = loader.get();
+                result = obj;
+                return obj;
+            } catch (RuntimeException re) {
+                loaded = 2;
+                result = re;
+                throw re;
+            }
+        }
     }
-  }
 }

@@ -18,14 +18,14 @@ package org.projectnessie.gc.files;
 import java.util.stream.Stream;
 import org.projectnessie.storage.uri.StorageUri;
 
-/** Function to delete a file. */
+/**
+ * Function to delete a file.
+ */
 public interface FileDeleter {
-  DeleteResult delete(FileReference fileReference);
 
-  /** Bulk file delete, default implementation iteratively calls {@link #delete(FileReference)}. */
-  default DeleteSummary deleteMultiple(StorageUri baseUri, Stream<FileReference> fileObjects) {
-    return fileObjects
-        .map(this::delete)
-        .reduce(DeleteSummary.EMPTY, DeleteSummary::add, DeleteSummary::add);
-  }
+    DeleteResult delete(FileReference fileReference);
+
+    default DeleteSummary deleteMultiple(StorageUri baseUri, Stream<FileReference> fileObjects) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

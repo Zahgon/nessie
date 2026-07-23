@@ -24,19 +24,19 @@ import java.util.function.Function;
  */
 public class NoneAuthenticationProvider implements NessieAuthenticationProvider {
 
-  public static final String AUTH_TYPE_VALUE = "NONE";
+    public static final String AUTH_TYPE_VALUE = "NONE";
 
-  public static NessieAuthenticationProvider getInstance() {
-    return new NoneAuthenticationProvider();
-  }
+    public static NessieAuthenticationProvider getInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getAuthTypeValue() {
-    return AUTH_TYPE_VALUE;
-  }
+    @Override
+    public String getAuthTypeValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public NessieAuthentication build(Function<String, String> configSupplier) {
-    return null;
-  }
+    @Override
+    public NessieAuthentication build(Function<String, String> configSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

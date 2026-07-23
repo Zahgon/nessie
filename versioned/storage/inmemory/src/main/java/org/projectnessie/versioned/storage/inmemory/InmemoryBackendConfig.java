@@ -19,7 +19,8 @@ import org.immutables.value.Value;
 
 @Value.Immutable
 public interface InmemoryBackendConfig {
-  static ImmutableInmemoryBackendConfig.Builder builder() {
-    return ImmutableInmemoryBackendConfig.builder();
-  }
+
+    static ImmutableInmemoryBackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

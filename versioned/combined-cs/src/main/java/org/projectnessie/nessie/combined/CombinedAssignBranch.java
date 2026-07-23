@@ -20,16 +20,15 @@ import org.projectnessie.client.api.AssignBranchBuilder;
 import org.projectnessie.model.Branch;
 import org.projectnessie.model.Reference.ReferenceType;
 
-final class CombinedAssignBranch extends BaseCombinedAssignReference<Branch, AssignBranchBuilder>
-    implements AssignBranchBuilder {
+final class CombinedAssignBranch extends BaseCombinedAssignReference<Branch, AssignBranchBuilder> implements AssignBranchBuilder {
 
-  CombinedAssignBranch(TreeApi treeApi) {
-    super(treeApi);
-    refType(ReferenceType.BRANCH);
-  }
+    CombinedAssignBranch(TreeApi treeApi) {
+        super(treeApi);
+        refType(ReferenceType.BRANCH);
+    }
 
-  @Override
-  public AssignBranchBuilder branchName(String branchName) {
-    return refName(branchName);
-  }
+    @Override
+    public AssignBranchBuilder branchName(String branchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

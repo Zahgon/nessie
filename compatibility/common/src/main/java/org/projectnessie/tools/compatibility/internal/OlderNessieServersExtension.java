@@ -20,7 +20,6 @@ import static org.projectnessie.tools.compatibility.internal.AnnotatedFields.pop
 import static org.projectnessie.tools.compatibility.internal.AnnotatedFields.populateNessieApiFields;
 import static org.projectnessie.tools.compatibility.internal.NessieServer.nessieServer;
 import static org.projectnessie.tools.compatibility.internal.Util.classContext;
-
 import java.lang.reflect.Field;
 import java.net.URI;
 import java.util.Collections;
@@ -38,36 +37,30 @@ import org.projectnessie.tools.compatibility.api.Version;
  */
 public class OlderNessieServersExtension extends AbstractMultiVersionExtension {
 
-  @Override
-  public void beforeAll(ExtensionContext context) {
-    populateFields(context, null);
-  }
-
-  @Override
-  public void beforeEach(ExtensionContext context) {
-    populateFields(context, context.getRequiredTestInstance());
-  }
-
-  private void populateFields(ExtensionContext context, Object instance) {
-    Version version = populateNessieVersionAnnotatedFields(context, instance);
-    if (version == null) {
-      return;
+    @Override
+    public void beforeAll(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    BooleanSupplier initializeRepository = () -> true;
-    ServerKey serverKey =
-        ServerKey.forContext(context, version, "In-Memory", Collections.emptyMap());
-    NessieServer nessieServer =
-        nessieServer(classContext(context), serverKey, initializeRepository, c -> {});
+    @Override
+    public void beforeEach(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Function<Field, Object> fieldValue =
-        field ->
-            apiInstanceForField(classContext(context), field, Version.CURRENT, ctx -> nessieServer);
-
-    populateNessieApiFields(context, instance, TargetVersion.TESTED, fieldValue);
-
-    URI serverUri = nessieServer.getUri(HttpApiV1.class);
-    URI baseUri = serverUri.resolve("/"); // remove possible API version suffixes
-    populateAnnotatedFields(context, instance, NessieBaseUri.class, a -> true, f -> baseUri);
-  }
+    private void populateFields(ExtensionContext context, Object instance) {
+        Version version = populateNessieVersionAnnotatedFields(context, instance);
+        if (version == null) {
+            return;
+        }
+        BooleanSupplier initializeRepository = () -> true;
+        ServerKey serverKey = ServerKey.forContext(context, version, "In-Memory", Collections.emptyMap());
+        NessieServer nessieServer = nessieServer(classContext(context), serverKey, initializeRepository, c -> {
+        });
+        Function<Field, Object> fieldValue = field -> apiInstanceForField(classContext(context), field, Version.CURRENT, ctx -> nessieServer);
+        populateNessieApiFields(context, instance, TargetVersion.TESTED, fieldValue);
+        URI serverUri = nessieServer.getUri(HttpApiV1.class);
+        // remove possible API version suffixes
+        URI baseUri = serverUri.resolve("/");
+        populateAnnotatedFields(context, instance, NessieBaseUri.class, a -> true, f -> baseUri);
+    }
 }

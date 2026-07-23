@@ -20,33 +20,33 @@ import org.immutables.value.Value;
 import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
-public interface AssignReferenceCommandSpec
-    extends RefWithTypeCommandSpec, RefWithHashCommandSpec, CatalogAware {
-  @Override
-  default CommandType commandType() {
-    return CommandType.ASSIGN_REFERENCE;
-  }
+public interface AssignReferenceCommandSpec extends RefWithTypeCommandSpec, RefWithHashCommandSpec, CatalogAware {
 
-  @Nullable
-  @Override
-  String getInCatalog();
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return RefWithTypeCommandSpec.super.sourceNode();
-  }
+    @Nullable
+    @Override
+    String getInCatalog();
 
-  @Override
-  String getRefType();
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  String getRef();
+    @Override
+    String getRefType();
 
-  String getTo();
+    @Override
+    String getRef();
 
-  @Nullable
-  @Override
-  String getRefTimestampOrHash();
+    String getTo();
+
+    @Nullable
+    @Override
+    String getRefTimestampOrHash();
 }

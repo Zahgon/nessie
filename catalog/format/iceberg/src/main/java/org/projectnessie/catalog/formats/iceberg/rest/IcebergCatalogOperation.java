@@ -31,129 +31,105 @@ import org.projectnessie.model.Content;
 import org.projectnessie.model.ContentKey;
 import org.projectnessie.nessie.immutables.NessieImmutable;
 
-/** Server-side representation of Iceberg metadata updates. */
+/**
+ * Server-side representation of Iceberg metadata updates.
+ */
 @NessieImmutable
 @JsonSerialize(as = ImmutableIcebergCatalogOperation.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergCatalogOperation.class)
 @JsonDeserialize(as = ImmutableIcebergCatalogOperation.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergCatalogOperation.class)
 public abstract class IcebergCatalogOperation implements CatalogOperation {
-  @Override
-  public abstract ContentKey getKey();
 
-  @Override
-  public abstract Content.Type getType();
+    @Override
+    public abstract ContentKey getKey();
 
-  @Override
-  @Nullable
-  public abstract String warehouse();
+    @Override
+    public abstract Content.Type getType();
 
-  public abstract List<IcebergMetadataUpdate> updates();
+    @Override
+    @Nullable
+    public abstract String warehouse();
 
-  public abstract List<IcebergUpdateRequirement> requirements();
+    public abstract List<IcebergMetadataUpdate> updates();
 
-  public static Builder builder() {
-    return ImmutableIcebergCatalogOperation.builder();
-  }
+    public abstract List<IcebergUpdateRequirement> requirements();
 
-  @JsonIgnore
-  @Value.Derived
-  public boolean hasRequirement(Class<? extends IcebergUpdateRequirement> requirement) {
-    return requirements().stream().anyMatch(requirement::isInstance);
-  }
-
-  @JsonIgnore
-  @Value.Derived
-  public boolean hasUpdate(Class<? extends IcebergMetadataUpdate> update) {
-    return updates().stream().anyMatch(update::isInstance);
-  }
-
-  /**
-   * Get the single update of the given type. Throws an exception if there are multiple updates of
-   * the given type. Throws an exception if there is no update of the given type.
-   */
-  @JsonIgnore
-  @Value.Derived
-  public <T, U extends IcebergMetadataUpdate> T getSingleUpdateValue(
-      Class<U> update, Function<U, T> mapper) {
-    return getSingleUpdate(update, mapper)
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "Could not find any updates of type " + update.getSimpleName()));
-  }
-
-  @JsonIgnore
-  @Value.Derived
-  public <T, U extends IcebergMetadataUpdate> Optional<T> getSingleUpdate(
-      Class<U> update, Function<U, T> mapper) {
-    return updates().stream()
-        .filter(update::isInstance)
-        .map(update::cast)
-        .map(mapper)
-        .reduce(
-            (e1, e2) -> {
-              throw new IllegalArgumentException(
-                  "Found multiple updates of type " + update.getSimpleName());
-            });
-  }
-
-  @Value.Check
-  protected void check() {
-    if (hasRequirement(AssertCreate.class)) {
-      if (requirements().size() > 1) {
-        throw new IllegalArgumentException(
-            "Invalid create requirements: "
-                + requirements().stream()
-                    .filter(r -> !(r instanceof AssertCreate))
-                    .map(Object::getClass)
-                    .map(Class::getSimpleName)
-                    .collect(Collectors.joining(", ")));
-      }
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @SuppressWarnings("unused")
-  public interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(CatalogOperation instance);
+    @JsonIgnore
+    @Value.Derived
+    public boolean hasRequirement(Class<? extends IcebergUpdateRequirement> requirement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergCatalogOperation instance);
+    @JsonIgnore
+    @Value.Derived
+    public boolean hasUpdate(Class<? extends IcebergMetadataUpdate> update) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder key(ContentKey key);
+    @JsonIgnore
+    @Value.Derived
+    public <T, U extends IcebergMetadataUpdate> T getSingleUpdateValue(Class<U> update, Function<U, T> mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder type(Content.Type type);
+    @JsonIgnore
+    @Value.Derived
+    public <T, U extends IcebergMetadataUpdate> Optional<T> getSingleUpdate(Class<U> update, Function<U, T> mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder warehouse(String warehouse);
+    @Value.Check
+    protected void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder addUpdate(IcebergMetadataUpdate element);
+    @SuppressWarnings("unused")
+    public interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addUpdates(IcebergMetadataUpdate... elements);
+        @CanIgnoreReturnValue
+        Builder from(CatalogOperation instance);
 
-    @CanIgnoreReturnValue
-    Builder updates(Iterable<? extends IcebergMetadataUpdate> elements);
+        @CanIgnoreReturnValue
+        Builder from(IcebergCatalogOperation instance);
 
-    @CanIgnoreReturnValue
-    Builder addAllUpdates(Iterable<? extends IcebergMetadataUpdate> elements);
+        @CanIgnoreReturnValue
+        Builder key(ContentKey key);
 
-    @CanIgnoreReturnValue
-    Builder addRequirement(IcebergUpdateRequirement element);
+        @CanIgnoreReturnValue
+        Builder type(Content.Type type);
 
-    @CanIgnoreReturnValue
-    Builder addRequirements(IcebergUpdateRequirement... elements);
+        @CanIgnoreReturnValue
+        Builder warehouse(String warehouse);
 
-    @CanIgnoreReturnValue
-    Builder requirements(Iterable<? extends IcebergUpdateRequirement> elements);
+        @CanIgnoreReturnValue
+        Builder addUpdate(IcebergMetadataUpdate element);
 
-    @CanIgnoreReturnValue
-    Builder addAllRequirements(Iterable<? extends IcebergUpdateRequirement> elements);
+        @CanIgnoreReturnValue
+        Builder addUpdates(IcebergMetadataUpdate... elements);
 
-    IcebergCatalogOperation build();
-  }
+        @CanIgnoreReturnValue
+        Builder updates(Iterable<? extends IcebergMetadataUpdate> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllUpdates(Iterable<? extends IcebergMetadataUpdate> elements);
+
+        @CanIgnoreReturnValue
+        Builder addRequirement(IcebergUpdateRequirement element);
+
+        @CanIgnoreReturnValue
+        Builder addRequirements(IcebergUpdateRequirement... elements);
+
+        @CanIgnoreReturnValue
+        Builder requirements(Iterable<? extends IcebergUpdateRequirement> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllRequirements(Iterable<? extends IcebergUpdateRequirement> elements);
+
+        IcebergCatalogOperation build();
+    }
 }

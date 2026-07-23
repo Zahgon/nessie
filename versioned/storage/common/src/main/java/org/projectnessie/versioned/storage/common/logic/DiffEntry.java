@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.common.logic;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.UUID;
@@ -26,47 +25,34 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 @Value.Immutable
 public interface DiffEntry {
-  @Value.Parameter(order = 1)
-  StoreKey key();
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  ObjId fromId();
+    @Value.Parameter(order = 1)
+    StoreKey key();
 
-  @Value.Parameter(order = 3)
-  int fromPayload();
+    @Value.Parameter(order = 2)
+    @Nullable
+    ObjId fromId();
 
-  @Value.Parameter(order = 4)
-  @Nullable
-  UUID fromContentId();
+    @Value.Parameter(order = 3)
+    int fromPayload();
 
-  @Value.Parameter(order = 5)
-  @Nullable
-  ObjId toId();
+    @Value.Parameter(order = 4)
+    @Nullable
+    UUID fromContentId();
 
-  @Value.Parameter(order = 6)
-  int toPayload();
+    @Value.Parameter(order = 5)
+    @Nullable
+    ObjId toId();
 
-  @Value.Parameter(order = 7)
-  @Nullable
-  UUID toContentId();
+    @Value.Parameter(order = 6)
+    int toPayload();
 
-  @Nonnull
-  static DiffEntry diffEntry(
-      @Nonnull StoreKey key,
-      @Nullable ObjId fromId,
-      int fromPayload,
-      @Nullable UUID fromContentId,
-      @Nullable ObjId toId,
-      int toPayload,
-      @Nullable UUID toContentId) {
-    checkArgument(
-        (fromId == null && fromPayload == 0 && fromContentId == null)
-            || (fromId != null && fromPayload >= 0 && fromPayload <= 127));
-    checkArgument(
-        (toId == null && toPayload == 0 && toContentId == null)
-            || (toId != null && toPayload >= 0 && toPayload <= 127));
-    return ImmutableDiffEntry.of(
-        key, fromId, fromPayload, fromContentId, toId, toPayload, toContentId);
-  }
+    @Value.Parameter(order = 7)
+    @Nullable
+    UUID toContentId();
+
+    @Nonnull
+    static DiffEntry diffEntry(@Nonnull StoreKey key, @Nullable ObjId fromId, int fromPayload, @Nullable UUID fromContentId, @Nullable ObjId toId, int toPayload, @Nullable UUID toContentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

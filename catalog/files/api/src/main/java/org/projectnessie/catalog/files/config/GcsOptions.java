@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.files.config;
 
 import static org.projectnessie.catalog.files.config.OptionsUtil.resolveSpecializedBucket;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -44,41 +43,32 @@ import org.projectnessie.storage.uri.StorageUri;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableGcsOptions.class)
 public interface GcsOptions {
 
-  /**
-   * Default bucket configuration, default/fallback values for all buckets are taken from this one.
-   */
-  @ConfigItem(section = "default-options")
-  Optional<GcsBucketOptions> defaultOptions();
+    /**
+     * Default bucket configuration, default/fallback values for all buckets are taken from this one.
+     */
+    @ConfigItem(section = "default-options")
+    Optional<GcsBucketOptions> defaultOptions();
 
-  /**
-   * Per-bucket configurations. The effective value for a bucket is taken from the per-bucket
-   * setting. If no per-bucket setting is present, uses the defaults from the top-level GCS settings
-   * in {@code default-options}.
-   */
-  @ConfigItem(section = "buckets")
-  @ConfigPropertyName("key")
-  Map<String, GcsNamedBucketOptions> buckets();
+    /**
+     * Per-bucket configurations. The effective value for a bucket is taken from the per-bucket
+     * setting. If no per-bucket setting is present, uses the defaults from the top-level GCS settings
+     * in {@code default-options}.
+     */
+    @ConfigItem(section = "buckets")
+    @ConfigPropertyName("key")
+    Map<String, GcsNamedBucketOptions> buckets();
 
-  default GcsNamedBucketOptions resolveOptionsForUri(StorageUri uri) {
-    Optional<GcsNamedBucketOptions> specific = resolveSpecializedBucket(uri, buckets());
+    default GcsNamedBucketOptions resolveOptionsForUri(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    ImmutableGcsNamedBucketOptions.Builder builder = ImmutableGcsNamedBucketOptions.builder();
-    defaultOptions().ifPresent(builder::from);
-    specific.ifPresent(builder::from);
-    return builder.build();
-  }
+    default GcsOptions validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default GcsOptions validate() {
-    // nothing to validate
-    return this;
-  }
-
-  @Value.NonAttribute
-  @JsonIgnore
-  default GcsOptions deepClone() {
-    ImmutableGcsOptions.Builder b = ImmutableGcsOptions.builder().from(this).buckets(Map.of());
-    defaultOptions().ifPresent(v -> b.defaultOptions(v.deepClone()));
-    buckets().forEach((n, v) -> b.putBucket(n, v.deepClone()));
-    return b.build();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    default GcsOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

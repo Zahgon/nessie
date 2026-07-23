@@ -17,22 +17,21 @@ package org.projectnessie.client.builder;
 
 import org.projectnessie.client.api.OnReferenceBuilder;
 
-abstract class BaseOnReferenceBuilder<R extends OnReferenceBuilder<R>>
-    implements OnReferenceBuilder<R> {
-  protected String refName;
-  protected String hashOnRef;
+abstract class BaseOnReferenceBuilder<R extends OnReferenceBuilder<R>> implements OnReferenceBuilder<R> {
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public R refName(String refName) {
-    this.refName = refName;
-    return (R) this;
-  }
+    protected String refName;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public R hashOnRef(String hashOnRef) {
-    this.hashOnRef = hashOnRef;
-    return (R) this;
-  }
+    protected String hashOnRef;
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public R refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public R hashOnRef(String hashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

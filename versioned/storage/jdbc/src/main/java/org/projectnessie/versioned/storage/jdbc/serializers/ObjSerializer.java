@@ -30,28 +30,13 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public interface ObjSerializer<O extends Obj> {
 
-  Map<String, JdbcColumnType> columns();
+    Map<String, JdbcColumnType> columns();
 
-  void serialize(
-      PreparedStatement ps,
-      O obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException, ObjTooLargeException;
+    void serialize(PreparedStatement ps, O obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException, ObjTooLargeException;
 
-  O deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException;
+    O deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException;
 
-  default void setNull(
-      PreparedStatement ps, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    Map<JdbcColumnType, Integer> typeMap = databaseSpecific.columnTypeIds();
-    for (Entry<String, JdbcColumnType> entry : columns().entrySet()) {
-      String col = entry.getKey();
-      JdbcColumnType type = entry.getValue();
-      ps.setNull(nameToIdx.apply(col), typeMap.get(type));
+    default void setNull(PreparedStatement ps, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

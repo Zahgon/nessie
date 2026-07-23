@@ -31,71 +31,53 @@ import java.util.concurrent.ThreadLocalRandom;
 @tools.jackson.databind.annotation.JsonDeserialize(using = NessieIdDeserializer3.class)
 public interface NessieId extends Hashable {
 
-  static NessieId randomNessieId() {
-    ThreadLocalRandom rand = ThreadLocalRandom.current();
-    long l0 = rand.nextLong();
-    long l1 = rand.nextLong();
-    long l2 = rand.nextLong();
-    long l3 = rand.nextLong();
-    return NessieId256.nessieIdFromLongs(l0, l1, l2, l3);
-  }
-
-  static NessieId nessieIdFromBytes(byte[] bytes) {
-    int l = bytes.length;
-    if (l == 0) {
-      return emptyNessieId();
+    static NessieId randomNessieId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (l == 32) {
-      ByteBuffer buf = ByteBuffer.wrap(bytes);
-      long l0 = buf.getLong();
-      long l1 = buf.getLong();
-      long l2 = buf.getLong();
-      long l3 = buf.getLong();
-      return nessieIdFromLongs(l0, l1, l2, l3);
+
+    static NessieId nessieIdFromBytes(byte[] bytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return NessieIdGeneric.nessieIdFromBytes(Arrays.copyOf(bytes, bytes.length));
-  }
 
-  static NessieId emptyNessieId() {
-    return NessieIdEmpty.INSTANCE;
-  }
+    static NessieId emptyNessieId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessieId nessieIdFromByteAccessor(int size, ByteAccessor byteAt) {
-    return switch (size) {
-      case 0 -> emptyNessieId();
-      case 32 -> NessieId256.nessieIdFromByteAccessor(byteAt);
-      default -> NessieIdGeneric.nessieIdFromByteAccessor(size, byteAt);
-    };
-  }
+    static NessieId nessieIdFromByteAccessor(int size, ByteAccessor byteAt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessieId nessieIdFromLongs(long l0, long l1, long l2, long l3) {
-    return NessieId256.nessieIdFromLongs(l0, l1, l2, l3);
-  }
+    static NessieId nessieIdFromLongs(long l0, long l1, long l2, long l3) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessieId transientNessieId() {
-    return NessieIdTransient.nessieIdTransient();
-  }
+    static NessieId transientNessieId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Size in bytes. */
-  int size();
+    /**
+     * Size in bytes.
+     */
+    int size();
 
-  byte byteAt(int index);
+    byte byteAt(int index);
 
-  long longAt(int index);
+    long longAt(int index);
 
-  ByteBuffer id();
+    ByteBuffer id();
 
-  String idAsString();
+    String idAsString();
 
-  byte[] idAsBytes();
+    byte[] idAsBytes();
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher.hash(id());
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @FunctionalInterface
-  interface ByteAccessor {
-    byte get(int index);
-  }
+    @FunctionalInterface
+    interface ByteAccessor {
+
+        byte get(int index);
+    }
 }

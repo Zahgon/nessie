@@ -17,7 +17,6 @@ package org.projectnessie.nessie.cli.commands;
 
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_BOLD;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_FAINT;
-
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.annotation.Nonnull;
@@ -48,137 +47,36 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 public class ShowContentCommand extends NessieListingCommand<ShowContentCommandSpec> {
-  private static final ObjectMapper MAPPER =
-      JsonMapper.builder().addMixIn(Content.class, ContentJsonMixin.class).build();
 
-  public ShowContentCommand() {}
+    private static final ObjectMapper MAPPER = JsonMapper.builder().addMixIn(Content.class, ContentJsonMixin.class).build();
 
-  @JsonPropertyOrder({"type", "id"})
-  private abstract static class ContentJsonMixin {
-    @SuppressWarnings("UnusedMethod")
-    abstract String getId();
-  }
-
-  @Override
-  protected Stream<String> executeListing(@Nonnull BaseNessieCli cli, ShowContentCommandSpec spec)
-      throws Exception {
-
-    cli.verifyAnyConnected();
-
-    @SuppressWarnings("resource")
-    NessieApiV2 api = cli.mandatoryNessieApi();
-
-    ContentKey key = ContentKey.fromPathString(spec.getContentKey());
-    GetMultipleContentsResponse response =
-        applyReference(cli, spec, api.getContent()).key(key).getWithResponse();
-
-    Content content = response.toContentsMap().get(key);
-    if (content == null) {
-      throw new NessieContentNotFoundException(
-          key,
-          response.getEffectiveReference().getName()
-              + "@"
-              + response.getEffectiveReference().getHash());
+    public ShowContentCommand() {
     }
 
-    Terminal terminal = cli.terminal();
+    @JsonPropertyOrder({ "type", "id" })
+    private abstract static class ContentJsonMixin {
 
-    StringWriter sw = new StringWriter();
-    PrintWriter writer = new PrintWriter(sw);
-    try {
-      writer.println(
-          new AttributedStringBuilder()
-              .append("Content type: ")
-              .append(content.getType().name(), STYLE_FAINT)
-              .toAnsi(terminal));
-      writer.println(
-          new AttributedStringBuilder()
-              .append(" Content Key: ")
-              .append(key.toPathString(), STYLE_BOLD)
-              .toAnsi(terminal));
-      writer.println(
-          new AttributedStringBuilder()
-              .append("          ID: ")
-              .append(content.getId(), STYLE_FAINT)
-              .toAnsi(terminal));
-      terminal.writer().println("        JSON: ");
-
-      JsonPretty jsonPretty = new JsonPretty(terminal, writer);
-
-      writer.println();
-      writer.println(
-          new AttributedString("Nessie metadata:", AttributedStyle.BOLD.underline())
-              .toAnsi(terminal));
-
-      String jsonString = MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(content);
-      jsonPretty.prettyPrint(jsonString);
-
-      // Iceberg
-
-      cli.icebergClient()
-          .ifPresent(
-              iceberg -> {
-                Object metadata;
-                switch (spec.getContentKind()) {
-                  case "TABLE" ->
-                      metadata =
-                          ((BaseTable)
-                                  iceberg.loadTable(TableIdentifier.of(key.getElementsArray())))
-                              .operations()
-                              .current();
-                  case "VIEW" ->
-                      metadata =
-                          ((BaseView) iceberg.loadView(TableIdentifier.of(key.getElementsArray())))
-                              .operations()
-                              .current();
-                  case "NAMESPACE" ->
-                      metadata =
-                          iceberg.loadNamespaceMetadata(Namespace.of(key.getElementsArray()));
-                  default -> {
-                    return;
-                  }
-                }
-
-                writer.println();
-                writer.println(
-                    new AttributedString("Iceberg metadata:", AttributedStyle.BOLD.underline())
-                        .toAnsi(terminal));
-
-                try {
-                  jsonPretty.prettyPrint(IcebergMetadataJson.toPrettyJson(metadata));
-                } catch (JsonProcessingException e) {
-                  throw new RuntimeException(e);
-                }
-              });
-    } finally {
-      writer.flush();
+        @SuppressWarnings("UnusedMethod")
+        abstract String getId();
     }
 
-    return Arrays.stream(sw.toString().split("\n"));
-  }
+    @Override
+    protected Stream<String> executeListing(@Nonnull BaseNessieCli cli, ShowContentCommandSpec spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.SHOW
-        + " "
-        + Token.TokenType.TABLE
-        + "/"
-        + Token.TokenType.VIEW
-        + "/"
-        + Token.TokenType.NAMESPACE;
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String description() {
-    return "Show content.";
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.SHOW),
-        List.of(Token.TokenType.SHOW, Token.TokenType.TABLE),
-        List.of(Token.TokenType.SHOW, Token.TokenType.VIEW),
-        List.of(Token.TokenType.SHOW, Token.TokenType.NAMESPACE));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

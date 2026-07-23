@@ -18,49 +18,30 @@ package org.projectnessie.catalog.secrets;
 import jakarta.annotation.Nonnull;
 import java.util.Map;
 
-/** Represents a single-value "key". */
+/**
+ * Represents a single-value "key".
+ */
 public interface KeySecret extends Secret {
 
-  /**
-   * Name of the map-key used in the argument to {@link #keySecret(Map)} for the value for {@link
-   * #key()}.
-   */
-  String JSON_KEY = "key";
+    /**
+     * Name of the map-key used in the argument to {@link #keySecret(Map)} for the value for {@link
+     * #key()}.
+     */
+    String JSON_KEY = "key";
 
-  @Nonnull
-  String key();
+    @Nonnull
+    String key();
 
-  @Override
-  default Map<String, String> asMap() {
-    return Map.of(JSON_KEY, key());
-  }
-
-  static KeySecret keySecret(@Nonnull String key) {
-    return new KeySecret() {
-      @Override
-      @Nonnull
-      public String key() {
-        return key;
-      }
-
-      @Override
-      public String toString() {
-        return "<key-credentials>";
-      }
-    };
-  }
-
-  /**
-   * Builds a {@linkplain KeySecret key secret} from its map representation.
-   *
-   * <p>The secret is retrieved from the key {@code key}, or if not present from the key {@code
-   * value}.
-   */
-  static KeySecret keySecret(@Nonnull Map<String, String> value) {
-    String key = value.get(JSON_KEY);
-    if (key == null) {
-      key = value.get("value");
+    @Override
+    default Map<String, String> asMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return key != null ? KeySecret.keySecret(key) : null;
-  }
+
+    static KeySecret keySecret(@Nonnull String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static KeySecret keySecret(@Nonnull Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

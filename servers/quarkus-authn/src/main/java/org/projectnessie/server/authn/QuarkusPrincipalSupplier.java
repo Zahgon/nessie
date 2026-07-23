@@ -27,15 +27,16 @@ import java.util.function.Supplier;
 @Alternative
 @Priority(1)
 public class QuarkusPrincipalSupplier implements Supplier<Principal> {
-  private final SecurityIdentity identity;
 
-  @Inject
-  public QuarkusPrincipalSupplier(SecurityIdentity identity) {
-    this.identity = identity;
-  }
+    private final SecurityIdentity identity;
 
-  @Override
-  public Principal get() {
-    return identity.getPrincipal();
-  }
+    @Inject
+    public QuarkusPrincipalSupplier(SecurityIdentity identity) {
+        this.identity = identity;
+    }
+
+    @Override
+    public Principal get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

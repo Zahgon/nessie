@@ -26,71 +26,61 @@ import org.projectnessie.versioned.storage.common.objtypes.CommitObj;
 @Value.Immutable
 public interface DiffQuery extends PageableQuery {
 
-  @Override
-  @Value.Parameter(order = 1)
-  Optional<PagingToken> pagingToken();
+    @Override
+    @Value.Parameter(order = 1)
+    Optional<PagingToken> pagingToken();
 
-  @Nullable
-  @Value.Parameter(order = 2)
-  CommitObj fromCommit();
+    @Nullable
+    @Value.Parameter(order = 2)
+    CommitObj fromCommit();
 
-  @Nullable
-  @Value.Parameter(order = 3)
-  CommitObj toCommit();
+    @Nullable
+    @Value.Parameter(order = 3)
+    CommitObj toCommit();
 
-  /**
-   * Optional start condition.
-   *
-   * <p><em>Prefix queries: </em> {@code begin} and {@code end} must be equal and not {@code null},
-   * only elements that start with the given key value will be returned.
-   *
-   * <p><em>Start at queries: </em>Start at {@code begin} (inclusive)
-   *
-   * <p><em>End at queries: </em>End at {@code end} (inclusive if exact match) restrictions
-   *
-   * <p><em>Range queries: </em>{@code begin} (inclusive) and {@code end} (inclusive if exact match)
-   * restrictions
-   */
-  @Nullable
-  @Value.Parameter(order = 4)
-  StoreKey start();
+    /**
+     * Optional start condition.
+     *
+     * <p><em>Prefix queries: </em> {@code begin} and {@code end} must be equal and not {@code null},
+     * only elements that start with the given key value will be returned.
+     *
+     * <p><em>Start at queries: </em>Start at {@code begin} (inclusive)
+     *
+     * <p><em>End at queries: </em>End at {@code end} (inclusive if exact match) restrictions
+     *
+     * <p><em>Range queries: </em>{@code begin} (inclusive) and {@code end} (inclusive if exact match)
+     * restrictions
+     */
+    @Nullable
+    @Value.Parameter(order = 4)
+    StoreKey start();
 
-  /** Optional start condition, see {@link #start()}. */
-  @Nullable
-  @Value.Parameter(order = 5)
-  StoreKey end();
+    /**
+     * Optional start condition, see {@link #start()}.
+     */
+    @Nullable
+    @Value.Parameter(order = 5)
+    StoreKey end();
 
-  /**
-   * Eager prefetch of all potentially required indexes.
-   *
-   * <p>Set to {@code false}, when using result paging.
-   */
-  @Value.Parameter(order = 6)
-  boolean prefetch();
+    /**
+     * Eager prefetch of all potentially required indexes.
+     *
+     * <p>Set to {@code false}, when using result paging.
+     */
+    @Value.Parameter(order = 6)
+    boolean prefetch();
 
-  @Nullable
-  @Value.Parameter(order = 7)
-  Predicate<StoreKey> filter();
+    @Nullable
+    @Value.Parameter(order = 7)
+    Predicate<StoreKey> filter();
 
-  @Nonnull
-  static DiffQuery diffQuery(
-      @Nullable PagingToken pagingToken,
-      @Nullable CommitObj fromCommit,
-      @Nullable CommitObj toCommit,
-      @Nullable StoreKey start,
-      @Nullable StoreKey end,
-      boolean prefetch,
-      @Nullable Predicate<StoreKey> filter) {
-    return ImmutableDiffQuery.of(
-        Optional.ofNullable(pagingToken), fromCommit, toCommit, start, end, prefetch, filter);
-  }
+    @Nonnull
+    static DiffQuery diffQuery(@Nullable PagingToken pagingToken, @Nullable CommitObj fromCommit, @Nullable CommitObj toCommit, @Nullable StoreKey start, @Nullable StoreKey end, boolean prefetch, @Nullable Predicate<StoreKey> filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nonnull
-  static DiffQuery diffQuery(
-      @Nullable CommitObj fromCommit,
-      @Nullable CommitObj toCommit,
-      boolean prefetch,
-      @Nullable Predicate<StoreKey> filter) {
-    return diffQuery(null, fromCommit, toCommit, null, null, prefetch, filter);
-  }
+    @Nonnull
+    static DiffQuery diffQuery(@Nullable CommitObj fromCommit, @Nullable CommitObj toCommit, boolean prefetch, @Nullable Predicate<StoreKey> filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

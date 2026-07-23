@@ -23,25 +23,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class ExitCommand extends NessieCommand<ExitCommandSpec> {
-  public ExitCommand() {}
 
-  @Override
-  public void execute(@Nonnull BaseNessieCli cli, ExitCommandSpec spec) {
-    cli.exitRepl(0);
-  }
+    public ExitCommand() {
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.EXIT.name();
-  }
+    @Override
+    public void execute(@Nonnull BaseNessieCli cli, ExitCommandSpec spec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String description() {
-    return "Exit the Nessie REPL.";
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(List.of(Token.TokenType.EXIT));
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -23,28 +23,19 @@ import org.projectnessie.model.GetNamespacesResponse;
 
 final class HttpGetMultipleNamespaces extends BaseGetMultipleNamespacesBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpGetMultipleNamespaces(NessieApiClient client) {
-    this.client = client;
-  }
-
-  @Override
-  public GetMultipleNamespacesBuilder onlyDirectChildren(boolean onlyDirectChildren) {
-    if (onlyDirectChildren) {
-      throw new IllegalArgumentException("'onlyDirectChildren' is not available with REST API v1");
+    HttpGetMultipleNamespaces(NessieApiClient client) {
+        this.client = client;
     }
-    return this;
-  }
 
-  @Override
-  public GetNamespacesResponse get() throws NessieReferenceNotFoundException {
-    MultipleNamespacesParams params =
-        MultipleNamespacesParams.builder()
-            .namespace(namespace)
-            .refName(refName)
-            .hashOnRef(hashOnRef)
-            .build();
-    return client.getNamespaceApi().getNamespaces(params);
-  }
+    @Override
+    public GetMultipleNamespacesBuilder onlyDirectChildren(boolean onlyDirectChildren) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetNamespacesResponse get() throws NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

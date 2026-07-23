@@ -38,117 +38,94 @@ import org.projectnessie.storage.uri.StorageUri;
 @Value.Immutable
 public abstract class LiveContentSet {
 
-  public static ImmutableLiveContentSet.Builder builder() {
-    return ImmutableLiveContentSet.builder();
-  }
+    public static ImmutableLiveContentSet.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public ImmutableLiveContentSet.Builder unbuild() {
-    return ImmutableLiveContentSet.builder().from(this);
-  }
+    public ImmutableLiveContentSet.Builder unbuild() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  abstract PersistenceSpi persistenceSpi();
+    abstract PersistenceSpi persistenceSpi();
 
-  public abstract UUID id();
+    public abstract UUID id();
 
-  public abstract Instant created();
+    public abstract Instant created();
 
-  @Nullable
-  public abstract Instant identifyCompleted();
+    @Nullable
+    public abstract Instant identifyCompleted();
 
-  @Nullable
-  public abstract Instant expiryStarted();
+    @Nullable
+    public abstract Instant expiryStarted();
 
-  @Nullable
-  public abstract Instant expiryCompleted();
+    @Nullable
+    public abstract Instant expiryCompleted();
 
-  public abstract Status status();
+    public abstract Status status();
 
-  @Nullable
-  public abstract String errorMessage();
+    @Nullable
+    public abstract String errorMessage();
 
-  public void delete() {
-    persistenceSpi().deleteLiveContentSet(id());
-  }
+    public void delete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public long fetchDistinctContentIdCount() {
-    return persistenceSpi().fetchDistinctContentIdCount(id());
-  }
+    public long fetchDistinctContentIdCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @MustBeClosed
-  public Stream<String> fetchContentIds() {
-    return persistenceSpi().fetchContentIds(id());
-  }
+    @MustBeClosed
+    public Stream<String> fetchContentIds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @MustBeClosed
-  public Stream<ContentReference> fetchContentReferences(@NotNull String contentId) {
-    return persistenceSpi().fetchContentReferences(id(), contentId);
-  }
+    @MustBeClosed
+    public Stream<ContentReference> fetchContentReferences(@NotNull String contentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void associateBaseLocations(String contentId, Collection<StorageUri> baseLocations) {
-    // TODO detect duplicate base locations for different content-IDs
-    persistenceSpi().associateBaseLocations(id(), contentId, baseLocations);
-  }
+    public void associateBaseLocations(String contentId, Collection<StorageUri> baseLocations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @MustBeClosed
-  public Stream<StorageUri> fetchAllBaseLocations() {
-    return persistenceSpi().fetchAllBaseLocations(id());
-  }
+    @MustBeClosed
+    public Stream<StorageUri> fetchAllBaseLocations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @MustBeClosed
-  public Stream<StorageUri> fetchBaseLocations(@NotNull String contentId) {
-    return persistenceSpi().fetchBaseLocations(id(), contentId);
-  }
+    @MustBeClosed
+    public Stream<StorageUri> fetchBaseLocations(@NotNull String contentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public LiveContentSet startExpireContents(@NotNull Instant started) {
-    return persistenceSpi().startExpireContents(id(), started);
-  }
+    public LiveContentSet startExpireContents(@NotNull Instant started) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public LiveContentSet finishedExpireContents(
-      @NotNull Instant finished, @Nullable Throwable failure) {
-    return persistenceSpi().finishedExpireContents(id(), finished, failure);
-  }
+    public LiveContentSet finishedExpireContents(@NotNull Instant finished, @Nullable Throwable failure) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Records the given files to be later returned by {@link #fetchFileDeletions()}, ignores
-   * duplicates.
-   *
-   * @return the number of actually added files
-   */
-  public long addFileDeletions(Stream<FileReference> files) {
-    return persistenceSpi().addFileDeletions(id(), files);
-  }
+    public long addFileDeletions(Stream<FileReference> files) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns the {@link #addFileDeletions(Stream)} recorded file deletions (aka deferred deletes)
-   * grouped by base path.
-   */
-  @MustBeClosed
-  public Stream<FileReference> fetchFileDeletions() {
-    return persistenceSpi().fetchFileDeletions(id());
-  }
+    @MustBeClosed
+    public Stream<FileReference> fetchFileDeletions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public FileDeleter fileDeleter() {
-    return new FileDeleter() {
-      @Override
-      public DeleteResult delete(FileReference fileReference) {
-        addFileDeletions(Stream.of(fileReference));
-        return DeleteResult.SUCCESS;
-      }
+    public FileDeleter fileDeleter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public DeleteSummary deleteMultiple(StorageUri baseUri, Stream<FileReference> fileObjects) {
-        long count = addFileDeletions(fileObjects);
-        return DeleteSummary.of(count, 0);
-      }
-    };
-  }
+    public enum Status {
 
-  public enum Status {
-    IDENTIFY_IN_PROGRESS,
-    IDENTIFY_SUCCESS,
-    IDENTIFY_FAILED,
-    EXPIRY_IN_PROGRESS,
-    EXPIRY_SUCCESS,
-    EXPIRY_FAILED
-  }
+        IDENTIFY_IN_PROGRESS,
+        IDENTIFY_SUCCESS,
+        IDENTIFY_FAILED,
+        EXPIRY_IN_PROGRESS,
+        EXPIRY_SUCCESS,
+        EXPIRY_FAILED
+    }
 }

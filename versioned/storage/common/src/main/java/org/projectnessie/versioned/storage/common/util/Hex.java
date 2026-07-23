@@ -17,54 +17,28 @@ package org.projectnessie.versioned.storage.common.util;
 
 public final class Hex {
 
-  private static final char[] HEX = {
-    '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'
-  };
+    private static final char[] HEX = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
 
-  private Hex() {}
-
-  public static char hexChar(byte b) {
-    return HEX[b & 0xf];
-  }
-
-  public static long stringToLong(String s, int off) {
-    long l = ((long) nibble(s.charAt(off++))) << 60L;
-    l |= ((long) nibble(s.charAt(off++))) << 56L;
-    l |= ((long) nibble(s.charAt(off++))) << 52L;
-    l |= ((long) nibble(s.charAt(off++))) << 48L;
-    l |= ((long) nibble(s.charAt(off++))) << 44L;
-    l |= ((long) nibble(s.charAt(off++))) << 40L;
-    l |= ((long) nibble(s.charAt(off++))) << 36L;
-    l |= ((long) nibble(s.charAt(off++))) << 32L;
-    l |= ((long) nibble(s.charAt(off++))) << 28L;
-    l |= ((long) nibble(s.charAt(off++))) << 24L;
-    l |= ((long) nibble(s.charAt(off++))) << 20L;
-    l |= ((long) nibble(s.charAt(off++))) << 16L;
-    l |= ((long) nibble(s.charAt(off++))) << 12L;
-    l |= ((long) nibble(s.charAt(off++))) << 8L;
-    l |= ((long) nibble(s.charAt(off++))) << 4L;
-    l |= nibble(s.charAt(off));
-    return l;
-  }
-
-  public static int nibbleFromLong(long v, int index) {
-    return (int) (v >> (60 - index * 4L)) & 0xf;
-  }
-
-  public static byte byteFromLong(long v, int index) {
-    return (byte) (v >> (56 - index * 8L));
-  }
-
-  public static byte nibble(char c) {
-    if (c >= '0' && c <= '9') {
-      return (byte) (c - '0');
+    private Hex() {
     }
-    if (c >= 'a' && c <= 'f') {
-      return (byte) (c - 'a' + 10);
+
+    public static char hexChar(byte b) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (c >= 'A' && c <= 'F') {
-      return (byte) (c - 'A' + 10);
+
+    public static long stringToLong(String s, int off) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalArgumentException("Illegal hex character '" + c + "'");
-  }
+
+    public static int nibbleFromLong(long v, int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static byte byteFromLong(long v, int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static byte nibble(char c) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

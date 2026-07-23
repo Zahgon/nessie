@@ -17,7 +17,6 @@ package org.projectnessie.catalog.model.id;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Map.Entry.comparingByKey;
-
 import com.google.common.hash.Hasher;
 import com.google.common.hash.Hashing;
 import java.nio.ByteBuffer;
@@ -27,177 +26,121 @@ import java.util.UUID;
 
 @SuppressWarnings("UnstableApiUsage")
 final class IdHasherImpl implements NessieIdHasher {
-  private final Hasher hashing;
 
-  IdHasherImpl() {
-    hashing = Hashing.sha256().newHasher();
-  }
+    private final Hasher hashing;
 
-  @Override
-  public NessieIdHasher hash(boolean value) {
-    hashing.putBoolean(value);
-    return this;
-  }
-
-  @Override
-  public NessieIdHasher hash(int value) {
-    hashing.putInt(value);
-    return this;
-  }
-
-  @Override
-  public NessieIdHasher hash(long value) {
-    hashing.putLong(value);
-    return this;
-  }
-
-  @Override
-  public NessieIdHasher hash(float value) {
-    hashing.putFloat(value);
-    return this;
-  }
-
-  @Override
-  public NessieIdHasher hash(double value) {
-    hashing.putDouble(value);
-    return this;
-  }
-
-  @Override
-  @SuppressWarnings("EnumOrdinal")
-  public NessieIdHasher hash(Enum<?> value) {
-    if (value != null) {
-      hashing.putInt(value.ordinal());
+    IdHasherImpl() {
+        hashing = Hashing.sha256().newHasher();
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(Boolean value) {
-    if (value != null) {
-      hashing.putBoolean(value);
+    @Override
+    public NessieIdHasher hash(boolean value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(Integer value) {
-    if (value != null) {
-      hashing.putInt(value);
+    @Override
+    public NessieIdHasher hash(int value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(Long value) {
-    if (value != null) {
-      hashing.putLong(value);
+    @Override
+    public NessieIdHasher hash(long value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(Float value) {
-    if (value != null) {
-      hashing.putFloat(value);
+    @Override
+    public NessieIdHasher hash(float value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(Double value) {
-    if (value != null) {
-      hashing.putDouble(value);
+    @Override
+    public NessieIdHasher hash(double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(String value) {
-    if (value != null) {
-      hashing.putString(value, UTF_8);
+    @Override
+    @SuppressWarnings("EnumOrdinal")
+    public NessieIdHasher hash(Enum<?> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(byte[] value) {
-    if (value != null) {
-      hashing.putBytes(value);
+    @Override
+    public NessieIdHasher hash(Boolean value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(ByteBuffer value) {
-    if (value != null) {
-      hashing.putBytes(value);
+    @Override
+    public NessieIdHasher hash(Integer value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(UUID value) {
-    if (value != null) {
-      hashing.putLong(value.getMostSignificantBits());
-      hashing.putLong(value.getLeastSignificantBits());
+    @Override
+    public NessieIdHasher hash(Long value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hash(Hashable value) {
-    if (value != null) {
-      value.hash(this);
+    @Override
+    public NessieIdHasher hash(Float value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hashCollection(Collection<? extends Hashable> value) {
-    if (value != null) {
-      value.forEach(this::hash);
+    @Override
+    public NessieIdHasher hash(Double value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hashUuidCollection(Collection<UUID> value) {
-    if (value != null) {
-      value.forEach(
-          uuid -> hash(uuid.getMostSignificantBits()).hash(uuid.getLeastSignificantBits()));
+    @Override
+    public NessieIdHasher hash(String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hashIntCollection(Collection<Integer> value) {
-    if (value != null) {
-      value.forEach(this::hash);
+    @Override
+    public NessieIdHasher hash(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hashLongCollection(Collection<Long> value) {
-    if (value != null) {
-      value.forEach(this::hash);
+    @Override
+    public NessieIdHasher hash(ByteBuffer value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieIdHasher hashStringToStringMap(Map<String, String> map) {
-    if (map != null) {
-      map.entrySet().stream()
-          .sorted(comparingByKey())
-          .forEach(e -> hash(e.getKey()).hash(e.getValue()));
+    @Override
+    public NessieIdHasher hash(UUID value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  @Override
-  public NessieId generate() {
-    return NessieId.nessieIdFromBytes(hashing.hash().asBytes());
-  }
+    @Override
+    public NessieIdHasher hash(Hashable value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieIdHasher hashCollection(Collection<? extends Hashable> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieIdHasher hashUuidCollection(Collection<UUID> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieIdHasher hashIntCollection(Collection<Integer> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieIdHasher hashLongCollection(Collection<Long> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieIdHasher hashStringToStringMap(Map<String, String> map) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieId generate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

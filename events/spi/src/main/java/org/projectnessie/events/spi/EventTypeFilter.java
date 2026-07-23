@@ -21,37 +21,28 @@ import java.util.EnumSet;
 import java.util.function.Predicate;
 import org.projectnessie.events.api.EventType;
 
-/** A filter for {@link EventType}s. */
+/**
+ * A filter for {@link EventType}s.
+ */
 public interface EventTypeFilter extends Predicate<EventType> {
 
-  /** Returns a filter that matches all {@link EventType}s. */
-  static EventTypeFilter all() {
-    return t -> true;
-  }
-
-  /** Returns a filter that matches no {@link EventType}s. */
-  static EventTypeFilter none() {
-    return t -> false;
-  }
-
-  /** Returns a filter that matches only the given {@link EventType}. */
-  static EventTypeFilter of(EventType eventType) {
-    return eventType::equals;
-  }
-
-  /** Returns a filter that matches any of the given {@link EventType}s. */
-  static EventTypeFilter of(EventType... eventTypes) {
-    return of(Arrays.asList(eventTypes));
-  }
-
-  /** Returns a filter that matches any of the given {@link EventType}s. */
-  static EventTypeFilter of(Collection<EventType> eventTypes) {
-    if (eventTypes.isEmpty()) {
-      return none();
+    static EventTypeFilter all() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (eventTypes.size() == 1) {
-      return of(eventTypes.iterator().next());
+
+    static EventTypeFilter none() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return EnumSet.copyOf(eventTypes)::contains;
-  }
+
+    static EventTypeFilter of(EventType eventType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static EventTypeFilter of(EventType... eventTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static EventTypeFilter of(Collection<EventType> eventTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -30,96 +30,108 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableGcsBucketOptions.class)
 public interface GcsBucketOptions extends BucketOptions {
 
-  /** Default value for {@link #authType()}, being {@link GcsAuthType#NONE}. */
-  GcsAuthType DEFAULT_AUTH_TYPE = GcsAuthType.NONE;
+    /**
+     * Default value for {@link #authType()}, being {@link GcsAuthType#NONE}.
+     */
+    GcsAuthType DEFAULT_AUTH_TYPE = GcsAuthType.NONE;
 
-  /**
-   * The default endpoint override to use. The endpoint is almost always used for testing purposes.
-   *
-   * <p>If the endpoint URIs for the Nessie server and clients differ, this one defines the endpoint
-   * used for the Nessie server.
-   */
-  Optional<URI> host();
+    /**
+     * The default endpoint override to use. The endpoint is almost always used for testing purposes.
+     *
+     * <p>If the endpoint URIs for the Nessie server and clients differ, this one defines the endpoint
+     * used for the Nessie server.
+     */
+    Optional<URI> host();
 
-  /**
-   * When using a specific endpoint, see {@code host}, and the endpoint URIs for the Nessie server
-   * differ, you can specify the URI passed down to clients using this setting. Otherwise, clients
-   * will receive the value from the {@code host} setting.
-   */
-  Optional<URI> externalHost();
+    /**
+     * When using a specific endpoint, see {@code host}, and the endpoint URIs for the Nessie server
+     * differ, you can specify the URI passed down to clients using this setting. Otherwise, clients
+     * will receive the value from the {@code host} setting.
+     */
+    Optional<URI> externalHost();
 
-  /** Optionally specify the user project (Google term). */
-  Optional<String> userProject();
+    /**
+     * Optionally specify the user project (Google term).
+     */
+    Optional<String> userProject();
 
-  /** The Google project ID. */
-  Optional<String> projectId();
+    /**
+     * The Google project ID.
+     */
+    Optional<String> projectId();
 
-  /** The Google quota project ID. */
-  Optional<String> quotaProjectId();
+    /**
+     * The Google quota project ID.
+     */
+    Optional<String> quotaProjectId();
 
-  /** The Google client lib token. */
-  Optional<String> clientLibToken();
+    /**
+     * The Google client lib token.
+     */
+    Optional<String> clientLibToken();
 
-  /** The authentication type to use. If not set, the default is {@code NONE}. */
-  Optional<GcsAuthType> authType();
+    /**
+     * The authentication type to use. If not set, the default is {@code NONE}.
+     */
+    Optional<GcsAuthType> authType();
 
-  default GcsAuthType effectiveAuthType() {
-    return authType().orElse(DEFAULT_AUTH_TYPE);
-  }
+    default GcsAuthType effectiveAuthType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Name of the key-secret containing the auth-credentials-JSON, this value is the name of the
-   * credential to use, the actual credential is defined via secrets.
-   */
-  Optional<URI> authCredentialsJson();
+    /**
+     * Name of the key-secret containing the auth-credentials-JSON, this value is the name of the
+     * credential to use, the actual credential is defined via secrets.
+     */
+    Optional<URI> authCredentialsJson();
 
-  /**
-   * Name of the token-secret containing the OAuth2 token, this value is the name of the credential
-   * to use, the actual credential is defined via secrets.
-   */
-  Optional<URI> oauth2Token();
+    /**
+     * Name of the token-secret containing the OAuth2 token, this value is the name of the credential
+     * to use, the actual credential is defined via secrets.
+     */
+    Optional<URI> oauth2Token();
 
-  Optional<GcsDownscopedCredentials> downscopedCredentials();
+    Optional<GcsDownscopedCredentials> downscopedCredentials();
 
-  /** The read chunk size in bytes. */
-  OptionalInt readChunkSize();
+    /**
+     * The read chunk size in bytes.
+     */
+    OptionalInt readChunkSize();
 
-  /** The write chunk size in bytes. */
-  OptionalInt writeChunkSize();
+    /**
+     * The write chunk size in bytes.
+     */
+    OptionalInt writeChunkSize();
 
-  /** The delete batch size. */
-  OptionalInt deleteBatchSize();
+    /**
+     * The delete batch size.
+     */
+    OptionalInt deleteBatchSize();
 
-  /**
-   * Name of the key-secret containing the customer-supplied AES256 key for blob encryption when
-   * writing.
-   *
-   * @implNote This is currently unsupported.
-   */
-  Optional<URI> encryptionKey();
+    /**
+     * Name of the key-secret containing the customer-supplied AES256 key for blob encryption when
+     * writing.
+     *
+     * @implNote This is currently unsupported.
+     */
+    Optional<URI> encryptionKey();
 
-  /**
-   * Name of the key-secret containing the customer-supplied AES256 key for blob decryption when
-   * reading.
-   *
-   * @implNote This is currently unsupported.
-   */
-  Optional<URI> decryptionKey();
+    /**
+     * Name of the key-secret containing the customer-supplied AES256 key for blob decryption when
+     * reading.
+     *
+     * @implNote This is currently unsupported.
+     */
+    Optional<URI> decryptionKey();
 
-  enum GcsAuthType {
-    NONE,
-    USER,
-    SERVICE_ACCOUNT,
-    ACCESS_TOKEN,
-    APPLICATION_DEFAULT
-  }
+    enum GcsAuthType {
 
-  @Value.NonAttribute
-  @JsonIgnore
-  default GcsBucketOptions deepClone() {
-    ImmutableGcsBucketOptions.Builder b = ImmutableGcsBucketOptions.builder().from(this);
-    downscopedCredentials()
-        .ifPresent(v -> b.downscopedCredentials(ImmutableGcsDownscopedCredentials.copyOf(v)));
-    return b.build();
-  }
+        NONE, USER, SERVICE_ACCOUNT, ACCESS_TOKEN, APPLICATION_DEFAULT
+    }
+
+    @Value.NonAttribute
+    @JsonIgnore
+    default GcsBucketOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

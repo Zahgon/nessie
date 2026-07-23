@@ -19,7 +19,6 @@ import static org.jline.utils.AttributedStyle.CYAN;
 import static org.jline.utils.AttributedStyle.GREEN;
 import static org.jline.utils.AttributedStyle.RED;
 import static org.jline.utils.AttributedStyle.YELLOW;
-
 import com.google.common.annotations.VisibleForTesting;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,220 +40,36 @@ import org.projectnessie.nessie.cli.grammar.Token;
  * projectnessie.org site.
  */
 public class SyntaxTool {
-  public static void main(String[] args) throws Exception {
-    Path outputDir = Paths.get(args[0]);
 
-    Files.createDirectories(outputDir);
-
-    Map<String, String> preprocessorSymbols = new HashMap<>();
-    for (int i = 2; i < args.length; i++) {
-      String arg = args[i];
-      int eq = arg.indexOf('=');
-      String k = arg.substring(0, eq);
-      String v = arg.substring(eq + 1);
-      preprocessorSymbols.put(k, v);
+    public static void main(String[] args) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Syntax syntax = new Syntax(Paths.get(args[1]), preprocessorSymbols);
-
-    Map<SyntaxPrinter.Type, AttributedStyle> styleMap = ansiStyleMap();
-
-    for (Map.Entry<String, BNFProduction> productionEntry :
-        syntax.getGrammar().getProductionTable().entrySet()) {
-      String name = productionEntry.getKey();
-
-      List<Token.TokenType> leadingTokens = leadingTokens(name);
-
-      String ansi = syntaxAsAnsi(leadingTokens, syntax, productionEntry.getValue(), styleMap);
-      String markdown = syntaxAsMarkdown(leadingTokens, syntax, productionEntry.getValue());
-      String plain = syntaxAsPlain(leadingTokens, syntax, productionEntry.getValue());
-      String refs = syntaxReferences(syntax, productionEntry.getValue());
-
-      Files.writeString(outputDir.resolve(name + ".ansi.txt"), ansi);
-      Files.writeString(outputDir.resolve(name + ".plain.txt"), plain);
-      Files.writeString(outputDir.resolve(name + ".md"), markdown);
-      Files.writeString(outputDir.resolve(name + ".refs"), refs);
-    }
-  }
-
-  @SuppressWarnings("unchecked")
-  @VisibleForTesting
-  static List<Token.TokenType> leadingTokens(String name)
-      throws ClassNotFoundException, IllegalAccessException {
-    List<Token.TokenType> leadingTokens = List.of();
-    Class<?> statementClass = Class.forName("org.projectnessie.nessie.cli.grammar.ast." + name);
-    try {
-      leadingTokens =
-          (List<Token.TokenType>) statementClass.getDeclaredField("LEADING_TOKENS").get(null);
-    } catch (NoSuchFieldException nsf) {
-      // ignore
-    }
-    return leadingTokens;
-  }
-
-  static Map<SyntaxPrinter.Type, AttributedStyle> ansiStyleMap() {
-    Map<SyntaxPrinter.Type, AttributedStyle> styleMap = new EnumMap<>(SyntaxPrinter.Type.class);
-    AttributedStyle def = AttributedStyle.DEFAULT;
-    AttributedStyle bold = def.bold();
-    styleMap.put(SyntaxPrinter.Type.PRE, def);
-    styleMap.put(SyntaxPrinter.Type.POST, def);
-    styleMap.put(SyntaxPrinter.Type.SEP, def);
-    styleMap.put(SyntaxPrinter.Type.IDENTIFIER, bold.foreground(YELLOW));
-    styleMap.put(SyntaxPrinter.Type.TERMINAL, bold.foreground(CYAN));
-    styleMap.put(SyntaxPrinter.Type.NON_TERMINAL, bold.foreground(GREEN));
-    styleMap.put(SyntaxPrinter.Type.UNKNOWN, bold.foreground(RED));
-    return styleMap;
-  }
-
-  static final String MARKDOWN_ESCAPES = "\\`*_{}[]<>#+-.!";
-
-  static String syntaxAsMarkdown(
-      List<Token.TokenType> leadingTokens, Syntax syntax, BNFProduction production) {
-    StringBuilder sb = new StringBuilder();
-
-    sb.append("> ");
-
-    SyntaxPrinter printer =
-        new SyntaxPrinter() {
-          @Override
-          public void newline(String indent) {
-            sb.append("<br>\n  ").append(indent);
-          }
-
-          @Override
-          public void space() {
-            sb.append(' ');
-          }
-
-          @Override
-          public void write(SyntaxPrinter.Type type, String str) {
-            String pre = "";
-            String post = "";
-            switch (type) {
-              case PRE, POST, SEP -> {}
-              case IDENTIFIER -> {
-                pre = "**`";
-                post = "`**";
-              }
-              case TERMINAL -> pre = post = "`";
-              case NON_TERMINAL -> pre = post = "**";
-              case UNKNOWN -> {}
-              default -> {}
-            }
-            sb.append(pre);
-            for (int i = 0; i < str.length(); i++) {
-              char c = str.charAt(i);
-              if (MARKDOWN_ESCAPES.indexOf(c) != -1) {
-                sb.append('\\');
-              }
-              sb.append(c);
-            }
-            sb.append(post);
-          }
-        };
-
-    for (Token.TokenType leadingToken : leadingTokens) {
-      printer.write(SyntaxPrinter.Type.TERMINAL, leadingToken.name());
-      printer.space();
+    @SuppressWarnings("unchecked")
+    @VisibleForTesting
+    static List<Token.TokenType> leadingTokens(String name) throws ClassNotFoundException, IllegalAccessException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    syntax.print(production, printer);
-
-    return sb.toString();
-  }
-
-  static String syntaxAsAnsi(
-      List<Token.TokenType> leadingTokens,
-      Syntax syntax,
-      BNFProduction production,
-      Map<SyntaxPrinter.Type, AttributedStyle> styleMap) {
-    AttributedStringBuilder sb = new AttributedStringBuilder();
-
-    SyntaxPrinter printer =
-        new SyntaxPrinter() {
-          @Override
-          public void newline(String indent) {
-            sb.append('\n').append(indent);
-          }
-
-          @Override
-          public void space() {
-            sb.append(' ');
-          }
-
-          @Override
-          public void write(SyntaxPrinter.Type type, String str) {
-            sb.append(str, styleMap.get(type));
-          }
-        };
-
-    for (Token.TokenType leadingToken : leadingTokens) {
-      printer.write(SyntaxPrinter.Type.TERMINAL, leadingToken.name());
-      printer.space();
+    static Map<SyntaxPrinter.Type, AttributedStyle> ansiStyleMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    syntax.print(production, printer);
+    static final String MARKDOWN_ESCAPES = "\\`*_{}[]<>#+-.!";
 
-    return sb.toAnsi(256, AttributedCharSequence.ForceMode.Force256Colors);
-  }
-
-  static String syntaxAsPlain(
-      List<Token.TokenType> leadingTokens, Syntax syntax, BNFProduction production) {
-    StringBuilder sb = new StringBuilder();
-
-    SyntaxPrinter printer =
-        new SyntaxPrinter() {
-          @Override
-          public void newline(String indent) {
-            sb.append('\n').append(indent);
-          }
-
-          @Override
-          public void space() {
-            sb.append(' ');
-          }
-
-          @Override
-          public void write(SyntaxPrinter.Type type, String str) {
-            sb.append(str);
-          }
-        };
-
-    for (Token.TokenType leadingToken : leadingTokens) {
-      printer.write(SyntaxPrinter.Type.TERMINAL, leadingToken.name());
-      printer.space();
+    static String syntaxAsMarkdown(List<Token.TokenType> leadingTokens, Syntax syntax, BNFProduction production) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    syntax.print(production, printer);
+    static String syntaxAsAnsi(List<Token.TokenType> leadingTokens, Syntax syntax, BNFProduction production, Map<SyntaxPrinter.Type, AttributedStyle> styleMap) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return sb.toString();
-  }
+    static String syntaxAsPlain(List<Token.TokenType> leadingTokens, Syntax syntax, BNFProduction production) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static String syntaxReferences(Syntax syntax, BNFProduction production) {
-    StringBuilder sb = new StringBuilder();
-
-    SyntaxPrinter printer =
-        new SyntaxPrinter() {
-          final Set<String> seen = new HashSet<>();
-
-          @Override
-          public void newline(String indent) {}
-
-          @Override
-          public void space() {}
-
-          @Override
-          public void write(SyntaxPrinter.Type type, String str) {
-            if (type == SyntaxPrinter.Type.NON_TERMINAL) {
-              if (seen.add(str)) {
-                sb.append(str).append('\n');
-              }
-            }
-          }
-        };
-
-    syntax.print(production, printer);
-
-    return sb.toString();
-  }
+    static String syntaxReferences(Syntax syntax, BNFProduction production) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

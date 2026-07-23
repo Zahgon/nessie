@@ -19,59 +19,52 @@ import java.nio.ByteBuffer;
 import org.apache.avro.Schema;
 
 public final class IcebergBinaryType extends IcebergPrimitiveType {
-  private static final Schema BINARY_SCHEMA = Schema.create(Schema.Type.BYTES);
 
-  @Override
-  public String type() {
-    return TYPE_BINARY;
-  }
+    private static final Schema BINARY_SCHEMA = Schema.create(Schema.Type.BYTES);
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return BINARY_SCHEMA;
-  }
-
-  @Override
-  public int compare(Object left, Object right) {
-    return compareBinary(left, right);
-  }
-
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return serializeBinary(value);
-  }
-
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return deserializeBinary(value);
-  }
-
-  static int compareBinary(Object left, Object right) {
-    ByteBuffer bufferLeft = (ByteBuffer) left;
-    ByteBuffer bufferRight = (ByteBuffer) right;
-    return bufferLeft.compareTo(bufferRight);
-  }
-
-  static Object deserializeBinary(byte[] value) {
-    return value;
-  }
-
-  static byte[] serializeBinary(Object value) {
-    if (value instanceof ByteBuffer byteBuffer) {
-      return toByteArray(byteBuffer);
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (value instanceof byte[] bytes) {
-      return bytes;
-    }
-    throw new IllegalArgumentException(value.getClass().toString());
-  }
 
-  private static byte[] toByteArray(ByteBuffer byteBuffer) {
-    if (byteBuffer == null) {
-      return null;
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    byte[] bytes = new byte[byteBuffer.remaining()];
-    byteBuffer.duplicate().get(bytes);
-    return bytes;
-  }
+
+    @Override
+    public int compare(Object left, Object right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static int compareBinary(Object left, Object right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Object deserializeBinary(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static byte[] serializeBinary(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static byte[] toByteArray(ByteBuffer byteBuffer) {
+        if (byteBuffer == null) {
+            return null;
+        }
+        byte[] bytes = new byte[byteBuffer.remaining()];
+        byteBuffer.duplicate().get(bytes);
+        return bytes;
+    }
 }

@@ -26,58 +26,55 @@ import org.projectnessie.model.Namespace;
 
 public abstract class BaseUpdateNamespaceBuilder implements UpdateNamespaceBuilder {
 
-  protected final Map<String, String> propertyUpdates = new HashMap<>();
-  protected final Set<String> propertyRemovals = new HashSet<>();
-  protected Namespace namespace;
-  protected String refName;
-  protected String hashOnRef;
-  protected CommitMeta commitMeta;
+    protected final Map<String, String> propertyUpdates = new HashMap<>();
 
-  @Override
-  public UpdateNamespaceBuilder commitMeta(CommitMeta commitMeta) {
-    this.commitMeta = commitMeta;
-    return this;
-  }
+    protected final Set<String> propertyRemovals = new HashSet<>();
 
-  @Override
-  public UpdateNamespaceBuilder namespace(Namespace namespace) {
-    this.namespace = namespace;
-    return this;
-  }
+    protected Namespace namespace;
 
-  @Override
-  public UpdateNamespaceBuilder refName(String refName) {
-    this.refName = refName;
-    return this;
-  }
+    protected String refName;
 
-  @Override
-  public UpdateNamespaceBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
-    this.hashOnRef = hashOnRef;
-    return this;
-  }
+    protected String hashOnRef;
 
-  @Override
-  public UpdateNamespaceBuilder removeProperty(String key) {
-    this.propertyRemovals.add(key);
-    return this;
-  }
+    protected CommitMeta commitMeta;
 
-  @Override
-  public UpdateNamespaceBuilder removeProperties(Set<String> propertyRemovals) {
-    this.propertyRemovals.addAll(propertyRemovals);
-    return this;
-  }
+    @Override
+    public UpdateNamespaceBuilder commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateNamespaceBuilder updateProperty(String key, String value) {
-    this.propertyUpdates.put(key, value);
-    return this;
-  }
+    @Override
+    public UpdateNamespaceBuilder namespace(Namespace namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateNamespaceBuilder updateProperties(Map<String, String> propertyUpdates) {
-    this.propertyUpdates.putAll(propertyUpdates);
-    return this;
-  }
+    @Override
+    public UpdateNamespaceBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateNamespaceBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateNamespaceBuilder removeProperty(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateNamespaceBuilder removeProperties(Set<String> propertyRemovals) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateNamespaceBuilder updateProperty(String key, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateNamespaceBuilder updateProperties(Map<String, String> propertyUpdates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

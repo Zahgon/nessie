@@ -21,32 +21,30 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface ReferencesQuery extends PageableQuery {
 
-  @Override
-  @Value.Parameter(order = 1)
-  Optional<PagingToken> pagingToken();
+    @Override
+    @Value.Parameter(order = 1)
+    Optional<PagingToken> pagingToken();
 
-  @Value.Parameter(order = 2)
-  Optional<String> referencePrefix();
+    @Value.Parameter(order = 2)
+    Optional<String> referencePrefix();
 
-  /**
-   * Eager prefetch of all potentially required indexes.
-   *
-   * <p>Set to {@code false}, when using result paging.
-   */
-  @Value.Parameter(order = 4)
-  boolean prefetch();
+    /**
+     * Eager prefetch of all potentially required indexes.
+     *
+     * <p>Set to {@code false}, when using result paging.
+     */
+    @Value.Parameter(order = 4)
+    boolean prefetch();
 
-  static ReferencesQuery referencesQuery() {
-    return referencesQuery(null, null, false);
-  }
+    static ReferencesQuery referencesQuery() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ReferencesQuery referencesQuery(String referencePrefix) {
-    return referencesQuery(null, referencePrefix, false);
-  }
+    static ReferencesQuery referencesQuery(String referencePrefix) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ReferencesQuery referencesQuery(
-      PagingToken pagingToken, String referencePrefix, boolean prefetch) {
-    return ImmutableReferencesQuery.of(
-        Optional.ofNullable(pagingToken), Optional.ofNullable(referencePrefix), prefetch);
-  }
+    static ReferencesQuery referencesQuery(PagingToken pagingToken, String referencePrefix, boolean prefetch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

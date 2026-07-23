@@ -42,7 +42,6 @@ import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objId
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.storeKeyToKey;
 import static org.projectnessie.versioned.store.DefaultStoreWorker.contentTypeForPayload;
 import static org.projectnessie.versioned.store.DefaultStoreWorker.payloadForContent;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.HashMap;
@@ -106,569 +105,190 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 class BaseCommitHelper {
-  private static final Logger LOGGER = LoggerFactory.getLogger(BaseCommitHelper.class);
 
-  final Persist persist;
+    private static final Logger LOGGER = LoggerFactory.getLogger(BaseCommitHelper.class);
 
-  final BranchName branch;
-  final Optional<Hash> referenceHash;
-  final Reference reference;
-  final CommitObj head;
-  final CommitObj expected;
+    final Persist persist;
 
-  BaseCommitHelper(
-      @Nonnull BranchName branch,
-      @Nonnull Optional<Hash> referenceHash,
-      @Nonnull Persist persist,
-      @Nonnull Reference reference,
-      @Nullable CommitObj head)
-      throws ReferenceNotFoundException {
-    this.branch = branch;
-    this.referenceHash = referenceHash;
-    this.persist = persist;
-    this.reference = reference;
-    this.head = head;
+    final BranchName branch;
 
-    // Need to perform this "expected commit" load here as a validation that 'referenceHash' points
-    // to an existing commit (and also to produce a "proper" exception message downstream)
-    CommitObj e = head;
-    if (referenceHash.isPresent()) {
-      ObjId referenceObjId = hashToObjId(referenceHash.get());
-      if (!referenceObjId.equals(headId())) {
-        RefMapping refMapping = new RefMapping(persist);
-        e = refMapping.commitInChain(branch, head, referenceHash, emptyList());
-      }
-    }
-    this.expected = e;
-  }
+    final Optional<Hash> referenceHash;
 
-  ObjId headId() {
-    return head != null ? head.id() : EMPTY_OBJ_ID;
-  }
+    final Reference reference;
 
-  @FunctionalInterface
-  interface CommitterSupplier<I> {
-    I newCommitter(
-        @Nonnull BranchName branch,
-        @Nonnull Optional<Hash> referenceHash,
-        @Nonnull Persist persist,
-        @Nonnull Reference reference,
-        @Nullable CommitObj head)
-        throws ReferenceNotFoundException;
-  }
+    final CommitObj head;
 
-  /**
-   * Wraps a {@link CommitterSupplier} into another {@link CommitterSupplier} that operates in
-   * "dry-run" mode, i.e. it will not actually persist any changes.
-   */
-  public static <I> CommitterSupplier<I> dryRunCommitterSupplier(CommitterSupplier<I> supplier) {
-    return (b, hash, p, ref, head) -> supplier.newCommitter(b, hash, dryRunPersist(p), ref, head);
-  }
+    final CommitObj expected;
 
-  /**
-   * Wraps a {@link Persist} into another {@link Persist} that operates in "dry-run" mode, i.e. it
-   * will not actually persist any changes.
-   *
-   * @implSpec The returned {@link Persist} is a {@link BatchingPersist} with a batch size of -1
-   *     that never flushes, which effectively disables writes to the store.
-   */
-  public static Persist dryRunPersist(Persist persist) {
-    return WriteBatching.builder().persist(persist).batchSize(-1).build().create();
-  }
-
-  @FunctionalInterface
-  interface CommittingFunction<R, I> {
-
-    /**
-     * Performs a committing operation attempt.
-     *
-     * @param impl implementation performing the committing operation
-     * @param retryState The initial call to this function will receive an empty value, subsequent
-     *     calls receive the parameter passed to the previous {@link RetryException}.
-     */
-    R perform(I impl, Optional<?> retryState)
-        throws ReferenceNotFoundException,
-            ReferenceConflictException,
-            RetryException,
-            ObjTooLargeException;
-  }
-
-  static <R, I> R committingOperation(
-      @Nonnull String operationName,
-      @Nonnull BranchName branch,
-      @Nonnull Optional<Hash> referenceHash,
-      @Nonnull Persist persist,
-      @Nonnull CommitterSupplier<I> committerSupplier,
-      @Nonnull CommittingFunction<R, I> committingFunction)
-      throws ReferenceConflictException, ReferenceNotFoundException {
-    try {
-      return commitRetry(
-          persist,
-          (p, retryState) -> {
-            RefMapping refMapping = new RefMapping(p);
-            Reference reference;
-            try {
-              reference = refMapping.resolveNamedRefForUpdate(branch);
-            } catch (ReferenceNotFoundException e) {
-              throw new CommitWrappedException(e);
+    BaseCommitHelper(@Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull Persist persist, @Nonnull Reference reference, @Nullable CommitObj head) throws ReferenceNotFoundException {
+        this.branch = branch;
+        this.referenceHash = referenceHash;
+        this.persist = persist;
+        this.reference = reference;
+        this.head = head;
+        // Need to perform this "expected commit" load here as a validation that 'referenceHash' points
+        // to an existing commit (and also to produce a "proper" exception message downstream)
+        CommitObj e = head;
+        if (referenceHash.isPresent()) {
+            ObjId referenceObjId = hashToObjId(referenceHash.get());
+            if (!referenceObjId.equals(headId())) {
+                RefMapping refMapping = new RefMapping(persist);
+                e = refMapping.commitInChain(branch, head, referenceHash, emptyList());
             }
-
-            try {
-              CommitObj head = commitLogic(p).headCommit(reference);
-              I committer =
-                  committerSupplier.newCommitter(branch, referenceHash, p, reference, head);
-              return committingFunction.perform(committer, retryState);
-            } catch (ReferenceConflictException
-                | ReferenceNotFoundException
-                | ObjNotFoundException
-                | ObjTooLargeException e) {
-              throw new CommitWrappedException(e);
-            }
-          });
-    } catch (CommitConflictException e) {
-      throw referenceConflictException(e);
-    } catch (CommitWrappedException e) {
-      Throwable c = e.getCause();
-      if (c instanceof ReferenceNotFoundException referenceNotFoundException) {
-        throw referenceNotFoundException;
-      }
-      if (c instanceof ReferenceConflictException referenceConflictException) {
-        throw referenceConflictException;
-      }
-      if (c instanceof RuntimeException runtimeException) {
-        throw runtimeException;
-      }
-      throw new RuntimeException(c);
-    } catch (RetryTimeoutException e) {
-      long millis = NANOSECONDS.toMillis(e.getTimeNanos());
-      String msg =
-          format(
-              "The %s operation could not be performed after %d retries within the configured commit timeout after %d milliseconds",
-              operationName, e.getRetry(), millis);
-      LOGGER.warn("Operation timeout: {}", msg);
-      throw new ReferenceRetryFailureException(msg, e.getRetry(), millis);
-    }
-  }
-
-  void validateNamespaces(
-      Map<ContentKey, Content> newContent,
-      Object2IntHashMap<ContentKey> allKeysToDelete,
-      StoreIndex<CommitOp> headIndex)
-      throws ReferenceConflictException {
-    Set<Conflict> conflicts = new LinkedHashSet<>();
-
-    validateNamespacesExistForContentKeys(newContent, headIndex, conflicts::add);
-    validateNamespacesToDeleteHaveNoChildren(allKeysToDelete, headIndex, conflicts::add);
-
-    if (!conflicts.isEmpty()) {
-      throw new ReferenceConflictException(conflicts);
-    }
-  }
-
-  private void validateNamespacesToDeleteHaveNoChildren(
-      Object2IntHashMap<ContentKey> allKeysToDelete,
-      StoreIndex<CommitOp> headIndex,
-      Consumer<Conflict> conflictConsumer) {
-    @SuppressWarnings("removal")
-    boolean validateNamespaces = persist.config().validateNamespaces();
-    if (!validateNamespaces) {
-      return;
+        }
+        this.expected = e;
     }
 
-    int payloadNamespace = payloadForContent(NAMESPACE);
+    ObjId headId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    allKeysToDelete.forEach(
-        (namespaceKey, payload) -> {
-          if (payloadNamespace != payload) {
+    @FunctionalInterface
+    interface CommitterSupplier<I> {
+
+        I newCommitter(@Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull Persist persist, @Nonnull Reference reference, @Nullable CommitObj head) throws ReferenceNotFoundException;
+    }
+
+    public static <I> CommitterSupplier<I> dryRunCommitterSupplier(CommitterSupplier<I> supplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Persist dryRunPersist(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @FunctionalInterface
+    interface CommittingFunction<R, I> {
+
+        /**
+         * Performs a committing operation attempt.
+         *
+         * @param impl implementation performing the committing operation
+         * @param retryState The initial call to this function will receive an empty value, subsequent
+         *     calls receive the parameter passed to the previous {@link RetryException}.
+         */
+        R perform(I impl, Optional<?> retryState) throws ReferenceNotFoundException, ReferenceConflictException, RetryException, ObjTooLargeException;
+    }
+
+    static <R, I> R committingOperation(@Nonnull String operationName, @Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull Persist persist, @Nonnull CommitterSupplier<I> committerSupplier, @Nonnull CommittingFunction<R, I> committingFunction) throws ReferenceConflictException, ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void validateNamespaces(Map<ContentKey, Content> newContent, Object2IntHashMap<ContentKey> allKeysToDelete, StoreIndex<CommitOp> headIndex) throws ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void validateNamespacesToDeleteHaveNoChildren(Object2IntHashMap<ContentKey> allKeysToDelete, StoreIndex<CommitOp> headIndex, Consumer<Conflict> conflictConsumer) {
+        @SuppressWarnings("removal")
+        boolean validateNamespaces = persist.config().validateNamespaces();
+        if (!validateNamespaces) {
             return;
-          }
-
-          StoreKey storeKey = keyToStoreKey(namespaceKey);
-
-          for (Iterator<StoreIndexElement<CommitOp>> iter =
-                  headIndex.iterator(storeKey, null, false);
-              iter.hasNext(); ) {
-            StoreIndexElement<CommitOp> el = iter.next();
-            if (!el.content().action().exists()) {
-              // element does not exist - ignore
-              continue;
-            }
-            ContentKey elContentKey = storeKeyToKey(el.key());
-            if (elContentKey == null) {
-              // not a "content object" - ignore
-              continue;
-            }
-            if (elContentKey.equals(namespaceKey)) {
-              // this is our namespace - ignore
-              continue;
-            }
-            if (allKeysToDelete.containsKey(elContentKey)) {
-              // this key is being deleted as well - ignore
-              continue;
-            }
-
-            int elLen = elContentKey.getElementCount();
-            int nsLen = namespaceKey.getElementCount();
-
-            // check if element is in the current namespace, fail it is true - this means,
-            // there is a live content-key in the current namespace - must not delete the
-            // namespace
-            ContentKey truncatedElContentKey = elContentKey.truncateToLength(nsLen);
-            int cmp = truncatedElContentKey.compareTo(namespaceKey);
-            if (!(elLen < nsLen || cmp != 0)) {
-              conflictConsumer.accept(
-                  conflict(
-                      Conflict.ConflictType.NAMESPACE_NOT_EMPTY,
-                      namespaceKey,
-                      format("namespace '%s' is not empty", namespaceKey)));
-            }
-            if (cmp > 0) {
-              // iterated past the namespaceKey - break
-              break;
-            }
-          }
-        });
-  }
-
-  private void validateNamespacesExistForContentKeys(
-      Map<ContentKey, Content> newContent,
-      StoreIndex<CommitOp> headIndex,
-      Consumer<Conflict> conflictConsumer) {
-    @SuppressWarnings("removal")
-    boolean validateNamespaces = persist.config().validateNamespaces();
-    if (!validateNamespaces) {
-      return;
-    }
-    if (newContent.isEmpty()) {
-      return;
-    }
-
-    Set<ContentKey> namespaceKeys =
-        newContent.keySet().stream()
-            .filter(k -> k.getElementCount() > 1)
-            .map(ContentKey::getParent)
-            .collect(Collectors.toSet());
-
-    for (ContentKey key : namespaceKeys) {
-      Content namespaceAddedInThisCommit = newContent.get(key);
-      if (namespaceAddedInThisCommit instanceof Namespace) {
-        // Namespace for the current new-content-key has been added via the currently validated
-        // commit. Nothing to do for `Namespace`s here.
-        continue;
-      }
-
-      StoreIndexElement<CommitOp> ns = headIndex.get(keyToStoreKey(key));
-      for (;
-          ns == null || !ns.content().action().exists();
-          key = key.getParent(), ns = headIndex.get(keyToStoreKey(key))) {
-        conflictConsumer.accept(
-            conflict(
-                Conflict.ConflictType.NAMESPACE_ABSENT,
-                key,
-                format("namespace '%s' must exist", key)));
-        if (key.getElementCount() == 1) {
-          break;
         }
-      }
-      if (ns != null && ns.content().action().exists()) {
-        CommitOp nsContent = ns.content();
-        if (nsContent.payload() != payloadForContent(Content.Type.NAMESPACE)) {
-          conflictConsumer.accept(
-              conflict(
-                  Conflict.ConflictType.NOT_A_NAMESPACE,
-                  key,
-                  format(
-                      "expecting the key '%s' to be a namespace, but is not a namespace ("
-                          + "using a content object that is not a namespace as a namespace is forbidden)",
-                      key)));
-        }
-      }
-    }
-  }
-
-  static ObjId idForExpectedContent(StoreKey key, StoreIndex<CommitOp> headIndex) {
-    StoreIndexElement<CommitOp> expected = headIndex.get(key);
-    if (expected != null) {
-      CommitOp expectedContent = expected.content();
-      if (expectedContent.action().exists()) {
-        return expectedContent.value();
-      }
-    }
-    return null;
-  }
-
-  void verifyMergeTransplantCommitPolicies(
-      StoreIndex<CommitOp> headIndex, CommitObj inspectedCommit) throws ReferenceConflictException {
-
-    Map<ContentKey, Content> checkContents = new HashMap<>();
-    Object2IntHashMap<ContentKey> deletedKeysAndPayload = new Object2IntHashMap<>(-1);
-
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    for (StoreIndexElement<CommitOp> el : indexesLogic.commitOperations(inspectedCommit)) {
-      ObjId expectedId = idForExpectedContent(el.key(), headIndex);
-      CommitOp op = el.content();
-      if (op.action().exists()) {
-        ObjId value = requireNonNull(op.value());
-
-        if (expectedId == null) {
-          ContentKey contentKey = storeKeyToKey(el.key());
-          // 'contentKey' will be 'null', if the store-key is not in the MAIN_UNIVERSE or the
-          // variant is not CONTENT_DISCRIMINATOR.
-          checkState(
-              contentKey != null,
-              "Merge/transplant with non-content-object store-keys is not implemented.");
-
-          try {
-            Content content = new ContentMapping(persist).fetchContent(value);
-            checkContents.put(contentKey, content);
-          } catch (ObjNotFoundException e) {
-            throw new RuntimeException(e);
-          }
-        }
-      } else {
-        ContentKey contentKey = storeKeyToKey(el.key());
-        // 'contentKey' will be 'null', if the store-key is not in the MAIN_UNIVERSE or the
-        // variant is not CONTENT_DISCRIMINATOR.
-        checkState(
-            contentKey != null,
-            "Merge/transplant with non-content-object store-keys is not implemented.");
-        deletedKeysAndPayload.put(contentKey, op.payload());
-      }
-    }
-
-    validateNamespaces(checkContents, deletedKeysAndPayload, headIndex);
-  }
-
-  CommitObj createMergeTransplantCommit(
-      MergeBehaviors mergeBehaviors,
-      Map<ContentKey, KeyDetails> keyDetailsMap,
-      CreateCommit createCommit,
-      Consumer<Obj> objsToStore)
-      throws ReferenceNotFoundException {
-
-    try {
-      CommitLogic commitLogic = commitLogic(persist);
-      ContentMapping contentMapping = new ContentMapping(persist);
-      return commitLogic.buildCommitObj(
-          createCommit,
-          /*
-           * Conflict handling happens via this callback, which can decide how the conflict should
-           * be handled.
-           */
-          conflict -> {
-            ContentKey key = storeKeyToKey(conflict.key());
-            // Note: key==null, if not the "main universe" or not a "content"
-            // discriminator
-            if (key != null) {
-              if (conflict.conflictType() == KEY_EXISTS) {
-                // This is rather a hack to ignore conflicts when merging namespaces. If both the
-                // source and target payload is NAMESPACE, let the target content "win" (aka no
-                // change).
-                CommitOp op = conflict.op();
-                CommitOp ex = conflict.existing();
-                if (op != null && ex != null && op.payload() == ex.payload()) {
-                  if (Objects.equals(op.value(), ex.value())) {
-                    // Got another add for the exact same content that is already on the target, so
-                    // drop the conflicting operation on the floor.
-                    return ConflictResolution.DROP;
-                  }
-                  if (NAMESPACE.equals(contentTypeForPayload(op.payload()))) {
-                    return ConflictResolution.ADD;
-                  }
+        int payloadNamespace = payloadForContent(NAMESPACE);
+        allKeysToDelete.forEach((namespaceKey, payload) -> {
+            if (payloadNamespace != payload) {
+                return;
+            }
+            StoreKey storeKey = keyToStoreKey(namespaceKey);
+            for (Iterator<StoreIndexElement<CommitOp>> iter = headIndex.iterator(storeKey, null, false); iter.hasNext(); ) {
+                StoreIndexElement<CommitOp> el = iter.next();
+                if (!el.content().action().exists()) {
+                    // element does not exist - ignore
+                    continue;
                 }
-              }
-
-              MergeBehavior mergeBehavior = mergeBehaviors.mergeBehavior(key);
-              switch (mergeBehavior) {
-                case FORCE:
-                case DROP:
-                  MergeKeyBehavior mergeKeyBe = mergeBehaviors.useKey(false, key);
-                  // Do not plain ignore (due to FORCE) or drop (DROP), when the caller provided an
-                  // expectedTargetContent.
-                  if (mergeKeyBe.getExpectedTargetContent() == null) {
-                    keyDetailsMap.put(key, keyDetails(mergeBehavior, null));
-                    return mergeBehavior == MergeBehavior.FORCE
-                        ? ConflictResolution.ADD
-                        : ConflictResolution.DROP;
-                  }
-                // fall through
-                case NORMAL:
-                  keyDetailsMap.put(
-                      key, keyDetails(mergeBehavior, commitConflictToConflict(conflict)));
-                  return ConflictResolution.ADD;
-                default:
-                  throw new IllegalStateException("Unknown merge behavior " + mergeBehavior);
-              }
+                ContentKey elContentKey = storeKeyToKey(el.key());
+                if (elContentKey == null) {
+                    // not a "content object" - ignore
+                    continue;
+                }
+                if (elContentKey.equals(namespaceKey)) {
+                    // this is our namespace - ignore
+                    continue;
+                }
+                if (allKeysToDelete.containsKey(elContentKey)) {
+                    // this key is being deleted as well - ignore
+                    continue;
+                }
+                int elLen = elContentKey.getElementCount();
+                int nsLen = namespaceKey.getElementCount();
+                // check if element is in the current namespace, fail it is true - this means,
+                // there is a live content-key in the current namespace - must not delete the
+                // namespace
+                ContentKey truncatedElContentKey = elContentKey.truncateToLength(nsLen);
+                int cmp = truncatedElContentKey.compareTo(namespaceKey);
+                if (!(elLen < nsLen || cmp != 0)) {
+                    conflictConsumer.accept(conflict(Conflict.ConflictType.NAMESPACE_NOT_EMPTY, namespaceKey, format("namespace '%s' is not empty", namespaceKey)));
+                }
+                if (cmp > 0) {
+                    // iterated past the namespaceKey - break
+                    break;
+                }
             }
-            return ConflictResolution.ADD;
-          },
-          /*
-           * Callback from the commit-logic telling us the value-ObjId for a key.
-           */
-          (storeKey, valueId) -> {
-            ContentKey key = storeKeyToKey(storeKey);
-            // Note: key==null, if not the "main universe" or not a "content" discriminator
-            if (key != null) {
-              keyDetailsMap.putIfAbsent(key, keyDetails(mergeBehaviors.mergeBehavior(key), null));
+        });
+    }
+
+    private void validateNamespacesExistForContentKeys(Map<ContentKey, Content> newContent, StoreIndex<CommitOp> headIndex, Consumer<Conflict> conflictConsumer) {
+        @SuppressWarnings("removal")
+        boolean validateNamespaces = persist.config().validateNamespaces();
+        if (!validateNamespaces) {
+            return;
+        }
+        if (newContent.isEmpty()) {
+            return;
+        }
+        Set<ContentKey> namespaceKeys = newContent.keySet().stream().filter(k -> k.getElementCount() > 1).map(ContentKey::getParent).collect(Collectors.toSet());
+        for (ContentKey key : namespaceKeys) {
+            Content namespaceAddedInThisCommit = newContent.get(key);
+            if (namespaceAddedInThisCommit instanceof Namespace) {
+                // Namespace for the current new-content-key has been added via the currently validated
+                // commit. Nothing to do for `Namespace`s here.
+                continue;
             }
-          },
-          /*
-           * Following callback implements the functionality to handle MergeKeyBehavior.expectedTargetContent,
-           * to explicitly validate the current value on the target branch/commit.
-           *
-           * This is mandatory, if MergeKeyBehavior.resolvedContent != null.
-           */
-          (add, storeKey, expectedValueId) -> {
-            // "replace" the ObjId expected for a commit-ADD action
-            ContentKey key = storeKeyToKey(storeKey);
-            // Note: key==null, if not the "main universe" or not a "content" discriminator
-            if (key == null) {
-              return expectedValueId;
+            StoreIndexElement<CommitOp> ns = headIndex.get(keyToStoreKey(key));
+            for (; ns == null || !ns.content().action().exists(); key = key.getParent(), ns = headIndex.get(keyToStoreKey(key))) {
+                conflictConsumer.accept(conflict(Conflict.ConflictType.NAMESPACE_ABSENT, key, format("namespace '%s' must exist", key)));
+                if (key.getElementCount() == 1) {
+                    break;
+                }
             }
-            Content expectedTarget = mergeBehaviors.useKey(add, key).getExpectedTargetContent();
-            // If there is an expected-target-content, we only need the ObjId for it to let the
-            // commit code perform the check. An object load is not needed.
-            return expectedTarget != null
-                ? contentMapping
-                    .buildContent(expectedTarget, payloadForContent(expectedTarget))
-                    .id()
-                : expectedValueId;
-          },
-          /*
-           * Following callback implements the functionality to handle MergeKeyBehavior.resolvedContent,
-           * so when a (squashing) merge-operation requests to explicitly use merge a different content
-           * object, to handle externally resolved conflicts.
-           *
-           * Non-squashing merges are prohibited to have a non-null MergeKeyBehavior.resolvedContent.
-           */
-          (add, storeKey, commitValueId) -> {
-            ContentKey key = storeKeyToKey(storeKey);
-            // Note: key==null, if not the "main universe" or not a "content" discriminator
-            if (key == null) {
-              return commitValueId;
+            if (ns != null && ns.content().action().exists()) {
+                CommitOp nsContent = ns.content();
+                if (nsContent.payload() != payloadForContent(Content.Type.NAMESPACE)) {
+                    conflictConsumer.accept(conflict(Conflict.ConflictType.NOT_A_NAMESPACE, key, format("expecting the key '%s' to be a namespace, but is not a namespace (" + "using a content object that is not a namespace as a namespace is forbidden)", key)));
+                }
             }
-            MergeKeyBehavior mergeKeyBehavior = mergeBehaviors.useKey(add, key);
-            Content resolvedContent = mergeKeyBehavior.getResolvedContent();
-            if (resolvedContent == null) {
-              // Nothing to resolve, use the value from the source.
-              return commitValueId;
-            }
-
-            // Build the "resolved" content value object and add it to the objects to persist.
-            ContentValueObj resolvedValue =
-                contentMapping.buildContent(resolvedContent, payloadForContent(resolvedContent));
-            objsToStore.accept(resolvedValue);
-            return resolvedValue.id();
-          });
-    } catch (CommitConflictException conflict) {
-      // Data conflicts are handled, if we get here, it's an internal error OR unimplemented
-      // feature or data condition.
-      throw new IllegalStateException("Unhandled conflict", conflict);
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    }
-  }
-
-  void validateMergeTransplantCommit(
-      CreateCommit createCommit, CommitValidator commitValidator, StoreIndex<CommitOp> index) {
-    ImmutableCommitValidation.Builder commitValidation = CommitValidation.builder();
-    for (CreateCommit.Remove remove : createCommit.removes()) {
-      ContentKey key = storeKeyToKey(remove.key());
-      if (key == null) {
-        continue;
-      }
-      IdentifiedContentKey identifiedKey =
-          VersionStoreImpl.buildIdentifiedKey(
-              key, index, remove.payload(), remove.contentId(), x -> null);
-      commitValidation.addOperations(commitOperation(identifiedKey, DELETE));
+        }
     }
 
-    Map<ContentKey, UUID> seenContentIds = newHashMapWithExpectedSize(createCommit.adds().size());
-    for (CreateCommit.Add add : createCommit.adds()) {
-      ContentKey key = storeKeyToKey(add.key());
-      if (key == null) {
-        continue;
-      }
-      boolean exists = index.contains(add.key());
-      seenContentIds.put(key, add.contentId());
-      IdentifiedContentKey identifiedKey =
-          VersionStoreImpl.buildIdentifiedKey(
-              key,
-              index,
-              add.payload(),
-              add.contentId(),
-              elements -> seenContentIds.get(ContentKey.of(elements)));
-      commitValidation.addOperations(commitOperation(identifiedKey, exists ? UPDATE : CREATE));
+    static ObjId idForExpectedContent(StoreKey key, StoreIndex<CommitOp> headIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      commitValidator.validate(commitValidation.build());
-    } catch (BaseNessieClientServerException | VersionStoreException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  void bumpReferencePointer(ObjId newHead, Optional<?> retryState) throws RetryException {
-    try {
-      persist.updateReferencePointer(reference, newHead);
-    } catch (UnknownOperationResultException e) {
-      // If the above pointer-bump returned an "unknown result", we check once (and only once!)
-      // whether the reference-pointer-change succeeded. This mitigation may not always work,
-      // especially not in highly concurrent update situations.
-      Reference r = persist.fetchReferenceForUpdate(reference.name());
-      if (!reference.forNewPointer(newHead, persist.config()).equals(r)) {
-        throw new RetryException(retryState);
-      }
-    } catch (RefConditionFailedException e) {
-      throw new RetryException(retryState);
-    } catch (RefNotFoundException e) {
-      throw new RuntimeException("Internal reference not found", e);
-    }
-  }
-
-  <R extends MergeTransplantResultBase, B extends MergeTransplantResultBase.Builder<R, B>>
-      boolean recordKeyDetailsAndCheckConflicts(
-          B mergeResult, Map<ContentKey, KeyDetails> keyDetailsMap) {
-    boolean hasConflicts = false;
-    for (Entry<ContentKey, KeyDetails> keyDetail : keyDetailsMap.entrySet()) {
-      KeyDetails details = keyDetail.getValue();
-      hasConflicts |= details.getConflict() != null;
-      mergeResult.putDetails(keyDetail.getKey(), details);
-    }
-    return hasConflicts;
-  }
-
-  <R extends MergeTransplantResultBase, B extends MergeTransplantResultBase.Builder<R, B>>
-      R finishMergeTransplant(
-          boolean isEmpty, B mergeResult, ObjId newHead, boolean dryRun, boolean hasConflicts)
-          throws RetryException {
-
-    if (!hasConflicts) {
-      mergeResult.wasSuccessful(true);
+    void verifyMergeTransplantCommitPolicies(StoreIndex<CommitOp> headIndex, CommitObj inspectedCommit) throws ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (dryRun || hasConflicts) {
-      return mergeResult.build();
+    CommitObj createMergeTransplantCommit(MergeBehaviors mergeBehaviors, Map<ContentKey, KeyDetails> keyDetailsMap, CreateCommit createCommit, Consumer<Obj> objsToStore) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    mergeResult.resultantTargetHash(objIdToHash(newHead));
-
-    if (!isEmpty) {
-      bumpReferencePointer(newHead, Optional.empty());
-      mergeResult.wasApplied(true);
+    void validateMergeTransplantCommit(CreateCommit createCommit, CommitValidator commitValidator, StoreIndex<CommitOp> index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return mergeResult.build();
-  }
-
-  Commit commitObjToCommit(CommitObj newCommit) {
-    try {
-      ContentMapping contentMapping = new ContentMapping(persist);
-      return contentMapping.commitObjToCommit(true, newCommit);
-    } catch (ObjNotFoundException e) {
-      // This should never happen, since we just created the commit object;
-      // if it does, it's a pretty serious state corruption.
-      throw new RuntimeException(e);
+    void bumpReferencePointer(ObjId newHead, Optional<?> retryState) throws RetryException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    <R extends MergeTransplantResultBase, B extends MergeTransplantResultBase.Builder<R, B>> boolean recordKeyDetailsAndCheckConflicts(B mergeResult, Map<ContentKey, KeyDetails> keyDetailsMap) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    <R extends MergeTransplantResultBase, B extends MergeTransplantResultBase.Builder<R, B>> R finishMergeTransplant(boolean isEmpty, B mergeResult, ObjId newHead, boolean dryRun, boolean hasConflicts) throws RetryException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Commit commitObjToCommit(CommitObj newCommit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

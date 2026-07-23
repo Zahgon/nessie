@@ -16,36 +16,23 @@
 package org.projectnessie.catalog.service.impl;
 
 import static org.projectnessie.catalog.files.api.BackendErrorCode.UNKNOWN;
-
 import org.projectnessie.catalog.files.api.BackendErrorCode;
 import org.projectnessie.nessie.tasks.api.TaskState;
 
 public class PreviousTaskException extends RuntimeException {
-  private final BackendErrorCode errorCode;
 
-  private PreviousTaskException(BackendErrorCode errorCode, String message) {
-    super(message);
-    this.errorCode = errorCode;
-  }
+    private final BackendErrorCode errorCode;
 
-  public BackendErrorCode getErrorCode() {
-    return errorCode;
-  }
-
-  public static PreviousTaskException fromTaskState(TaskState state) {
-    if (state == null) {
-      return new PreviousTaskException(UNKNOWN, "[unknown]");
+    private PreviousTaskException(BackendErrorCode errorCode, String message) {
+        super(message);
+        this.errorCode = errorCode;
     }
 
-    if (state.errorCode() == null) {
-      return new PreviousTaskException(UNKNOWN, state.message());
+    public BackendErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      BackendErrorCode errorCode = BackendErrorCode.valueOf(state.errorCode());
-      return new PreviousTaskException(errorCode, state.message());
-    } catch (IllegalArgumentException e) {
-      return new PreviousTaskException(UNKNOWN, state.message());
+    public static PreviousTaskException fromTaskState(TaskState state) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

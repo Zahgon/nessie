@@ -16,7 +16,6 @@
 package org.projectnessie.error;
 
 import static java.util.Collections.singletonList;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -33,22 +32,23 @@ import org.projectnessie.model.Conflict;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceConflicts.class)
 @JsonTypeName(ReferenceConflicts.TYPE)
 public interface ReferenceConflicts extends NessieErrorDetails {
-  String TYPE = "REFERENCE_CONFLICTS";
 
-  @Override
-  default String getType() {
-    return TYPE;
-  }
+    String TYPE = "REFERENCE_CONFLICTS";
 
-  @JsonInclude(Include.NON_EMPTY)
-  @Value.Parameter(order = 1)
-  List<Conflict> conflicts();
+    @Override
+    default String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ReferenceConflicts referenceConflicts(Conflict singleConflict) {
-    return referenceConflicts(singletonList(singleConflict));
-  }
+    @JsonInclude(Include.NON_EMPTY)
+    @Value.Parameter(order = 1)
+    List<Conflict> conflicts();
 
-  static ReferenceConflicts referenceConflicts(Iterable<? extends Conflict> conflicts) {
-    return ImmutableReferenceConflicts.of(conflicts);
-  }
+    static ReferenceConflicts referenceConflicts(Conflict singleConflict) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static ReferenceConflicts referenceConflicts(Iterable<? extends Conflict> conflicts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

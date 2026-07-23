@@ -22,52 +22,52 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public interface IcebergManifestEntry {
 
-  static Builder builder() {
-    return ImmutableIcebergManifestEntry.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  IcebergManifestEntryStatus status();
+    IcebergManifestEntryStatus status();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long snapshotId();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long snapshotId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long sequenceNumber();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long sequenceNumber();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long fileSequenceNumber();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long fileSequenceNumber();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  IcebergDataFile dataFile();
+    @Nullable
+    @jakarta.annotation.Nullable
+    IcebergDataFile dataFile();
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergManifestEntry entry);
+        @CanIgnoreReturnValue
+        Builder from(IcebergManifestEntry entry);
 
-    @CanIgnoreReturnValue
-    Builder status(IcebergManifestEntryStatus status);
+        @CanIgnoreReturnValue
+        Builder status(IcebergManifestEntryStatus status);
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(@Nullable Long snapshotId);
+        @CanIgnoreReturnValue
+        Builder snapshotId(@Nullable Long snapshotId);
 
-    @CanIgnoreReturnValue
-    Builder sequenceNumber(@Nullable Long sequenceNumber);
+        @CanIgnoreReturnValue
+        Builder sequenceNumber(@Nullable Long sequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder fileSequenceNumber(@Nullable Long fileSequenceNumber);
+        @CanIgnoreReturnValue
+        Builder fileSequenceNumber(@Nullable Long fileSequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder dataFile(@Nullable IcebergDataFile dataFile);
+        @CanIgnoreReturnValue
+        Builder dataFile(@Nullable IcebergDataFile dataFile);
 
-    IcebergManifestEntry build();
-  }
+        IcebergManifestEntry build();
+    }
 }

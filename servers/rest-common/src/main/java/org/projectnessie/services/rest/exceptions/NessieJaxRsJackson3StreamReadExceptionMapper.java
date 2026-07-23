@@ -26,15 +26,15 @@ import tools.jackson.core.exc.StreamReadException;
  */
 @Provider
 @ApplicationScoped
-public class NessieJaxRsJackson3StreamReadExceptionMapper
-    extends BaseExceptionMapper<StreamReadException> {
+public class NessieJaxRsJackson3StreamReadExceptionMapper extends BaseExceptionMapper<StreamReadException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public NessieJaxRsJackson3StreamReadExceptionMapper() {}
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public NessieJaxRsJackson3StreamReadExceptionMapper() {
+    }
 
-  @Override
-  public Response toResponse(StreamReadException exception) {
-    return buildBadRequestResponse(exception);
-  }
+    @Override
+    public Response toResponse(StreamReadException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -20,20 +20,20 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public abstract class RefException extends Exception {
 
-  private final Reference reference;
+    private final Reference reference;
 
-  protected RefException(Reference reference, String message) {
-    super(message);
-    this.reference = reference;
-  }
+    protected RefException(Reference reference, String message) {
+        super(message);
+        this.reference = reference;
+    }
 
-  protected RefException(Reference reference, String message, Throwable cause) {
-    super(message, cause);
-    this.reference = reference;
-  }
+    protected RefException(Reference reference, String message, Throwable cause) {
+        super(message, cause);
+        this.reference = reference;
+    }
 
-  @Nullable
-  public Reference reference() {
-    return reference;
-  }
+    @Nullable
+    public Reference reference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

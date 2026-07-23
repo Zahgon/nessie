@@ -17,7 +17,6 @@ package org.projectnessie.client.http.impl;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
-
 import java.net.URI;
 import java.net.URLEncoder;
 import java.util.HashMap;
@@ -31,125 +30,46 @@ import org.projectnessie.client.http.HttpClientException;
  */
 public class UriBuilder {
 
-  private static final Pattern BACKSLASH_PATTERN = Pattern.compile("\\+");
-  private final URI baseUri;
-  private final StringBuilder uri = new StringBuilder();
-  private final StringBuilder query = new StringBuilder();
-  private final Map<String, String> templateValues = new HashMap<>();
+    private static final Pattern BACKSLASH_PATTERN = Pattern.compile("\\+");
 
-  public UriBuilder(URI baseUri) {
-    this.baseUri = requireNonNull(baseUri, "baseUri is null");
-  }
+    private final URI baseUri;
 
-  public UriBuilder path(String path) {
-    String trimmedPath = HttpUtils.checkNonNullTrim(path);
-    HttpUtils.checkArgument(
-        !trimmedPath.isEmpty(), "Path %s must be of length greater than 0", trimmedPath);
-    if (!uri.isEmpty() && !trimmedPath.startsWith("/")) {
-      uri.append('/');
-    }
-    uri.append(trimmedPath);
-    return this;
-  }
+    private final StringBuilder uri = new StringBuilder();
 
-  public UriBuilder queryParam(String name, String value) {
-    if (value == null) {
-      return this;
+    private final StringBuilder query = new StringBuilder();
+
+    private final Map<String, String> templateValues = new HashMap<>();
+
+    public UriBuilder(URI baseUri) {
+        this.baseUri = requireNonNull(baseUri, "baseUri is null");
     }
 
-    if (!query.isEmpty()) {
-      query.append('&');
+    public UriBuilder path(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    query
-        .append(encode(HttpUtils.checkNonNullTrim(name)))
-        .append('=')
-        .append(encode(HttpUtils.checkNonNullTrim(value)));
-
-    return this;
-  }
-
-  public UriBuilder resolveTemplate(String name, String value) {
-    templateValues.put(HttpUtils.checkNonNullTrim(name), HttpUtils.checkNonNullTrim(value));
-    return this;
-  }
-
-  private static void checkEmpty(Map<String, String> templates, StringBuilder uri) {
-    if (!templates.isEmpty()) {
-      String keys = String.join(";", templates.keySet());
-      throw new HttpClientException(
-          String.format(
-              "Cannot build uri. Not all template keys (%s) were used in uri %s", keys, uri));
+    public UriBuilder queryParam(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public URI build() throws HttpClientException {
-    StringBuilder uriBuilder = new StringBuilder();
-    uriBuilder.append(baseUri);
+    public UriBuilder resolveTemplate(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    if (!uri.isEmpty()) {
-
-      if ('/' != uriBuilder.charAt(uriBuilder.length() - 1)) {
-        uriBuilder.append('/');
-      }
-
-      Map<String, String> templates = new HashMap<>(templateValues);
-
-      StringBuilder pathElement = new StringBuilder();
-      StringBuilder name = new StringBuilder();
-      int l = uri.length();
-      for (int i = 0; i < l; i++) {
-        char c = uri.charAt(i);
-        if (c == '/') {
-          if (!pathElement.isEmpty()) {
-            uriBuilder.append(encode(pathElement.toString()));
-            pathElement.setLength(0);
-            uriBuilder.append('/');
-          }
-          if ('/' != uriBuilder.charAt(uriBuilder.length() - 1)) {
-            uriBuilder.append('/');
-          }
-        } else if (c == '{') {
-          for (i++; i < l; i++) {
-            c = uri.charAt(i);
-            if (c == '}') {
-              break;
-            }
-            name.append(c);
-          }
-          String value = templates.remove(name.toString());
-          if (value != null) {
-            pathElement.append(value);
-          }
-          name.setLength(0);
-        } else {
-          pathElement.append(c);
+    private static void checkEmpty(Map<String, String> templates, StringBuilder uri) {
+        if (!templates.isEmpty()) {
+            String keys = String.join(";", templates.keySet());
+            throw new HttpClientException(String.format("Cannot build uri. Not all template keys (%s) were used in uri %s", keys, uri));
         }
-      }
-
-      uriBuilder.append(encode(pathElement.toString()));
-
-      checkEmpty(templates, uri);
-
-      // clean off the last / that the joiner added
-      if ('/' == uriBuilder.charAt(uriBuilder.length() - 1)) {
-        return URI.create(uriBuilder.subSequence(0, uriBuilder.length() - 1).toString());
-      }
-    } else {
-      checkEmpty(templateValues, uri);
     }
 
-    if (!query.isEmpty()) {
-      uriBuilder.append("?");
-      uriBuilder.append(query);
+    public URI build() throws HttpClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return URI.create(uriBuilder.toString());
-  }
-
-  private static String encode(String s) throws HttpClientException {
-    // URLEncoder encodes space ' ' to + according to how encoding forms should work. When
-    // encoding URLs %20 should be used instead.
-    return BACKSLASH_PATTERN.matcher(URLEncoder.encode(s, UTF_8)).replaceAll("%20");
-  }
+    private static String encode(String s) throws HttpClientException {
+        // URLEncoder encodes space ' ' to + according to how encoding forms should work. When
+        // encoding URLs %20 should be used instead.
+        return BACKSLASH_PATTERN.matcher(URLEncoder.encode(s, UTF_8)).replaceAll("%20");
+    }
 }

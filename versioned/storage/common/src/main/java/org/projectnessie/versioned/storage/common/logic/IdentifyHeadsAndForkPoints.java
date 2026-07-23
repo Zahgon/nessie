@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.common.logic;
 
 import static org.projectnessie.versioned.storage.common.logic.HeadsAndForkPoints.headsAndForkPoints;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.EMPTY_OBJ_ID;
-
 import java.util.Set;
 import org.agrona.collections.Hashing;
 import org.agrona.collections.Object2IntHashMap;
@@ -26,79 +25,46 @@ import org.projectnessie.versioned.storage.common.objtypes.CommitObj;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 public class IdentifyHeadsAndForkPoints {
-  // Map contains both the commit-IDs and parent-
-  private final Object2IntHashMap<ObjId> commits;
-  private final Set<ObjId> heads;
-  private final Set<ObjId> forkPoints;
-  private final long scanStartedAtInMicros;
 
-  private static <T> Set<T> newOpenAddressingHashSet() {
-    return new ObjectHashSet<>(
-        ObjectHashSet.DEFAULT_INITIAL_CAPACITY, Hashing.DEFAULT_LOAD_FACTOR, false);
-  }
+    // Map contains both the commit-IDs and parent-
+    private final Object2IntHashMap<ObjId> commits;
 
-  private static final int MASK_COMMIT_SEEN = 1;
-  private static final int MASK_PARENT_SEEN = 2;
+    private final Set<ObjId> heads;
 
-  public IdentifyHeadsAndForkPoints(int expectedCommitCount, long scanStartedAtInMicros) {
-    // Using open-addressing implementation here, because it's much more space-efficient than
-    // java.util.HashSet.
-    this.commits =
-        new Object2IntHashMap<>(expectedCommitCount * 2, Hashing.DEFAULT_LOAD_FACTOR, 0, true);
-    this.heads = newOpenAddressingHashSet();
-    this.forkPoints = newOpenAddressingHashSet();
-    this.scanStartedAtInMicros = scanStartedAtInMicros;
-  }
+    private final Set<ObjId> forkPoints;
 
-  public boolean handleCommit(CommitObj entry) {
-    return handleCommit(entry.id(), entry.directParent());
-  }
+    private final long scanStartedAtInMicros;
 
-  public boolean isCommitNew(ObjId commitId) {
-    int cv = commits.getValue(commitId);
-    return (cv & MASK_COMMIT_SEEN) == 0;
-  }
-
-  public boolean handleCommit(ObjId commitId, ObjId parent) {
-
-    int cv = commits.getValue(commitId);
-    boolean commitNew = (cv & MASK_COMMIT_SEEN) == 0;
-    if (commitNew) {
-      commits.put(commitId, cv | MASK_COMMIT_SEEN);
-    }
-    boolean commitNotSeenAsParent = (cv & MASK_PARENT_SEEN) == 0;
-    if (commitNotSeenAsParent) {
-      // If the commit-ID has not been seen as a parent, it must be a HEAD
-      heads.add(commitId);
+    private static <T> Set<T> newOpenAddressingHashSet() {
+        return new ObjectHashSet<>(ObjectHashSet.DEFAULT_INITIAL_CAPACITY, Hashing.DEFAULT_LOAD_FACTOR, false);
     }
 
-    // Only process the parent-ID when the commit has not been seen before.
-    if (!commitNew) {
-      return false;
+    private static final int MASK_COMMIT_SEEN = 1;
+
+    private static final int MASK_PARENT_SEEN = 2;
+
+    public IdentifyHeadsAndForkPoints(int expectedCommitCount, long scanStartedAtInMicros) {
+        // Using open-addressing implementation here, because it's much more space-efficient than
+        // java.util.HashSet.
+        this.commits = new Object2IntHashMap<>(expectedCommitCount * 2, Hashing.DEFAULT_LOAD_FACTOR, 0, true);
+        this.heads = newOpenAddressingHashSet();
+        this.forkPoints = newOpenAddressingHashSet();
+        this.scanStartedAtInMicros = scanStartedAtInMicros;
     }
 
-    // Do not handle 'no ancestor' as a "legit parent".
-    if (EMPTY_OBJ_ID.equals(parent)) {
-      return true;
+    public boolean handleCommit(CommitObj entry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    int pv = commits.getValue(parent);
-    boolean parentNew = (pv & MASK_PARENT_SEEN) == 0;
-
-    if (!parentNew) {
-      // If "parent" has already been seen, then it must be a fork point.
-      forkPoints.add(parent);
-    } else {
-      commits.put(parent, pv | MASK_PARENT_SEEN);
-      // Commits in "parents" that are also contained in "heads" cannot be HEADs.
-      // This can happen because the commits are scanned in "random order".
-      heads.remove(parent);
+    public boolean isCommitNew(ObjId commitId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
+    public boolean handleCommit(ObjId commitId, ObjId parent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public HeadsAndForkPoints finish() {
-    return headsAndForkPoints(heads, forkPoints, scanStartedAtInMicros);
-  }
+    public HeadsAndForkPoints finish() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

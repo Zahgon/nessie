@@ -34,79 +34,41 @@ import org.projectnessie.client.http.HttpRequest;
 import org.projectnessie.client.http.impl.HttpRuntimeConfig;
 
 final class ApacheHttpClient implements HttpClient {
-  final HttpRuntimeConfig config;
-  final CloseableHttpClient client;
 
-  ApacheHttpClient(HttpRuntimeConfig config) {
-    this.config = config;
+    final HttpRuntimeConfig config;
 
-    PoolingHttpClientConnectionManagerBuilder connManager =
-        PoolingHttpClientConnectionManagerBuilder.create()
-            .setPoolConcurrencyPolicy(PoolConcurrencyPolicy.STRICT)
-            .setConnPoolPolicy(PoolReusePolicy.LIFO);
+    final CloseableHttpClient client;
 
-    if (config.getSslContext() != null) {
-      connManager.setTlsSocketStrategy(new DefaultClientTlsStrategy(config.getSslContext()));
+    ApacheHttpClient(HttpRuntimeConfig config) {
+        this.config = config;
+        PoolingHttpClientConnectionManagerBuilder connManager = PoolingHttpClientConnectionManagerBuilder.create().setPoolConcurrencyPolicy(PoolConcurrencyPolicy.STRICT).setConnPoolPolicy(PoolReusePolicy.LIFO);
+        if (config.getSslContext() != null) {
+            connManager.setTlsSocketStrategy(new DefaultClientTlsStrategy(config.getSslContext()));
+        }
+        connManager.setDefaultSocketConfig(SocketConfig.custom().setTcpNoDelay(true).setSoTimeout(Timeout.ofMilliseconds(config.getReadTimeoutMillis())).setTcpNoDelay(true).build());
+        connManager.setDefaultConnectionConfig(ConnectionConfig.custom().setTimeToLive(TimeValue.ofMinutes(5)).setValidateAfterInactivity(TimeValue.ofSeconds(10)).setConnectTimeout(Timeout.ofMilliseconds(config.getConnectionTimeoutMillis())).build());
+        connManager.setMaxConnTotal(100);
+        connManager.setMaxConnPerRoute(10);
+        RequestConfig defaultRequestConfig = RequestConfig.custom().setResponseTimeout(Timeout.ofMilliseconds(config.getReadTimeoutMillis())).setRedirectsEnabled(true).setCircularRedirectsAllowed(false).setMaxRedirects(5).setContentCompressionEnabled(!config.isDisableCompression()).build();
+        HttpClientBuilder clientBuilder = HttpClients.custom().disableDefaultUserAgent().disableAuthCaching().disableCookieManagement().setConnectionManager(connManager.build()).setDefaultRequestConfig(defaultRequestConfig);
+        if (config.isDisableCompression()) {
+            clientBuilder.disableContentCompression();
+        }
+        client = clientBuilder.build();
     }
 
-    connManager.setDefaultSocketConfig(
-        SocketConfig.custom()
-            .setTcpNoDelay(true)
-            .setSoTimeout(Timeout.ofMilliseconds(config.getReadTimeoutMillis()))
-            .setTcpNoDelay(true)
-            .build());
-
-    connManager.setDefaultConnectionConfig(
-        ConnectionConfig.custom()
-            .setTimeToLive(TimeValue.ofMinutes(5))
-            .setValidateAfterInactivity(TimeValue.ofSeconds(10))
-            .setConnectTimeout(Timeout.ofMilliseconds(config.getConnectionTimeoutMillis()))
-            .build());
-
-    connManager.setMaxConnTotal(100);
-    connManager.setMaxConnPerRoute(10);
-
-    RequestConfig defaultRequestConfig =
-        RequestConfig.custom()
-            .setResponseTimeout(Timeout.ofMilliseconds(config.getReadTimeoutMillis()))
-            .setRedirectsEnabled(true)
-            .setCircularRedirectsAllowed(false)
-            .setMaxRedirects(5)
-            .setContentCompressionEnabled(!config.isDisableCompression())
-            .build();
-
-    HttpClientBuilder clientBuilder =
-        HttpClients.custom()
-            .disableDefaultUserAgent()
-            .disableAuthCaching()
-            .disableCookieManagement()
-            .setConnectionManager(connManager.build())
-            .setDefaultRequestConfig(defaultRequestConfig);
-    if (config.isDisableCompression()) {
-      clientBuilder.disableContentCompression();
+    @Override
+    public HttpRequest newRequest(URI baseUri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    client = clientBuilder.build();
-  }
-
-  @Override
-  public HttpRequest newRequest(URI baseUri) {
-    return new ApacheRequest(this, baseUri);
-  }
-
-  @Override
-  public URI getBaseUri() {
-    return config.getBaseUri();
-  }
-
-  @Override
-  public void close() {
-    try {
-      client.close();
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    } finally {
-      config.close();
+    @Override
+    public URI getBaseUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -41,16 +41,16 @@ import org.immutables.value.Value;
 @JsonTypeName(GrantType.Constants.CLIENT_CREDENTIALS)
 interface ClientCredentialsTokenRequest extends TokenRequestBase {
 
-  /** REQUIRED. Value MUST be set to "client_credentials". */
-  @Value.Derived
-  @Override
-  default GrantType getGrantType() {
-    return GrantType.CLIENT_CREDENTIALS;
-  }
+    @Value.Derived
+    @Override
+    default GrantType getGrantType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableClientCredentialsTokenRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder extends TokenRequestBase.Builder<ClientCredentialsTokenRequest> {}
+    interface Builder extends TokenRequestBase.Builder<ClientCredentialsTokenRequest> {
+    }
 }

@@ -24,7 +24,6 @@ import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeObjI
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeObjId;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeObjIds;
-
 import com.google.common.collect.ImmutableMap;
 import java.io.IOException;
 import java.sql.PreparedStatement;
@@ -48,142 +47,47 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class CommitObjSerializer implements ObjSerializer<CommitObj> {
 
-  public static final ObjSerializer<CommitObj> INSTANCE = new CommitObjSerializer();
+    public static final ObjSerializer<CommitObj> INSTANCE = new CommitObjSerializer();
 
-  private static final String COL_COMMIT_CREATED = "c_created";
-  private static final String COL_COMMIT_SEQ = "c_seq";
-  private static final String COL_COMMIT_MESSAGE = "c_message";
-  private static final String COL_COMMIT_HEADERS = "c_headers";
-  private static final String COL_COMMIT_REFERENCE_INDEX = "c_reference_index";
-  private static final String COL_COMMIT_REFERENCE_INDEX_STRIPES = "c_reference_index_stripes";
-  private static final String COL_COMMIT_TAIL = "c_tail";
-  private static final String COL_COMMIT_SECONDARY_PARENTS = "c_secondary_parents";
-  private static final String COL_COMMIT_INCREMENTAL_INDEX = "c_incremental_index";
-  private static final String COL_COMMIT_INCOMPLETE_INDEX = "c_incomplete_index";
-  private static final String COL_COMMIT_TYPE = "c_commit_type";
+    private static final String COL_COMMIT_CREATED = "c_created";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.<String, JdbcColumnType>builder()
-          .put(COL_COMMIT_CREATED, JdbcColumnType.BIGINT)
-          .put(COL_COMMIT_SEQ, JdbcColumnType.BIGINT)
-          .put(COL_COMMIT_MESSAGE, JdbcColumnType.VARCHAR)
-          .put(COL_COMMIT_HEADERS, JdbcColumnType.VARBINARY)
-          .put(COL_COMMIT_REFERENCE_INDEX, JdbcColumnType.OBJ_ID)
-          .put(COL_COMMIT_REFERENCE_INDEX_STRIPES, JdbcColumnType.VARBINARY)
-          .put(COL_COMMIT_TAIL, JdbcColumnType.OBJ_ID_LIST)
-          .put(COL_COMMIT_SECONDARY_PARENTS, JdbcColumnType.OBJ_ID_LIST)
-          .put(COL_COMMIT_INCREMENTAL_INDEX, JdbcColumnType.VARBINARY)
-          .put(COL_COMMIT_INCOMPLETE_INDEX, JdbcColumnType.BOOL)
-          .put(COL_COMMIT_TYPE, JdbcColumnType.NAME)
-          .build();
+    private static final String COL_COMMIT_SEQ = "c_seq";
 
-  private CommitObjSerializer() {}
+    private static final String COL_COMMIT_MESSAGE = "c_message";
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private static final String COL_COMMIT_HEADERS = "c_headers";
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      CommitObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException, ObjTooLargeException {
-    ps.setLong(nameToIdx.apply(COL_COMMIT_CREATED), obj.created());
-    ps.setLong(nameToIdx.apply(COL_COMMIT_SEQ), obj.seq());
-    ps.setString(nameToIdx.apply(COL_COMMIT_MESSAGE), obj.message());
+    private static final String COL_COMMIT_REFERENCE_INDEX = "c_reference_index";
 
-    obj.headers();
-    Headers.Builder hb = Headers.newBuilder();
-    for (String h : obj.headers().keySet()) {
-      hb.addHeaders(HeaderEntry.newBuilder().setName(h).addAllValues(obj.headers().getAll(h)));
-    }
-    ps.setBytes(nameToIdx.apply(COL_COMMIT_HEADERS), hb.build().toByteArray());
+    private static final String COL_COMMIT_REFERENCE_INDEX_STRIPES = "c_reference_index_stripes";
 
-    serializeObjId(
-        ps, nameToIdx.apply(COL_COMMIT_REFERENCE_INDEX), obj.referenceIndex(), databaseSpecific);
+    private static final String COL_COMMIT_TAIL = "c_tail";
 
-    Stripes.Builder b = Stripes.newBuilder();
-    obj.referenceIndexStripes().stream()
-        .map(
-            s ->
-                Stripe.newBuilder()
-                    .setFirstKey(s.firstKey().rawString())
-                    .setLastKey(s.lastKey().rawString())
-                    .setSegment(s.segment().asBytes()))
-        .forEach(b::addStripes);
-    serializeBytes(
-        ps,
-        nameToIdx.apply(COL_COMMIT_REFERENCE_INDEX_STRIPES),
-        b.build().toByteString(),
-        databaseSpecific);
+    private static final String COL_COMMIT_SECONDARY_PARENTS = "c_secondary_parents";
 
-    serializeObjIds(ps, nameToIdx.apply(COL_COMMIT_TAIL), obj.tail(), databaseSpecific);
-    serializeObjIds(
-        ps,
-        nameToIdx.apply(COL_COMMIT_SECONDARY_PARENTS),
-        obj.secondaryParents(),
-        databaseSpecific);
+    private static final String COL_COMMIT_INCREMENTAL_INDEX = "c_incremental_index";
 
-    ByteString index = obj.incrementalIndex();
-    if (index.size() > incrementalIndexLimit) {
-      throw new ObjTooLargeException(index.size(), incrementalIndexLimit);
-    }
-    serializeBytes(ps, nameToIdx.apply(COL_COMMIT_INCREMENTAL_INDEX), index, databaseSpecific);
+    private static final String COL_COMMIT_INCOMPLETE_INDEX = "c_incomplete_index";
 
-    ps.setBoolean(nameToIdx.apply(COL_COMMIT_INCOMPLETE_INDEX), obj.incompleteIndex());
-    ps.setString(nameToIdx.apply(COL_COMMIT_TYPE), obj.commitType().name());
-  }
+    private static final String COL_COMMIT_TYPE = "c_commit_type";
 
-  @Override
-  public CommitObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    CommitObj.Builder b =
-        CommitObj.commitBuilder()
-            .id(id)
-            .referenced(referenced)
-            .created(rs.getLong(COL_COMMIT_CREATED))
-            .seq(rs.getLong(COL_COMMIT_SEQ))
-            .message(rs.getString(COL_COMMIT_MESSAGE))
-            .referenceIndex(deserializeObjId(rs, COL_COMMIT_REFERENCE_INDEX))
-            .incrementalIndex(deserializeBytes(rs, COL_COMMIT_INCREMENTAL_INDEX))
-            .incompleteIndex(rs.getBoolean(COL_COMMIT_INCOMPLETE_INDEX))
-            .commitType(CommitType.valueOf(rs.getString(COL_COMMIT_TYPE)));
-    deserializeObjIds(rs, COL_COMMIT_TAIL, b::addTail);
-    deserializeObjIds(rs, COL_COMMIT_SECONDARY_PARENTS, b::addSecondaryParents);
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.<String, JdbcColumnType>builder().put(COL_COMMIT_CREATED, JdbcColumnType.BIGINT).put(COL_COMMIT_SEQ, JdbcColumnType.BIGINT).put(COL_COMMIT_MESSAGE, JdbcColumnType.VARCHAR).put(COL_COMMIT_HEADERS, JdbcColumnType.VARBINARY).put(COL_COMMIT_REFERENCE_INDEX, JdbcColumnType.OBJ_ID).put(COL_COMMIT_REFERENCE_INDEX_STRIPES, JdbcColumnType.VARBINARY).put(COL_COMMIT_TAIL, JdbcColumnType.OBJ_ID_LIST).put(COL_COMMIT_SECONDARY_PARENTS, JdbcColumnType.OBJ_ID_LIST).put(COL_COMMIT_INCREMENTAL_INDEX, JdbcColumnType.VARBINARY).put(COL_COMMIT_INCOMPLETE_INDEX, JdbcColumnType.BOOL).put(COL_COMMIT_TYPE, JdbcColumnType.NAME).build();
 
-    try {
-      CommitHeaders.Builder h = CommitHeaders.newCommitHeaders();
-      Headers headers = Headers.parseFrom(rs.getBytes(COL_COMMIT_HEADERS));
-      for (HeaderEntry e : headers.getHeadersList()) {
-        for (String v : e.getValuesList()) {
-          h.add(e.getName(), v);
-        }
-      }
-      b.headers(h.build());
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    private CommitObjSerializer() {
     }
 
-    try {
-      Stripes stripes = Stripes.parseFrom(rs.getBytes(COL_COMMIT_REFERENCE_INDEX_STRIPES));
-      stripes.getStripesList().stream()
-          .map(
-              s ->
-                  indexStripe(
-                      keyFromString(s.getFirstKey()),
-                      keyFromString(s.getLastKey()),
-                      objIdFromByteBuffer(s.getSegment().asReadOnlyByteBuffer())))
-          .forEach(b::addReferenceIndexStripes);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return b.build();
-  }
+    @Override
+    public void serialize(PreparedStatement ps, CommitObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException, ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CommitObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

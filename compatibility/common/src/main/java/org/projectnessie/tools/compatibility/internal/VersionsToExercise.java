@@ -30,58 +30,24 @@ import org.projectnessie.tools.compatibility.api.Version;
 
 final class VersionsToExercise {
 
-  public static final String NESSIE_VERSIONS_PROPERTY = "nessie.versions";
+    public static final String NESSIE_VERSIONS_PROPERTY = "nessie.versions";
 
-  private VersionsToExercise() {}
+    private VersionsToExercise() {
+    }
 
-  static SortedSet<Version> versionsFromValue(String value) {
-    TreeSet<Version> versions =
-        Stream.of(value)
-            .filter(Objects::nonNull)
-            .flatMap(v -> Arrays.stream(v.split(",")))
-            .map(String::trim)
-            .filter(s -> !s.isEmpty())
-            .map(Version::parseVersion)
-            .collect(Collectors.toCollection(TreeSet::new));
-    if (versions.isEmpty()) {
-      throw new IllegalArgumentException("No versions to test");
+    static SortedSet<Version> versionsFromValue(String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return versions;
-  }
 
-  static String valueFromResource(String propertyName) {
-    URL res =
-        Thread.currentThread()
-            .getContextClassLoader()
-            .getResource("META-INF/nessie-compatibility.properties");
-    if (res != null) {
-      try (InputStream in = res.openConnection().getInputStream()) {
-        Properties props = new Properties();
-        props.load(in);
-        return props.getProperty(propertyName);
-      } catch (IOException e) {
-        throw new RuntimeException(e);
-      }
+    static String valueFromResource(String propertyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  public static SortedSet<Version> versionsForEngine(
-      ConfigurationParameters configuration, String propertyName) {
-    String value = configuration.get(propertyName).orElse(null);
-    if (value == null) {
-      value = System.getProperty(propertyName);
+    public static SortedSet<Version> versionsForEngine(ConfigurationParameters configuration, String propertyName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (value == null) {
-      value = valueFromResource(propertyName);
-    }
-    if (value == null) {
-      throw new IllegalStateException(String.format("Property '%s' not defined", propertyName));
-    }
-    return versionsFromValue(value);
-  }
 
-  public static SortedSet<Version> versionsForEngine(ConfigurationParameters configuration) {
-    return versionsForEngine(configuration, NESSIE_VERSIONS_PROPERTY);
-  }
+    public static SortedSet<Version> versionsForEngine(ConfigurationParameters configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

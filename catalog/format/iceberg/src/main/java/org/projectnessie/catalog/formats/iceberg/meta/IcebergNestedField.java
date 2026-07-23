@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.meta;
 
 import static org.projectnessie.catalog.formats.iceberg.manifest.Avro.makeCompatibleName;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -38,72 +37,71 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergNestedField.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergNestedField.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({"id", "name", "required", "type", "doc"})
+@JsonPropertyOrder({ "id", "name", "required", "type", "doc" })
 public interface IcebergNestedField {
 
-  static Builder builder() {
-    return ImmutableIcebergNestedField.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergNestedField nestedField(
-      int id, String name, boolean required, IcebergType type, String doc) {
-    return ImmutableIcebergNestedField.of(id, name, required, type, doc);
-  }
+    static IcebergNestedField nestedField(int id, String name, boolean required, IcebergType type, String doc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  int id();
+    int id();
 
-  String name();
+    String name();
 
-  boolean required();
+    boolean required();
 
-  IcebergType type();
+    IcebergType type();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  String doc();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    String doc();
 
-  @Value.Lazy
-  @JsonIgnore
-  default String avroName() {
-    return makeCompatibleName(name());
-  }
+    @Value.Lazy
+    @JsonIgnore
+    default String avroName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.NonAttribute
-  @Value.Lazy
-  @JsonIgnore
-  default Schema avroSchema() {
-    return type().avroSchema(id());
-  }
+    @Value.NonAttribute
+    @Value.Lazy
+    @JsonIgnore
+    default Schema avroSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  IcebergNestedField withRequired(boolean required);
+    IcebergNestedField withRequired(boolean required);
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergNestedField field);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder id(int id);
+        @CanIgnoreReturnValue
+        Builder from(IcebergNestedField field);
 
-    @CanIgnoreReturnValue
-    Builder name(String name);
+        @CanIgnoreReturnValue
+        Builder id(int id);
 
-    @CanIgnoreReturnValue
-    Builder required(boolean required);
+        @CanIgnoreReturnValue
+        Builder name(String name);
 
-    @CanIgnoreReturnValue
-    Builder type(IcebergType type);
+        @CanIgnoreReturnValue
+        Builder required(boolean required);
 
-    @CanIgnoreReturnValue
-    Builder doc(String doc);
+        @CanIgnoreReturnValue
+        Builder type(IcebergType type);
 
-    IcebergNestedField build();
-  }
+        @CanIgnoreReturnValue
+        Builder doc(String doc);
+
+        IcebergNestedField build();
+    }
 }

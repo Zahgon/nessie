@@ -25,76 +25,48 @@ import org.projectnessie.versioned.transfer.files.ExportFileSupplier;
 
 final class SizeLimitedOutput {
 
-  private final ExportFileSupplier exportFiles;
-  private final String fileNamePrefix;
-  private final Consumer<String> newFileName;
-  private final LongConsumer finalEntityCount;
-  private final long maxFileSize;
-  private final int outputBufferSize;
-  private int fileNum;
-  long entityCount;
-  private long currentFileSize;
+    private final ExportFileSupplier exportFiles;
 
-  private OutputStream output;
+    private final String fileNamePrefix;
 
-  SizeLimitedOutput(
-      ExportFileSupplier exportFiles,
-      NessieExporter exporter,
-      String fileNamePrefix,
-      Consumer<String> newFileName,
-      LongConsumer finalEntityCount) {
-    this.exportFiles = exportFiles;
-    this.maxFileSize = exportFiles.fixMaxFileSize(exporter.maxFileSize());
-    this.outputBufferSize = exporter.outputBufferSize();
-    this.fileNamePrefix = fileNamePrefix;
-    this.newFileName = newFileName;
-    this.finalEntityCount = finalEntityCount;
-  }
+    private final Consumer<String> newFileName;
 
-  void writeEntity(AbstractMessage message) {
-    try {
-      int size = message.getSerializedSize();
-      currentFileSize += size;
-      if (maxFileSize != Long.MAX_VALUE) {
-        if (currentFileSize > maxFileSize) {
-          currentFileSize = 0L;
-          finishCurrentFile();
-        }
-      }
-      if (output == null) {
-        fileNum++;
-        String fileName = String.format("%s-%08d", fileNamePrefix, fileNum);
-        output = new BufferedOutputStream(exportFiles.newFileOutput(fileName), outputBufferSize);
-        newFileName.accept(fileName);
-      }
-      message.writeDelimitedTo(output);
-      entityCount++;
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    private final LongConsumer finalEntityCount;
+
+    private final long maxFileSize;
+
+    private final int outputBufferSize;
+
+    private int fileNum;
+
+    long entityCount;
+
+    private long currentFileSize;
+
+    private OutputStream output;
+
+    SizeLimitedOutput(ExportFileSupplier exportFiles, NessieExporter exporter, String fileNamePrefix, Consumer<String> newFileName, LongConsumer finalEntityCount) {
+        this.exportFiles = exportFiles;
+        this.maxFileSize = exportFiles.fixMaxFileSize(exporter.maxFileSize());
+        this.outputBufferSize = exporter.outputBufferSize();
+        this.fileNamePrefix = fileNamePrefix;
+        this.newFileName = newFileName;
+        this.finalEntityCount = finalEntityCount;
     }
-  }
 
-  void finish() throws IOException {
-    finishCurrentFile();
-    finalEntityCount.accept(entityCount);
-  }
-
-  void finishCurrentFile() throws IOException {
-    if (output != null) {
-      try {
-        output.flush();
-        output.close();
-      } finally {
-        output = null;
-      }
+    void writeEntity(AbstractMessage message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public void closeSilently() {
-    try {
-      finishCurrentFile();
-    } catch (IOException ignore) {
-      // ... silent
+    void finish() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    void finishCurrentFile() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void closeSilently() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,78 +19,37 @@ import static org.projectnessie.nessie.cli.cli.NessieCliImpl.OPTION_COMMAND;
 import static org.projectnessie.nessie.cli.cli.NessieCliImpl.OPTION_CONTINUE_ON_ERROR;
 import static org.projectnessie.nessie.cli.cli.NessieCliImpl.OPTION_KEEP_RUNNING;
 import static org.projectnessie.nessie.cli.cli.NessieCliImpl.OPTION_SCRIPT;
-
 import java.util.List;
 import picocli.CommandLine.ArgGroup;
 import picocli.CommandLine.Option;
 
 class CommandsToRun {
 
-  @ArgGroup CommandsSource commandsSource;
+    @ArgGroup
+    CommandsSource commandsSource;
 
-  @Option(
-      names = {"-K", OPTION_KEEP_RUNNING},
-      description = {
-        "When running commands via the "
-            + OPTION_COMMAND
-            + " or "
-            + OPTION_SCRIPT
-            + " option the process will exit once the commands have been executed.",
-        "To keep the REPL running, specify this option."
-            + "See the "
-            + OPTION_CONTINUE_ON_ERROR
-            + " option."
-      })
-  boolean keepRunning;
+    @Option(names = { "-K", OPTION_KEEP_RUNNING }, description = { "When running commands via the " + OPTION_COMMAND + " or " + OPTION_SCRIPT + " option the process will exit once the commands have been executed.", "To keep the REPL running, specify this option." + "See the " + OPTION_CONTINUE_ON_ERROR + " option." })
+    boolean keepRunning;
 
-  @Option(
-      names = {"-E", OPTION_CONTINUE_ON_ERROR},
-      description = {
-        "When running commands via the "
-            + OPTION_COMMAND
-            + " or "
-            + OPTION_SCRIPT
-            + " option the process will stop/exit when a command could not be parsed or ran into an error.",
-        "Specifying this option lets the REPL continue executing the remaining commands after parse or runtime errors."
-      })
-  boolean continueOnError;
-
-  @Override
-  public String toString() {
-    return "CommandsToRun{"
-        + "commandsSource="
-        + commandsSource
-        + ", keepRunning="
-        + keepRunning
-        + ", continueOnError="
-        + continueOnError
-        + '}';
-  }
-
-  static class CommandsSource {
-    @Option(
-        names = {"-s", OPTION_SCRIPT},
-        description = {
-          "Run the commands in the Nessie CLI script referenced by this option.",
-          "Possible values are either a file path or use the minus character ('-') to read the script from stdin."
-        })
-    String scriptFile;
-
-    @Option(
-        names = {"-c", OPTION_COMMAND},
-        arity = "*",
-        description = {
-          "Nessie CLI commands to run. Each value represents one command.",
-          "The process will exit once all specified commands have been executed. "
-              + "To keep the REPL running in case of errors, specify the "
-              + OPTION_KEEP_RUNNING
-              + " option."
-        })
-    List<String> commands = List.of();
+    @Option(names = { "-E", OPTION_CONTINUE_ON_ERROR }, description = { "When running commands via the " + OPTION_COMMAND + " or " + OPTION_SCRIPT + " option the process will stop/exit when a command could not be parsed or ran into an error.", "Specifying this option lets the REPL continue executing the remaining commands after parse or runtime errors." })
+    boolean continueOnError;
 
     @Override
     public String toString() {
-      return "CommandsSource{" + "runScript='" + scriptFile + '\'' + ", commands=" + commands + '}';
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    static class CommandsSource {
+
+        @Option(names = { "-s", OPTION_SCRIPT }, description = { "Run the commands in the Nessie CLI script referenced by this option.", "Possible values are either a file path or use the minus character ('-') to read the script from stdin." })
+        String scriptFile;
+
+        @Option(names = { "-c", OPTION_COMMAND }, arity = "*", description = { "Nessie CLI commands to run. Each value represents one command.", "The process will exit once all specified commands have been executed. " + "To keep the REPL running in case of errors, specify the " + OPTION_KEEP_RUNNING + " option." })
+        List<String> commands = List.of();
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

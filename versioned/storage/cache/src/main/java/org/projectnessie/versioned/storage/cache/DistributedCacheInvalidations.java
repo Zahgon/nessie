@@ -20,27 +20,28 @@ import org.immutables.value.Value;
 
 @Value.Immutable
 public interface DistributedCacheInvalidations {
-  CacheBackend localBackend();
 
-  DistributedCacheInvalidation invalidationSender();
+    CacheBackend localBackend();
 
-  DistributedCacheInvalidationConsumer invalidationListenerReceiver();
+    DistributedCacheInvalidation invalidationSender();
 
-  static Builder builder() {
-    return ImmutableDistributedCacheInvalidations.builder();
-  }
+    DistributedCacheInvalidationConsumer invalidationListenerReceiver();
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder localBackend(CacheBackend backend);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder invalidationSender(DistributedCacheInvalidation invalidationSender);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder invalidationListenerReceiver(
-        DistributedCacheInvalidationConsumer invalidationListenerReceiver);
+        @CanIgnoreReturnValue
+        Builder localBackend(CacheBackend backend);
 
-    DistributedCacheInvalidations build();
-  }
+        @CanIgnoreReturnValue
+        Builder invalidationSender(DistributedCacheInvalidation invalidationSender);
+
+        @CanIgnoreReturnValue
+        Builder invalidationListenerReceiver(DistributedCacheInvalidationConsumer invalidationListenerReceiver);
+
+        DistributedCacheInvalidations build();
+    }
 }

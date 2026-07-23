@@ -47,36 +47,47 @@ import org.immutables.value.Value;
  */
 @ConfigMapping(prefix = "nessie.secrets")
 public interface QuarkusSecretsConfig {
-  /** Choose the secrets manager to use, defaults to no secrets manager. */
-  Optional<ExternalSecretsManagerType> type();
 
-  /**
-   * The path/prefix used when accessing secrets from the secrets manager.
-   *
-   * <p>This setting can be useful, if all Nessie related secrets have the same prefix in your
-   * external secrets manager.
-   */
-  Optional<String> path();
+    /**
+     * Choose the secrets manager to use, defaults to no secrets manager.
+     */
+    Optional<ExternalSecretsManagerType> type();
 
-  /** Whether and how to cache retrieved secrets. */
-  QuarkusSecretsCacheConfig cache();
+    /**
+     * The path/prefix used when accessing secrets from the secrets manager.
+     *
+     * <p>This setting can be useful, if all Nessie related secrets have the same prefix in your
+     * external secrets manager.
+     */
+    Optional<String> path();
 
-  /** Timeout when retrieving a secret from the external secret manager, not supported for AWS. */
-  @WithDefault("PT2S")
-  Duration getSecretTimeout();
+    /**
+     * Whether and how to cache retrieved secrets.
+     */
+    QuarkusSecretsCacheConfig cache();
 
-  @Value.Immutable
-  abstract class ExternalSecretsManagerType {
-    public static final String VAULT = "VAULT";
-    public static final String GOOGLE = "GOOGLE";
-    public static final String AMAZON = "AMAZON";
-    public static final String AZURE = "AZURE";
+    /**
+     * Timeout when retrieving a secret from the external secret manager, not supported for AWS.
+     */
+    @WithDefault("PT2S")
+    Duration getSecretTimeout();
 
-    @Value.Parameter
-    public abstract String name();
+    @Value.Immutable
+    abstract class ExternalSecretsManagerType {
 
-    public static ExternalSecretsManagerType valueOf(String name) {
-      return ImmutableExternalSecretsManagerType.of(name.toUpperCase(Locale.ROOT));
+        public static final String VAULT = "VAULT";
+
+        public static final String GOOGLE = "GOOGLE";
+
+        public static final String AMAZON = "AMAZON";
+
+        public static final String AZURE = "AZURE";
+
+        @Value.Parameter
+        public abstract String name();
+
+        public static ExternalSecretsManagerType valueOf(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

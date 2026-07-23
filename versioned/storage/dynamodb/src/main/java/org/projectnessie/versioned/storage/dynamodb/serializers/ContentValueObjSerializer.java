@@ -21,7 +21,6 @@ import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attribu
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attributeToString;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.bytesAttribute;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.Map;
 import org.projectnessie.versioned.storage.common.objtypes.ContentValueObj;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
@@ -30,40 +29,31 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class ContentValueObjSerializer implements ObjSerializer<ContentValueObj> {
 
-  public static final ContentValueObjSerializer INSTANCE = new ContentValueObjSerializer();
+    public static final ContentValueObjSerializer INSTANCE = new ContentValueObjSerializer();
 
-  private static final String COL_VALUE = "v";
+    private static final String COL_VALUE = "v";
 
-  private static final String COL_VALUE_CONTENT_ID = "i";
-  private static final String COL_VALUE_PAYLOAD = "p";
-  private static final String COL_VALUE_DATA = "d";
+    private static final String COL_VALUE_CONTENT_ID = "i";
 
-  private ContentValueObjSerializer() {}
+    private static final String COL_VALUE_PAYLOAD = "p";
 
-  @Override
-  public String attributeName() {
-    return COL_VALUE;
-  }
+    private static final String COL_VALUE_DATA = "d";
 
-  @Override
-  public void toMap(
-      ContentValueObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    i.put(COL_VALUE_CONTENT_ID, fromS(obj.contentId()));
-    i.put(COL_VALUE_PAYLOAD, fromS(Integer.toString(obj.payload())));
-    bytesAttribute(i, COL_VALUE_DATA, obj.data());
-  }
+    private ContentValueObjSerializer() {
+    }
 
-  @Override
-  public ContentValueObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    return contentValue(
-        id,
-        referenced,
-        attributeToString(i, COL_VALUE_CONTENT_ID),
-        Integer.parseInt(requireNonNull(attributeToString(i, COL_VALUE_PAYLOAD))),
-        attributeToBytes(i, COL_VALUE_DATA));
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void toMap(ContentValueObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentValueObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

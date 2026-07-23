@@ -27,14 +27,15 @@ import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 @Dependent
 @SecretsManagerType(ExternalSecretsManagerType.AMAZON)
 public class AmazonSecretsManagerBuilder implements SecretsManagerBuilder {
-  @Inject Instance<SecretsManagerClient> client;
 
-  @Inject QuarkusSecretsConfig secretsConfig;
+    @Inject
+    Instance<SecretsManagerClient> client;
 
-  @Override
-  public SecretsManager buildManager() {
-    String prefix =
-        secretsConfig.path().map(String::trim).map(p -> p.endsWith(".") ? p : p + ".").orElse("");
-    return new AwsSecretsManager(client.get(), prefix);
-  }
+    @Inject
+    QuarkusSecretsConfig secretsConfig;
+
+    @Override
+    public SecretsManager buildManager() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

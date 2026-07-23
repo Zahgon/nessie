@@ -25,13 +25,13 @@ import org.projectnessie.error.ErrorCode;
 @ApplicationScoped
 public class NotSupportedExceptionMapper extends BaseExceptionMapper<NotSupportedException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public NotSupportedExceptionMapper() {}
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public NotSupportedExceptionMapper() {
+    }
 
-  @Override
-  public Response toResponse(NotSupportedException exception) {
-    return buildExceptionResponse(
-        ErrorCode.UNSUPPORTED_MEDIA_TYPE, exception.getMessage(), exception);
-  }
+    @Override
+    public Response toResponse(NotSupportedException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -26,27 +26,24 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockSortOrder {
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("order-id", orderId());
-    fields(node.putArray("fields"));
-    return node;
-  }
-
-  @Value.Default
-  public List<MockSortOrderField> fields() {
-    return Collections.singletonList(ImmutableMockSortOrderField.builder().build());
-  }
-
-  private void fields(ArrayNode fields) {
-    for (MockSortOrderField field : fields()) {
-      fields.add(field.jsonNode());
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Default
-  public int orderId() {
-    return 1;
-  }
+    @Value.Default
+    public List<MockSortOrderField> fields() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void fields(ArrayNode fields) {
+        for (MockSortOrderField field : fields()) {
+            fields.add(field.jsonNode());
+        }
+    }
+
+    @Value.Default
+    public int orderId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

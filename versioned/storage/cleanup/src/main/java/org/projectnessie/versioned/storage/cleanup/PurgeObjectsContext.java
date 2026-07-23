@@ -30,29 +30,23 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
  */
 @NessieImmutable
 public interface PurgeObjectsContext {
-  @NotNull
-  Persist persist();
 
-  @NotNull
-  ReferencedObjectsFilter referencedObjects();
+    @NotNull
+    Persist persist();
 
-  @NotNull
-  PurgeFilter purgeFilter();
+    @NotNull
+    ReferencedObjectsFilter referencedObjects();
 
-  int scanObjRatePerSecond();
+    @NotNull
+    PurgeFilter purgeFilter();
 
-  int deleteObjRatePerSecond();
+    int scanObjRatePerSecond();
 
-  static PurgeObjectsContext purgeObjectsContext(
-      ReferencedObjectsContext referencedObjectsContext) {
-    return ImmutablePurgeObjectsContext.of(
-        referencedObjectsContext.persist(),
-        referencedObjectsContext.referencedObjects(),
-        referencedObjectsContext.purgeFilter(),
-        referencedObjectsContext.params().purgeScanObjRatePerSecond(),
-        referencedObjectsContext.params().purgeDeleteObjRatePerSecond(),
-        referencedObjectsContext.params().dryRun());
-  }
+    int deleteObjRatePerSecond();
 
-  boolean dryRun();
+    static PurgeObjectsContext purgeObjectsContext(ReferencedObjectsContext referencedObjectsContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean dryRun();
 }

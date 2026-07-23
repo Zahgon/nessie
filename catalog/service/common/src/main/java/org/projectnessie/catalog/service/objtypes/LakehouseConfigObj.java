@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.objtypes;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.projectnessie.versioned.storage.common.objtypes.CustomObjType.customObjType;
-
 import org.immutables.value.Value;
 import org.projectnessie.catalog.service.config.LakehouseConfig;
 import org.projectnessie.nessie.immutables.NessieImmutable;
@@ -34,25 +33,26 @@ import tools.jackson.databind.annotation.JsonSerialize;
 // hierarchy..."
 @SuppressWarnings("immutables:subtype")
 public interface LakehouseConfigObj extends UpdateableObj {
-  ObjType OBJ_TYPE = customObjType("lakehouse-config", "lh-cfg", LakehouseConfigObj.class);
 
-  ObjId OBJ_ID = ObjId.objIdFromByteArray("lakehouse-config".getBytes(UTF_8));
+    ObjType OBJ_TYPE = customObjType("lakehouse-config", "lh-cfg", LakehouseConfigObj.class);
 
-  static ImmutableLakehouseConfigObj.Builder builder() {
-    return ImmutableLakehouseConfigObj.builder();
-  }
+    ObjId OBJ_ID = ObjId.objIdFromByteArray("lakehouse-config".getBytes(UTF_8));
 
-  @Override
-  @Value.Default
-  default ObjId id() {
-    return OBJ_ID;
-  }
+    static ImmutableLakehouseConfigObj.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Default
-  default ObjType type() {
-    return OBJ_TYPE;
-  }
+    @Override
+    @Value.Default
+    default ObjId id() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  LakehouseConfig lakehouseConfig();
+    @Override
+    @Value.Default
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    LakehouseConfig lakehouseConfig();
 }

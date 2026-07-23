@@ -24,13 +24,12 @@ import javax.annotation.Nullable;
  */
 class ClientCredentialsFlow extends AbstractFlow {
 
-  ClientCredentialsFlow(OAuth2ClientConfig config) {
-    super(config);
-  }
+    ClientCredentialsFlow(OAuth2ClientConfig config) {
+        super(config);
+    }
 
-  @Override
-  public Tokens fetchNewTokens(@Nullable Tokens ignored) {
-    ClientCredentialsTokenRequest.Builder request = ClientCredentialsTokenRequest.builder();
-    return invokeTokenEndpoint(request, ClientCredentialsTokenResponse.class);
-  }
+    @Override
+    public Tokens fetchNewTokens(@Nullable Tokens ignored) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

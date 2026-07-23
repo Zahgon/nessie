@@ -33,75 +33,45 @@ import org.slf4j.LoggerFactory;
  */
 public class ResultCollector implements Consumer<Result> {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(ResultCollector.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ResultCollector.class);
 
-  protected final EventSubscribers subscribers;
-  protected final String repositoryId;
-  protected final Principal user;
-  protected final Consumer<VersionStoreEvent> destination;
+    protected final EventSubscribers subscribers;
 
-  /**
-   * Creates a new instance that forwards received {@link Result}s to the given {@link EventService}
-   * synchronously.
-   */
-  public ResultCollector(
-      EventSubscribers subscribers, String repositoryId, Principal user, EventService destination) {
-    this(subscribers, repositoryId, user, destination::onVersionStoreEvent);
-  }
+    protected final String repositoryId;
 
-  /**
-   * Creates a new instance that forwards received {@link Result}s to the given {@link Consumer},
-   * allowing implementers to control how the event is delivered to the {@link EventService}.
-   */
-  public ResultCollector(
-      EventSubscribers subscribers,
-      String repositoryId,
-      Principal user,
-      Consumer<VersionStoreEvent> destination) {
-    this.subscribers = subscribers;
-    this.repositoryId = repositoryId;
-    this.user = user;
-    this.destination = destination;
-  }
+    protected final Principal user;
 
-  /** Called when a result is produced by the version store. */
-  @Override
-  public void accept(Result result) {
-    if (shouldProcess(result)) {
-      LOGGER.debug("Processing received result: {}", result);
-      VersionStoreEvent event =
-          ImmutableVersionStoreEvent.builder()
-              .result(result)
-              .repositoryId(repositoryId)
-              .user(user)
-              .build();
-      forwardToEventService(event);
-    } else {
-      LOGGER.debug("Ignoring received result: {}", result);
+    protected final Consumer<VersionStoreEvent> destination;
+
+    /**
+     * Creates a new instance that forwards received {@link Result}s to the given {@link EventService}
+     * synchronously.
+     */
+    public ResultCollector(EventSubscribers subscribers, String repositoryId, Principal user, EventService destination) {
+        this(subscribers, repositoryId, user, destination::onVersionStoreEvent);
     }
-  }
 
-  /**
-   * Returns {@code true} if the given {@link Result} should be processed.
-   *
-   * <p>This acts as an early filter to remove results that are not relevant to any of the
-   * subscribers.
-   */
-  protected boolean shouldProcess(Result result) {
-    return subscribers.hasSubscribersFor(result.getResultType());
-  }
+    /**
+     * Creates a new instance that forwards received {@link Result}s to the given {@link Consumer},
+     * allowing implementers to control how the event is delivered to the {@link EventService}.
+     */
+    public ResultCollector(EventSubscribers subscribers, String repositoryId, Principal user, Consumer<VersionStoreEvent> destination) {
+        this.subscribers = subscribers;
+        this.repositoryId = repositoryId;
+        this.user = user;
+        this.destination = destination;
+    }
 
-  /**
-   * Forwards the received {@link VersionStoreEvent} to the destination for delivery to subscribers.
-   *
-   * @implSpec The simplest implementation possible is to just call {@link
-   *     EventService#onVersionStoreEvent(VersionStoreEvent)}. This is what this method does when
-   *     the collector is created with the {@link ResultCollector#ResultCollector(EventSubscribers,
-   *     String, Principal, EventService)} constructor. But implementers must keep in mind that such
-   *     a synchronous processing might not be ideal, since the caller thread is one of Nessie's
-   *     REST API threads.
-   */
-  protected void forwardToEventService(VersionStoreEvent event) {
-    destination.accept(event);
-  }
+    @Override
+    public void accept(Result result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected boolean shouldProcess(Result result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void forwardToEventService(VersionStoreEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

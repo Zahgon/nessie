@@ -28,11 +28,11 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferencesResponse.class)
 public interface ReferencesResponse extends PaginatedResponse {
 
-  static ImmutableReferencesResponse.Builder builder() {
-    return ImmutableReferencesResponse.builder();
-  }
+    static ImmutableReferencesResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  List<Reference> getReferences();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    List<Reference> getReferences();
 }

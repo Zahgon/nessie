@@ -16,7 +16,6 @@
 package org.projectnessie.gc.iceberg.mocks;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -34,192 +33,100 @@ import tools.jackson.databind.JsonNode;
 
 public abstract class IcebergFileIOMocking implements FileIO {
 
-  public static String tableBase(String tableUuid) {
-    return String.format("mock://data/%s/", tableUuid);
-  }
-
-  public static String tableMetadataLocation(String tableUuid, long snapshotId) {
-    return String.format("%s%d/foo.metadata.json", tableBase(tableUuid), snapshotId);
-  }
-
-  public static String viewMetadataLocation(String tableUuid, long snapshotId) {
-    return String.format("%s%d/foo.metadata.json", tableBase(tableUuid), snapshotId);
-  }
-
-  public static String manifestListLocation(String tableUuid, long snapshotId) {
-    return String.format("%s%d/manifest-list.json", tableBase(tableUuid), snapshotId);
-  }
-
-  public static String manifestFileLocation(String tableUuid, long snapshotId, int num) {
-    return String.format("%s%d/manifest-file-%d.avro", tableBase(tableUuid), snapshotId, num);
-  }
-
-  public static String dataFileBase(String tableUuid, long snapshotId, int num) {
-    return String.format("%s%d/data-file-%d", tableBase(tableUuid), snapshotId, num);
-  }
-
-  public static String dataFilePath(String tableUuid, long snapshotId, int num, int dataFileNum) {
-    return String.format(
-        "%s%d/data-file-%d-%d.parquet", tableBase(tableUuid), snapshotId, num, dataFileNum);
-  }
-
-  public static String dataFilePath(String dataFilePrefix, int dataFileNum) {
-    return String.format("%s-%d.parquet", dataFilePrefix, dataFileNum);
-  }
-
-  public static IcebergFileIOMocking forSingleSnapshot(MockTableMetadata tableMetadata) {
-    return new IcebergFileIOMocking() {
-      @Override
-      public InputFile newInputFile(String path) {
-        String meta =
-            tableMetadataLocation(tableMetadata.tableUuid(), tableMetadata.currentSnapshotId());
-        if (path.equals(meta)) {
-          return inputFile(meta, tableMetadata.jsonNode());
-        }
-        for (MockSnapshot snapshot : tableMetadata.snapshots()) {
-          if (path.equals(snapshot.manifestListLocation())) {
-            WrappedOutputFile output = new WrappedOutputFile(path);
-            snapshot.generateManifestList(output);
-            return output.toInputFile();
-          }
-          Optional<MockManifestFile> manifestFile =
-              snapshot.manifestFiles().filter(mf -> mf.path().equals(path)).findFirst();
-          if (manifestFile.isPresent()) {
-            WrappedOutputFile output = new WrappedOutputFile(path);
-            manifestFile.get().write(output);
-            return output.toInputFile();
-          }
-        }
-        return notFound(path);
-      }
-    };
-  }
-
-  public static IcebergFileIOMocking forSingleVersion(ViewMetadata viewMetadata) {
-    return new IcebergFileIOMocking() {
-      @Override
-      public InputFile newInputFile(String path) {
-        String meta = tableMetadataLocation(viewMetadata.uuid(), viewMetadata.currentVersionId());
-        if (path.equals(meta)) {
-          return inputFile(meta, ViewMetadataParser.toJson(viewMetadata).getBytes(UTF_8));
-        }
-        return notFound(path);
-      }
-    };
-  }
-
-  public static final class WrappedOutputFile implements OutputFile {
-    private final ByteArrayOutputStream output = new ByteArrayOutputStream();
-    private final String location;
-
-    public WrappedOutputFile(String location) {
-      this.location = location;
+    public static String tableBase(String tableUuid) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public PositionOutputStream create() {
-      return new PositionOutputStream() {
-        @Override
-        public long getPos() {
-          return output.size();
+    public static String tableMetadataLocation(String tableUuid, long snapshotId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String viewMetadataLocation(String tableUuid, long snapshotId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String manifestListLocation(String tableUuid, long snapshotId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String manifestFileLocation(String tableUuid, long snapshotId, int num) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String dataFileBase(String tableUuid, long snapshotId, int num) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String dataFilePath(String tableUuid, long snapshotId, int num, int dataFileNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String dataFilePath(String dataFilePrefix, int dataFileNum) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static IcebergFileIOMocking forSingleSnapshot(MockTableMetadata tableMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static IcebergFileIOMocking forSingleVersion(ViewMetadata viewMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static final class WrappedOutputFile implements OutputFile {
+
+        private final ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+        private final String location;
+
+        public WrappedOutputFile(String location) {
+            this.location = location;
         }
 
         @Override
-        public void write(int b) {
-          output.write(b);
+        public PositionOutputStream create() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void write(byte[] b) throws IOException {
-          output.write(b);
+        public PositionOutputStream createOrOverwrite() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
-        public void write(byte[] b, int off, int len) {
-          output.write(b, off, len);
+        public String location() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+
+        @Override
+        public InputFile toInputFile() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public byte[] asBytes() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static InputFile notFound(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static InputFile inputFile(String location, JsonNode jsonNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static InputFile inputFile(String location, byte[] data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public PositionOutputStream createOrOverwrite() {
-      return create();
+    public OutputFile newOutputFile(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String location() {
-      return location;
+    public void deleteFile(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    @Override
-    public InputFile toInputFile() {
-      return inputFile(location, asBytes());
-    }
-
-    public byte[] asBytes() {
-      return output.toByteArray();
-    }
-  }
-
-  public static InputFile notFound(String path) {
-    return new InputFile() {
-      @Override
-      public long getLength() {
-        throw new NotFoundException("%s", path);
-      }
-
-      @Override
-      public SeekableInputStream newStream() {
-        throw new NotFoundException("%s", path);
-      }
-
-      @Override
-      public String location() {
-        return path;
-      }
-
-      @Override
-      public boolean exists() {
-        return false;
-      }
-    };
-  }
-
-  public static InputFile inputFile(String location, JsonNode jsonNode) {
-    return inputFile(location, jsonNode.toString().getBytes(UTF_8));
-  }
-
-  public static InputFile inputFile(String location, byte[] data) {
-    return new InputFile() {
-      @Override
-      public long getLength() {
-        return data.length;
-      }
-
-      @Override
-      public SeekableInputStream newStream() {
-        return ByteBufferInputStream.wrap(ByteBuffer.wrap(data));
-      }
-
-      @Override
-      public String location() {
-        return location;
-      }
-
-      @Override
-      public boolean exists() {
-        return true;
-      }
-    };
-  }
-
-  @Override
-  public OutputFile newOutputFile(String path) {
-    throw new UnsupportedOperationException();
-  }
-
-  @Override
-  public void deleteFile(String path) {
-    throw new UnsupportedOperationException();
-  }
 }

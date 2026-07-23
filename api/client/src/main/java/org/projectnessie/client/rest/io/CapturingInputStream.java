@@ -16,7 +16,6 @@
 package org.projectnessie.client.rest.io;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -27,57 +26,32 @@ import java.io.UncheckedIOException;
  * error message to the user.
  */
 public final class CapturingInputStream extends FilterInputStream {
-  static final int CAPTURE_LEN = 2048;
-  private final byte[] capture = new byte[CAPTURE_LEN];
-  private int captured;
 
-  public CapturingInputStream(InputStream delegate) {
-    super(delegate);
-  }
+    static final int CAPTURE_LEN = 2048;
 
-  @Override
-  public int read(byte[] b, int off, int len) throws IOException {
-    int rd = super.read(b, off, len);
-    int captureRemain = capture.length - captured;
-    if (rd > 0 && captureRemain > 0) {
-      int copy = Math.min(rd, captureRemain);
-      System.arraycopy(b, off, capture, captured, copy);
-      captured += copy;
+    private final byte[] capture = new byte[CAPTURE_LEN];
+
+    private int captured;
+
+    public CapturingInputStream(InputStream delegate) {
+        super(delegate);
     }
-    return rd;
-  }
 
-  @Override
-  public int read() throws IOException {
-    int rd = super.read();
-    if (rd >= 0 && captured < capture.length) {
-      capture[captured++] = (byte) rd;
+    @Override
+    public int read(byte[] b, int off, int len) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return rd;
-  }
 
-  /**
-   * Consumes the input stream up to {@value #CAPTURE_LEN} bytes and returns the captured content as
-   * a string. This method does not close the input stream.
-   */
-  public String capture() {
-    for (int i = 0; i < CAPTURE_LEN; i++) {
-      try {
-        if (read() < 0) {
-          break;
-        }
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
+    @Override
+    public int read() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return captured();
-  }
 
-  /**
-   * Returns the captured content so far, as a string. This method does not consume and does not
-   * close the input stream.
-   */
-  public String captured() {
-    return new String(capture, 0, captured, UTF_8);
-  }
+    public String capture() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String captured() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

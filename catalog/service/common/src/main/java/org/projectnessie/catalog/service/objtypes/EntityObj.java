@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.objtypes;
 
 import static org.projectnessie.catalog.service.objtypes.transfer.CatalogObjIds.entityIdForContent;
 import static org.projectnessie.versioned.storage.common.objtypes.CustomObjType.customObjType;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import org.immutables.value.Value;
 import org.projectnessie.catalog.model.NessieEntity;
@@ -37,37 +36,38 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @SuppressWarnings("immutables:subtype")
 public interface EntityObj extends UpdateableObj {
 
-  @Override
-  @Value.Default
-  default ObjType type() {
-    return OBJ_TYPE;
-  }
+    @Override
+    @Value.Default
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  NessieEntity entity();
+    NessieEntity entity();
 
-  ObjType OBJ_TYPE = customObjType("catalog-entity", "c-e", EntityObj.class);
+    ObjType OBJ_TYPE = customObjType("catalog-entity", "c-e", EntityObj.class);
 
-  static ObjId entityObjIdForContent(Content content) {
-    return entityIdForContent(content);
-  }
+    static ObjId entityObjIdForContent(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableEntityObj.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(EntityObj obj);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder id(ObjId id);
+        @CanIgnoreReturnValue
+        Builder from(EntityObj obj);
 
-    @CanIgnoreReturnValue
-    Builder versionToken(String versionToken);
+        @CanIgnoreReturnValue
+        Builder id(ObjId id);
 
-    @CanIgnoreReturnValue
-    Builder entity(NessieEntity entity);
+        @CanIgnoreReturnValue
+        Builder versionToken(String versionToken);
 
-    EntityObj build();
-  }
+        @CanIgnoreReturnValue
+        Builder entity(NessieEntity entity);
+
+        EntityObj build();
+    }
 }

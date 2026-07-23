@@ -19,7 +19,6 @@ import static org.projectnessie.model.CommitMeta.fromMessage;
 import static org.projectnessie.versioned.storage.common.logic.Logics.commitLogic;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.hashToObjId;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objIdToHash;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.NoSuchElementException;
@@ -41,66 +40,32 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 final class MergeSquashImpl extends BaseMergeTransplantSquash implements Merge {
 
-  MergeSquashImpl(
-      @Nonnull BranchName branch,
-      @Nonnull Optional<Hash> referenceHash,
-      @Nonnull Persist persist,
-      @Nonnull Reference reference,
-      @Nullable CommitObj head)
-      throws ReferenceNotFoundException {
-    super(branch, referenceHash, persist, reference, head);
-  }
-
-  @Override
-  public MergeResult merge(Optional<?> retryState, MergeOp mergeOp)
-      throws ReferenceNotFoundException, RetryException, ReferenceConflictException {
-    ObjId fromId = hashToObjId(mergeOp.fromHash());
-    ObjId commonAncestorId = identifyMergeBase(fromId);
-
-    MergeTransplantContext mergeTransplantContext =
-        loadSourceCommitsForMerge(fromId, commonAncestorId, mergeOp);
-
-    MergeResult.Builder mergeResult =
-        MergeResult.builder()
-            .targetBranch(branch)
-            .effectiveTargetHash(objIdToHash(headId()))
-            .sourceRef(mergeOp.fromRef())
-            .sourceHash(mergeOp.fromHash())
-            .commonAncestor(objIdToHash(commonAncestorId));
-
-    referenceHash.ifPresent(mergeResult::expectedHash);
-
-    if (fromId.equals(commonAncestorId)) {
-      return mergeResult
-          .wasSuccessful(true)
-          .wasApplied(false)
-          .resultantTargetHash(objIdToHash(headId()))
-          .build();
+    MergeSquashImpl(@Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull Persist persist, @Nonnull Reference reference, @Nullable CommitObj head) throws ReferenceNotFoundException {
+        super(branch, referenceHash, persist, reference, head);
     }
 
-    return squash(mergeOp, mergeResult, mergeTransplantContext, fromId);
-  }
-
-  private ObjId identifyMergeBase(ObjId fromId) throws ReferenceNotFoundException {
-    CommitLogic commitLogic = commitLogic(persist);
-    try {
-      return commitLogic.findMergeBase(headId(), fromId);
-    } catch (NoSuchElementException notFound) {
-      throw new ReferenceNotFoundException(notFound.getMessage());
-    }
-  }
-
-  private MergeTransplantContext loadSourceCommitsForMerge(
-      @Nonnull ObjId startCommitId, @Nonnull ObjId endCommitId, @Nonnull MergeOp mergeOp) {
-    CommitObj[] startEndCommits;
-    try {
-      startEndCommits = commitLogic(persist).fetchCommits(startCommitId, endCommitId);
-    } catch (ObjNotFoundException e) {
-      throw new RuntimeException(e);
+    @Override
+    public MergeResult merge(Optional<?> retryState, MergeOp mergeOp) throws ReferenceNotFoundException, RetryException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    CommitMeta metadata = mergeOp.updateCommitMetadata().rewriteSingle(fromMessage(""));
+    private ObjId identifyMergeBase(ObjId fromId) throws ReferenceNotFoundException {
+        CommitLogic commitLogic = commitLogic(persist);
+        try {
+            return commitLogic.findMergeBase(headId(), fromId);
+        } catch (NoSuchElementException notFound) {
+            throw new ReferenceNotFoundException(notFound.getMessage());
+        }
+    }
 
-    return new MergeTransplantContext(startEndCommits[0], startEndCommits[1], metadata);
-  }
+    private MergeTransplantContext loadSourceCommitsForMerge(@Nonnull ObjId startCommitId, @Nonnull ObjId endCommitId, @Nonnull MergeOp mergeOp) {
+        CommitObj[] startEndCommits;
+        try {
+            startEndCommits = commitLogic(persist).fetchCommits(startCommitId, endCommitId);
+        } catch (ObjNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+        CommitMeta metadata = mergeOp.updateCommitMetadata().rewriteSingle(fromMessage(""));
+        return new MergeTransplantContext(startEndCommits[0], startEndCommits[1], metadata);
+    }
 }

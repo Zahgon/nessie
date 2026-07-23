@@ -31,42 +31,41 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergTableIdentifier.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergTableIdentifier.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergTableIdentifier {
 
-  @Value.Parameter(order = 1)
-  IcebergNamespace namespace();
+    @Value.Parameter(order = 1)
+    IcebergNamespace namespace();
 
-  @Value.Parameter(order = 2)
-  String name();
+    @Value.Parameter(order = 2)
+    String name();
 
-  static IcebergTableIdentifier fromNessieContentKey(ContentKey name) {
-    return icebergTableIdentifier(
-        IcebergNamespace.fromNessieNamespace(name.getNamespace()), name.getName());
-  }
+    static IcebergTableIdentifier fromNessieContentKey(ContentKey name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergTableIdentifier icebergTableIdentifier(IcebergNamespace namespace, String name) {
-    return ImmutableIcebergTableIdentifier.of(namespace, name);
-  }
+    static IcebergTableIdentifier icebergTableIdentifier(IcebergNamespace namespace, String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default ContentKey toNessieContentKey() {
-    return ContentKey.of(namespace().toNessieNamespace(), name());
-  }
+    default ContentKey toNessieContentKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableIcebergTableIdentifier.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder namespace(IcebergNamespace namespace);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder name(String name);
+        @CanIgnoreReturnValue
+        Builder namespace(IcebergNamespace namespace);
 
-    IcebergTableIdentifier build();
-  }
+        @CanIgnoreReturnValue
+        Builder name(String name);
+
+        IcebergTableIdentifier build();
+    }
 }

@@ -20,29 +20,24 @@ import org.projectnessie.client.api.GetContentBuilder;
 import org.projectnessie.model.ContentKey;
 import org.projectnessie.model.ImmutableGetMultipleContentsRequest;
 
-public abstract class BaseGetContentBuilder extends BaseOnReferenceBuilder<GetContentBuilder>
-    implements GetContentBuilder {
+public abstract class BaseGetContentBuilder extends BaseOnReferenceBuilder<GetContentBuilder> implements GetContentBuilder {
 
-  protected final ImmutableGetMultipleContentsRequest.Builder request =
-      ImmutableGetMultipleContentsRequest.builder();
+    protected final ImmutableGetMultipleContentsRequest.Builder request = ImmutableGetMultipleContentsRequest.builder();
 
-  protected boolean forWrite;
+    protected boolean forWrite;
 
-  @Override
-  public GetContentBuilder key(ContentKey key) {
-    request.addRequestedKeys(key);
-    return this;
-  }
+    @Override
+    public GetContentBuilder key(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetContentBuilder keys(List<ContentKey> keys) {
-    request.addAllRequestedKeys(keys);
-    return this;
-  }
+    @Override
+    public GetContentBuilder keys(List<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetContentBuilder forWrite(boolean forWrite) {
-    this.forWrite = forWrite;
-    return this;
-  }
+    @Override
+    public GetContentBuilder forWrite(boolean forWrite) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

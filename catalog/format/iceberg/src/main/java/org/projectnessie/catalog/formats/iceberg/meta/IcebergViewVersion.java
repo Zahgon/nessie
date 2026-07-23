@@ -33,78 +33,79 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergViewVersion.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergViewVersion.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergViewVersion {
-  long versionId();
 
-  IcebergViewVersion withVersionId(long versionId);
+    long versionId();
 
-  long timestampMs();
+    IcebergViewVersion withVersionId(long versionId);
 
-  int schemaId();
+    long timestampMs();
 
-  IcebergViewVersion withSchemaId(int schemaId);
+    int schemaId();
 
-  Map<String, String> summary();
+    IcebergViewVersion withSchemaId(int schemaId);
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  String defaultCatalog();
+    Map<String, String> summary();
 
-  IcebergNamespace defaultNamespace();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    String defaultCatalog();
 
-  List<IcebergViewRepresentation> representations();
+    IcebergNamespace defaultNamespace();
 
-  static Builder builder() {
-    return ImmutableIcebergViewVersion.builder();
-  }
+    List<IcebergViewRepresentation> representations();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergViewVersion instance);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder versionId(long versionId);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder timestampMs(long timestampMs);
+        @CanIgnoreReturnValue
+        Builder from(IcebergViewVersion instance);
 
-    @CanIgnoreReturnValue
-    Builder schemaId(int schemaId);
+        @CanIgnoreReturnValue
+        Builder versionId(long versionId);
 
-    @CanIgnoreReturnValue
-    Builder putSummary(String key, String value);
+        @CanIgnoreReturnValue
+        Builder timestampMs(long timestampMs);
 
-    @CanIgnoreReturnValue
-    Builder putSummary(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder schemaId(int schemaId);
 
-    @CanIgnoreReturnValue
-    Builder summary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putSummary(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder putAllSummary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putSummary(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder defaultCatalog(@Nullable String defaultCatalog);
+        @CanIgnoreReturnValue
+        Builder summary(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder defaultNamespace(IcebergNamespace defaultNamespace);
+        @CanIgnoreReturnValue
+        Builder putAllSummary(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder addRepresentation(IcebergViewRepresentation element);
+        @CanIgnoreReturnValue
+        Builder defaultCatalog(@Nullable String defaultCatalog);
 
-    @CanIgnoreReturnValue
-    Builder addRepresentations(IcebergViewRepresentation... elements);
+        @CanIgnoreReturnValue
+        Builder defaultNamespace(IcebergNamespace defaultNamespace);
 
-    @CanIgnoreReturnValue
-    Builder representations(Iterable<? extends IcebergViewRepresentation> elements);
+        @CanIgnoreReturnValue
+        Builder addRepresentation(IcebergViewRepresentation element);
 
-    @CanIgnoreReturnValue
-    Builder addAllRepresentations(Iterable<? extends IcebergViewRepresentation> elements);
+        @CanIgnoreReturnValue
+        Builder addRepresentations(IcebergViewRepresentation... elements);
 
-    IcebergViewVersion build();
-  }
+        @CanIgnoreReturnValue
+        Builder representations(Iterable<? extends IcebergViewRepresentation> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllRepresentations(Iterable<? extends IcebergViewRepresentation> elements);
+
+        IcebergViewVersion build();
+    }
 }

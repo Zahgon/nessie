@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.meta;
 
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergPartitionSpec.MIN_PARTITION_ID;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -39,304 +38,296 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergTableMetadata.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergTableMetadata.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergTableMetadata {
 
-  long NO_SNAPSHOT_ID = -1;
-  long INITIAL_SEQUENCE_NUMBER = 0;
-  int INITIAL_PARTITION_ID = MIN_PARTITION_ID - 1;
+    long NO_SNAPSHOT_ID = -1;
 
-  String STAGED_PROPERTY = "nessie.staged";
-  String GC_ENABLED = "gc.enabled";
+    long INITIAL_SEQUENCE_NUMBER = 0;
 
-  int formatVersion();
+    int INITIAL_PARTITION_ID = MIN_PARTITION_ID - 1;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  String tableUuid();
+    String STAGED_PROPERTY = "nessie.staged";
 
-  /**
-   * The Iceberg table base location, usually something like {@code
-   * s3://bucket1/warehouse/ns/table_<uuid>}.
-   */
-  String location();
+    String GC_ENABLED = "gc.enabled";
 
-  @JsonView(IcebergSpec.IcebergSpecV2.class)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long lastSequenceNumber();
+    int formatVersion();
 
-  long lastUpdatedMs();
+    @Nullable
+    @jakarta.annotation.Nullable
+    String tableUuid();
 
-  int lastColumnId();
+    /**
+     * The Iceberg table base location, usually something like {@code
+     * s3://bucket1/warehouse/ns/table_<uuid>}.
+     */
+    String location();
 
-  @JsonView(IcebergSpec.IcebergSpecV1.class)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  IcebergSchema schema();
+    @JsonView(IcebergSpec.IcebergSpecV2.class)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long lastSequenceNumber();
 
-  List<IcebergSchema> schemas();
+    long lastUpdatedMs();
 
-  // Optional in V1
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer currentSchemaId();
+    int lastColumnId();
 
-  @JsonView(IcebergSpec.IcebergSpecV1.class)
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<IcebergPartitionField> partitionSpec();
+    @JsonView(IcebergSpec.IcebergSpecV1.class)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    IcebergSchema schema();
 
-  List<IcebergPartitionSpec> partitionSpecs();
+    List<IcebergSchema> schemas();
 
-  // Optional in V1
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer defaultSpecId();
+    // Optional in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer currentSchemaId();
 
-  // Optional in V1
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer lastPartitionId();
+    @JsonView(IcebergSpec.IcebergSpecV1.class)
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<IcebergPartitionField> partitionSpec();
 
-  // Optional in V1
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer defaultSortOrderId();
+    List<IcebergPartitionSpec> partitionSpecs();
 
-  List<IcebergSortOrder> sortOrders();
+    // Optional in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer defaultSpecId();
 
-  Map<String, String> properties();
+    // Optional in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer lastPartitionId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long currentSnapshotId();
+    // Optional in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer defaultSortOrderId();
 
-  @JsonIgnore
-  default long currentSnapshotIdAsLong() {
-    var snapshotId = currentSnapshotId();
-    return snapshotId != null ? snapshotId : NO_SNAPSHOT_ID;
-  }
+    List<IcebergSortOrder> sortOrders();
 
-  @JsonView(IcebergSpec.IcebergSpecV2.class)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Map<String, IcebergSnapshotRef> refs();
+    Map<String, String> properties();
 
-  List<IcebergSnapshot> snapshots();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long currentSnapshotId();
 
-  List<IcebergStatisticsFile> statistics();
-
-  List<IcebergPartitionStatisticsFile> partitionStatistics();
-
-  List<IcebergSnapshotLogEntry> snapshotLog();
-
-  List<IcebergHistoryEntry> metadataLog();
-
-  default Optional<IcebergSnapshot> currentSnapshot() {
-    return snapshotById(currentSnapshotIdAsLong());
-  }
-
-  default Optional<IcebergSnapshot> snapshotById(long id) {
-    if (id == NO_SNAPSHOT_ID) {
-      return Optional.empty();
+    @JsonIgnore
+    default long currentSnapshotIdAsLong() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    for (IcebergSnapshot snapshot : snapshots()) {
-      if (id == snapshot.snapshotId()) {
-        return Optional.of(snapshot);
-      }
+
+    @JsonView(IcebergSpec.IcebergSpecV2.class)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Map<String, IcebergSnapshotRef> refs();
+
+    List<IcebergSnapshot> snapshots();
+
+    List<IcebergStatisticsFile> statistics();
+
+    List<IcebergPartitionStatisticsFile> partitionStatistics();
+
+    List<IcebergSnapshotLogEntry> snapshotLog();
+
+    List<IcebergHistoryEntry> metadataLog();
+
+    default Optional<IcebergSnapshot> currentSnapshot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Optional.empty();
-  }
 
-  static Builder builder() {
-    return ImmutableIcebergTableMetadata.builder();
-  }
+    default Optional<IcebergSnapshot> snapshotById(long id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergTableMetadata icebergTableMetadata);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder formatVersion(int formatVersion);
+        @CanIgnoreReturnValue
+        Builder from(IcebergTableMetadata icebergTableMetadata);
 
-    @CanIgnoreReturnValue
-    Builder tableUuid(String tableUuid);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder location(String location);
+        @CanIgnoreReturnValue
+        Builder formatVersion(int formatVersion);
 
-    @CanIgnoreReturnValue
-    Builder lastSequenceNumber(@Nullable Long lastSequenceNumber);
+        @CanIgnoreReturnValue
+        Builder tableUuid(String tableUuid);
 
-    @CanIgnoreReturnValue
-    Builder lastUpdatedMs(long lastUpdatedMs);
+        @CanIgnoreReturnValue
+        Builder location(String location);
 
-    @CanIgnoreReturnValue
-    Builder lastColumnId(int lastColumnId);
+        @CanIgnoreReturnValue
+        Builder lastSequenceNumber(@Nullable Long lastSequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder schema(@Nullable IcebergSchema schema);
+        @CanIgnoreReturnValue
+        Builder lastUpdatedMs(long lastUpdatedMs);
 
-    @CanIgnoreReturnValue
-    Builder addSchema(IcebergSchema element);
+        @CanIgnoreReturnValue
+        Builder lastColumnId(int lastColumnId);
 
-    @CanIgnoreReturnValue
-    Builder addSchemas(IcebergSchema... elements);
+        @CanIgnoreReturnValue
+        Builder schema(@Nullable IcebergSchema schema);
 
-    @CanIgnoreReturnValue
-    Builder schemas(Iterable<? extends IcebergSchema> elements);
+        @CanIgnoreReturnValue
+        Builder addSchema(IcebergSchema element);
 
-    @CanIgnoreReturnValue
-    Builder addAllSchemas(Iterable<? extends IcebergSchema> elements);
+        @CanIgnoreReturnValue
+        Builder addSchemas(IcebergSchema... elements);
 
-    @CanIgnoreReturnValue
-    Builder currentSchemaId(Integer currentSchemaId);
+        @CanIgnoreReturnValue
+        Builder schemas(Iterable<? extends IcebergSchema> elements);
 
-    //
+        @CanIgnoreReturnValue
+        Builder addAllSchemas(Iterable<? extends IcebergSchema> elements);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionSpec(IcebergPartitionField element);
+        @CanIgnoreReturnValue
+        Builder currentSchemaId(Integer currentSchemaId);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionSpec(IcebergPartitionField... elements);
+        //
+        @CanIgnoreReturnValue
+        Builder addPartitionSpec(IcebergPartitionField element);
 
-    @CanIgnoreReturnValue
-    Builder partitionSpec(Iterable<? extends IcebergPartitionField> elements);
+        @CanIgnoreReturnValue
+        Builder addPartitionSpec(IcebergPartitionField... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllPartitionSpec(Iterable<? extends IcebergPartitionField> elements);
+        @CanIgnoreReturnValue
+        Builder partitionSpec(Iterable<? extends IcebergPartitionField> elements);
 
-    //
+        @CanIgnoreReturnValue
+        Builder addAllPartitionSpec(Iterable<? extends IcebergPartitionField> elements);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionSpec(IcebergPartitionSpec element);
+        //
+        @CanIgnoreReturnValue
+        Builder addPartitionSpec(IcebergPartitionSpec element);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionSpecs(IcebergPartitionSpec... elements);
+        @CanIgnoreReturnValue
+        Builder addPartitionSpecs(IcebergPartitionSpec... elements);
 
-    @CanIgnoreReturnValue
-    Builder partitionSpecs(Iterable<? extends IcebergPartitionSpec> elements);
+        @CanIgnoreReturnValue
+        Builder partitionSpecs(Iterable<? extends IcebergPartitionSpec> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllPartitionSpecs(Iterable<? extends IcebergPartitionSpec> elements);
+        @CanIgnoreReturnValue
+        Builder addAllPartitionSpecs(Iterable<? extends IcebergPartitionSpec> elements);
 
-    @CanIgnoreReturnValue
-    Builder defaultSpecId(Integer defaultSpecId);
+        @CanIgnoreReturnValue
+        Builder defaultSpecId(Integer defaultSpecId);
 
-    @CanIgnoreReturnValue
-    Builder lastPartitionId(Integer lastPartitionId);
+        @CanIgnoreReturnValue
+        Builder lastPartitionId(Integer lastPartitionId);
 
-    @CanIgnoreReturnValue
-    Builder defaultSortOrderId(Integer defaultSortOrderId);
+        @CanIgnoreReturnValue
+        Builder defaultSortOrderId(Integer defaultSortOrderId);
 
-    @CanIgnoreReturnValue
-    Builder addSortOrder(IcebergSortOrder element);
+        @CanIgnoreReturnValue
+        Builder addSortOrder(IcebergSortOrder element);
 
-    @CanIgnoreReturnValue
-    Builder addSortOrders(IcebergSortOrder... elements);
+        @CanIgnoreReturnValue
+        Builder addSortOrders(IcebergSortOrder... elements);
 
-    @CanIgnoreReturnValue
-    Builder sortOrders(Iterable<? extends IcebergSortOrder> elements);
+        @CanIgnoreReturnValue
+        Builder sortOrders(Iterable<? extends IcebergSortOrder> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllSortOrders(Iterable<? extends IcebergSortOrder> elements);
+        @CanIgnoreReturnValue
+        Builder addAllSortOrders(Iterable<? extends IcebergSortOrder> elements);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(String key, String value);
+        @CanIgnoreReturnValue
+        Builder putProperty(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putProperty(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder properties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder properties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder putAllProperties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putAllProperties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder currentSnapshotId(Long currentSnapshotId);
+        @CanIgnoreReturnValue
+        Builder currentSnapshotId(Long currentSnapshotId);
 
-    @CanIgnoreReturnValue
-    Builder putRef(String key, IcebergSnapshotRef value);
+        @CanIgnoreReturnValue
+        Builder putRef(String key, IcebergSnapshotRef value);
 
-    @CanIgnoreReturnValue
-    Builder putRef(Map.Entry<String, ? extends IcebergSnapshotRef> entry);
+        @CanIgnoreReturnValue
+        Builder putRef(Map.Entry<String, ? extends IcebergSnapshotRef> entry);
 
-    @CanIgnoreReturnValue
-    Builder refs(@Nullable Map<String, ? extends IcebergSnapshotRef> entries);
+        @CanIgnoreReturnValue
+        Builder refs(@Nullable Map<String, ? extends IcebergSnapshotRef> entries);
 
-    @CanIgnoreReturnValue
-    Builder putAllRefs(Map<String, ? extends IcebergSnapshotRef> entries);
+        @CanIgnoreReturnValue
+        Builder putAllRefs(Map<String, ? extends IcebergSnapshotRef> entries);
 
-    @CanIgnoreReturnValue
-    Builder addSnapshot(IcebergSnapshot element);
+        @CanIgnoreReturnValue
+        Builder addSnapshot(IcebergSnapshot element);
 
-    @CanIgnoreReturnValue
-    Builder addSnapshots(IcebergSnapshot... elements);
+        @CanIgnoreReturnValue
+        Builder addSnapshots(IcebergSnapshot... elements);
 
-    @CanIgnoreReturnValue
-    Builder snapshots(Iterable<? extends IcebergSnapshot> elements);
+        @CanIgnoreReturnValue
+        Builder snapshots(Iterable<? extends IcebergSnapshot> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllSnapshots(Iterable<? extends IcebergSnapshot> elements);
+        @CanIgnoreReturnValue
+        Builder addAllSnapshots(Iterable<? extends IcebergSnapshot> elements);
 
-    @CanIgnoreReturnValue
-    Builder addStatistic(IcebergStatisticsFile element);
+        @CanIgnoreReturnValue
+        Builder addStatistic(IcebergStatisticsFile element);
 
-    @CanIgnoreReturnValue
-    Builder addStatistics(IcebergStatisticsFile... elements);
+        @CanIgnoreReturnValue
+        Builder addStatistics(IcebergStatisticsFile... elements);
 
-    @CanIgnoreReturnValue
-    Builder statistics(Iterable<? extends IcebergStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder statistics(Iterable<? extends IcebergStatisticsFile> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllStatistics(Iterable<? extends IcebergStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder addAllStatistics(Iterable<? extends IcebergStatisticsFile> elements);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionStatistic(IcebergPartitionStatisticsFile element);
+        @CanIgnoreReturnValue
+        Builder addPartitionStatistic(IcebergPartitionStatisticsFile element);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionStatistics(IcebergPartitionStatisticsFile... elements);
+        @CanIgnoreReturnValue
+        Builder addPartitionStatistics(IcebergPartitionStatisticsFile... elements);
 
-    @CanIgnoreReturnValue
-    Builder partitionStatistics(Iterable<? extends IcebergPartitionStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder partitionStatistics(Iterable<? extends IcebergPartitionStatisticsFile> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllPartitionStatistics(Iterable<? extends IcebergPartitionStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder addAllPartitionStatistics(Iterable<? extends IcebergPartitionStatisticsFile> elements);
 
-    @CanIgnoreReturnValue
-    Builder addSnapshotLog(IcebergSnapshotLogEntry element);
+        @CanIgnoreReturnValue
+        Builder addSnapshotLog(IcebergSnapshotLogEntry element);
 
-    @CanIgnoreReturnValue
-    Builder addSnapshotLog(IcebergSnapshotLogEntry... elements);
+        @CanIgnoreReturnValue
+        Builder addSnapshotLog(IcebergSnapshotLogEntry... elements);
 
-    @CanIgnoreReturnValue
-    Builder snapshotLog(Iterable<? extends IcebergSnapshotLogEntry> elements);
+        @CanIgnoreReturnValue
+        Builder snapshotLog(Iterable<? extends IcebergSnapshotLogEntry> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllSnapshotLog(Iterable<? extends IcebergSnapshotLogEntry> elements);
+        @CanIgnoreReturnValue
+        Builder addAllSnapshotLog(Iterable<? extends IcebergSnapshotLogEntry> elements);
 
-    @CanIgnoreReturnValue
-    Builder addMetadataLog(IcebergHistoryEntry element);
+        @CanIgnoreReturnValue
+        Builder addMetadataLog(IcebergHistoryEntry element);
 
-    @CanIgnoreReturnValue
-    Builder addMetadataLog(IcebergHistoryEntry... elements);
+        @CanIgnoreReturnValue
+        Builder addMetadataLog(IcebergHistoryEntry... elements);
 
-    @CanIgnoreReturnValue
-    Builder metadataLog(Iterable<? extends IcebergHistoryEntry> elements);
+        @CanIgnoreReturnValue
+        Builder metadataLog(Iterable<? extends IcebergHistoryEntry> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllMetadataLog(Iterable<? extends IcebergHistoryEntry> elements);
+        @CanIgnoreReturnValue
+        Builder addAllMetadataLog(Iterable<? extends IcebergHistoryEntry> elements);
 
-    IcebergTableMetadata build();
-  }
+        IcebergTableMetadata build();
+    }
 }

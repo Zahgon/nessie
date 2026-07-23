@@ -16,7 +16,6 @@
 package org.projectnessie.client.http.impl.apache;
 
 import static org.projectnessie.client.http.impl.HttpUtils.HEADER_ACCEPT;
-
 import java.io.IOException;
 import java.net.URI;
 import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
@@ -32,34 +31,15 @@ import org.projectnessie.client.http.impl.HttpHeaders.HttpHeader;
 
 final class ApacheRequest extends BaseHttpRequest {
 
-  private final ApacheHttpClient client;
+    private final ApacheHttpClient client;
 
-  ApacheRequest(ApacheHttpClient apacheHttpClient, URI baseUri) {
-    super(apacheHttpClient.config, baseUri);
-    this.client = apacheHttpClient;
-  }
-
-  @Override
-  protected ResponseContext sendAndReceive(
-      URI uri, Method method, Object body, RequestContext requestContext) throws IOException {
-
-    HttpUriRequestBase request = new HttpUriRequestBase(method.name(), uri);
-
-    for (HttpHeader header : headers.allHeaders()) {
-      for (String value : header.getValues()) {
-        request.addHeader(header.getName(), value);
-      }
+    ApacheRequest(ApacheHttpClient apacheHttpClient, URI baseUri) {
+        super(apacheHttpClient.config, baseUri);
+        this.client = apacheHttpClient;
     }
 
-    request.addHeader(HEADER_ACCEPT, accept);
-    if (requestContext.doesOutput()) {
-      HttpEntity entity =
-          HttpEntities.create(
-              os -> writeToOutputStream(requestContext, os), ContentType.parse(contentsType));
-      request.setEntity(entity);
+    @Override
+    protected ResponseContext sendAndReceive(URI uri, Method method, Object body, RequestContext requestContext) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    ClassicHttpResponse response = client.client.executeOpen(null, request, null);
-    return new ApacheResponseContext(response, uri);
-  }
 }

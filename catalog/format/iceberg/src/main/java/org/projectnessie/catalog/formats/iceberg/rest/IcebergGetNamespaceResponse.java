@@ -32,41 +32,41 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergGetNamespaceResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergGetNamespaceResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergGetNamespaceResponse {
 
-  IcebergNamespace namespace();
+    IcebergNamespace namespace();
 
-  Map<String, String> properties();
+    Map<String, String> properties();
 
-  static Builder builder() {
-    return ImmutableIcebergGetNamespaceResponse.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergGetNamespaceResponse instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder namespace(IcebergNamespace namespace);
+        @CanIgnoreReturnValue
+        Builder from(IcebergGetNamespaceResponse instance);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(String key, String value);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder namespace(IcebergNamespace namespace);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putProperty(String key, String value);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder properties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putProperty(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllProperties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder properties(Map<String, ? extends String> entries);
 
-    IcebergGetNamespaceResponse build();
-  }
+        @CanIgnoreReturnValue
+        Builder putAllProperties(Map<String, ? extends String> entries);
+
+        IcebergGetNamespaceResponse build();
+    }
 }

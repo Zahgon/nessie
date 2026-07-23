@@ -21,24 +21,20 @@ import org.projectnessie.model.ReferencesResponse;
 
 final class HttpGetAllReferences extends BaseGetAllReferencesBuilder<ReferencesParams> {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  public HttpGetAllReferences(NessieApiClient client) {
-    super(ReferencesParams::forNextPage);
-    this.client = client;
-  }
+    public HttpGetAllReferences(NessieApiClient client) {
+        super(ReferencesParams::forNextPage);
+        this.client = client;
+    }
 
-  @Override
-  protected ReferencesParams params() {
-    return ReferencesParams.builder()
-        .maxRecords(maxRecords)
-        .fetchOption(fetchOption)
-        .filter(filter)
-        .build();
-  }
+    @Override
+    protected ReferencesParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected ReferencesResponse get(ReferencesParams p) {
-    return client.getTreeApi().getAllReferences(p);
-  }
+    @Override
+    protected ReferencesResponse get(ReferencesParams p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

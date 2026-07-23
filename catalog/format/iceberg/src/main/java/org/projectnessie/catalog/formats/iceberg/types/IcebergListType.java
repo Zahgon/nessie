@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.types;
 
 import static org.projectnessie.catalog.formats.iceberg.manifest.Avro.avroNullable;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -35,59 +34,55 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergListType.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergListType.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({"type", "elementId", "element", "elementRequired"})
+@JsonPropertyOrder({ "type", "elementId", "element", "elementRequired" })
 @JsonTypeName(IcebergListType.TYPE_NAME)
 public interface IcebergListType extends IcebergComplexType {
-  String ELEMENT_ID_PROP = "element-id";
-  String TYPE_NAME = "list";
 
-  @Override
-  @Value.Default
-  default String type() {
-    return TYPE_NAME;
-  }
+    String ELEMENT_ID_PROP = "element-id";
 
-  int elementId();
+    String TYPE_NAME = "list";
 
-  IcebergType element();
-
-  boolean elementRequired();
-
-  @Override
-  @Value.NonAttribute
-  default Schema avroSchema(int fieldId) {
-    Schema elementSchema = element().avroSchema(fieldId);
-    if (!elementRequired()) {
-      elementSchema = avroNullable(elementSchema);
+    @Override
+    @Value.Default
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Schema schema = Schema.createArray(elementSchema);
-    schema.addProp(ELEMENT_ID_PROP, elementId());
-    return schema;
-  }
 
-  static Builder builder() {
-    return ImmutableIcebergListType.builder();
-  }
+    int elementId();
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    IcebergType element();
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergType instance);
+    boolean elementRequired();
 
-    @CanIgnoreReturnValue
-    Builder elementId(int elementId);
+    @Override
+    @Value.NonAttribute
+    default Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder element(IcebergType element);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder elementRequired(boolean elementRequired);
+    interface Builder {
 
-    org.projectnessie.catalog.formats.iceberg.types.IcebergListType build();
-  }
+        @CanIgnoreReturnValue
+        Builder clear();
+
+        @CanIgnoreReturnValue
+        Builder from(IcebergType instance);
+
+        @CanIgnoreReturnValue
+        Builder elementId(int elementId);
+
+        @CanIgnoreReturnValue
+        Builder element(IcebergType element);
+
+        @CanIgnoreReturnValue
+        Builder elementRequired(boolean elementRequired);
+
+        org.projectnessie.catalog.formats.iceberg.types.IcebergListType build();
+    }
 }

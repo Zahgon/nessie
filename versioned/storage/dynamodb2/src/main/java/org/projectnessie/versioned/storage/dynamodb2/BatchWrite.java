@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.dynamodb2;
 import static java.util.Collections.singletonMap;
 import static org.projectnessie.versioned.storage.dynamodb2.DynamoDB2Constants.BATCH_WRITE_MAX_REQUESTS;
 import static org.projectnessie.versioned.storage.dynamodb2.DynamoDB2Constants.KEY_NAME;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -26,41 +25,42 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 import software.amazon.awssdk.services.dynamodb.model.WriteRequest;
 
 final class BatchWrite implements AutoCloseable {
-  private final DynamoDB2Backend backend;
-  private final String tableName;
-  private final List<WriteRequest> requestItems = new ArrayList<>();
 
-  BatchWrite(DynamoDB2Backend backend, String tableName) {
-    this.backend = backend;
-    this.tableName = tableName;
-  }
+    private final DynamoDB2Backend backend;
 
-  private void addRequest(WriteRequest.Builder request) {
-    requestItems.add(request.build());
-    if (requestItems.size() == BATCH_WRITE_MAX_REQUESTS) {
-      flush();
+    private final String tableName;
+
+    private final List<WriteRequest> requestItems = new ArrayList<>();
+
+    BatchWrite(DynamoDB2Backend backend, String tableName) {
+        this.backend = backend;
+        this.tableName = tableName;
     }
-  }
 
-  void addDelete(AttributeValue key) {
-    addRequest(WriteRequest.builder().deleteRequest(b -> b.key(singletonMap(KEY_NAME, key))));
-  }
-
-  public void addPut(Map<String, AttributeValue> item) {
-    addRequest(WriteRequest.builder().putRequest(b -> b.item(item)));
-  }
-
-  // close() is actually a flush, implementing AutoCloseable for easier use of BatchDelete using
-  // try-with-resources.
-  @Override
-  public void close() {
-    if (!requestItems.isEmpty()) {
-      flush();
+    private void addRequest(WriteRequest.Builder request) {
+        requestItems.add(request.build());
+        if (requestItems.size() == BATCH_WRITE_MAX_REQUESTS) {
+            flush();
+        }
     }
-  }
 
-  private void flush() {
-    backend.client().batchWriteItem(b -> b.requestItems(singletonMap(tableName, requestItems)));
-    requestItems.clear();
-  }
+    void addDelete(AttributeValue key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void addPut(Map<String, AttributeValue> item) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // close() is actually a flush, implementing AutoCloseable for easier use of BatchDelete using
+    // try-with-resources.
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void flush() {
+        backend.client().batchWriteItem(b -> b.requestItems(singletonMap(tableName, requestItems)));
+        requestItems.clear();
+    }
 }

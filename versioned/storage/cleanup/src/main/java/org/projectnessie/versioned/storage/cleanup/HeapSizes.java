@@ -18,9 +18,11 @@ package org.projectnessie.versioned.storage.cleanup;
 import static java.lang.String.format;
 
 final class HeapSizes {
-  private HeapSizes() {}
 
-  /*
+    private HeapSizes() {
+    }
+
+    /*
   org.agrona.collections.ObjectHashSet object internals:
   OFF  SZ                                                  TYPE DESCRIPTION                           VALUE
     0   8                                                       (object header: mark)                 N/A
@@ -37,8 +39,9 @@ final class HeapSizes {
   Instance size: 64 bytes
   Space losses: 7 bytes internal + 8 bytes external = 15 bytes total
    */
-  static final long HEAP_SIZE_OBJECT_HASH_SET = 64L;
-  /*
+    static final long HEAP_SIZE_OBJECT_HASH_SET = 64L;
+
+    /*
   org.projectnessie.versioned.storage.common.persist.ObjId$ObjId256 object internals:
   OFF  SZ   TYPE DESCRIPTION               VALUE
     0   8        (object header: mark)     N/A
@@ -51,13 +54,14 @@ final class HeapSizes {
   Instance size: 48 bytes
   Space losses: 4 bytes internal + 0 bytes external = 4 bytes total
    */
-  static final long HEAP_SIZE_OBJ_ID = 48L;
-  /*
+    static final long HEAP_SIZE_OBJ_ID = 48L;
+
+    /*
   long[] : 16 + 8*length
    */
-  static final long HEAP_SIZE_PRIMITIVE_OBJ_ARRAY = 16L;
+    static final long HEAP_SIZE_PRIMITIVE_OBJ_ARRAY = 16L;
 
-  /*
+    /*
   com.google.common.hash.BloomFilter object internals:
   OFF  SZ                                                            TYPE DESCRIPTION                    VALUE
     0   8                                                                 (object header: mark)          N/A
@@ -70,8 +74,9 @@ final class HeapSizes {
   Instance size: 48 bytes
   Space losses: 4 bytes internal + 0 bytes external = 4 bytes total
    */
-  static final long HEAP_SIZE_BLOOM_FILTER = 48L;
-  /*
+    static final long HEAP_SIZE_BLOOM_FILTER = 48L;
+
+    /*
   com.google.common.hash.BloomFilterStrategies$LockFreeBitArray object internals:
   OFF  SZ                                          TYPE DESCRIPTION                 VALUE
     0   8                                               (object header: mark)       N/A
@@ -81,8 +86,9 @@ final class HeapSizes {
   Instance size: 32 bytes
   Space losses: 0 bytes internal + 0 bytes external = 0 bytes total
   */
-  static final long HEAP_SIZE_BIT_ARRAY = 32L;
-  /*
+    static final long HEAP_SIZE_BIT_ARRAY = 32L;
+
+    /*
   We assume that com.google.common.hash.LongAddables uses the pure-Java implementation, not Guava's
   heap-expensive LongAdder implementation based on its Striped64 with 144 bytes per cell.
 
@@ -96,8 +102,9 @@ final class HeapSizes {
   Instance size: 32 bytes
   Space losses: 4 bytes internal + 8 bytes external = 12 bytes total
   */
-  static final long HEAP_SIZE_LONG_ADDER = 40L;
-  /*
+    static final long HEAP_SIZE_LONG_ADDER = 40L;
+
+    /*
   java.util.concurrent.atomic.AtomicLongArray object internals:
   OFF  SZ     TYPE DESCRIPTION               VALUE
     0   8          (object header: mark)     N/A
@@ -108,13 +115,14 @@ final class HeapSizes {
   Instance size: 32 bytes
   Space losses: 4 bytes internal + 8 bytes external = 12 bytes total
   */
-  static final long HEAP_SIZE_ATOMIC_LONG_ARRAY = 32L;
-  /*
+    static final long HEAP_SIZE_ATOMIC_LONG_ARRAY = 32L;
+
+    /*
   long[] : 16 + 8*length
    */
-  static final long HEAP_SIZE_PRIMITIVE_LONG_ARRAY = 16L;
+    static final long HEAP_SIZE_PRIMITIVE_LONG_ARRAY = 16L;
 
-  /*
+    /*
   java.util.LinkedHashMap object internals:
   OFF  SZ                            TYPE DESCRIPTION                 VALUE
     0   8                                 (object header: mark)       N/A
@@ -136,8 +144,9 @@ final class HeapSizes {
   Instance size: 96 bytes
   Space losses: 7 bytes internal + 8 bytes external = 15 bytes total
    */
-  static final long HEAP_SIZE_LINKED_HASH_MAP = 96L;
-  /*
+    static final long HEAP_SIZE_LINKED_HASH_MAP = 96L;
+
+    /*
   java.util.LinkedHashMap$Entry object internals:
   OFF  SZ                            TYPE DESCRIPTION               VALUE
     0   8                                 (object header: mark)     N/A
@@ -152,11 +161,11 @@ final class HeapSizes {
   Instance size: 64 bytes
   Space losses: 4 bytes internal + 0 bytes external = 4 bytes total
    */
-  static final long HEAP_SIZE_LINKED_HASH_MAP_ENTRY = 64L;
+    static final long HEAP_SIZE_LINKED_HASH_MAP_ENTRY = 64L;
 
-  static final long HEAP_SIZE_POINTER = 8L;
+    static final long HEAP_SIZE_POINTER = 8L;
 
-  static String memSizeToStringMB(long bytes) {
-    return format("%.1f M", ((double) bytes) / 1024L / 1024L);
-  }
+    static String memSizeToStringMB(long bytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

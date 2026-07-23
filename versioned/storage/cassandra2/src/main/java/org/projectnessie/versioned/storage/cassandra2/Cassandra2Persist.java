@@ -48,7 +48,6 @@ import static org.projectnessie.versioned.storage.cassandra2.Cassandra2Serde.ser
 import static org.projectnessie.versioned.storage.common.persist.ObjTypes.objTypeByName;
 import static org.projectnessie.versioned.storage.serialize.ProtoSerialization.deserializeObj;
 import static org.projectnessie.versioned.storage.serialize.ProtoSerialization.serializePreviousPointers;
-
 import com.datastax.oss.driver.api.core.DriverException;
 import com.datastax.oss.driver.api.core.cql.AsyncResultSet;
 import com.datastax.oss.driver.api.core.cql.BoundStatement;
@@ -85,550 +84,265 @@ import org.projectnessie.versioned.storage.serialize.ProtoSerialization;
 
 public class Cassandra2Persist implements Persist {
 
-  private final Cassandra2Backend backend;
-  private final StoreConfig config;
+    private final Cassandra2Backend backend;
 
-  Cassandra2Persist(Cassandra2Backend backend, StoreConfig config) {
-    this.backend = backend;
-    this.config = config;
-  }
+    private final StoreConfig config;
 
-  @Nonnull
-  @Override
-  public String name() {
-    return Cassandra2BackendFactory.NAME;
-  }
+    Cassandra2Persist(Cassandra2Backend backend, StoreConfig config) {
+        this.backend = backend;
+        this.config = config;
+    }
 
-  @Nonnull
-  @Override
-  public StoreConfig config() {
-    return config;
-  }
+    @Nonnull
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Reference fetchReference(@Nonnull String name) {
-    return fetchReferences(new String[] {name})[0];
-  }
+    @Nonnull
+    @Override
+    public StoreConfig config() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nonnull
-  @Override
-  public Reference[] fetchReferences(@Nonnull String[] names) {
-    try (BatchedQuery<String, Reference> batchedQuery =
-        backend.newBatchedQuery(
-            keys ->
-                backend.executeAsync(
-                    backend.buildStatement(FIND_REFERENCES, true, config.repositoryId(), keys)),
-            Cassandra2Serde::deserializeReference,
-            Reference::name,
-            names.length,
-            Reference.class)) {
+    @Override
+    public Reference fetchReference(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      for (int i = 0; i < names.length; i++) {
-        String name = names[i];
-        if (name != null) {
-          batchedQuery.add(name, i);
+    @Nonnull
+    @Override
+    public Reference[] fetchReferences(@Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public Reference markReferenceAsDeleted(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void purgeReference(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unused")
+    @Override
+    @Nonnull
+    public <T extends Obj> T fetchTypedObj(@Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public ObjType fetchObjType(@Nonnull ObjId id) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public <T extends Obj> T[] fetchTypedObjsIfExist(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteWithReferenced(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteConditional(@Nonnull UpdateableObj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    private boolean[] persistObjs(@Nonnull Obj[] objs, long referenced, boolean upsert) throws ObjTooLargeException {
+        AtomicIntegerArray results = new AtomicIntegerArray(objs.length);
+        persistObjsWrite(objs, referenced, upsert, results);
+        int l = results.length();
+        boolean[] array = new boolean[l];
+        List<ObjId> updateReferenced = new ArrayList<>();
+        for (int i = 0; i < l; i++) {
+            switch(results.get(i)) {
+                case 0 ->
+                    {
+                    }
+                case 1 ->
+                    array[i] = true;
+                case 2 ->
+                    updateReferenced.add(objs[i].id());
+                default ->
+                    throw new IllegalStateException();
+            }
         }
-      }
-
-      return batchedQuery.finish();
-    } catch (DriverException e) {
-      throw unhandledException(e);
-    }
-  }
-
-  @Nonnull
-  @Override
-  public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
-    checkArgument(!reference.deleted(), "Deleted references must not be added");
-
-    byte[] serializedPreviousPointers = serializePreviousPointers(reference.previousPointers());
-    ByteBuffer previous =
-        serializedPreviousPointers != null ? ByteBuffer.wrap(serializedPreviousPointers) : null;
-    BoundStatement stmt =
-        backend.buildStatement(
-            ADD_REFERENCE,
-            false,
-            config.repositoryId(),
-            reference.name(),
-            serializeObjId(reference.pointer()),
-            reference.deleted(),
-            reference.createdAtMicros(),
-            serializeObjId(reference.extendedInfoObj()),
-            previous);
-    if (backend.executeCas(stmt)) {
-      return reference;
-    }
-    throw new RefAlreadyExistsException(fetchReference(reference.name()));
-  }
-
-  @Nonnull
-  @Override
-  public Reference markReferenceAsDeleted(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    BoundStatement stmt =
-        backend.buildStatement(
-            MARK_REFERENCE_AS_DELETED,
-            false,
-            true,
-            config().repositoryId(),
-            reference.name(),
-            serializeObjId(reference.pointer()),
-            false,
-            reference.createdAtMicros(),
-            serializeObjId(reference.extendedInfoObj()));
-    if (backend.executeCas(stmt)) {
-      return reference.withDeleted(true);
-    }
-
-    Reference ref = fetchReference(reference.name());
-    if (ref == null) {
-      throw new RefNotFoundException(reference);
-    }
-    throw new RefConditionFailedException(ref);
-  }
-
-  @Override
-  public void purgeReference(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    BoundStatement stmt =
-        backend.buildStatement(
-            PURGE_REFERENCE,
-            false,
-            config().repositoryId(),
-            reference.name(),
-            serializeObjId(reference.pointer()),
-            true,
-            reference.createdAtMicros(),
-            serializeObjId(reference.extendedInfoObj()));
-    if (!backend.executeCas(stmt)) {
-      Reference ref = fetchReference(reference.name());
-      if (ref == null) {
-        throw new RefNotFoundException(reference);
-      }
-      throw new RefConditionFailedException(ref);
-    }
-  }
-
-  @Nonnull
-  @Override
-  public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer)
-      throws RefNotFoundException, RefConditionFailedException {
-    Reference updated = reference.forNewPointer(newPointer, config);
-    byte[] serializedPreviousPointers = serializePreviousPointers(updated.previousPointers());
-    ByteBuffer previous =
-        serializedPreviousPointers != null ? ByteBuffer.wrap(serializedPreviousPointers) : null;
-    BoundStatement stmt =
-        backend.buildStatement(
-            UPDATE_REFERENCE_POINTER,
-            false,
-            serializeObjId(newPointer),
-            previous,
-            config().repositoryId(),
-            reference.name(),
-            serializeObjId(reference.pointer()),
-            false,
-            reference.createdAtMicros(),
-            serializeObjId(reference.extendedInfoObj()));
-    if (!backend.executeCas(stmt)) {
-      Reference ref = fetchReference(reference.name());
-      if (ref == null) {
-        throw new RefNotFoundException(reference);
-      }
-      throw new RefConditionFailedException(ref);
-    }
-
-    return updated;
-  }
-
-  @SuppressWarnings("unused")
-  @Override
-  @Nonnull
-  public <T extends Obj> T fetchTypedObj(
-      @Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
-    T obj = fetchTypedObjsIfExist(new ObjId[] {id}, type, typeClass)[0];
-
-    if (obj == null || (type != null && !type.equals(obj.type()))) {
-      throw new ObjNotFoundException(id);
-    }
-
-    return obj;
-  }
-
-  @Override
-  @Nonnull
-  public ObjType fetchObjType(@Nonnull ObjId id) throws ObjNotFoundException {
-    BoundStatement stmt =
-        backend.buildStatement(
-            FETCH_OBJ_TYPE, true, config.repositoryId(), singletonList(serializeObjId(id)));
-    Row row = backend.execute(stmt).one();
-    if (row != null) {
-      String objType = requireNonNull(row.getString(0));
-      return objTypeByName(objType);
-    }
-    throw new ObjNotFoundException(id);
-  }
-
-  @Nonnull
-  @Override
-  public <T extends Obj> T[] fetchTypedObjsIfExist(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
-    Function<List<ObjId>, List<ByteBuffer>> idsToByteBuffers =
-        queryIds -> queryIds.stream().map(ObjId::asByteBuffer).collect(Collectors.toList());
-
-    Function<List<ObjId>, CompletionStage<AsyncResultSet>> queryFunc =
-        keys ->
-            backend.executeAsync(
-                backend.buildStatement(
-                    FIND_OBJS, true, config.repositoryId(), idsToByteBuffers.apply(keys)));
-
-    Function<Row, T> rowMapper =
-        row -> {
-          ObjType objType = objTypeByName(requireNonNull(row.getString(COL_OBJ_TYPE.name())));
-          if (type != null && !type.equals(objType)) {
-            return null;
-          }
-          ObjId id = deserializeObjId(row.getByteBuffer(COL_OBJ_ID.name()));
-          String versionToken = row.getString(COL_OBJ_VERS.name());
-          ByteBuffer serialized = row.getByteBuffer(COL_OBJ_VALUE.name());
-          String colReferenced = COL_OBJ_REFERENCED.name();
-          long referenced = row.isNull(colReferenced) ? -1 : row.getLong(colReferenced);
-          return typeClass.cast(deserializeObj(id, referenced, serialized, versionToken));
-        };
-
-    T[] r;
-    try (BatchedQuery<ObjId, T> batchedQuery =
-        backend.newBatchedQuery(queryFunc, rowMapper, Obj::id, ids.length, typeClass)) {
-
-      for (int i = 0; i < ids.length; i++) {
-        ObjId id = ids[i];
-        if (id != null) {
-          batchedQuery.add(id, i);
+        if (!updateReferenced.isEmpty()) {
+            persistObjsUpdateReferenced(referenced, updateReferenced);
         }
-      }
-
-      r = batchedQuery.finish();
-    } catch (DriverException e) {
-      throw unhandledException(e);
+        return array;
     }
 
-    return r;
-  }
-
-  @Override
-  public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions)
-      throws ObjTooLargeException {
-    long referenced = config.currentTimeMicros();
-    if (writeSingleObj(obj, referenced, false, ignoreSoftSizeRestrictions, backend::executeCas)) {
-      return true;
-    }
-    updateSingleReferenced(obj.id(), referenced, backend::execute);
-    return false;
-  }
-
-  @Nonnull
-  @Override
-  public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    long referenced = config.currentTimeMicros();
-    return persistObjs(objs, referenced, false);
-  }
-
-  @Override
-  public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
-    long referenced = config.currentTimeMicros();
-    writeSingleObj(obj, referenced, true, false, backend::execute);
-  }
-
-  @Override
-  public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    long referenced = config.currentTimeMicros();
-    persistObjs(objs, referenced, true);
-  }
-
-  @Override
-  public boolean deleteWithReferenced(@Nonnull Obj obj) {
-    var referenced = obj.referenced();
-    BoundStatement stmt =
-        referenced != -1L
-            ? backend.buildStatement(
-                DELETE_OBJ_REFERENCED,
-                false,
-                config.repositoryId(),
-                serializeObjId(obj.id()),
-                referenced)
-            // We take a risk here in case the given object does _not_ have a referenced() value
-            // (old object).
-            // Cassandra's conditional DELETE ... IF doesn't allow us to use "IF col IS NULL" or "IF
-            // (col = 0 OR col IS NULL)".
-            : backend.buildStatement(
-                DELETE_OBJ, false, config.repositoryId(), serializeObjId(obj.id()));
-    return backend.executeCas(stmt);
-  }
-
-  @Override
-  public boolean deleteConditional(@Nonnull UpdateableObj obj) {
-    BoundStatement stmt =
-        backend.buildStatement(
-            DELETE_OBJ_CONDITIONAL,
-            false,
-            config.repositoryId(),
-            serializeObjId(obj.id()),
-            obj.type().shortName(),
-            obj.versionToken());
-    return backend.executeCas(stmt);
-  }
-
-  @Override
-  public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue)
-      throws ObjTooLargeException {
-    ObjId id = expected.id();
-    ObjType type = expected.type();
-    String expectedVersion = expected.versionToken();
-    String newVersion = newValue.versionToken();
-
-    checkArgument(id != null && id.equals(newValue.id()));
-    checkArgument(type.equals(newValue.type()));
-    checkArgument(!expectedVersion.equals(newVersion));
-
-    byte[] serialized =
-        ProtoSerialization.serializeObj(
-            newValue,
-            effectiveIncrementalIndexSizeLimit(),
-            effectiveIndexSegmentSizeLimit(),
-            false);
-
-    long referenced = config.currentTimeMicros();
-
-    BoundStatementBuilder stmt =
-        backend
-            .newBoundStatementBuilder(UPDATE_OBJ, false)
-            .setString(COL_REPO_ID.name(), config.repositoryId())
-            .setByteBuffer(COL_OBJ_ID.name(), serializeObjId(id))
-            .setString(COL_OBJ_TYPE.name() + EXPECTED_SUFFIX, type.shortName())
-            .setString(COL_OBJ_VERS.name() + EXPECTED_SUFFIX, expectedVersion)
-            .setString(COL_OBJ_VERS.name(), newVersion)
-            .setByteBuffer(COL_OBJ_VALUE.name(), ByteBuffer.wrap(serialized));
-    if (newValue.referenced() != -1L) {
-      // -1 is a sentinel for AbstractBasePersistTests.deleteWithReferenced()
-      stmt = stmt.setLong(COL_OBJ_REFERENCED.name(), referenced);
-    } else {
-      stmt = stmt.setToNull(COL_OBJ_REFERENCED.name());
-    }
-
-    return backend.executeCas(stmt.build());
-  }
-
-  @Nonnull
-  private boolean[] persistObjs(@Nonnull Obj[] objs, long referenced, boolean upsert)
-      throws ObjTooLargeException {
-    AtomicIntegerArray results = new AtomicIntegerArray(objs.length);
-
-    persistObjsWrite(objs, referenced, upsert, results);
-
-    int l = results.length();
-    boolean[] array = new boolean[l];
-    List<ObjId> updateReferenced = new ArrayList<>();
-    for (int i = 0; i < l; i++) {
-      switch (results.get(i)) {
-        case 0 -> {}
-        case 1 -> array[i] = true;
-        case 2 -> updateReferenced.add(objs[i].id());
-        default -> throw new IllegalStateException();
-      }
-    }
-
-    if (!updateReferenced.isEmpty()) {
-      persistObjsUpdateReferenced(referenced, updateReferenced);
-    }
-
-    return array;
-  }
-
-  private void persistObjsWrite(
-      Obj[] objs, long referenced, boolean upsert, AtomicIntegerArray results)
-      throws ObjTooLargeException {
-    try (LimitedConcurrentRequests requests =
-        new LimitedConcurrentRequests(MAX_CONCURRENT_STORES)) {
-      for (int i = 0; i < objs.length; i++) {
-        Obj o = objs[i];
-        if (o != null) {
-          int idx = i;
-          CompletionStage<?> cs =
-              writeSingleObj(o, referenced, upsert, false, backend::executeAsync)
-                  .handle(
-                      (resultSet, e) -> {
+    private void persistObjsWrite(Obj[] objs, long referenced, boolean upsert, AtomicIntegerArray results) throws ObjTooLargeException {
+        try (LimitedConcurrentRequests requests = new LimitedConcurrentRequests(MAX_CONCURRENT_STORES)) {
+            for (int i = 0; i < objs.length; i++) {
+                Obj o = objs[i];
+                if (o != null) {
+                    int idx = i;
+                    CompletionStage<?> cs = writeSingleObj(o, referenced, upsert, false, backend::executeAsync).handle((resultSet, e) -> {
                         if (e != null) {
-                          if (e instanceof DriverException driverException) {
-                            throw unhandledException(driverException);
-                          }
-                          if (e instanceof RuntimeException re) {
-                            throw re;
-                          }
-                          throw new RuntimeException(e);
+                            if (e instanceof DriverException driverException) {
+                                throw unhandledException(driverException);
+                            }
+                            if (e instanceof RuntimeException re) {
+                                throw re;
+                            }
+                            throw new RuntimeException(e);
                         }
                         if (resultSet.wasApplied()) {
-                          results.set(idx, 1);
+                            results.set(idx, 1);
                         } else {
-                          results.set(idx, 2);
+                            results.set(idx, 2);
                         }
                         return null;
-                      });
-          requests.submitted(cs);
+                    });
+                    requests.submitted(cs);
+                }
+            }
+        } catch (DriverException e) {
+            throw unhandledException(e);
         }
-      }
-    } catch (DriverException e) {
-      throw unhandledException(e);
     }
-  }
 
-  private void persistObjsUpdateReferenced(long referenced, List<ObjId> updateReferenced) {
-    try (LimitedConcurrentRequests requests =
-        new LimitedConcurrentRequests(MAX_CONCURRENT_STORES)) {
-      for (ObjId id : updateReferenced) {
-        CompletionStage<?> cs =
-            updateSingleReferenced(id, referenced, backend::executeAsync)
-                .handle(
-                    (resultSet, e) -> {
-                      if (e != null) {
+    private void persistObjsUpdateReferenced(long referenced, List<ObjId> updateReferenced) {
+        try (LimitedConcurrentRequests requests = new LimitedConcurrentRequests(MAX_CONCURRENT_STORES)) {
+            for (ObjId id : updateReferenced) {
+                CompletionStage<?> cs = updateSingleReferenced(id, referenced, backend::executeAsync).handle((resultSet, e) -> {
+                    if (e != null) {
                         if (e instanceof DriverException driverException) {
-                          throw unhandledException(driverException);
+                            throw unhandledException(driverException);
                         }
                         if (e instanceof RuntimeException re) {
-                          throw re;
+                            throw re;
                         }
                         throw new RuntimeException(e);
-                      }
-                      return null;
-                    });
-        requests.submitted(cs);
-      }
-    } catch (DriverException e) {
-      throw unhandledException(e);
-    }
-  }
-
-  private <R> R updateSingleReferenced(ObjId id, long referenced, WriteSingleObj<R> consumer) {
-    BoundStatementBuilder stmt =
-        backend
-            .newBoundStatementBuilder(UPDATE_OBJ_REFERENCED, false)
-            .setString(COL_REPO_ID.name(), config.repositoryId())
-            .setByteBuffer(COL_OBJ_ID.name(), serializeObjId(id))
-            .setLong(COL_OBJ_REFERENCED.name(), referenced);
-    return consumer.apply(stmt.build());
-  }
-
-  @FunctionalInterface
-  private interface WriteSingleObj<R> {
-    R apply(BoundStatement stmt);
-  }
-
-  private <R> R writeSingleObj(
-      @Nonnull Obj obj,
-      long referenced,
-      boolean upsert,
-      boolean ignoreSoftSizeRestrictions,
-      WriteSingleObj<R> consumer)
-      throws ObjTooLargeException {
-    ObjId id = obj.id();
-    ObjType type = obj.type();
-    String versionToken = UpdateableObj.extractVersionToken(obj).orElse(null);
-
-    int incrementalIndexSizeLimit =
-        ignoreSoftSizeRestrictions ? Integer.MAX_VALUE : effectiveIncrementalIndexSizeLimit();
-    int indexSegmentSizeLimit =
-        ignoreSoftSizeRestrictions ? Integer.MAX_VALUE : effectiveIndexSegmentSizeLimit();
-
-    byte[] serialized =
-        ProtoSerialization.serializeObj(
-            obj, incrementalIndexSizeLimit, indexSegmentSizeLimit, false);
-
-    BoundStatementBuilder stmt =
-        backend
-            .newBoundStatementBuilder(upsert ? UPSERT_OBJ : STORE_OBJ, upsert)
-            .setString(COL_REPO_ID.name(), config.repositoryId())
-            .setByteBuffer(COL_OBJ_ID.name(), serializeObjId(id))
-            .setString(COL_OBJ_TYPE.name(), type.shortName())
-            .setString(COL_OBJ_VERS.name(), versionToken)
-            .setByteBuffer(COL_OBJ_VALUE.name(), ByteBuffer.wrap(serialized));
-    if (obj.referenced() != -1L) {
-      // -1 is a sentinel for AbstractBasePersistTests.deleteWithReferenced()
-      stmt = stmt.setLong(COL_OBJ_REFERENCED.name(), referenced);
-    } else {
-      stmt = stmt.setToNull(COL_OBJ_REFERENCED.name());
-    }
-
-    return consumer.apply(stmt.build());
-  }
-
-  @Override
-  public void deleteObj(@Nonnull ObjId id) {
-    BoundStatement stmt =
-        backend.buildStatement(DELETE_OBJ, true, config.repositoryId(), serializeObjId(id));
-    backend.execute(stmt);
-  }
-
-  @Override
-  public void deleteObjs(@Nonnull ObjId[] ids) {
-    try (LimitedConcurrentRequests requests =
-        new LimitedConcurrentRequests(MAX_CONCURRENT_STORES)) {
-      String repoId = config.repositoryId();
-      for (ObjId id : ids) {
-        if (id != null) {
-          BoundStatement stmt =
-              backend.buildStatement(DELETE_OBJ, true, repoId, serializeObjId(id));
-          requests.submitted(backend.executeAsync(stmt));
+                    }
+                    return null;
+                });
+                requests.submitted(cs);
+            }
+        } catch (DriverException e) {
+            throw unhandledException(e);
         }
-      }
-    } catch (DriverException e) {
-      throw unhandledException(e);
     }
-  }
 
-  @Override
-  public void erase() {
-    backend.eraseRepositories(singleton(config().repositoryId()));
-  }
+    private <R> R updateSingleReferenced(ObjId id, long referenced, WriteSingleObj<R> consumer) {
+        BoundStatementBuilder stmt = backend.newBoundStatementBuilder(UPDATE_OBJ_REFERENCED, false).setString(COL_REPO_ID.name(), config.repositoryId()).setByteBuffer(COL_OBJ_ID.name(), serializeObjId(id)).setLong(COL_OBJ_REFERENCED.name(), referenced);
+        return consumer.apply(stmt.build());
+    }
 
-  @Override
-  @Nonnull
-  public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
-    return new ScanAllObjectsIterator(returnedObjTypes);
-  }
+    @FunctionalInterface
+    private interface WriteSingleObj<R> {
 
-  private class ScanAllObjectsIterator extends AbstractIterator<Obj>
-      implements CloseableIterator<Obj> {
+        R apply(BoundStatement stmt);
+    }
 
-    private final Iterator<Row> rs;
-    private final Predicate<ObjType> returnedObjTypes;
-
-    ScanAllObjectsIterator(Set<ObjType> returnedObjTypes) {
-      this.returnedObjTypes = returnedObjTypes.isEmpty() ? x -> true : returnedObjTypes::contains;
-      BoundStatement stmt = backend.buildStatement(SCAN_OBJS, true, config.repositoryId());
-      rs = backend.execute(stmt).iterator();
+    private <R> R writeSingleObj(@Nonnull Obj obj, long referenced, boolean upsert, boolean ignoreSoftSizeRestrictions, WriteSingleObj<R> consumer) throws ObjTooLargeException {
+        ObjId id = obj.id();
+        ObjType type = obj.type();
+        String versionToken = UpdateableObj.extractVersionToken(obj).orElse(null);
+        int incrementalIndexSizeLimit = ignoreSoftSizeRestrictions ? Integer.MAX_VALUE : effectiveIncrementalIndexSizeLimit();
+        int indexSegmentSizeLimit = ignoreSoftSizeRestrictions ? Integer.MAX_VALUE : effectiveIndexSegmentSizeLimit();
+        byte[] serialized = ProtoSerialization.serializeObj(obj, incrementalIndexSizeLimit, indexSegmentSizeLimit, false);
+        BoundStatementBuilder stmt = backend.newBoundStatementBuilder(upsert ? UPSERT_OBJ : STORE_OBJ, upsert).setString(COL_REPO_ID.name(), config.repositoryId()).setByteBuffer(COL_OBJ_ID.name(), serializeObjId(id)).setString(COL_OBJ_TYPE.name(), type.shortName()).setString(COL_OBJ_VERS.name(), versionToken).setByteBuffer(COL_OBJ_VALUE.name(), ByteBuffer.wrap(serialized));
+        if (obj.referenced() != -1L) {
+            // -1 is a sentinel for AbstractBasePersistTests.deleteWithReferenced()
+            stmt = stmt.setLong(COL_OBJ_REFERENCED.name(), referenced);
+        } else {
+            stmt = stmt.setToNull(COL_OBJ_REFERENCED.name());
+        }
+        return consumer.apply(stmt.build());
     }
 
     @Override
-    public void close() {}
-
-    @Nullable
-    @Override
-    protected Obj computeNext() {
-      while (true) {
-        if (!rs.hasNext()) {
-          return endOfData();
-        }
-
-        Row row = rs.next();
-        ObjType type = objTypeByName(requireNonNull(row.getString(1)));
-        if (!returnedObjTypes.test(type)) {
-          continue;
-        }
-
-        ObjId id = deserializeObjId(row.getByteBuffer(COL_OBJ_ID.name()));
-        String versionToken = row.getString(COL_OBJ_VERS.name());
-        ByteBuffer serialized = row.getByteBuffer(COL_OBJ_VALUE.name());
-        long referenced = row.getLong(COL_OBJ_REFERENCED.name());
-        return deserializeObj(id, referenced, serialized, versionToken);
-      }
+    public void deleteObj(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void deleteObjs(@Nonnull ObjId[] ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void erase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private class ScanAllObjectsIterator extends AbstractIterator<Obj> implements CloseableIterator<Obj> {
+
+        private final Iterator<Row> rs;
+
+        private final Predicate<ObjType> returnedObjTypes;
+
+        ScanAllObjectsIterator(Set<ObjType> returnedObjTypes) {
+            this.returnedObjTypes = returnedObjTypes.isEmpty() ? x -> true : returnedObjTypes::contains;
+            BoundStatement stmt = backend.buildStatement(SCAN_OBJS, true, config.repositoryId());
+            rs = backend.execute(stmt).iterator();
+        }
+
+        @Override
+        public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Nullable
+        @Override
+        protected Obj computeNext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

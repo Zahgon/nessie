@@ -27,34 +27,25 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieListTypeSpec.class)
 public interface NessieListTypeSpec extends NessieTypeSpec {
 
-  NessieTypeSpec elementType();
+    NessieTypeSpec elementType();
 
-  // TODO do we want to permanently associate a field to an Iceberg column-ID?
-  int icebergElementFieldId();
+    // TODO do we want to permanently associate a field to an Iceberg column-ID?
+    int icebergElementFieldId();
 
-  boolean elementsNullable();
+    boolean elementsNullable();
 
-  @Override
-  default NessieType type() {
-    return NessieType.LIST;
-  }
-
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher
-        .hash(type().lowerCaseName())
-        .hash(elementType())
-        .hash(icebergElementFieldId())
-        .hash(elementsNullable());
-  }
-
-  @Override
-  default StringBuilder asString(StringBuilder targetBuffer) {
-    targetBuffer.append("list<");
-    elementType().asString(targetBuffer);
-    if (elementsNullable()) {
-      targetBuffer.append(" null");
+    @Override
+    default NessieType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return targetBuffer.append(">");
-  }
+
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    default StringBuilder asString(StringBuilder targetBuffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

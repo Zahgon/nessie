@@ -20,23 +20,23 @@ import java.time.Instant;
 
 final class NoneCutoffPolicy implements CutoffPolicy {
 
-  @Override
-  public boolean isCutoff(@Nonnull Instant commitTime, int numCommits) {
-    return false;
-  }
+    @Override
+    public boolean isCutoff(@Nonnull Instant commitTime, int numCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return "no cutoff (keep everything)";
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return 0;
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equals(Object obj) {
-    return obj instanceof NoneCutoffPolicy;
-  }
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

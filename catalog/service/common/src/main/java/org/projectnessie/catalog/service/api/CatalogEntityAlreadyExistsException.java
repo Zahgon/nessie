@@ -23,79 +23,61 @@ import org.projectnessie.model.ContentKey;
 
 public class CatalogEntityAlreadyExistsException extends NessieReferenceConflictException {
 
-  private final Content.Type conflictingType;
-  private final Content.Type existingType;
-  private final ContentKey conflictingKey;
-  private final ContentKey existingKey;
-  private final boolean requirement;
-  private final boolean rename;
+    private final Content.Type conflictingType;
 
-  public CatalogEntityAlreadyExistsException(
-      boolean requirement,
-      Content.Type conflictingType,
-      ContentKey key,
-      Content.Type existingType) {
-    this(requirement, false, conflict(existingType, key), conflictingType, key, existingType, key);
-  }
+    private final Content.Type existingType;
 
-  public CatalogEntityAlreadyExistsException(
-      Content.Type conflictingType,
-      ContentKey conflictingKey,
-      Content.Type existingType,
-      ContentKey existingKey) {
-    this(
-        false,
-        true,
-        conflict(existingType, existingKey),
-        conflictingType,
-        conflictingKey,
-        existingType,
-        existingKey);
-  }
+    private final ContentKey conflictingKey;
 
-  private CatalogEntityAlreadyExistsException(
-      boolean requirement,
-      boolean rename,
-      Conflict conflict,
-      Content.Type conflictingType,
-      ContentKey conflictingKey,
-      Content.Type existingType,
-      ContentKey existingKey) {
-    super(ReferenceConflicts.referenceConflicts(conflict), conflict.message(), null);
-    this.requirement = requirement;
-    this.rename = rename;
-    this.conflictingKey = conflictingKey;
-    this.conflictingType = conflictingType;
-    this.existingType = existingType;
-    this.existingKey = existingKey;
-  }
+    private final ContentKey existingKey;
 
-  private static Conflict conflict(Content.Type type, ContentKey key) {
-    return Conflict.conflict(
-        Conflict.ConflictType.KEY_EXISTS, key, type.name() + " already exists: " + key);
-  }
+    private final boolean requirement;
 
-  public Content.Type getConflictingType() {
-    return conflictingType;
-  }
+    private final boolean rename;
 
-  public ContentKey getConflictingKey() {
-    return conflictingKey;
-  }
+    public CatalogEntityAlreadyExistsException(boolean requirement, Content.Type conflictingType, ContentKey key, Content.Type existingType) {
+        this(requirement, false, conflict(existingType, key), conflictingType, key, existingType, key);
+    }
 
-  public Content.Type getExistingType() {
-    return existingType;
-  }
+    public CatalogEntityAlreadyExistsException(Content.Type conflictingType, ContentKey conflictingKey, Content.Type existingType, ContentKey existingKey) {
+        this(false, true, conflict(existingType, existingKey), conflictingType, conflictingKey, existingType, existingKey);
+    }
 
-  public ContentKey getExistingKey() {
-    return existingKey;
-  }
+    private CatalogEntityAlreadyExistsException(boolean requirement, boolean rename, Conflict conflict, Content.Type conflictingType, ContentKey conflictingKey, Content.Type existingType, ContentKey existingKey) {
+        super(ReferenceConflicts.referenceConflicts(conflict), conflict.message(), null);
+        this.requirement = requirement;
+        this.rename = rename;
+        this.conflictingKey = conflictingKey;
+        this.conflictingType = conflictingType;
+        this.existingType = existingType;
+        this.existingKey = existingKey;
+    }
 
-  public boolean isRequirement() {
-    return requirement;
-  }
+    private static Conflict conflict(Content.Type type, ContentKey key) {
+        return Conflict.conflict(Conflict.ConflictType.KEY_EXISTS, key, type.name() + " already exists: " + key);
+    }
 
-  public boolean isRename() {
-    return rename;
-  }
+    public Content.Type getConflictingType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ContentKey getConflictingKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Content.Type getExistingType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ContentKey getExistingKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isRequirement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isRename() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

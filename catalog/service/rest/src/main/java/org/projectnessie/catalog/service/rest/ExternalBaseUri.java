@@ -20,7 +20,6 @@ import static java.net.URLEncoder.encode;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.projectnessie.api.v2.params.ReferenceResolver.resolveReferencePathElement;
 import static org.projectnessie.model.Validation.REF_NAME_PATH_ELEMENT_REGEX;
-
 import java.net.URI;
 import java.util.Optional;
 import java.util.function.BiConsumer;
@@ -32,76 +31,43 @@ import org.projectnessie.model.Reference;
 
 public interface ExternalBaseUri {
 
-  URI externalBaseURI();
+    URI externalBaseURI();
 
-  default URI coreRootURI() {
-    return externalBaseURI().resolve("api/");
-  }
-
-  default URI catalogBaseURI() {
-    return externalBaseURI().resolve("catalog/v1/");
-  }
-
-  default URI icebergBaseURI() {
-    return externalBaseURI().resolve("iceberg/");
-  }
-
-  default boolean isNessieCatalogUri(String uri) {
-    return uri.startsWith(externalBaseURI().toString());
-  }
-
-  Pattern SNAPSHOT_URI_PATTERN =
-      Pattern.compile(".*/trees/" + REF_NAME_PATH_ELEMENT_REGEX + "/snapshot/(.*)$");
-
-  default Optional<TableRef> resolveTableFromUri(String uri) {
-    URI u = URI.create(uri);
-    Matcher m = SNAPSHOT_URI_PATTERN.matcher(u.getPath());
-    if (!m.matches()) {
-      return Optional.empty();
+    default URI coreRootURI() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ContentKey key = ContentKey.fromPathString(m.group(3));
-    ParsedReference ref = parseRefPathString(m.group(1));
+    default URI catalogBaseURI() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return Optional.of(TableRef.tableRef(key, ref, null));
-  }
+    default URI icebergBaseURI() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ParsedReference parseRefPathString(String refPathString) {
-    return resolveReferencePathElement(
-        refPathString,
-        Reference.ReferenceType.BRANCH,
-        () -> {
-          throw new IllegalArgumentException("ref path must specify a branch");
-        });
-  }
+    default boolean isNessieCatalogUri(String uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default void icebergConfigDefaults(BiConsumer<String, String> config) {}
+    Pattern SNAPSHOT_URI_PATTERN = Pattern.compile(".*/trees/" + REF_NAME_PATH_ELEMENT_REGEX + "/snapshot/(.*)$");
 
-  default void icebergConfigOverrides(BiConsumer<String, String> config) {
-    // Make sure that `nessie.core-base-uri` always returns a `/` terminated URI.
-    config.accept("nessie.core-base-uri", coreRootURI().toString());
-    // Make sure that `nessie.catalog-base-uri` always returns a `/` terminated URI.
-    config.accept("nessie.catalog-base-uri", catalogBaseURI().toString());
-    // Iceberg base URI exposed twice for Spark SQL extensions, which update the `uri` config
-    // when the branch is changed.
-    config.accept("nessie.iceberg-base-uri", icebergBaseURI().toString());
-    config.accept("uri", icebergBaseURI().toString());
-  }
+    default Optional<TableRef> resolveTableFromUri(String uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * The path, without a leading slash, of the URI to sign a request to S3 for a specific content
-   * key.
-   *
-   * <p>Must use both {@code s3.signer.uri} and {@code s3.signer.endpoint}, because Iceberg before
-   * 1.5.0 does not handle full URIs passed via {@code s3.signer.endpoint}. This was changed via <a
-   * href="https://github.com/apache/iceberg/pull/8976/files#diff-1f7498b6989fffc169f7791292ed2ccb35b305f6a547fd832f6724057c8aca8bR213-R216">this
-   * Iceberg PR</a> first released in Iceberg 1.5.0. It's unclear how other language implementations
-   * deal with this.
-   *
-   * @param prefix the prefix of the request (warehouse and reference)
-   * @param signerParam the signer params path parameter (URL safe representation)
-   */
-  default String icebergS3SignerPathWithPath(String prefix, String signerParam) {
-    return format("v1/%s/s3sign/%s", encode(prefix, UTF_8), signerParam);
-  }
+    static ParsedReference parseRefPathString(String refPathString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void icebergConfigDefaults(BiConsumer<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void icebergConfigOverrides(BiConsumer<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default String icebergS3SignerPathWithPath(String prefix, String signerParam) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

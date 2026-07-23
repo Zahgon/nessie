@@ -31,26 +31,28 @@ import org.projectnessie.model.Reference;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableMergeEvent.class)
 public interface MergeEvent extends MultiReferenceEvent, WithHashBeforeEvent, WithHashAfterEvent {
 
-  @Override
-  @Value.Default
-  default EventType getType() {
-    return EventType.MERGE;
-  }
+    @Override
+    @Value.Default
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * The source reference where the committed operations come from. This is usually a branch, but
-   * not always (e.g. it could be a tag or a detached reference).
-   */
-  Reference getSourceReference();
+    /**
+     * The source reference where the committed operations come from. This is usually a branch, but
+     * not always (e.g. it could be a tag or a detached reference).
+     */
+    Reference getSourceReference();
 
-  /** The hash of the source reference that was merged into the target reference. */
-  String getSourceHash();
+    /**
+     * The hash of the source reference that was merged into the target reference.
+     */
+    String getSourceHash();
 
-  /**
-   * The hash of the common ancestor of the two merged branches.
-   *
-   * <p>If merging unrelated histories is allowed, and the two branches share no common history,
-   * this will be the so-called "no-ancestor" hash.
-   */
-  String getCommonAncestorHash();
+    /**
+     * The hash of the common ancestor of the two merged branches.
+     *
+     * <p>If merging unrelated histories is allowed, and the two branches share no common history,
+     * this will be the so-called "no-ancestor" hash.
+     */
+    String getCommonAncestorHash();
 }

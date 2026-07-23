@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.manifest;
 
 import static org.projectnessie.catalog.formats.iceberg.manifest.AvroSerializationContext.dataSerializationContext;
-
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.UncheckedIOException;
@@ -27,80 +26,49 @@ import org.apache.avro.io.Encoder;
 
 public abstract class IcebergManifestListWriter implements AutoCloseable {
 
-  private IcebergManifestListWriter() {}
-
-  public abstract IcebergManifestListWriter append(IcebergManifestFile manifestFile);
-
-  public static IcebergManifestListWriter openManifestListWriter(
-      IcebergManifestListWriterSpec writerSpec, OutputStream output) {
-    DataFileWriter<IcebergManifestFile> entryWriter =
-        buildDataFileWriter(writerSpec.spec().avroBundle().schemaManifestFile());
-    entryWriter.setMeta("format-version", Integer.toString(writerSpec.spec().version()));
-    entryWriter.setMeta("snapshot-id", String.valueOf(writerSpec.snapshotId()));
-    if (writerSpec.parentSnapshotId() != null) {
-      entryWriter.setMeta("parent-snapshot-id", String.valueOf(writerSpec.parentSnapshotId()));
-    }
-    if (writerSpec.spec().version() >= 2) {
-      entryWriter.setMeta("sequence-number", String.valueOf(writerSpec.sequenceNumber()));
-    }
-    // TODO add 'iceberg.schema', which is the Avro schema as an Iceberg schema
-
-    dataSerializationContext(writerSpec.tableProperties()).applyToDataFileWriter(entryWriter);
-
-    Schema entryWriteSchema = writerSpec.writerSchema();
-
-    OutputContext outputContext = new OutputContext(output, writerSpec.closeOutput());
-
-    try {
-      entryWriter = entryWriter.create(entryWriteSchema, outputContext);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    private IcebergManifestListWriter() {
     }
 
-    return new ManifestListWriterImpl(entryWriter);
-  }
+    public abstract IcebergManifestListWriter append(IcebergManifestFile manifestFile);
 
-  private static DataFileWriter<IcebergManifestFile> buildDataFileWriter(
-      AvroTyped<IcebergManifestFile> avroManifestFile) {
-    DatumWriter<IcebergManifestFile> datumWriter =
-        new DatumWriter<IcebergManifestFile>() {
-          private Schema writeSchema;
+    public static IcebergManifestListWriter openManifestListWriter(IcebergManifestListWriterSpec writerSpec, OutputStream output) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          @Override
-          public void setSchema(Schema schema) {
-            this.writeSchema = schema;
-          }
+    private static DataFileWriter<IcebergManifestFile> buildDataFileWriter(AvroTyped<IcebergManifestFile> avroManifestFile) {
+        DatumWriter<IcebergManifestFile> datumWriter = new DatumWriter<IcebergManifestFile>() {
 
-          @Override
-          public void write(IcebergManifestFile datum, Encoder out) throws IOException {
-            avroManifestFile.write(out, datum, writeSchema);
-          }
+            private Schema writeSchema;
+
+            @Override
+            public void setSchema(Schema schema) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public void write(IcebergManifestFile datum, Encoder out) throws IOException {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
         };
-
-    return new DataFileWriter<>(datumWriter);
-  }
-
-  private static final class ManifestListWriterImpl extends IcebergManifestListWriter {
-    private final DataFileWriter<IcebergManifestFile> entryWriter;
-
-    ManifestListWriterImpl(DataFileWriter<IcebergManifestFile> entryWriter) {
-      this.entryWriter = entryWriter;
+        return new DataFileWriter<>(datumWriter);
     }
 
-    @Override
-    public void close() throws Exception {
-      entryWriter.close();
-    }
+    private static final class ManifestListWriterImpl extends IcebergManifestListWriter {
 
-    @Override
-    public IcebergManifestListWriter append(IcebergManifestFile entry) {
-      try {
-        entryWriter.append(entry);
+        private final DataFileWriter<IcebergManifestFile> entryWriter;
 
-        return this;
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
+        ManifestListWriterImpl(DataFileWriter<IcebergManifestFile> entryWriter) {
+            this.entryWriter = entryWriter;
+        }
+
+        @Override
+        public void close() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public IcebergManifestListWriter append(IcebergManifestFile entry) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

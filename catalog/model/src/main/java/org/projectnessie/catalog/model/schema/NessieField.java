@@ -32,85 +32,85 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableNessieField.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieField.class)
 public interface NessieField {
-  int NO_COLUMN_ID = -1;
 
-  static Builder builder() {
-    return ImmutableNessieField.builder();
-  }
+    int NO_COLUMN_ID = -1;
 
-  // TODO Is it possible that the same field/column (with the same Iceberg field/column-ID) is
-  //  re-added to a schema? If yes, then the Nessie field ID needs to be deterministic.
-  UUID id();
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // TODO Iceberg specific
-  // TODO do we want to permanently associate a field to an Iceberg column-ID?
-  @Value.Default
-  default int icebergId() {
-    return NO_COLUMN_ID;
-  }
+    // TODO Is it possible that the same field/column (with the same Iceberg field/column-ID) is
+    //  re-added to a schema? If yes, then the Nessie field ID needs to be deterministic.
+    UUID id();
 
-  String name();
+    // TODO Iceberg specific
+    // TODO do we want to permanently associate a field to an Iceberg column-ID?
+    @Value.Default
+    default int icebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  NessieTypeSpec type();
+    String name();
 
-  // TODO Delta specific - can we just ignore metadata-columns entirely??
-  @JsonInclude(JsonInclude.Include.NON_DEFAULT)
-  @Value.Default
-  default boolean metadataColumn() {
-    return false;
-  }
+    NessieTypeSpec type();
 
-  /** Opposite of {@link #metadataColumn()}. */
-  @Value.NonAttribute
-  default boolean dataColumn() {
-    return !metadataColumn();
-  }
+    // TODO Delta specific - can we just ignore metadata-columns entirely??
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    @Value.Default
+    default boolean metadataColumn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // TODO add a generic `NessieConstraint` type and make 'NULLABLE' a constraint?
-  //  That way we can declare "any" kind of constraint for engines/table-formats that support that.
-  // Delta way...
-  boolean nullable();
+    @Value.NonAttribute
+    default boolean dataColumn() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // TODO Delta has a generic property bag - not so great.
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Map<String, String> metadata();
+    // TODO add a generic `NessieConstraint` type and make 'NULLABLE' a constraint?
+    //  That way we can declare "any" kind of constraint for engines/table-formats that support that.
+    // Delta way...
+    boolean nullable();
 
-  // TODO Iceberg embeds documentation into the schema. This isn't great for large docs though.
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String doc();
+    // TODO Delta has a generic property bag - not so great.
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Map<String, String> metadata();
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    // TODO Iceberg embeds documentation into the schema. This isn't great for large docs though.
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String doc();
 
-    @CanIgnoreReturnValue
-    Builder id(UUID id);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder icebergId(int icebergId);
+        @CanIgnoreReturnValue
+        Builder id(UUID id);
 
-    @CanIgnoreReturnValue
-    Builder name(String name);
+        @CanIgnoreReturnValue
+        Builder icebergId(int icebergId);
 
-    @CanIgnoreReturnValue
-    Builder type(NessieTypeSpec type);
+        @CanIgnoreReturnValue
+        Builder name(String name);
 
-    @CanIgnoreReturnValue
-    Builder metadataColumn(boolean metadataColumn);
+        @CanIgnoreReturnValue
+        Builder type(NessieTypeSpec type);
 
-    @CanIgnoreReturnValue
-    Builder nullable(boolean nullable);
+        @CanIgnoreReturnValue
+        Builder metadataColumn(boolean metadataColumn);
 
-    @CanIgnoreReturnValue
-    Builder metadata(Map<String, ? extends String> metadataMap);
+        @CanIgnoreReturnValue
+        Builder nullable(boolean nullable);
 
-    @CanIgnoreReturnValue
-    Builder doc(String doc);
+        @CanIgnoreReturnValue
+        Builder metadata(Map<String, ? extends String> metadataMap);
 
-    @CanIgnoreReturnValue
-    Builder from(NessieField from);
+        @CanIgnoreReturnValue
+        Builder doc(String doc);
 
-    NessieField build();
-  }
+        @CanIgnoreReturnValue
+        Builder from(NessieField from);
+
+        NessieField build();
+    }
 }

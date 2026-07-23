@@ -29,33 +29,22 @@ import org.projectnessie.model.Namespace;
 @Provider
 public class NamespaceParamConverterProvider implements ParamConverterProvider {
 
-  private static final class NamespaceParamConverter implements ParamConverter<Namespace> {
+    private static final class NamespaceParamConverter implements ParamConverter<Namespace> {
 
+        @Override
+        public Namespace fromString(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString(Namespace value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     @Override
-    public Namespace fromString(String value) {
-      if (value == null) {
-        return null;
-      }
-
-      return Namespace.fromPathString(value);
+    public <T> ParamConverter<T> getConverter(Class<T> rawType, Type genericType, Annotation[] annotations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    @Override
-    public String toString(Namespace value) {
-      if (value == null) {
-        return null;
-      }
-      return value.toPathString();
-    }
-  }
-
-  @SuppressWarnings("unchecked")
-  @Override
-  public <T> ParamConverter<T> getConverter(
-      Class<T> rawType, Type genericType, Annotation[] annotations) {
-    if (rawType.equals(Namespace.class)) {
-      return (ParamConverter<T>) new NamespaceParamConverter();
-    }
-    return null;
-  }
 }

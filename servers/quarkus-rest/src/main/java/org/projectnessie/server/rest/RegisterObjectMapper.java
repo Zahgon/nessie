@@ -23,9 +23,8 @@ import jakarta.inject.Singleton;
 @Singleton
 public class RegisterObjectMapper implements ObjectMapperCustomizer {
 
-  @Override
-  public void customize(ObjectMapper mapper) {
-    mapper.enable(SerializationFeature.INDENT_OUTPUT);
-    mapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
-  }
+    @Override
+    public void customize(ObjectMapper mapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

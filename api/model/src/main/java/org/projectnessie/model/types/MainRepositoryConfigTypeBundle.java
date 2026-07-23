@@ -18,8 +18,9 @@ package org.projectnessie.model.types;
 import org.projectnessie.model.GarbageCollectorConfig;
 
 public class MainRepositoryConfigTypeBundle implements RepositoryConfigTypeBundle {
-  @Override
-  public void register(RepositoryConfigTypeRegistry repositoryTypeRegistry) {
-    repositoryTypeRegistry.register(GarbageCollectorConfig.class);
-  }
+
+    @Override
+    public void register(RepositoryConfigTypeRegistry repositoryTypeRegistry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

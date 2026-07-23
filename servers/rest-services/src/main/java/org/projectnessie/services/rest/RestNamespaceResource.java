@@ -17,7 +17,6 @@ package org.projectnessie.services.rest;
 
 import static org.projectnessie.services.rest.RestApiContext.NESSIE_V1;
 import static org.projectnessie.versioned.RequestMeta.API_WRITE;
-
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -41,75 +40,60 @@ import org.projectnessie.services.impl.NamespaceApiImpl;
 import org.projectnessie.services.spi.NamespaceService;
 import org.projectnessie.versioned.VersionStore;
 
-/** REST endpoint for the namespace-API. */
+/**
+ * REST endpoint for the namespace-API.
+ */
 @RequestScoped
 @Path("api/v1/namespaces")
 public class RestNamespaceResource implements HttpNamespaceApi {
-  // Cannot extend the NamespaceApiImplWithAuthz class, because then CDI gets confused
-  // about which interface to use - either HttpNamespaceApi or the plain NamespaceApi. This can lead
-  // to various symptoms: complaints about varying validation-constraints in HttpNamespaceApi +
-  // NamespaceApi, empty resources (no REST methods defined) and potentially other.
 
-  private final NamespaceService namespaceService;
+    // Cannot extend the NamespaceApiImplWithAuthz class, because then CDI gets confused
+    // about which interface to use - either HttpNamespaceApi or the plain NamespaceApi. This can lead
+    // to various symptoms: complaints about varying validation-constraints in HttpNamespaceApi +
+    // NamespaceApi, empty resources (no REST methods defined) and potentially other.
+    private final NamespaceService namespaceService;
 
-  // Mandated by CDI 2.0
-  public RestNamespaceResource() {
-    this(null, null, null, null);
-  }
+    // Mandated by CDI 2.0
+    public RestNamespaceResource() {
+        this(null, null, null, null);
+    }
 
-  @Inject
-  public RestNamespaceResource(
-      ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
-    this.namespaceService =
-        new NamespaceApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
-  }
+    @Inject
+    public RestNamespaceResource(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        this.namespaceService = new NamespaceApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
+    }
 
-  private NamespaceService resource() {
-    return namespaceService;
-  }
+    private NamespaceService resource() {
+        return namespaceService;
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public Namespace createNamespace(NamespaceParams params, Namespace namespace)
-      throws NessieNamespaceAlreadyExistsException, NessieReferenceNotFoundException {
-    return resource().createNamespace(params.getRefName(), namespace, API_WRITE);
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public Namespace createNamespace(NamespaceParams params, Namespace namespace) throws NessieNamespaceAlreadyExistsException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public void deleteNamespace(@NotNull NamespaceParams params)
-      throws NessieReferenceNotFoundException,
-          NessieNamespaceNotEmptyException,
-          NessieNamespaceNotFoundException {
-    resource().deleteNamespace(params.getRefName(), params.getNamespace());
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public void deleteNamespace(@NotNull NamespaceParams params) throws NessieReferenceNotFoundException, NessieNamespaceNotEmptyException, NessieNamespaceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public Namespace getNamespace(@NotNull NamespaceParams params)
-      throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    return resource()
-        .getNamespace(params.getRefName(), params.getHashOnRef(), params.getNamespace());
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public Namespace getNamespace(@NotNull NamespaceParams params) throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public GetNamespacesResponse getNamespaces(@NotNull MultipleNamespacesParams params)
-      throws NessieReferenceNotFoundException {
-    return resource()
-        .getNamespaces(params.getRefName(), params.getHashOnRef(), params.getNamespace());
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public GetNamespacesResponse getNamespaces(@NotNull MultipleNamespacesParams params) throws NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public void updateProperties(NamespaceParams params, NamespaceUpdate namespaceUpdate)
-      throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    resource()
-        .updateProperties(
-            params.getRefName(),
-            params.getNamespace(),
-            namespaceUpdate.getPropertyUpdates(),
-            namespaceUpdate.getPropertyRemovals(),
-            API_WRITE);
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public void updateProperties(NamespaceParams params, NamespaceUpdate namespaceUpdate) throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

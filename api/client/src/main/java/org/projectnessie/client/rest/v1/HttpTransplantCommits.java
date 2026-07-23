@@ -23,34 +23,14 @@ import org.projectnessie.model.MergeResponse;
 
 final class HttpTransplantCommits extends BaseTransplantCommitsBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpTransplantCommits(NessieApiClient client) {
-    this.client = client;
-  }
-
-  @Override
-  public MergeResponse transplant() throws NessieNotFoundException, NessieConflictException {
-    @SuppressWarnings("deprecation")
-    ImmutableTransplant.Builder transplant =
-        ImmutableTransplant.builder()
-            .fromRefName(fromRefName)
-            .hashesToTransplant(hashesToTransplant)
-            .isDryRun(dryRun)
-            .isReturnConflictAsResult(returnConflictAsResult)
-            .isFetchAdditionalInfo(fetchAdditionalInfo)
-            .keepIndividualCommits(keepIndividualCommits);
-
-    if (defaultMergeMode != null) {
-      transplant.defaultKeyMergeMode(defaultMergeMode);
+    HttpTransplantCommits(NessieApiClient client) {
+        this.client = client;
     }
 
-    if (mergeModes != null) {
-      transplant.keyMergeModes(mergeModes.values());
+    @Override
+    public MergeResponse transplant() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return client
-        .getTreeApi()
-        .transplantCommitsIntoBranch(branchName, hash, message, transplant.build());
-  }
 }

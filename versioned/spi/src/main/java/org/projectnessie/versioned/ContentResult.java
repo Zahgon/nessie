@@ -16,7 +16,6 @@
 package org.projectnessie.versioned;
 
 import static org.projectnessie.versioned.ResultType.CONTENT_RESULT;
-
 import jakarta.annotation.Nullable;
 import org.immutables.value.Value;
 import org.projectnessie.model.Content;
@@ -25,24 +24,24 @@ import org.projectnessie.model.IdentifiedContentKey;
 
 @Value.Immutable
 public interface ContentResult extends Result {
-  @Override
-  default ResultType getResultType() {
-    return CONTENT_RESULT;
-  }
 
-  @Value.Parameter(order = 1)
-  IdentifiedContentKey identifiedKey();
+    @Override
+    default ResultType getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  Content content();
+    @Value.Parameter(order = 1)
+    IdentifiedContentKey identifiedKey();
 
-  @Value.Parameter(order = 3)
-  @Nullable
-  Documentation documentation();
+    @Value.Parameter(order = 2)
+    @Nullable
+    Content content();
 
-  static ContentResult contentResult(
-      IdentifiedContentKey identifiedKey, Content content, Documentation documentation) {
-    return ImmutableContentResult.of(identifiedKey, content, documentation);
-  }
+    @Value.Parameter(order = 3)
+    @Nullable
+    Documentation documentation();
+
+    static ContentResult contentResult(IdentifiedContentKey identifiedKey, Content content, Documentation documentation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

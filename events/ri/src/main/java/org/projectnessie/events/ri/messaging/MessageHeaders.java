@@ -15,25 +15,27 @@
  */
 package org.projectnessie.events.ri.messaging;
 
-/** Headers that are added to the outgoing messages. */
+/**
+ * Headers that are added to the outgoing messages.
+ */
 public enum MessageHeaders {
-  EVENT_ID("event-id"),
-  SPEC_VERSION("spec-version"),
-  API_VERSION("api-version"),
-  REPOSITORY_ID("repository-id"),
-  INITIATOR("initiator"),
-  EVENT_TYPE("event-type"),
-  EVENT_CREATION_TIME("event-creation-time"),
-  COMMIT_CREATION_TIME("commit-creation-time"),
-  ;
 
-  private final String key;
+    EVENT_ID("event-id"),
+    SPEC_VERSION("spec-version"),
+    API_VERSION("api-version"),
+    REPOSITORY_ID("repository-id"),
+    INITIATOR("initiator"),
+    EVENT_TYPE("event-type"),
+    EVENT_CREATION_TIME("event-creation-time"),
+    COMMIT_CREATION_TIME("commit-creation-time");
 
-  MessageHeaders(String key) {
-    this.key = key;
-  }
+    private final String key;
 
-  public String key() {
-    return key;
-  }
+    MessageHeaders(String key) {
+        this.key = key;
+    }
+
+    public String key() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

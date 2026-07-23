@@ -20,36 +20,15 @@ import java.util.Spliterators;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/** Helper methods around streaming. */
+/**
+ * Helper methods around streaming.
+ */
 final class StreamUtil {
-  private StreamUtil() {}
 
-  /**
-   * A spliterator supporting taking until the predicate condition is met. The element that matches
-   * the predicate will be included as well.
-   *
-   * @param src The source {@link Spliterator}
-   * @param predicate Taking elements until this {@link Predicate} is met
-   * @param <T> the type of elements returned by this spliterator
-   * @return A new {@link Spliterator}
-   */
-  static <T> Spliterator<T> takeUntilIncl(Spliterator<T> src, Predicate<? super T> predicate) {
-    return new Spliterators.AbstractSpliterator<T>(src.estimateSize(), 0) {
-      boolean found = false;
+    private StreamUtil() {
+    }
 
-      @Override
-      public boolean tryAdvance(Consumer<? super T> consumer) {
-        if (found) {
-          return false;
-        }
-        return src.tryAdvance(
-            elem -> {
-              consumer.accept(elem);
-              if (predicate.test(elem)) {
-                found = true;
-              }
-            });
-      }
-    };
-  }
+    static <T> Spliterator<T> takeUntilIncl(Spliterator<T> src, Predicate<? super T> predicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

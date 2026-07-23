@@ -24,49 +24,68 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 final class NoopCacheBackend implements CacheBackend {
 
-  static final NoopCacheBackend INSTANCE = new NoopCacheBackend();
+    static final NoopCacheBackend INSTANCE = new NoopCacheBackend();
 
-  private NoopCacheBackend() {}
+    private NoopCacheBackend() {
+    }
 
-  @Override
-  public Persist wrap(@Nonnull Persist perist) {
-    return perist;
-  }
+    @Override
+    public Persist wrap(@Nonnull Persist perist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putReferenceNegative(@Nonnull String repositoryId, @Nonnull String name) {}
+    @Override
+    public void putReferenceNegative(@Nonnull String repositoryId, @Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putReference(@Nonnull String repositoryId, @Nonnull Reference r) {}
+    @Override
+    public void putReference(@Nonnull String repositoryId, @Nonnull Reference r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putReferenceLocal(@Nonnull String repositoryId, @Nonnull Reference r) {}
+    @Override
+    public void putReferenceLocal(@Nonnull String repositoryId, @Nonnull Reference r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void removeReference(@Nonnull String repositoryId, @Nonnull String name) {}
+    @Override
+    public void removeReference(@Nonnull String repositoryId, @Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Reference getReference(@Nonnull String repositoryId, @Nonnull String name) {
-    return null;
-  }
+    @Override
+    public Reference getReference(@Nonnull String repositoryId, @Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void clear(@Nonnull String repositoryId) {}
+    @Override
+    public void clear(@Nonnull String repositoryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void remove(@Nonnull String repositoryId, @Nonnull ObjId id) {}
+    @Override
+    public void remove(@Nonnull String repositoryId, @Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putNegative(@Nonnull String repositoryId, @Nonnull ObjId id, @Nonnull ObjType type) {}
+    @Override
+    public void putNegative(@Nonnull String repositoryId, @Nonnull ObjId id, @Nonnull ObjType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void put(@Nonnull String repositoryId, @Nonnull Obj obj) {}
+    @Override
+    public void put(@Nonnull String repositoryId, @Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putLocal(@Nonnull String repositoryId, @Nonnull Obj obj) {}
+    @Override
+    public void putLocal(@Nonnull String repositoryId, @Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Obj get(@Nonnull String repositoryId, @Nonnull ObjId id) {
-    return null;
-  }
+    @Override
+    public Obj get(@Nonnull String repositoryId, @Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

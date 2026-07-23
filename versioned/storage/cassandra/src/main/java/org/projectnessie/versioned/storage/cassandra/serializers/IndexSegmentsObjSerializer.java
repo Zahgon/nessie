@@ -19,7 +19,6 @@ import static org.projectnessie.versioned.storage.common.indexes.StoreKey.keyFro
 import static org.projectnessie.versioned.storage.common.objtypes.IndexSegmentsObj.indexSegments;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexStripe.indexStripe;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteBuffer;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -39,55 +38,24 @@ import org.projectnessie.versioned.storage.common.proto.StorageTypes.Stripes;
 
 public class IndexSegmentsObjSerializer extends ObjSerializer<IndexSegmentsObj> {
 
-  private static final CqlColumn COL_SEGMENTS_STRIPES =
-      new CqlColumn("i_stripes", CqlColumnType.VARBINARY);
+    private static final CqlColumn COL_SEGMENTS_STRIPES = new CqlColumn("i_stripes", CqlColumnType.VARBINARY);
 
-  private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_SEGMENTS_STRIPES);
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_SEGMENTS_STRIPES);
 
-  public static final ObjSerializer<IndexSegmentsObj> INSTANCE = new IndexSegmentsObjSerializer();
+    public static final ObjSerializer<IndexSegmentsObj> INSTANCE = new IndexSegmentsObjSerializer();
 
-  private IndexSegmentsObjSerializer() {
-    super(COLS);
-  }
-
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      IndexSegmentsObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize)
-      throws ObjTooLargeException {
-    Stripes.Builder b = Stripes.newBuilder();
-    obj.stripes().stream()
-        .map(
-            s ->
-                Stripe.newBuilder()
-                    .setFirstKey(s.firstKey().rawString())
-                    .setLastKey(s.lastKey().rawString())
-                    .setSegment(s.segment().asBytes()))
-        .forEach(b::addStripes);
-    stmt.setByteBuffer(
-        COL_SEGMENTS_STRIPES.name(), b.build().toByteString().asReadOnlyByteBuffer());
-  }
-
-  @Override
-  public IndexSegmentsObj deserialize(
-      Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    try {
-      Stripes stripes = Stripes.parseFrom(row.getByteBuffer(COL_SEGMENTS_STRIPES.name()));
-      List<IndexStripe> stripeList =
-          stripes.getStripesList().stream()
-              .map(
-                  s ->
-                      indexStripe(
-                          keyFromString(s.getFirstKey()),
-                          keyFromString(s.getLastKey()),
-                          objIdFromByteBuffer(s.getSegment().asReadOnlyByteBuffer())))
-              .collect(Collectors.toList());
-      return indexSegments(id, referenced, stripeList);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    private IndexSegmentsObjSerializer() {
+        super(COLS);
     }
-  }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(IndexSegmentsObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexSegmentsObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

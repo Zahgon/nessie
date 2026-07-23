@@ -31,43 +31,43 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonSerialize(as = ImmutableIcebergListNamespacesResponse.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergListNamespacesResponse.class)
 @JsonDeserialize(as = ImmutableIcebergListNamespacesResponse.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    as = ImmutableIcebergListNamespacesResponse.class)
+@tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergListNamespacesResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergListNamespacesResponse {
-  @Nullable
-  String nextPageToken();
 
-  List<IcebergNamespace> namespaces();
+    @Nullable
+    String nextPageToken();
 
-  static Builder builder() {
-    return ImmutableIcebergListNamespacesResponse.builder();
-  }
+    List<IcebergNamespace> namespaces();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergListNamespacesResponse instance);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder nextPageToken(String nextPageToken);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addNamespace(IcebergNamespace element);
+        @CanIgnoreReturnValue
+        Builder from(IcebergListNamespacesResponse instance);
 
-    @CanIgnoreReturnValue
-    Builder addNamespaces(IcebergNamespace... elements);
+        @CanIgnoreReturnValue
+        Builder nextPageToken(String nextPageToken);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder namespaces(Iterable<? extends IcebergNamespace> elements);
+        @CanIgnoreReturnValue
+        Builder addNamespace(IcebergNamespace element);
 
-    @CanIgnoreReturnValue
-    Builder addAllNamespaces(Iterable<? extends IcebergNamespace> elements);
+        @CanIgnoreReturnValue
+        Builder addNamespaces(IcebergNamespace... elements);
 
-    IcebergListNamespacesResponse build();
-  }
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder namespaces(Iterable<? extends IcebergNamespace> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllNamespaces(Iterable<? extends IcebergNamespace> elements);
+
+        IcebergListNamespacesResponse build();
+    }
 }

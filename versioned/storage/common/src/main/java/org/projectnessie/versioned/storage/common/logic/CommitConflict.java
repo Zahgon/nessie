@@ -22,44 +22,50 @@ import org.projectnessie.versioned.storage.common.objtypes.CommitOp;
 
 @Value.Immutable
 public interface CommitConflict {
-  @Value.Parameter(order = 1)
-  StoreKey key();
 
-  @Value.Parameter(order = 2)
-  ConflictType conflictType();
+    @Value.Parameter(order = 1)
+    StoreKey key();
 
-  @Value.Parameter(order = 3)
-  @Nullable
-  CommitOp op();
+    @Value.Parameter(order = 2)
+    ConflictType conflictType();
 
-  @Value.Parameter(order = 4)
-  @Nullable
-  CommitOp existing();
+    @Value.Parameter(order = 3)
+    @Nullable
+    CommitOp op();
 
-  static CommitConflict commitConflict(
-      StoreKey key, ConflictType conflictType, @Nullable CommitOp op) {
-    return commitConflict(key, conflictType, op, null);
-  }
+    @Value.Parameter(order = 4)
+    @Nullable
+    CommitOp existing();
 
-  static CommitConflict commitConflict(
-      StoreKey key, ConflictType conflictType, @Nullable CommitOp op, @Nullable CommitOp existing) {
-    return ImmutableCommitConflict.of(key, conflictType, op, existing);
-  }
+    static CommitConflict commitConflict(StoreKey key, ConflictType conflictType, @Nullable CommitOp op) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  enum ConflictType {
-    /** The key exists, but is expected to not exist. */
-    KEY_EXISTS,
+    static CommitConflict commitConflict(StoreKey key, ConflictType conflictType, @Nullable CommitOp op, @Nullable CommitOp existing) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /** The key does not exist, but is expected to exist. */
-    KEY_DOES_NOT_EXIST,
+    enum ConflictType {
 
-    /** Payload of existing and expected differ. */
-    PAYLOAD_DIFFERS,
-
-    /** Content IDs of existing and expected content differs. */
-    CONTENT_ID_DIFFERS,
-
-    /** Values of existing and expected content differs. */
-    VALUE_DIFFERS
-  }
+        /**
+         * The key exists, but is expected to not exist.
+         */
+        KEY_EXISTS,
+        /**
+         * The key does not exist, but is expected to exist.
+         */
+        KEY_DOES_NOT_EXIST,
+        /**
+         * Payload of existing and expected differ.
+         */
+        PAYLOAD_DIFFERS,
+        /**
+         * Content IDs of existing and expected content differs.
+         */
+        CONTENT_ID_DIFFERS,
+        /**
+         * Values of existing and expected content differs.
+         */
+        VALUE_DIFFERS
+    }
 }

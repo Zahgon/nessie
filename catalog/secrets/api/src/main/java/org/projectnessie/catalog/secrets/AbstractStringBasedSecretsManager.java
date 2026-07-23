@@ -19,11 +19,11 @@ import jakarta.annotation.Nonnull;
 import java.util.Map;
 
 public abstract class AbstractStringBasedSecretsManager extends AbstractMapBasedSecretsManager {
-  @Override
-  protected Map<String, String> resolveSecret(@Nonnull String name) {
-    String value = resolveSecretString(name);
-    return value != null ? parseOrSingle(value) : null;
-  }
 
-  protected abstract String resolveSecretString(String name);
+    @Override
+    protected Map<String, String> resolveSecret(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected abstract String resolveSecretString(String name);
 }

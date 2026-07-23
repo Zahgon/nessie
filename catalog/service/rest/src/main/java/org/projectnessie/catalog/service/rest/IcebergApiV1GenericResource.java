@@ -19,7 +19,6 @@ import static java.util.Objects.requireNonNull;
 import static org.projectnessie.catalog.formats.iceberg.nessie.CatalogOps.CATALOG_UPDATE_MULTIPLE;
 import static org.projectnessie.catalog.formats.iceberg.rest.IcebergEndpoint.icebergEndpoint;
 import static org.projectnessie.model.Content.Type.ICEBERG_TABLE;
-
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Uni;
 import jakarta.annotation.security.PermitAll;
@@ -60,215 +59,159 @@ import org.projectnessie.versioned.VersionStore;
  */
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
-@Produces({MediaType.APPLICATION_JSON})
+@Produces({ MediaType.APPLICATION_JSON })
 @Path("iceberg")
 public class IcebergApiV1GenericResource extends IcebergApiV1ResourceBase {
 
-  @Inject IcebergConfigurer icebergConfigurer;
-  @Inject IcebergErrorMapper errorMapper;
+    @Inject
+    IcebergConfigurer icebergConfigurer;
 
-  public static final String V1_NAMESPACES = "/v1/{prefix}/namespaces";
-  public static final String V1_NAMESPACE = "/v1/{prefix}/namespaces/{namespace}";
-  public static final String V1_NAMESPACE_PROPERTIES =
-      "/v1/{prefix}/namespaces/{namespace}/properties";
-  public static final String V1_TABLES = "/v1/{prefix}/namespaces/{namespace}/tables";
-  public static final String V1_TABLE = "/v1/{prefix}/namespaces/{namespace}/tables/{table}";
-  public static final String V1_TABLE_REGISTER = "/v1/{prefix}/namespaces/{namespace}/register";
-  public static final String V1_TABLE_METRICS =
-      "/v1/{prefix}/namespaces/{namespace}/tables/{table}/metrics";
-  public static final String V1_TABLE_RENAME = "/v1/{prefix}/tables/rename";
-  public static final String V1_TRANSACTIONS_COMMIT = "/v1/{prefix}/transactions/commit";
-  public static final String V1_VIEWS = "/v1/{prefix}/namespaces/{namespace}/views";
-  public static final String V1_VIEW = "/v1/{prefix}/namespaces/{namespace}/views/{view}";
-  public static final String V1_VIEW_RENAME = "/v1/{prefix}/views/rename";
+    @Inject
+    IcebergErrorMapper errorMapper;
 
-  public static final String V1_TABLE_LOAD_CREDENTIALS =
-      "/v1/{prefix}/namespaces/{namespace}/tables/{table}/credentials";
+    public static final String V1_NAMESPACES = "/v1/{prefix}/namespaces";
 
-  // NOT implemented
-  public static final String V1_TABLE_PLAN_SUBMIT =
-      "/v1/{prefix}/namespaces/{namespace}/tables/{table}/plan";
-  public static final String V1_TABLE_PLAN_FETCH_RESULT =
-      "/v1/{prefix}/namespaces/{namespace}/tables/{table}/plan/{plan-id}";
-  public static final String V1_TABLE_PLAN_FETCH_SCAN_TASKS =
-      "/v1/{prefix}/namespaces/{namespace}/tables/{table}/tasks";
+    public static final String V1_NAMESPACE = "/v1/{prefix}/namespaces/{namespace}";
 
-  // namespace endpoints
-  public static final IcebergEndpoint V1_LIST_NAMESPACES = icebergEndpoint("GET", V1_NAMESPACES);
-  public static final IcebergEndpoint V1_LOAD_NAMESPACE = icebergEndpoint("GET", V1_NAMESPACE);
-  public static final IcebergEndpoint V1_NAMESPACE_EXISTS = icebergEndpoint("HEAD", V1_NAMESPACE);
-  public static final IcebergEndpoint V1_CREATE_NAMESPACE = icebergEndpoint("POST", V1_NAMESPACES);
-  public static final IcebergEndpoint V1_UPDATE_NAMESPACE =
-      icebergEndpoint("POST", V1_NAMESPACE_PROPERTIES);
-  public static final IcebergEndpoint V1_DELETE_NAMESPACE = icebergEndpoint("DELETE", V1_NAMESPACE);
-  public static final IcebergEndpoint V1_COMMIT_TRANSACTION =
-      icebergEndpoint("POST", V1_TRANSACTIONS_COMMIT);
+    public static final String V1_NAMESPACE_PROPERTIES = "/v1/{prefix}/namespaces/{namespace}/properties";
 
-  // table endpoints
-  public static final IcebergEndpoint V1_LIST_TABLES = icebergEndpoint("GET", V1_TABLES);
-  public static final IcebergEndpoint V1_LOAD_TABLE = icebergEndpoint("GET", V1_TABLE);
-  public static final IcebergEndpoint V1_TABLE_EXISTS = icebergEndpoint("HEAD", V1_TABLE);
-  public static final IcebergEndpoint V1_CREATE_TABLE = icebergEndpoint("POST", V1_TABLES);
-  public static final IcebergEndpoint V1_UPDATE_TABLE = icebergEndpoint("POST", V1_TABLE);
-  public static final IcebergEndpoint V1_DELETE_TABLE = icebergEndpoint("DELETE", V1_TABLE);
-  public static final IcebergEndpoint V1_RENAME_TABLE = icebergEndpoint("POST", V1_TABLE_RENAME);
-  public static final IcebergEndpoint V1_REGISTER_TABLE =
-      icebergEndpoint("POST", V1_TABLE_REGISTER);
-  public static final IcebergEndpoint V1_LOAD_CREDENTIALS =
-      icebergEndpoint("GET", V1_TABLE_LOAD_CREDENTIALS);
-  public static final IcebergEndpoint V1_REPORT_METRICS = icebergEndpoint("POST", V1_TABLE_METRICS);
+    public static final String V1_TABLES = "/v1/{prefix}/namespaces/{namespace}/tables";
 
-  // view endpoints
-  public static final IcebergEndpoint V1_LIST_VIEWS = icebergEndpoint("GET", V1_VIEWS);
-  public static final IcebergEndpoint V1_LOAD_VIEW = icebergEndpoint("GET", V1_VIEW);
-  public static final IcebergEndpoint V1_VIEW_EXISTS = icebergEndpoint("HEAD", V1_VIEW);
-  public static final IcebergEndpoint V1_CREATE_VIEW = icebergEndpoint("POST", V1_VIEWS);
-  public static final IcebergEndpoint V1_UPDATE_VIEW = icebergEndpoint("POST", V1_VIEW);
-  public static final IcebergEndpoint V1_DELETE_VIEW = icebergEndpoint("DELETE", V1_VIEW);
-  public static final IcebergEndpoint V1_RENAME_VIEW = icebergEndpoint("POST", V1_VIEW_RENAME);
+    public static final String V1_TABLE = "/v1/{prefix}/namespaces/{namespace}/tables/{table}";
 
-  static final List<IcebergEndpoint> ENDPOINTS =
-      List.of(
-          // namespace endpoints
-          V1_LIST_NAMESPACES,
-          V1_LOAD_NAMESPACE,
-          V1_NAMESPACE_EXISTS,
-          V1_CREATE_NAMESPACE,
-          V1_UPDATE_NAMESPACE,
-          V1_DELETE_NAMESPACE,
-          V1_COMMIT_TRANSACTION,
+    public static final String V1_TABLE_REGISTER = "/v1/{prefix}/namespaces/{namespace}/register";
 
-          // table endpoints
-          V1_LIST_TABLES,
-          V1_LOAD_TABLE,
-          V1_TABLE_EXISTS,
-          V1_CREATE_TABLE,
-          V1_UPDATE_TABLE,
-          V1_DELETE_TABLE,
-          V1_RENAME_TABLE,
-          V1_REGISTER_TABLE,
-          V1_LOAD_CREDENTIALS,
-          V1_REPORT_METRICS,
+    public static final String V1_TABLE_METRICS = "/v1/{prefix}/namespaces/{namespace}/tables/{table}/metrics";
 
-          // view endpoints
-          V1_LIST_VIEWS,
-          V1_LOAD_VIEW,
-          V1_VIEW_EXISTS,
-          V1_CREATE_VIEW,
-          V1_UPDATE_VIEW,
-          V1_DELETE_VIEW,
-          V1_RENAME_VIEW
-          //
-          );
+    public static final String V1_TABLE_RENAME = "/v1/{prefix}/tables/rename";
 
-  @SuppressWarnings("unused")
-  public IcebergApiV1GenericResource() {
-    this(null, null, null, null, null);
-  }
+    public static final String V1_TRANSACTIONS_COMMIT = "/v1/{prefix}/transactions/commit";
 
-  @SuppressWarnings("CdiInjectionPointsInspection")
-  @Inject
-  public IcebergApiV1GenericResource(
-      ServerConfig serverConfig,
-      LakehouseConfig lakehouseConfig,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext) {
-    super(serverConfig, lakehouseConfig, store, authorizer, accessContext);
-  }
+    public static final String V1_VIEWS = "/v1/{prefix}/namespaces/{namespace}/views";
 
-  @ServerExceptionMapper
-  public Response mapException(Exception ex) {
-    return errorMapper.toResponse(ex, IcebergEntityKind.UNKNOWN);
-  }
+    public static final String V1_VIEW = "/v1/{prefix}/namespaces/{namespace}/views/{view}";
 
-  /** Exposes the Iceberg REST configuration for the Nessie default branch. */
-  @Operation(operationId = "iceberg.v1.getConfig")
-  @GET
-  @Path("/v1/config")
-  public IcebergConfigResponse getConfig(@QueryParam("warehouse") String warehouse) {
-    return getConfig(null, warehouse);
-  }
+    public static final String V1_VIEW_RENAME = "/v1/{prefix}/views/rename";
 
-  /**
-   * Exposes the Iceberg REST configuration for the named Nessie {@code reference} in the
-   * {@code @Path} parameter.
-   */
-  @Operation(operationId = "iceberg.v1.getConfig.reference")
-  @GET
-  @Path("{reference}/v1/config")
-  public IcebergConfigResponse getConfig(
-      @PathParam("reference") String reference, @QueryParam("warehouse") String warehouse) {
-    IcebergConfigResponse.Builder configResponse = IcebergConfigResponse.builder();
-    icebergConfigurer.icebergWarehouseConfig(
-        reference, warehouse, configResponse::putDefault, configResponse::putOverride);
-    configResponse.endpoints(ENDPOINTS);
-    return configResponse.build();
-  }
+    public static final String V1_TABLE_LOAD_CREDENTIALS = "/v1/{prefix}/namespaces/{namespace}/tables/{table}/credentials";
 
-  @Operation(operationId = "iceberg.v1.getToken")
-  @POST
-  @Path("/v1/oauth/tokens")
-  @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
-  @PermitAll
-  public Response getToken() {
-    return Response.status(Response.Status.NOT_IMPLEMENTED)
-        .entity(
-            Map.of(
-                "error",
-                "NotImplemented",
-                "error_description",
-                "Endpoint not implemented: please configure "
-                    + "the catalog client with the oauth2-server-uri property."))
-        .build();
-  }
+    // NOT implemented
+    public static final String V1_TABLE_PLAN_SUBMIT = "/v1/{prefix}/namespaces/{namespace}/tables/{table}/plan";
 
-  @Operation(operationId = "iceberg.v1.getToken.reference")
-  @POST
-  @Path("/{reference}/v1/oauth/tokens")
-  @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
-  @PermitAll
-  public Response getToken(@PathParam("reference") String ignored) {
-    return getToken();
-  }
+    public static final String V1_TABLE_PLAN_FETCH_RESULT = "/v1/{prefix}/namespaces/{namespace}/tables/{table}/plan/{plan-id}";
 
-  @Operation(operationId = "iceberg.v1.commitTransaction")
-  @POST
-  @Path("/v1/{prefix}/transactions/commit")
-  @Blocking
-  @SuppressWarnings("VoidUsed")
-  public Uni<Void> commitTransaction(
-      @PathParam("prefix") String prefix,
-      @Valid IcebergCommitTransactionRequest commitTransactionRequest)
-      throws IOException {
-    DecodedPrefix decoded = decodePrefix(prefix);
-    ParsedReference ref = decoded.parsedReference();
+    public static final String V1_TABLE_PLAN_FETCH_SCAN_TASKS = "/v1/{prefix}/namespaces/{namespace}/tables/{table}/tasks";
 
-    CatalogCommit.Builder commit = CatalogCommit.builder();
-    commitTransactionRequest.tableChanges().stream()
-        .map(
-            tableChange ->
-                IcebergCatalogOperation.builder()
-                    .updates(tableChange.updates())
-                    .requirements(tableChange.requirements())
-                    .key(requireNonNull(tableChange.identifier()).toNessieContentKey())
-                    .type(ICEBERG_TABLE)
-                    .build())
-        .forEach(commit::addOperations);
+    // namespace endpoints
+    public static final IcebergEndpoint V1_LIST_NAMESPACES = icebergEndpoint("GET", V1_NAMESPACES);
 
-    SnapshotReqParams reqParams = SnapshotReqParams.forSnapshotHttpReq(ref, "iceberg", null);
+    public static final IcebergEndpoint V1_LOAD_NAMESPACE = icebergEndpoint("GET", V1_NAMESPACE);
 
-    // Although we don't return anything, need to make sure that the commit operation starts and all
-    // results are consumed.
-    return Uni.createFrom()
-        .completionStage(
-            catalogService.commit(
-                ref,
-                commit.build(),
-                reqParams,
-                this::updateCommitMeta,
-                CATALOG_UPDATE_MULTIPLE.name(),
-                ICEBERG_V1))
-        .map(stream -> stream.reduce(null, (ident, snap) -> ident, (i1, i2) -> i1));
-  }
+    public static final IcebergEndpoint V1_NAMESPACE_EXISTS = icebergEndpoint("HEAD", V1_NAMESPACE);
+
+    public static final IcebergEndpoint V1_CREATE_NAMESPACE = icebergEndpoint("POST", V1_NAMESPACES);
+
+    public static final IcebergEndpoint V1_UPDATE_NAMESPACE = icebergEndpoint("POST", V1_NAMESPACE_PROPERTIES);
+
+    public static final IcebergEndpoint V1_DELETE_NAMESPACE = icebergEndpoint("DELETE", V1_NAMESPACE);
+
+    public static final IcebergEndpoint V1_COMMIT_TRANSACTION = icebergEndpoint("POST", V1_TRANSACTIONS_COMMIT);
+
+    // table endpoints
+    public static final IcebergEndpoint V1_LIST_TABLES = icebergEndpoint("GET", V1_TABLES);
+
+    public static final IcebergEndpoint V1_LOAD_TABLE = icebergEndpoint("GET", V1_TABLE);
+
+    public static final IcebergEndpoint V1_TABLE_EXISTS = icebergEndpoint("HEAD", V1_TABLE);
+
+    public static final IcebergEndpoint V1_CREATE_TABLE = icebergEndpoint("POST", V1_TABLES);
+
+    public static final IcebergEndpoint V1_UPDATE_TABLE = icebergEndpoint("POST", V1_TABLE);
+
+    public static final IcebergEndpoint V1_DELETE_TABLE = icebergEndpoint("DELETE", V1_TABLE);
+
+    public static final IcebergEndpoint V1_RENAME_TABLE = icebergEndpoint("POST", V1_TABLE_RENAME);
+
+    public static final IcebergEndpoint V1_REGISTER_TABLE = icebergEndpoint("POST", V1_TABLE_REGISTER);
+
+    public static final IcebergEndpoint V1_LOAD_CREDENTIALS = icebergEndpoint("GET", V1_TABLE_LOAD_CREDENTIALS);
+
+    public static final IcebergEndpoint V1_REPORT_METRICS = icebergEndpoint("POST", V1_TABLE_METRICS);
+
+    // view endpoints
+    public static final IcebergEndpoint V1_LIST_VIEWS = icebergEndpoint("GET", V1_VIEWS);
+
+    public static final IcebergEndpoint V1_LOAD_VIEW = icebergEndpoint("GET", V1_VIEW);
+
+    public static final IcebergEndpoint V1_VIEW_EXISTS = icebergEndpoint("HEAD", V1_VIEW);
+
+    public static final IcebergEndpoint V1_CREATE_VIEW = icebergEndpoint("POST", V1_VIEWS);
+
+    public static final IcebergEndpoint V1_UPDATE_VIEW = icebergEndpoint("POST", V1_VIEW);
+
+    public static final IcebergEndpoint V1_DELETE_VIEW = icebergEndpoint("DELETE", V1_VIEW);
+
+    public static final IcebergEndpoint V1_RENAME_VIEW = icebergEndpoint("POST", V1_VIEW_RENAME);
+
+    static final List<IcebergEndpoint> ENDPOINTS = List.of(// namespace endpoints
+    V1_LIST_NAMESPACES, V1_LOAD_NAMESPACE, V1_NAMESPACE_EXISTS, V1_CREATE_NAMESPACE, V1_UPDATE_NAMESPACE, V1_DELETE_NAMESPACE, V1_COMMIT_TRANSACTION, // table endpoints
+    V1_LIST_TABLES, V1_LOAD_TABLE, V1_TABLE_EXISTS, V1_CREATE_TABLE, V1_UPDATE_TABLE, V1_DELETE_TABLE, V1_RENAME_TABLE, V1_REGISTER_TABLE, V1_LOAD_CREDENTIALS, V1_REPORT_METRICS, // view endpoints
+    V1_LIST_VIEWS, V1_LOAD_VIEW, V1_VIEW_EXISTS, V1_CREATE_VIEW, V1_UPDATE_VIEW, V1_DELETE_VIEW, V1_RENAME_VIEW);
+
+    @SuppressWarnings("unused")
+    public IcebergApiV1GenericResource() {
+        this(null, null, null, null, null);
+    }
+
+    @SuppressWarnings("CdiInjectionPointsInspection")
+    @Inject
+    public IcebergApiV1GenericResource(ServerConfig serverConfig, LakehouseConfig lakehouseConfig, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        super(serverConfig, lakehouseConfig, store, authorizer, accessContext);
+    }
+
+    @ServerExceptionMapper
+    public Response mapException(Exception ex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.getConfig")
+    @GET
+    @Path("/v1/config")
+    public IcebergConfigResponse getConfig(@QueryParam("warehouse") String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.getConfig.reference")
+    @GET
+    @Path("{reference}/v1/config")
+    public IcebergConfigResponse getConfig(@PathParam("reference") String reference, @QueryParam("warehouse") String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.getToken")
+    @POST
+    @Path("/v1/oauth/tokens")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @PermitAll
+    public Response getToken() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.getToken.reference")
+    @POST
+    @Path("/{reference}/v1/oauth/tokens")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @PermitAll
+    public Response getToken(@PathParam("reference") String ignored) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.commitTransaction")
+    @POST
+    @Path("/v1/{prefix}/transactions/commit")
+    @Blocking
+    @SuppressWarnings("VoidUsed")
+    public Uni<Void> commitTransaction(@PathParam("prefix") String prefix, @Valid IcebergCommitTransactionRequest commitTransactionRequest) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

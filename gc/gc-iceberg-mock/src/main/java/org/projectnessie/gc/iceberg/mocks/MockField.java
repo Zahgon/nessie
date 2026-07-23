@@ -25,40 +25,33 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockField {
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("id", id()).put("name", name()).put("required", required()).put("type", type());
-    return node;
-  }
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public int id() {
-    return 0;
-  }
+    @Value.Default
+    public int id() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String name() {
-    return "name";
-  }
+    @Value.Default
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public boolean required() {
-    return false;
-  }
+    @Value.Default
+    public boolean required() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String type() {
-    return "int";
-  }
+    @Value.Default
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Auxiliary
-  public NestedField toNestedField() {
-    return NestedField.builder()
-        .withId(id())
-        .isOptional(!required())
-        .withName(name())
-        .ofType(Types.fromPrimitiveString(type()))
-        .build();
-  }
+    @Value.Auxiliary
+    public NestedField toNestedField() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

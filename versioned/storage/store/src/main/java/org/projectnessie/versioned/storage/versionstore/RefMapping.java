@@ -30,7 +30,6 @@ import static org.projectnessie.versioned.storage.versionstore.TypeMapping.hashT
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.headerValueToInstant;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objIdToHash;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.storeKeyToKey;
-
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -68,386 +67,195 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
  */
 public class RefMapping {
 
-  public static final String REFS = "refs/";
-  public static final String REFS_TAGS = REFS + "tags/";
-  public static final String REFS_HEADS = REFS + "heads/";
-  public static final Hash NO_ANCESTOR = objIdToHash(EMPTY_OBJ_ID);
+    public static final String REFS = "refs/";
 
-  private final Persist persist;
+    public static final String REFS_TAGS = REFS + "tags/";
 
-  public RefMapping(Persist persist) {
-    this.persist = persist;
-  }
+    public static final String REFS_HEADS = REFS + "heads/";
 
-  public static ReferenceNotFoundException referenceNotFound(String ref) {
-    return new ReferenceNotFoundException(format("Named reference '%s' not found", ref));
-  }
+    public static final Hash NO_ANCESTOR = objIdToHash(EMPTY_OBJ_ID);
 
-  public static ReferenceNotFoundException referenceNotFound(NamedRef ref) {
-    return referenceNotFound(ref.getName());
-  }
+    private final Persist persist;
 
-  public static ReferenceAlreadyExistsException referenceAlreadyExists(NamedRef ref) {
-    return new ReferenceAlreadyExistsException(
-        format("Named reference '%s' already exists.", ref.getName()));
-  }
-
-  public static ReferenceNotFoundException hashNotFound(NamedRef ref, Hash hash) {
-    return new ReferenceNotFoundException(
-        format("Could not find commit '%s' in reference '%s'.", hash.asString(), ref.getName()));
-  }
-
-  public static ReferenceNotFoundException hashNotFound(Hash hash) {
-    return new ReferenceNotFoundException(format("Commit '%s' not found", hash.asString()));
-  }
-
-  public static ReferenceNotFoundException objectNotFound(ObjId hash, Throwable cause) {
-    return new ReferenceNotFoundException(format("Commit '%s' not found", hash), cause);
-  }
-
-  public static ReferenceNotFoundException objectNotFound(ObjNotFoundException e) {
-    List<ObjId> ids = e.objIds();
-    if (ids.size() == 1) {
-      return objectNotFound(e.objIds().get(0), e);
+    public RefMapping(Persist persist) {
+        this.persist = persist;
     }
 
-    return new ReferenceNotFoundException(
-        format(
-            "Could not find objects %s.",
-            ids.stream().map(o -> "'" + o + "'").collect(Collectors.joining(", "))));
-  }
-
-  public static ReferenceNotFoundException referenceNotFound(ObjNotFoundException e) {
-    List<ObjId> ids = e.objIds();
-    if (ids.size() == 1) {
-      return objectNotFound(e.objIds().get(0), e);
+    public static ReferenceNotFoundException referenceNotFound(String ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new ReferenceNotFoundException(
-        format(
-            "Could not find commits %s.",
-            ids.stream().map(o -> "'" + o + "'").collect(Collectors.joining(", "))));
-  }
-
-  public static ReferenceConflictException referenceConflictException(CommitConflictException e) {
-    return referenceConflictException(e.conflicts());
-  }
-
-  public static ReferenceConflictException referenceConflictException(
-      List<CommitConflict> conflicts) {
-    return new ReferenceConflictException(
-        conflicts.stream().map(RefMapping::commitConflictToConflict).collect(Collectors.toList()));
-  }
-
-  public static Conflict commitConflictToConflict(CommitConflict conflict) {
-    ContentKey key = storeKeyToKey(conflict.key());
-    String k = key != null ? "key '" + key + "'" : "store-key '" + conflict.key() + "'";
-    String msg;
-    ConflictType conflictType;
-    msg =
-        switch (conflict.conflictType()) {
-          case KEY_DOES_NOT_EXIST -> {
-            conflictType = ConflictType.KEY_DOES_NOT_EXIST;
-            yield k + " does not exist";
-          }
-          case KEY_EXISTS -> {
-            conflictType = ConflictType.KEY_EXISTS;
-            yield k + " already exists";
-          }
-          case PAYLOAD_DIFFERS -> {
-            conflictType = ConflictType.PAYLOAD_DIFFERS;
-            yield "payload of existing and expected content for " + k + " are different";
-          }
-          case CONTENT_ID_DIFFERS -> {
-            conflictType = ConflictType.CONTENT_ID_DIFFERS;
-            yield "content IDs of existing and expected content for " + k + " are different";
-          }
-          case VALUE_DIFFERS -> {
-            conflictType = ConflictType.VALUE_DIFFERS;
-            yield "values of existing and expected content for " + k + " are different";
-          }
-          default -> {
-            conflictType = ConflictType.UNKNOWN;
-            yield conflict.toString();
-          }
-        };
-    return conflict(conflictType, key, msg);
-  }
-
-  public static ReferenceConflictException referenceConflictException(
-      NamedRef ref, Hash expected, ObjId currentHeadCommit) {
-    return new ReferenceConflictException(
-        conflict(
-            ConflictType.UNEXPECTED_HASH,
-            null,
-            format(
-                "named-reference '%s' is not at expected hash '%s', but at '%s'",
-                ref.getName(), expected.asString(), currentHeadCommit)));
-  }
-
-  public static void verifyExpectedHash(
-      Hash referenceCurrentHead, NamedRef reference, Hash expectedHead)
-      throws ReferenceConflictException {
-    if (!referenceCurrentHead.equals(expectedHead)) {
-      throw referenceConflictException(reference, expectedHead, hashToObjId(referenceCurrentHead));
-    }
-  }
-
-  @Nonnull
-  public static NamedRef referenceToNamedRef(@Nonnull Reference reference) {
-    return referenceToNamedRef(reference.name());
-  }
-
-  @Nonnull
-  public static NamedRef referenceToNamedRef(@Nonnull String name) {
-    if (name.startsWith(REFS_HEADS)) {
-      checkArgument(name.length() > REFS_HEADS.length());
-      return BranchName.of(name.substring(REFS_HEADS.length()));
-    }
-    if (name.startsWith(REFS_TAGS)) {
-      checkArgument(name.length() > REFS_TAGS.length());
-      return TagName.of(name.substring(REFS_TAGS.length()));
-    }
-    throw new IllegalArgumentException(
-        "Must be a " + REFS_HEADS + " or " + REFS_TAGS + ", but got " + name);
-  }
-
-  public static String namedRefToRefName(NamedRef ref) {
-    if (ref instanceof BranchName) {
-      return asBranchName(ref.getName());
-    }
-    if (ref instanceof TagName) {
-      return asTagName(ref.getName());
-    }
-    throw new IllegalArgumentException("Argument must be a branch or tag, but was " + ref);
-  }
-
-  public static String asTagName(String name) {
-    return REFS_TAGS + name;
-  }
-
-  public static String asBranchName(String name) {
-    return REFS_HEADS + name;
-  }
-
-  CommitObj resolveRefHead(@Nonnull Ref ref) throws ReferenceNotFoundException {
-    if (ref instanceof NamedRef namedRef) {
-      return resolveNamedRefHead(namedRef);
-    }
-    if (ref instanceof Hash hash) {
-      CommitLogic commitLogic = commitLogic(persist);
-      try {
-        return commitLogic.fetchCommit(hashToObjId(hash));
-      } catch (ObjNotFoundException e) {
-        throw referenceNotFound(e);
-      }
-    }
-    // hard to get here, detached caught in namedRefToRefName()
-    throw new IllegalArgumentException("Unsupported ref type, got " + ref);
-  }
-
-  CommitObj resolveRefHeadForUpdate(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
-    return resolveNamedRefHead(resolveNamedRefForUpdate(namedRef));
-  }
-
-  CommitObj resolveNamedRefHead(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
-    return resolveNamedRefHead(resolveNamedRef(namedRef));
-  }
-
-  CommitObj resolveNamedRefHead(@Nonnull Reference reference) throws ReferenceNotFoundException {
-    try {
-      return commitLogic(persist).headCommit(reference);
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    }
-  }
-
-  @Nonnull
-  public Reference resolveNamedRef(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
-    String refName = namedRefToRefName(namedRef);
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-    try {
-      return referenceLogic.getReference(refName);
-    } catch (RefNotFoundException e) {
-      throw referenceNotFound(namedRef);
-    }
-  }
-
-  @Nonnull
-  public Reference resolveNamedRefForUpdate(@Nonnull NamedRef namedRef)
-      throws ReferenceNotFoundException {
-    String refName = namedRefToRefName(namedRef);
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-    try {
-      return referenceLogic.getReferenceForUpdate(refName);
-    } catch (RefNotFoundException e) {
-      throw referenceNotFound(namedRef);
-    }
-  }
-
-  public Reference resolveNamedRef(@Nonnull String refName) throws ReferenceNotFoundException {
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-    List<Reference> refs =
-        referenceLogic.getReferences(asList(asBranchName(refName), asTagName(refName)));
-    Reference branch = refs.get(0);
-    Reference tag = refs.get(1);
-
-    // Prefer branches
-    if (branch != null) {
-      return branch;
+    public static ReferenceNotFoundException referenceNotFound(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (tag != null) {
-      return tag;
+    public static ReferenceAlreadyExistsException referenceAlreadyExists(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    throw referenceNotFound(refName);
-  }
-
-  public CommitObj commitInChain(
-      NamedRef namedRef,
-      CommitObj startCommit,
-      Optional<Hash> hashOnReference,
-      List<RelativeCommitSpec> relativeLookups)
-      throws ReferenceNotFoundException {
-    ObjId commitId = startCommit != null ? startCommit.id() : EMPTY_OBJ_ID;
-
-    if (hashOnReference.isPresent()) {
-      Hash hash = hashOnReference.get();
-      if (NO_ANCESTOR.equals(hash)) {
-        return null;
-      }
-
-      startCommit = commitInChain(commitId, hashToObjId(hash));
-      if (startCommit == null) {
-        throw hashNotFound(namedRef, hash);
-      }
+    public static ReferenceNotFoundException hashNotFound(NamedRef ref, Hash hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    startCommit = relativeSpec(startCommit, relativeLookups);
-
-    return startCommit;
-  }
-
-  @VisibleForTesting
-  CommitObj relativeSpec(CommitObj startCommit, List<RelativeCommitSpec> relativespecs)
-      throws ReferenceNotFoundException {
-    CommitLogic commitLogic = commitLogic(persist);
-    for (RelativeCommitSpec spec : relativespecs) {
-      if (startCommit == null) {
-        break;
-      }
-
-      switch (spec.type()) {
-        case TIMESTAMP_MILLIS_EPOCH ->
-            startCommit = findWithSmallerTimestamp(startCommit, commitLogic, spec.instantValue());
-        case N_TH_PREDECESSOR ->
-            startCommit = findNthPredecessor(startCommit, commitLogic, (int) spec.longValue());
-        case N_TH_PARENT ->
-            startCommit = findNthParent(startCommit, commitLogic, (int) spec.longValue());
-        default -> throw new IllegalArgumentException("Unknown lookup type " + spec.type());
-      }
+    public static ReferenceNotFoundException hashNotFound(Hash hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return startCommit;
-  }
 
-  @Nullable
-  private static CommitObj findWithSmallerTimestamp(
-      CommitObj startCommit, CommitLogic commitLogic, Instant timestampMillisEpoch) {
-    if (createdTimestampMatches(startCommit, timestampMillisEpoch)) {
-      return startCommit;
+    public static ReferenceNotFoundException objectNotFound(ObjId hash, Throwable cause) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    PagedResult<CommitObj, ObjId> log =
-        commitLogic.commitLog(commitLogQuery(startCommit.directParent()));
-    while (log.hasNext()) {
-      CommitObj commit = log.next();
-      if (createdTimestampMatches(commit, timestampMillisEpoch)) {
-        return commit;
-      }
-    }
-    return null;
-  }
 
-  @VisibleForTesting
-  static boolean createdTimestampMatches(CommitObj commit, Instant timestampMillisEpoch) {
-    Instant commitCreated = commitCreatedTimestamp(commit);
-    return commitCreated.compareTo(timestampMillisEpoch) <= 0;
-  }
+    public static ReferenceNotFoundException objectNotFound(ObjNotFoundException e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @VisibleForTesting
-  static Instant commitCreatedTimestamp(CommitObj commit) {
-    String hdr = commit.headers().getFirst(COMMIT_TIME);
-    Instant commitCreated = null;
-    if (hdr != null) {
-      try {
-        commitCreated = headerValueToInstant(hdr);
-      } catch (Exception ignore) {
-        // ignore
-      }
+    public static ReferenceNotFoundException referenceNotFound(ObjNotFoundException e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (commitCreated == null) {
-      long created = commit.created();
-      long seconds = MICROSECONDS.toSeconds(created);
-      long nanos = MICROSECONDS.toNanos(created) % SECONDS.toNanos(1);
-      commitCreated = Instant.ofEpochSecond(seconds, nanos);
-    }
-    return commitCreated;
-  }
 
-  @Nullable
-  private static CommitObj findNthParent(
-      CommitObj startCommit, CommitLogic commitLogic, int nthParent)
-      throws ReferenceNotFoundException {
-    ObjId id;
-    if (nthParent == 1) {
-      id = startCommit.directParent();
-    } else {
-      List<ObjId> secondaryParents = startCommit.secondaryParents();
-      int secondary = nthParent - 2;
-      if (secondaryParents.size() <= secondary) {
-        return null;
-      }
-      id = secondaryParents.get(secondary);
+    public static ReferenceConflictException referenceConflictException(CommitConflictException e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      return commitLogic.fetchCommit(id);
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    }
-  }
 
-  @Nullable
-  private static CommitObj findNthPredecessor(
-      CommitObj startCommit, CommitLogic commitLogic, int nthPredecessor)
-      throws ReferenceNotFoundException {
-    PagedResult<ObjId, ObjId> log =
-        commitLogic.commitIdLog(commitLogQuery(startCommit.directParent()));
-    while (log.hasNext()) {
-      ObjId id = log.next();
-      if (--nthPredecessor == 0) {
-        try {
-          return commitLogic.fetchCommit(id);
-        } catch (ObjNotFoundException e) {
-          throw referenceNotFound(e);
+    public static ReferenceConflictException referenceConflictException(List<CommitConflict> conflicts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Conflict commitConflictToConflict(CommitConflict conflict) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ReferenceConflictException referenceConflictException(NamedRef ref, Hash expected, ObjId currentHeadCommit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void verifyExpectedHash(Hash referenceCurrentHead, NamedRef reference, Hash expectedHead) throws ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public static NamedRef referenceToNamedRef(@Nonnull Reference reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public static NamedRef referenceToNamedRef(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String namedRefToRefName(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String asTagName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String asBranchName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitObj resolveRefHead(@Nonnull Ref ref) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitObj resolveRefHeadForUpdate(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitObj resolveNamedRefHead(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitObj resolveNamedRefHead(@Nonnull Reference reference) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public Reference resolveNamedRef(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public Reference resolveNamedRefForUpdate(@Nonnull NamedRef namedRef) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Reference resolveNamedRef(@Nonnull String refName) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public CommitObj commitInChain(NamedRef namedRef, CommitObj startCommit, Optional<Hash> hashOnReference, List<RelativeCommitSpec> relativeLookups) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    CommitObj relativeSpec(CommitObj startCommit, List<RelativeCommitSpec> relativespecs) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    private static CommitObj findWithSmallerTimestamp(CommitObj startCommit, CommitLogic commitLogic, Instant timestampMillisEpoch) {
+        if (createdTimestampMatches(startCommit, timestampMillisEpoch)) {
+            return startCommit;
         }
-      }
-    }
-    return null;
-  }
-
-  public CommitObj commitInChain(ObjId commitId, ObjId verifyId) throws ReferenceNotFoundException {
-    CommitLogic commitLogic = commitLogic(persist);
-    PagedResult<ObjId, ObjId> log = commitLogic.commitIdLog(commitLogQuery(commitId));
-    while (log.hasNext()) {
-      ObjId current = log.next();
-      if (verifyId.equals(current)) {
-        try {
-          return commitLogic.fetchCommit(current);
-        } catch (ObjNotFoundException e) {
-          throw referenceNotFound(e);
+        PagedResult<CommitObj, ObjId> log = commitLogic.commitLog(commitLogQuery(startCommit.directParent()));
+        while (log.hasNext()) {
+            CommitObj commit = log.next();
+            if (createdTimestampMatches(commit, timestampMillisEpoch)) {
+                return commit;
+            }
         }
-      }
+        return null;
     }
-    return null;
-  }
+
+    @VisibleForTesting
+    static boolean createdTimestampMatches(CommitObj commit, Instant timestampMillisEpoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    static Instant commitCreatedTimestamp(CommitObj commit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    private static CommitObj findNthParent(CommitObj startCommit, CommitLogic commitLogic, int nthParent) throws ReferenceNotFoundException {
+        ObjId id;
+        if (nthParent == 1) {
+            id = startCommit.directParent();
+        } else {
+            List<ObjId> secondaryParents = startCommit.secondaryParents();
+            int secondary = nthParent - 2;
+            if (secondaryParents.size() <= secondary) {
+                return null;
+            }
+            id = secondaryParents.get(secondary);
+        }
+        try {
+            return commitLogic.fetchCommit(id);
+        } catch (ObjNotFoundException e) {
+            throw referenceNotFound(e);
+        }
+    }
+
+    @Nullable
+    private static CommitObj findNthPredecessor(CommitObj startCommit, CommitLogic commitLogic, int nthPredecessor) throws ReferenceNotFoundException {
+        PagedResult<ObjId, ObjId> log = commitLogic.commitIdLog(commitLogQuery(startCommit.directParent()));
+        while (log.hasNext()) {
+            ObjId id = log.next();
+            if (--nthPredecessor == 0) {
+                try {
+                    return commitLogic.fetchCommit(id);
+                } catch (ObjNotFoundException e) {
+                    throw referenceNotFound(e);
+                }
+            }
+        }
+        return null;
+    }
+
+    public CommitObj commitInChain(ObjId commitId, ObjId verifyId) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

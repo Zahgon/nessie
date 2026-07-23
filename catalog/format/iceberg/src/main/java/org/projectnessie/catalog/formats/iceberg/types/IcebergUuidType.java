@@ -21,34 +21,26 @@ import org.apache.avro.LogicalTypes;
 import org.apache.avro.Schema;
 
 public final class IcebergUuidType extends IcebergPrimitiveType {
-  private static final Schema UUID_SCHEMA =
-      LogicalTypes.uuid().addToSchema(Schema.createFixed("uuid_fixed", null, null, 16));
 
-  @Override
-  public String type() {
-    return TYPE_UUID;
-  }
+    private static final Schema UUID_SCHEMA = LogicalTypes.uuid().addToSchema(Schema.createFixed("uuid_fixed", null, null, 16));
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return UUID_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    UUID uuid = (UUID) value;
-    byte[] buf = new byte[16];
-    ByteBuffer buffer = ByteBuffer.wrap(buf);
-    buffer.putLong(0, uuid.getMostSignificantBits());
-    buffer.putLong(8, uuid.getLeastSignificantBits());
-    return buf;
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    ByteBuffer bb = ByteBuffer.wrap(value);
-    long msb = bb.getLong();
-    long lsb = bb.getLong();
-    return new UUID(msb, lsb);
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

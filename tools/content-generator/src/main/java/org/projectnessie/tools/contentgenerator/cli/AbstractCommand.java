@@ -16,7 +16,6 @@
 package org.projectnessie.tools.contentgenerator.cli;
 
 import static java.lang.String.format;
-
 import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
 import java.util.concurrent.Callable;
@@ -29,52 +28,37 @@ import picocli.CommandLine.Spec;
 
 public abstract class AbstractCommand implements Callable<Integer> {
 
-  @CommandLine.ParentCommand private ContentGenerator<NessieApiV2> parent;
+    @CommandLine.ParentCommand
+    private ContentGenerator<NessieApiV2> parent;
 
-  @Option(
-      names = {"-v", "--verbose"},
-      description = "Produce verbose output (if possible)")
-  private boolean verbose;
+    @Option(names = { "-v", "--verbose" }, description = "Produce verbose output (if possible)")
+    private boolean verbose;
 
-  @Spec protected CommandSpec spec;
+    @Spec
+    protected CommandSpec spec;
 
-  private volatile boolean hasError;
+    private volatile boolean hasError;
 
-  @FormatMethod
-  protected void addError(@FormatString String format, Object... args) {
-    spec.commandLine()
-        .getErr()
-        .println(spec.commandLine().getColorScheme().errorText(format(format, args)));
-    hasError = true;
-  }
-
-  protected boolean isVerbose() {
-    return verbose;
-  }
-
-  public NessieApiV2 createNessieApiInstance() {
-    return parent.createNessieApiInstance();
-  }
-
-  /** Convenience method declaration that allows to "just throw" Nessie API exceptions. */
-  public abstract void execute() throws BaseNessieClientServerException;
-
-  /**
-   * Implements {@link Callable#call()} that just calls {@link #execute()} and returns {@code 0} for
-   * the process exit code on success.
-   */
-  @Override
-  public final Integer call() throws Exception {
-    try {
-      execute();
-      return hasError ? 1 : 0;
-    } finally {
-      if (hasError) {
-        spec.commandLine()
-            .getErr()
-            .println(
-                spec.commandLine().getColorScheme().errorText("See above messages for errors!"));
-      }
+    @FormatMethod
+    protected void addError(@FormatString String format, Object... args) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    protected boolean isVerbose() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public NessieApiV2 createNessieApiInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Convenience method declaration that allows to "just throw" Nessie API exceptions.
+     */
+    public abstract void execute() throws BaseNessieClientServerException;
+
+    @Override
+    public final Integer call() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

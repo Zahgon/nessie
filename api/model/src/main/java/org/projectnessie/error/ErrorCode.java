@@ -30,69 +30,56 @@ import java.util.function.Function;
  * <p>The enum names also designate error code in the JSON representation of {@link NessieError}.
  */
 public enum ErrorCode {
-  UNKNOWN(500, null),
-  SERVICE_UNAVAILABLE(503, NessieUnavailableException::new),
-  REFERENCE_NOT_FOUND(404, NessieReferenceNotFoundException::new),
-  REFERENCE_ALREADY_EXISTS(409, NessieReferenceAlreadyExistsException::new),
-  CONTENT_NOT_FOUND(404, NessieContentNotFoundException::new),
-  REFERENCE_CONFLICT(409, NessieReferenceConflictException::new),
-  BAD_REQUEST(400, NessieBadRequestException::new),
-  FORBIDDEN(403, NessieForbiddenException::new),
-  TOO_MANY_REQUESTS(429, NessieBackendThrottledException::new),
-  NAMESPACE_NOT_FOUND(404, NessieNamespaceNotFoundException::new),
-  NAMESPACE_ALREADY_EXISTS(409, NessieNamespaceAlreadyExistsException::new),
-  NAMESPACE_NOT_EMPTY(409, NessieNamespaceNotEmptyException::new),
-  UNSUPPORTED_MEDIA_TYPE(415, NessieUnsupportedMediaTypeException::new),
-  ;
 
-  private final int httpStatus;
+    UNKNOWN(500, null),
+    SERVICE_UNAVAILABLE(503, NessieUnavailableException::new),
+    REFERENCE_NOT_FOUND(404, NessieReferenceNotFoundException::new),
+    REFERENCE_ALREADY_EXISTS(409, NessieReferenceAlreadyExistsException::new),
+    CONTENT_NOT_FOUND(404, NessieContentNotFoundException::new),
+    REFERENCE_CONFLICT(409, NessieReferenceConflictException::new),
+    BAD_REQUEST(400, NessieBadRequestException::new),
+    FORBIDDEN(403, NessieForbiddenException::new),
+    TOO_MANY_REQUESTS(429, NessieBackendThrottledException::new),
+    NAMESPACE_NOT_FOUND(404, NessieNamespaceNotFoundException::new),
+    NAMESPACE_ALREADY_EXISTS(409, NessieNamespaceAlreadyExistsException::new),
+    NAMESPACE_NOT_EMPTY(409, NessieNamespaceNotEmptyException::new),
+    UNSUPPORTED_MEDIA_TYPE(415, NessieUnsupportedMediaTypeException::new);
 
-  @SuppressWarnings("ImmutableEnumChecker")
-  private final Function<NessieError, ? extends Exception> exceptionBuilder;
+    private final int httpStatus;
 
-  <T extends Exception & ErrorCodeAware> ErrorCode(
-      int status, Function<NessieError, T> exceptionBuilder) {
-    this.httpStatus = status;
-    this.exceptionBuilder = exceptionBuilder;
-  }
+    @SuppressWarnings("ImmutableEnumChecker")
+    private final Function<NessieError, ? extends Exception> exceptionBuilder;
 
-  public int httpStatus() {
-    return httpStatus;
-  }
-
-  public static Optional<Exception> asException(NessieError error) {
-    return Optional.ofNullable(error.getErrorCode())
-        .flatMap(e -> Optional.ofNullable(e.exceptionBuilder))
-        .map(b -> b.apply(error));
-  }
-
-  public static ErrorCode parse(String errorCode) {
-    try {
-      if (errorCode != null) {
-        return ErrorCode.valueOf(errorCode.toUpperCase(Locale.ROOT));
-      }
-      return null;
-    } catch (IllegalArgumentException e) {
-      return UNKNOWN;
+    <T extends Exception & ErrorCodeAware> ErrorCode(int status, Function<NessieError, T> exceptionBuilder) {
+        this.httpStatus = status;
+        this.exceptionBuilder = exceptionBuilder;
     }
-  }
 
-  public static final class Deserializer extends JsonDeserializer<ErrorCode> {
-    @Override
-    public ErrorCode deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-      String name = p.readValueAs(String.class);
-      return name != null ? ErrorCode.parse(name) : null;
+    public int httpStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static final class Deserializer3
-      extends tools.jackson.databind.ValueDeserializer<ErrorCode> {
-    @Override
-    public ErrorCode deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      String name = p.readValueAs(String.class);
-      return name != null ? ErrorCode.parse(name) : null;
+    public static Optional<Exception> asException(NessieError error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static ErrorCode parse(String errorCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static final class Deserializer extends JsonDeserializer<ErrorCode> {
+
+        @Override
+        public ErrorCode deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static final class Deserializer3 extends tools.jackson.databind.ValueDeserializer<ErrorCode> {
+
+        @Override
+        public ErrorCode deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -32,91 +32,49 @@ import org.projectnessie.model.Tag;
 import scala.Tuple2;
 
 final class NessieCatalogBridge implements CatalogBridge {
-  private final SparkContext sparkContext;
-  private final NessieApiV1 api;
-  private final CatalogPlugin currentCatalog;
-  private final String catalogName;
-  private final String confPrefix;
 
-  NessieCatalogBridge(SparkContext sparkContext, CatalogPlugin currentCatalog, String catalogName) {
-    this.sparkContext = sparkContext;
-    this.currentCatalog = currentCatalog;
-    this.catalogName = catalogName;
-    this.confPrefix = "spark.sql.catalog." + catalogName + ".";
+    private final SparkContext sparkContext;
 
-    SparkConf sparkConf = sparkContext.conf();
+    private final NessieApiV1 api;
 
-    Map<String, String> catalogConf =
-        Arrays.stream(sparkConf.getAllWithPrefix(confPrefix))
-            .collect(Collectors.toMap(Tuple2::_1, Tuple2::_2));
-    this.api = CatalogUtils.buildApi(x -> catalogConf.get(x.replace("nessie.", "")));
-  }
+    private final CatalogPlugin currentCatalog;
 
-  @Override
-  public Reference getCurrentRef() throws NessieReferenceNotFoundException {
-    SparkConf activeConf = sparkContext.conf();
+    private final String catalogName;
 
-    String refName = activeConf.get(confPrefix + "ref");
-    String refHash;
-    try {
-      refHash = activeConf.get(confPrefix + "ref.hash");
-    } catch (NoSuchElementException e) {
-      refHash = null;
+    private final String confPrefix;
+
+    NessieCatalogBridge(SparkContext sparkContext, CatalogPlugin currentCatalog, String catalogName) {
+        this.sparkContext = sparkContext;
+        this.currentCatalog = currentCatalog;
+        this.catalogName = catalogName;
+        this.confPrefix = "spark.sql.catalog." + catalogName + ".";
+        SparkConf sparkConf = sparkContext.conf();
+        Map<String, String> catalogConf = Arrays.stream(sparkConf.getAllWithPrefix(confPrefix)).collect(Collectors.toMap(Tuple2::_1, Tuple2::_2));
+        this.api = CatalogUtils.buildApi(x -> catalogConf.get(x.replace("nessie.", "")));
     }
 
-    try {
-      Reference ref = api.getReference().refName(refName).get();
-      if (refHash != null) {
-        if (ref.getType() == Reference.ReferenceType.BRANCH) {
-          ref = Branch.of(ref.getName(), refHash);
-        } else {
-          ref = Tag.of(ref.getName(), refHash);
-        }
-      }
-      return ref;
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(
-          "Could not find current reference "
-              + refName
-              + " configured in spark configuration for catalog '"
-              + catalogName
-              + "'.",
-          e);
-    }
-  }
-
-  @Override
-  public void setCurrentRefForSpark(Reference ref, boolean configureRefAtHash) {
-    SparkConf activeConf = sparkContext.conf();
-
-    activeConf.set(confPrefix + "ref", ref.getName());
-    if (configureRefAtHash) {
-      // we only configure ref.hash if we're reading data
-      activeConf.set(confPrefix + "ref.hash", ref.getHash());
-    } else {
-      // we need to clear it in case it was previously set
-      activeConf.remove(confPrefix + "ref.hash");
+    @Override
+    public Reference getCurrentRef() throws NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Map<String, String> catalogConf =
-        Arrays.stream(activeConf.getAllWithPrefix(confPrefix))
-            .collect(Collectors.toMap(Tuple2::_1, Tuple2::_2));
+    @Override
+    public void setCurrentRefForSpark(Reference ref, boolean configureRefAtHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    currentCatalog.initialize(catalogName, new CaseInsensitiveStringMap(catalogConf));
-  }
+    @Override
+    public NessieApiV1 api() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public NessieApiV1 api() {
-    return api;
-  }
+    @Override
+    public CatalogPlugin currentCatalog() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CatalogPlugin currentCatalog() {
-    return currentCatalog;
-  }
-
-  @Override
-  public void close() {
-    api.close();
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

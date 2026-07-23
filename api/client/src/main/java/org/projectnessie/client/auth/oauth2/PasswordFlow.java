@@ -25,21 +25,12 @@ import javax.annotation.Nullable;
  */
 class PasswordFlow extends AbstractFlow {
 
-  PasswordFlow(OAuth2ClientConfig config) {
-    super(config);
-  }
+    PasswordFlow(OAuth2ClientConfig config) {
+        super(config);
+    }
 
-  @Override
-  public Tokens fetchNewTokens(@Nullable Tokens ignored) {
-    String username =
-        config.getUsername().orElseThrow(() -> new IllegalStateException("Username is required"));
-    String password =
-        config
-            .getPasswordSupplier()
-            .map(Supplier::get)
-            .orElseThrow(() -> new IllegalStateException("Password is required"));
-    PasswordTokenRequest.Builder request =
-        PasswordTokenRequest.builder().username(username).password(password);
-    return invokeTokenEndpoint(request, PasswordTokenResponse.class);
-  }
+    @Override
+    public Tokens fetchNewTokens(@Nullable Tokens ignored) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

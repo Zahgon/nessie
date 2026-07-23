@@ -24,27 +24,20 @@ import org.projectnessie.model.CommitResponse;
 import org.projectnessie.model.Reference;
 
 final class HttpCommitMultipleOperations extends BaseCommitMultipleOperationsBuilder {
-  private final HttpClient client;
 
-  HttpCommitMultipleOperations(HttpClient client) {
-    this.client = client;
-  }
+    private final HttpClient client;
 
-  @Override
-  public Branch commit() throws NessieNotFoundException, NessieConflictException {
-    return commitWithResponse().getTargetBranch();
-  }
+    HttpCommitMultipleOperations(HttpClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public CommitResponse commitWithResponse()
-      throws NessieNotFoundException, NessieConflictException {
+    @Override
+    public Branch commit() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return client
-        .newRequest()
-        .path("trees/{ref}/history/commit")
-        .resolveTemplate("ref", Reference.toPathString(branchName, hash))
-        .unwrap(NessieNotFoundException.class, NessieConflictException.class)
-        .post(operations.build())
-        .readEntity(CommitResponse.class);
-  }
+    @Override
+    public CommitResponse commitWithResponse() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

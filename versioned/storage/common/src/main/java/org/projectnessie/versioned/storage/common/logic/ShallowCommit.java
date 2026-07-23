@@ -26,156 +26,107 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
  * data should help reducing the heap pressure (think: {@link CommitObj#incrementalIndex()}.
  */
 final class ShallowCommit {
-  /** Whether a commit is reachable via 'commit A'. */
-  static final int COMMIT_A = 1;
 
-  /** Whether a commit is reachable via 'commit B'. */
-  static final int COMMIT_B = 2;
+    /**
+     * Whether a commit is reachable via 'commit A'.
+     */
+    static final int COMMIT_A = 1;
 
-  static final int CANDIDATE = 4;
-  static final int RESULT = 8;
+    /**
+     * Whether a commit is reachable via 'commit B'.
+     */
+    static final int COMMIT_B = 2;
 
-  static final int BOTH_COMMITS = COMMIT_A | COMMIT_B;
-  static final int REACHABILITY_FLAGS = BOTH_COMMITS | CANDIDATE;
-  static final int ALL_FLAGS = COMMIT_A | COMMIT_B | CANDIDATE | RESULT;
+    static final int CANDIDATE = 4;
 
-  private final ObjId id;
-  private final ObjId[] parents;
-  private final long seq;
-  private int flags;
+    static final int RESULT = 8;
 
-  ShallowCommit(ObjId id, ObjId[] parents, long seq) {
-    this.id = id;
-    this.parents = parents;
-    this.seq = seq;
-  }
+    static final int BOTH_COMMITS = COMMIT_A | COMMIT_B;
 
-  ObjId id() {
-    return id;
-  }
+    static final int REACHABILITY_FLAGS = BOTH_COMMITS | CANDIDATE;
 
-  ObjId[] parents() {
-    return parents;
-  }
+    static final int ALL_FLAGS = COMMIT_A | COMMIT_B | CANDIDATE | RESULT;
 
-  long seq() {
-    return seq;
-  }
+    private final ObjId id;
 
-  int flags() {
-    return flags;
-  }
+    private final ObjId[] parents;
 
-  int reachabilityFlags() {
-    return flags & REACHABILITY_FLAGS;
-  }
+    private final long seq;
 
-  boolean isCandidate() {
-    return (flags & CANDIDATE) != 0;
-  }
+    private int flags;
 
-  boolean isNotCandidate() {
-    return (flags & CANDIDATE) == 0;
-  }
-
-  boolean isAnyFlagSet(int flags) {
-    return (this.flags & flags) != 0;
-  }
-
-  void setCommitA() {
-    this.flags |= COMMIT_A;
-  }
-
-  void setCommitB() {
-    this.flags |= COMMIT_B;
-  }
-
-  void clearCandidate() {
-    this.flags &= ~CANDIDATE;
-  }
-
-  boolean clearFlagsIfAnySet(int flags) {
-    int ex = this.flags;
-    if ((ex & flags) != 0) {
-      this.flags = ex & ~flags;
-      return true;
+    ShallowCommit(ObjId id, ObjId[] parents, long seq) {
+        this.id = id;
+        this.parents = parents;
+        this.seq = seq;
     }
-    return false;
-  }
 
-  boolean setAllFlagsIfAnyMissing(int flags) {
-    int ex = this.flags;
-    if ((ex & flags) != flags) {
-      this.flags = ex | flags;
-      return true;
+    ObjId id() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  boolean setCandidate() {
-    int ex = this.flags;
-    if ((ex & CANDIDATE) == 0) {
-      this.flags = ex | CANDIDATE;
-      return true;
+    ObjId[] parents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  boolean setResult() {
-    int ex = this.flags;
-    if ((ex & RESULT) == 0) {
-      this.flags = ex | RESULT;
-      return true;
+    long seq() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  boolean clearResult() {
-    int ex = this.flags;
-    if ((ex & RESULT) != 0) {
-      this.flags = ex & ~RESULT;
-      return true;
+    int flags() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  @Override
-  public String toString() {
-    StringBuilder f = new StringBuilder();
-    if ((flags & BOTH_COMMITS) == BOTH_COMMITS) {
-      f.append("BOTH_COMMITS");
-    } else {
-      if ((flags & COMMIT_A) != 0) {
-        f.append("COMMIT_A");
-      }
-      if ((flags & COMMIT_B) != 0) {
-        if (f.length() > 0) {
-          f.append(", ");
-        }
-        f.append("COMMIT_B");
-      }
+    int reachabilityFlags() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if ((flags & CANDIDATE) != 0) {
-      if (f.length() > 0) {
-        f.append(", ");
-      }
-      f.append("CANDIDATE");
+
+    boolean isCandidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if ((flags & RESULT) != 0) {
-      if (f.length() > 0) {
-        f.append(", ");
-      }
-      f.append("RESULT");
+
+    boolean isNotCandidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return "ShallowCommit{"
-        + "id="
-        + id
-        + ", parents="
-        + Arrays.toString(parents)
-        + ", seq="
-        + seq
-        + ", flags="
-        + f
-        + '}';
-  }
+
+    boolean isAnyFlagSet(int flags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void setCommitA() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void setCommitB() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void clearCandidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean clearFlagsIfAnySet(int flags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean setAllFlagsIfAnyMissing(int flags) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean setCandidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean setResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean clearResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

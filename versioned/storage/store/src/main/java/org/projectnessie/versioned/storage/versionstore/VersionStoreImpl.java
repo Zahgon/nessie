@@ -61,7 +61,6 @@ import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objId
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.storeKeyToKey;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.toCommitMeta;
 import static org.projectnessie.versioned.store.DefaultStoreWorker.contentTypeForPayload;
-
 import com.google.common.collect.AbstractIterator;
 import jakarta.annotation.Nonnull;
 import java.util.ArrayList;
@@ -153,1073 +152,305 @@ import org.projectnessie.versioned.storage.versionstore.BaseCommitHelper.Committ
 
 public class VersionStoreImpl implements VersionStore {
 
-  public static final int GET_KEYS_CONTENT_BATCH_SIZE = 50;
-  private final Persist persist;
+    public static final int GET_KEYS_CONTENT_BATCH_SIZE = 50;
 
-  @SuppressWarnings("unused")
-  public VersionStoreImpl() {
-    this(null);
-  }
+    private final Persist persist;
 
-  public VersionStoreImpl(Persist persist) {
-    this.persist = persist;
-  }
-
-  @Nonnull
-  @Override
-  public RepositoryInformation getRepositoryInformation() {
-    ImmutableRepositoryInformation.Builder repoInfo =
-        ImmutableRepositoryInformation.builder().noAncestorHash(noAncestorHash().asString());
-    RepositoryDescription desc = repositoryLogic(persist).fetchRepositoryDescription();
-    if (desc != null) {
-      repoInfo
-          .repositoryCreationTimestamp(desc.repositoryCreatedTime())
-          .oldestPossibleCommitTimestamp(desc.oldestPossibleCommitTime())
-          .defaultBranch(desc.defaultBranchName());
-    }
-    return repoInfo.build();
-  }
-
-  @Nonnull
-  @Override
-  public Hash noAncestorHash() {
-    return RefMapping.NO_ANCESTOR;
-  }
-
-  @Override
-  public Hash hashOnReference(
-      NamedRef namedRef, Optional<Hash> hashOnReference, List<RelativeCommitSpec> relativeLookups)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    CommitObj head;
-    if (DetachedRef.INSTANCE.equals(namedRef)) {
-      checkArgument(hashOnReference.isPresent(), "Must supply 'hashOnReference' for DETACHED");
-      try {
-        head = commitLogic(persist).fetchCommit(hashToObjId(hashOnReference.get()));
-      } catch (ObjNotFoundException e) {
-        throw referenceNotFound(e);
-      }
-    } else {
-      head = refMapping.resolveNamedRefHead(namedRef);
+    @SuppressWarnings("unused")
+    public VersionStoreImpl() {
+        this(null);
     }
 
-    CommitObj commit = refMapping.commitInChain(namedRef, head, hashOnReference, relativeLookups);
-    return commit != null ? objIdToHash(commit.id()) : NO_ANCESTOR;
-  }
+    public VersionStoreImpl(Persist persist) {
+        this.persist = persist;
+    }
 
-  @Override
-  public ReferenceCreatedResult create(NamedRef namedRef, Optional<Hash> targetHash)
-      throws ReferenceNotFoundException, ReferenceAlreadyExistsException {
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-    try {
-      ObjId objId;
-      if (targetHash.isPresent()) {
-        Hash hash = targetHash.get();
-        objId = hashToObjId(hash);
-        if (!hash.equals(RefMapping.NO_ANCESTOR) && persist.fetchObjType(objId) != COMMIT) {
-          throw RefMapping.hashNotFound(hash);
+    @Nonnull
+    @Override
+    public RepositoryInformation getRepositoryInformation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public Hash noAncestorHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Hash hashOnReference(NamedRef namedRef, Optional<Hash> hashOnReference, List<RelativeCommitSpec> relativeLookups) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceCreatedResult create(NamedRef namedRef, Optional<Hash> targetHash) throws ReferenceNotFoundException, ReferenceAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceAssignedResult assign(NamedRef namedRef, Hash expectedHash, Hash targetHash) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceDeletedResult delete(NamedRef namedRef, Hash hash) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceHistory getReferenceHistory(String refName, Integer headCommitsToScan) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static CommitConsistency statusToCommitConsistency(ConsistencyLogic.CommitStatus commitStatus) {
+        if (commitStatus.commit() == null) {
+            if (EMPTY_OBJ_ID.equals(commitStatus.id())) {
+                return CommitConsistency.COMMIT_CONSISTENT;
+            }
+            return CommitConsistency.COMMIT_INCONSISTENT;
         }
-      } else {
-        objId = EMPTY_OBJ_ID;
-      }
-
-      String mustNotExist =
-          namedRef instanceof TagName
-              ? asBranchName(namedRef.getName())
-              : asTagName(namedRef.getName());
-      try {
-        referenceLogic.getReferenceForUpdate(mustNotExist);
-        // A tag with the same name as the branch being created (or a branch with the same name
-        // as the tag being created) already exists.
-        throw referenceAlreadyExists(namedRef);
-      } catch (RefNotFoundException good) {
-        Reference reference =
-            referenceLogic.createReference(namedRefToRefName(namedRef), objId, null);
-        return ImmutableReferenceCreatedResult.builder()
-            .namedRef(namedRef)
-            .hash(objIdToHash(reference.pointer()))
-            .build();
-      }
-    } catch (RefAlreadyExistsException e) {
-      throw referenceAlreadyExists(namedRef);
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    } catch (RetryTimeoutException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  @Override
-  public ReferenceAssignedResult assign(NamedRef namedRef, Hash expectedHash, Hash targetHash)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    String refName = namedRefToRefName(namedRef);
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-    Reference expected;
-    try {
-      expected = referenceLogic.getReferenceForUpdate(refName);
-    } catch (RefNotFoundException e) {
-      throw referenceNotFound(namedRef);
-    }
-
-    try {
-      Hash currentCommitId;
-      try {
-        CommitObj head = commitLogic(persist).headCommit(expected);
-        currentCommitId = head != null ? objIdToHash(head.id()) : NO_ANCESTOR;
-      } catch (ObjNotFoundException e) {
-        // Special case, when the commit object does not exist. This situation can happen in a
-        // multi-zone/multi-region database setup, when the "primary write target cluster" fails and
-        // the replica cluster(s) had no chance to receive the commit object but the change to the
-        // reference. In case the zone/region is permanently switched (think: data center flooded /
-        // burned down), this code path allows to assign the branch to another commit object, even
-        // if the current HEAD's commit object does not exist.
-        currentCommitId = expectedHash;
-      }
-
-      verifyExpectedHash(currentCommitId, namedRef, expectedHash);
-      expected =
-          reference(
-              refName,
-              hashToObjId(expectedHash),
-              false,
-              expected.createdAtMicros(),
-              expected.extendedInfoObj(),
-              expected.previousPointers());
-
-      ObjId newPointer = hashToObjId(targetHash);
-      if (!EMPTY_OBJ_ID.equals(newPointer) && persist.fetchObjType(newPointer) != COMMIT) {
-        throw RefMapping.hashNotFound(targetHash);
-      }
-
-      referenceLogic.assignReference(expected, newPointer);
-      return ImmutableReferenceAssignedResult.builder()
-          .namedRef(namedRef)
-          .previousHash(objIdToHash(expected.pointer()))
-          .currentHash(objIdToHash(newPointer))
-          .build();
-
-    } catch (RefNotFoundException e) {
-      throw referenceNotFound(namedRef);
-    } catch (RefConditionFailedException e) {
-      throw referenceConflictException(
-          namedRef, objIdToHash(e.reference().pointer()), expected.pointer());
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    }
-  }
-
-  @Override
-  public ReferenceDeletedResult delete(NamedRef namedRef, Hash hash)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    String refName = namedRefToRefName(namedRef);
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-
-    ObjId expected = EMPTY_OBJ_ID;
-    try {
-      expected = hashToObjId(hash);
-      referenceLogic.deleteReference(refName, expected);
-      return ImmutableReferenceDeletedResult.builder()
-          .namedRef(namedRef)
-          .hash(objIdToHash(expected))
-          .build();
-
-    } catch (RefNotFoundException e) {
-      throw referenceNotFound(namedRef);
-    } catch (RefConditionFailedException e) {
-      RefMapping refMapping = new RefMapping(persist);
-      CommitObj headCommit = refMapping.resolveRefHeadForUpdate(namedRef);
-      throw referenceConflictException(
-          namedRef, objIdToHash(expected), headCommit != null ? headCommit.id() : EMPTY_OBJ_ID);
-    } catch (RetryTimeoutException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  @Override
-  public ReferenceHistory getReferenceHistory(String refName, Integer headCommitsToScan)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    Reference reference = refMapping.resolveNamedRef(refName);
-
-    ImmutableReferenceHistory.Builder history = ImmutableReferenceHistory.builder();
-
-    ConsistencyLogic consistencyLogic = consistencyLogic(persist);
-
-    AtomicBoolean referenceHead = new AtomicBoolean();
-    AtomicReference<CommitObj> headCommit = new AtomicReference<>();
-    ReferenceHistory.ReferenceHistoryElement headCommitStatus =
-        consistencyLogic.checkReference(
-            reference,
-            commitStatus -> {
-              CommitObj commit = commitStatus.commit();
-              ReferenceHistory.ReferenceHistoryElement elem =
-                  referenceHistoryElement(
-                      objIdToHash(commitStatus.id()),
-                      statusToCommitConsistency(commitStatus),
-                      commit != null ? toCommitMeta(commit) : null);
-              if (referenceHead.compareAndSet(false, true)) {
-                history.current(elem);
-                headCommit.set(commit);
-              } else {
-                history.addPrevious(elem);
-              }
-              return elem;
-            });
-
-    history.commitLogConsistency(
-        checkCommitLog(consistencyLogic, headCommit.get(), headCommitsToScan, headCommitStatus));
-
-    return history.build();
-  }
-
-  private static CommitConsistency statusToCommitConsistency(
-      ConsistencyLogic.CommitStatus commitStatus) {
-    if (commitStatus.commit() == null) {
-      if (EMPTY_OBJ_ID.equals(commitStatus.id())) {
+        if (!commitStatus.indexObjectsAvailable()) {
+            return CommitConsistency.COMMIT_INCONSISTENT;
+        }
+        if (!commitStatus.contentObjectsAvailable()) {
+            return CommitConsistency.COMMIT_CONTENT_INCONSISTENT;
+        }
         return CommitConsistency.COMMIT_CONSISTENT;
-      }
-      return CommitConsistency.COMMIT_INCONSISTENT;
-    }
-    if (!commitStatus.indexObjectsAvailable()) {
-      return CommitConsistency.COMMIT_INCONSISTENT;
-    }
-    if (!commitStatus.contentObjectsAvailable()) {
-      return CommitConsistency.COMMIT_CONTENT_INCONSISTENT;
-    }
-    return CommitConsistency.COMMIT_CONSISTENT;
-  }
-
-  /**
-   * Evaluates the state of the commit log for {@link #getReferenceHistory(String, Integer)}, if
-   * requested. This function returns a result that represents the consistency of the commit log
-   * including <em>direct</em> secondary parent commits, the consistency of the "worst" commit.
-   */
-  @SuppressWarnings("EnumOrdinal")
-  private CommitConsistency checkCommitLog(
-      ConsistencyLogic consistencyLogic,
-      CommitObj headCommit,
-      Integer headCommitsToScan,
-      ReferenceHistory.ReferenceHistoryElement current) {
-    if (headCommitsToScan == null || headCommitsToScan <= 0) {
-      return CommitConsistency.NOT_CHECKED;
-    }
-    if (current.commitConsistency() == CommitConsistency.COMMIT_INCONSISTENT) {
-      // The HEAD commit is inconsistent - do not check the log (it can't be more consistent)
-      return CommitConsistency.COMMIT_INCONSISTENT;
-    }
-    if (headCommit == null) {
-      // "no commit" - empty reference (EMPTY_OBJ_ID)
-      return CommitConsistency.COMMIT_CONSISTENT;
     }
 
-    // This function will check at max 1000 commits in the commit log, or until the configured
-    // recorded reference-history interval.
-    int toScan = Math.min(headCommitsToScan, 1000);
-    long nowMicros = persist.config().currentTimeMicros();
-    long inconsistencyWindow =
-        TimeUnit.SECONDS.toMicros(persist.config().referencePreviousHeadTimeSpanSeconds());
-
-    // Start with the HEAD's direct parent, the HEAD itself is checked elsewhere.
-    ObjId commitId = headCommit.directParent();
-
-    // The "initial" result of the commit log cannot be better than the state of the HEAD, so start
-    // with the HEAD's state.
-    CommitConsistency result = current.commitConsistency();
-
-    ConsistencyLogic.CommitStatusCallback<ReferenceHistory.ReferenceHistoryElement> checkCallback =
-        commitStatus -> {
-          CommitObj commit = commitStatus.commit();
-          return referenceHistoryElement(
-              objIdToHash(commitStatus.id()),
-              statusToCommitConsistency(commitStatus),
-              commit != null ? toCommitMeta(commit) : null);
-        };
-
-    while (toScan-- > 0) {
-      if (commitId.equals(EMPTY_OBJ_ID)) {
-        break;
-      }
-
-      CommitObj currentCommit;
-
-      try {
-        currentCommit = persist.fetchTypedObj(commitId, COMMIT, CommitObj.class);
-      } catch (ObjNotFoundException e) {
-        return CommitConsistency.COMMIT_INCONSISTENT;
-      }
-
-      if (nowMicros - currentCommit.created() > inconsistencyWindow) {
-        break;
-      }
-
-      ReferenceHistory.ReferenceHistoryElement elem =
-          consistencyLogic.checkCommit(commitId, checkCallback);
-      if (elem.commitConsistency().ordinal() > result.ordinal()) {
-        // State of the checked commit is worse than the current state.
-        result = elem.commitConsistency();
-      }
-      for (ObjId secondaryParent : currentCommit.secondaryParents()) {
-        elem = consistencyLogic.checkCommit(secondaryParent, checkCallback);
-        if (elem.commitConsistency().ordinal() > result.ordinal()) {
-          // State of the checked commit is worse than the current state.
-          result = elem.commitConsistency();
+    /**
+     * Evaluates the state of the commit log for {@link #getReferenceHistory(String, Integer)}, if
+     * requested. This function returns a result that represents the consistency of the commit log
+     * including <em>direct</em> secondary parent commits, the consistency of the "worst" commit.
+     */
+    @SuppressWarnings("EnumOrdinal")
+    private CommitConsistency checkCommitLog(ConsistencyLogic consistencyLogic, CommitObj headCommit, Integer headCommitsToScan, ReferenceHistory.ReferenceHistoryElement current) {
+        if (headCommitsToScan == null || headCommitsToScan <= 0) {
+            return CommitConsistency.NOT_CHECKED;
         }
-      }
-
-      if (result == CommitConsistency.COMMIT_INCONSISTENT) {
-        // This is the worst state, can return immediately.
+        if (current.commitConsistency() == CommitConsistency.COMMIT_INCONSISTENT) {
+            // The HEAD commit is inconsistent - do not check the log (it can't be more consistent)
+            return CommitConsistency.COMMIT_INCONSISTENT;
+        }
+        if (headCommit == null) {
+            // "no commit" - empty reference (EMPTY_OBJ_ID)
+            return CommitConsistency.COMMIT_CONSISTENT;
+        }
+        // This function will check at max 1000 commits in the commit log, or until the configured
+        // recorded reference-history interval.
+        int toScan = Math.min(headCommitsToScan, 1000);
+        long nowMicros = persist.config().currentTimeMicros();
+        long inconsistencyWindow = TimeUnit.SECONDS.toMicros(persist.config().referencePreviousHeadTimeSpanSeconds());
+        // Start with the HEAD's direct parent, the HEAD itself is checked elsewhere.
+        ObjId commitId = headCommit.directParent();
+        // The "initial" result of the commit log cannot be better than the state of the HEAD, so start
+        // with the HEAD's state.
+        CommitConsistency result = current.commitConsistency();
+        ConsistencyLogic.CommitStatusCallback<ReferenceHistory.ReferenceHistoryElement> checkCallback = commitStatus -> {
+            CommitObj commit = commitStatus.commit();
+            return referenceHistoryElement(objIdToHash(commitStatus.id()), statusToCommitConsistency(commitStatus), commit != null ? toCommitMeta(commit) : null);
+        };
+        while (toScan-- > 0) {
+            if (commitId.equals(EMPTY_OBJ_ID)) {
+                break;
+            }
+            CommitObj currentCommit;
+            try {
+                currentCommit = persist.fetchTypedObj(commitId, COMMIT, CommitObj.class);
+            } catch (ObjNotFoundException e) {
+                return CommitConsistency.COMMIT_INCONSISTENT;
+            }
+            if (nowMicros - currentCommit.created() > inconsistencyWindow) {
+                break;
+            }
+            ReferenceHistory.ReferenceHistoryElement elem = consistencyLogic.checkCommit(commitId, checkCallback);
+            if (elem.commitConsistency().ordinal() > result.ordinal()) {
+                // State of the checked commit is worse than the current state.
+                result = elem.commitConsistency();
+            }
+            for (ObjId secondaryParent : currentCommit.secondaryParents()) {
+                elem = consistencyLogic.checkCommit(secondaryParent, checkCallback);
+                if (elem.commitConsistency().ordinal() > result.ordinal()) {
+                    // State of the checked commit is worse than the current state.
+                    result = elem.commitConsistency();
+                }
+            }
+            if (result == CommitConsistency.COMMIT_INCONSISTENT) {
+                // This is the worst state, can return immediately.
+                return result;
+            }
+            commitId = currentCommit.directParent();
+        }
         return result;
-      }
-
-      commitId = currentCommit.directParent();
     }
 
-    return result;
-  }
-
-  @Override
-  public ReferenceInfo<CommitMeta> getNamedRef(String refName, GetNamedRefsParams params)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    Reference reference = refMapping.resolveNamedRef(refName);
-    NamedRef namedRef = referenceToNamedRef(reference);
-
-    CommitObj head = refMapping.resolveNamedRefHead(reference);
-
-    Optional<CommitObj> baseRefHead = headForBaseReference(refMapping, params);
-
-    CommitLogic commitLogic = commitLogic(persist);
-    try {
-      return buildReferenceInfo(params, baseRefHead, commitLogic, namedRef, head);
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    }
-  }
-
-  private Optional<CommitObj> headForBaseReference(RefMapping refMapping, GetNamedRefsParams params)
-      throws ReferenceNotFoundException {
-    NamedRef baseReference = params.getBaseReference();
-    if (baseReference == null) {
-      return Optional.empty();
+    @Override
+    public ReferenceInfo<CommitMeta> getNamedRef(String refName, GetNamedRefsParams params) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Reference ref = refMapping.resolveNamedRef(baseReference);
-    try {
-      return Optional.ofNullable(commitLogic(persist).headCommit(ref));
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(baseReference);
-    }
-  }
-
-  @Override
-  public PaginationIterator<ReferenceInfo<CommitMeta>> getNamedRefs(
-      GetNamedRefsParams params, String pagingToken) throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-
-    PagingToken token = pagingToken != null ? fromString(pagingToken) : null;
-
-    String prefix;
-    if (params.getBranchRetrieveOptions().isRetrieve()
-        && !params.getTagRetrieveOptions().isRetrieve()) {
-      prefix = RefMapping.REFS_HEADS;
-    } else if (!params.getBranchRetrieveOptions().isRetrieve()
-        && params.getTagRetrieveOptions().isRetrieve()) {
-      prefix = RefMapping.REFS_TAGS;
-    } else {
-      prefix = RefMapping.REFS;
-    }
-
-    PagedResult<Reference, String> result =
-        referenceLogic.queryReferences(referencesQuery(token, prefix, false));
-
-    Optional<CommitObj> baseRefHead = headForBaseReference(refMapping, params);
-
-    CommitLogic commitLogic = commitLogic(persist);
-
-    return new FilteringPaginationIterator<>(
-        result,
-        reference -> {
-          try {
-            NamedRef namedRef = referenceToNamedRef(reference);
-            CommitObj head = commitLogic(persist).headCommit(reference);
-            return buildReferenceInfo(params, baseRefHead, commitLogic, namedRef, head);
-          } catch (ObjNotFoundException e) {
-            throw new RuntimeException("Could not resolve reference " + reference, e);
-          }
-        }) {
-
-      @Override
-      protected String computeTokenForCurrent() {
-        Reference c = current();
-        return c != null ? tokenFor(c.name()) : null;
-      }
-
-      @Override
-      public String tokenForEntry(ReferenceInfo<CommitMeta> entry) {
-        return tokenFor(namedRefToRefName(entry.getNamedRef()));
-      }
-
-      private String tokenFor(String refName) {
-        return pagingToken(copyFromUtf8(refName)).asString();
-      }
-    };
-  }
-
-  private ReferenceInfo<CommitMeta> buildReferenceInfo(
-      GetNamedRefsParams params,
-      Optional<CommitObj> baseRefHead,
-      CommitLogic commitLogic,
-      NamedRef namedRef,
-      CommitObj head)
-      throws ObjNotFoundException {
-    ImmutableReferenceInfo.Builder<CommitMeta> refInfo =
-        ReferenceInfo.<CommitMeta>builder().namedRef(namedRef);
-
-    if (head != null) {
-      refInfo.hash(objIdToHash(head.id()));
-
-      RetrieveOptions opts = params.getBranchRetrieveOptions();
-      if (namedRef instanceof TagName) {
-        opts = params.getTagRetrieveOptions();
-      }
-
-      if (opts.isRetrieveCommitMetaForHead()) {
-        refInfo.addParentHashes(objIdToHash(head.directParent()));
-        head.secondaryParents().forEach(p -> refInfo.addParentHashes(objIdToHash(p)));
-        refInfo.headCommitMeta(toCommitMeta(head)).commitSeq(head.seq());
-      }
-
-      if (!namedRef.equals(params.getBaseReference())
-          && (opts.isComputeAheadBehind() || opts.isComputeCommonAncestor())) {
-        if (baseRefHead.isPresent()) {
-          CommitObj baseHead = baseRefHead.get();
-          try {
-            ObjId commonAncestorId = commitLogic.findCommonAncestor(baseHead.id(), head.id());
-            refInfo.commonAncestor(objIdToHash(commonAncestorId));
-
-            if (opts.isComputeAheadBehind()) {
-              CommitObj commonAncestor = commitLogic.fetchCommit(commonAncestorId);
-              long commonAncestorSeq = commonAncestor.seq();
-              refInfo.aheadBehind(
-                  CommitsAheadBehind.of(
-                      (int) (head.seq() - commonAncestorSeq),
-                      (int) (baseHead.seq() - commonAncestorSeq)));
-            }
-          } catch (NoSuchElementException e) {
-            // no common ancestor
-            refInfo.commonAncestor(NO_ANCESTOR);
-
-            if (opts.isComputeAheadBehind()) {
-              refInfo.aheadBehind(CommitsAheadBehind.of((int) head.seq(), (int) baseHead.seq()));
-            }
-          }
-        } else {
-          refInfo.commonAncestor(NO_ANCESTOR);
-          if (opts.isComputeAheadBehind()) {
-            refInfo.aheadBehind(CommitsAheadBehind.of((int) head.seq(), 0));
-          }
+    private Optional<CommitObj> headForBaseReference(RefMapping refMapping, GetNamedRefsParams params) throws ReferenceNotFoundException {
+        NamedRef baseReference = params.getBaseReference();
+        if (baseReference == null) {
+            return Optional.empty();
         }
-      }
-
-    } else {
-      refInfo.hash(NO_ANCESTOR);
-    }
-
-    return refInfo.build();
-  }
-
-  static <R> R emptyOrNotFound(Ref ref, R namedRefResult) throws ReferenceNotFoundException {
-    if (ref instanceof Hash hash && !NO_ANCESTOR.equals(ref)) {
-      throw RefMapping.hashNotFound(hash);
-    }
-    return namedRefResult;
-  }
-
-  @Override
-  public PaginationIterator<Commit> getCommits(Ref ref, boolean fetchAdditionalInfo)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    CommitObj head = refMapping.resolveRefHead(ref);
-    if (head == null) {
-      return emptyOrNotFound(ref, PaginationIterator.empty());
-    }
-    CommitLogic commitLogic = commitLogic(persist);
-    PagedResult<CommitObj, ObjId> result = commitLogic.commitLog(commitLogQuery(head.id()));
-
-    ContentMapping contentMapping = new ContentMapping(persist);
-
-    return new FilteringPaginationIterator<>(
-        result,
-        commitObj -> {
-          try {
-            return contentMapping.commitObjToCommit(fetchAdditionalInfo, commitObj);
-          } catch (ObjNotFoundException e) {
-            throw new RuntimeException("Could not map commit", e);
-          }
-        }) {
-      @Override
-      protected String computeTokenForCurrent() {
-        CommitObj c = current();
-        return c != null ? pagingToken(c.id().asBytes()).asString() : null;
-      }
-
-      @Override
-      public String tokenForEntry(Commit entry) {
-        return pagingToken(entry.getHash().asBytes()).asString();
-      }
-    };
-  }
-
-  @Override
-  public List<IdentifiedContentKey> getIdentifiedKeys(Ref ref, Collection<ContentKey> keys)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    CommitObj head = refMapping.resolveRefHead(ref);
-    if (head == null) {
-      return emptyList();
-    }
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    StoreIndex<CommitOp> index = indexesLogic.buildCompleteIndex(head, Optional.empty());
-
-    return keys.stream()
-        .map(
-            key -> {
-              StoreKey storeKey = keyToStoreKey(key);
-              StoreIndexElement<CommitOp> indexElement = index.get(storeKey);
-              if (indexElement == null) {
-                return null;
-              }
-              CommitOp content = indexElement.content();
-              UUID contentId = content.contentId();
-
-              return buildIdentifiedKey(
-                  key,
-                  index,
-                  contentTypeForPayload(content.payload()),
-                  contentId != null ? contentId.toString() : null,
-                  x -> null);
-            })
-        .filter(Objects::nonNull)
-        .collect(Collectors.toList());
-  }
-
-  @Override
-  public PaginationIterator<KeyEntry> getKeys(
-      Ref ref, String pagingToken, boolean withContent, KeyRestrictions keyRestrictions)
-      throws ReferenceNotFoundException {
-    KeyRanges keyRanges = keyRanges(pagingToken, keyRestrictions);
-
-    RefMapping refMapping = new RefMapping(persist);
-    CommitObj head = refMapping.resolveRefHead(ref);
-    if (head == null) {
-      return emptyOrNotFound(ref, PaginationIterator.empty());
-    }
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    StoreIndex<CommitOp> index = indexesLogic.buildCompleteIndex(head, Optional.empty());
-
-    Iterator<StoreIndexElement<CommitOp>> result =
-        index.iterator(keyRanges.beginStoreKey(), keyRanges.endStoreKey(), false);
-    ContentMapping contentMapping = new ContentMapping(persist);
-
-    BiPredicate<ContentKey, Content.Type> contentKeyPredicate =
-        keyRestrictions.contentKeyPredicate();
-
-    Predicate<StoreIndexElement<CommitOp>> stopPredicate;
-    ContentKey prefixKey = keyRestrictions.prefixKey();
-    if (prefixKey != null) {
-      StoreKey prefix = keyToStoreKeyNoVariant(prefixKey);
-      stopPredicate = indexElement -> !indexElement.key().startsWithElementsOrParts(prefix);
-    } else {
-      stopPredicate = x -> false;
-    }
-
-    // "Base" iterator, which maps StoreIndexElement objects to ContentKey and CommitOp and also
-    // filters out non-content keys and non-live CommitOps.
-    Iterator<ContentKeyWithCommitOp> keyAndOp =
-        new AbstractIterator<>() {
-          @CheckForNull
-          @Override
-          protected ContentKeyWithCommitOp computeNext() {
-            while (true) {
-              if (!result.hasNext()) {
-                return endOfData();
-              }
-
-              StoreIndexElement<CommitOp> indexElement = result.next();
-
-              if (stopPredicate.test(indexElement)) {
-                return endOfData();
-              }
-
-              StoreKey storeKey = indexElement.key();
-
-              if (!indexElement.content().action().exists()
-                  || !indexElement.key().endsWithElement(CONTENT_DISCRIMINATOR)) {
-                continue;
-              }
-
-              ContentKey key = storeKeyToKey(storeKey);
-
-              if (contentKeyPredicate != null
-                  && !contentKeyPredicate.test(
-                      key, contentTypeForPayload(indexElement.content().payload()))) {
-                continue;
-              }
-
-              return new ContentKeyWithCommitOp(storeKey, key, indexElement.content());
-            }
-          }
-        };
-
-    // "Fetch content" iterator - same as the "base" iterator when not fetching the content,
-    // fetches contents in batches if 'withContent == true'.
-    Iterator<ContentKeyWithCommitOp> fetchContent =
-        withContent
-            ? new AbstractIterator<>() {
-              final List<ContentKeyWithCommitOp> batch =
-                  new ArrayList<>(GET_KEYS_CONTENT_BATCH_SIZE);
-
-              Iterator<ContentKeyWithCommitOp> current;
-
-              @CheckForNull
-              @Override
-              protected ContentKeyWithCommitOp computeNext() {
-                Iterator<ContentKeyWithCommitOp> c = current;
-                if (c != null && c.hasNext()) {
-                  return c.next();
-                }
-
-                for (int i = 0; i < GET_KEYS_CONTENT_BATCH_SIZE; i++) {
-                  if (!keyAndOp.hasNext()) {
-                    break;
-                  }
-                  batch.add(keyAndOp.next());
-                }
-
-                if (batch.isEmpty()) {
-                  current = null;
-                  return endOfData();
-                }
-
-                try {
-                  Map<ContentKey, Content> contents =
-                      contentMapping.fetchContents(
-                          index, batch.stream().map(op -> op.key).collect(Collectors.toList()));
-                  for (ContentKeyWithCommitOp op : batch) {
-                    op.content = contents.get(op.key);
-                  }
-                } catch (ObjNotFoundException e) {
-                  throw new RuntimeException("Could not fetch or map content", e);
-                }
-                current = new ArrayList<>(batch).iterator();
-                batch.clear();
-                return current.next();
-              }
-            }
-            : keyAndOp;
-
-    // "Final" iterator, adding functionality for paging. Needs to be a separate instance, because
-    // we cannot use the "base" iterator to provide the token for the "current" entry.
-    return new PaginationIterator<>() {
-      ContentKeyWithCommitOp current;
-
-      @Override
-      public String tokenForCurrent() {
-        return token(current.storeKey);
-      }
-
-      @Override
-      public String tokenForEntry(KeyEntry entry) {
-        return token(keyToStoreKey(entry.getKey().contentKey()));
-      }
-
-      private String token(StoreKey storeKey) {
-        return pagingToken(copyFromUtf8(storeKey.rawString())).asString();
-      }
-
-      @Override
-      public boolean hasNext() {
-        return fetchContent.hasNext();
-      }
-
-      @Override
-      public KeyEntry next() {
-        ContentKeyWithCommitOp c = fetchContent.next();
-        current = c;
-
-        if (c.content != null) {
-          return KeyEntry.of(buildIdentifiedKey(c.key, index, c.content, x -> null), c.content);
-        }
-
+        Reference ref = refMapping.resolveNamedRef(baseReference);
         try {
-          UUID contentId = c.commitOp.contentId();
-          String contentIdString;
-          if (contentId == null) {
-            // this should only be hit by imported legacy nessie repos
-            if (c.content == null) {
-              c.content =
-                  contentMapping.fetchContent(
-                      requireNonNull(c.commitOp.value(), "Required value pointer is null"));
-            }
-            contentIdString = c.content.getId();
-          } else {
-            contentIdString = contentId.toString();
-          }
-          Content.Type contentType = contentTypeForPayload(c.commitOp.payload());
-          return KeyEntry.of(
-              buildIdentifiedKey(c.key, index, contentType, contentIdString, x -> null));
+            return Optional.ofNullable(commitLogic(persist).headCommit(ref));
         } catch (ObjNotFoundException e) {
-          throw new RuntimeException("Could not fetch or map content", e);
+            throw referenceNotFound(baseReference);
         }
-      }
-
-      @Override
-      public void close() {}
-    };
-  }
-
-  static final class ContentKeyWithCommitOp {
-    final StoreKey storeKey;
-    final ContentKey key;
-    final CommitOp commitOp;
-    Content content;
-
-    ContentKeyWithCommitOp(StoreKey storeKey, ContentKey key, CommitOp commitOp) {
-      this.storeKey = storeKey;
-      this.key = key;
-      this.commitOp = commitOp;
-    }
-  }
-
-  @Override
-  public ContentResult getValue(Ref ref, ContentKey key, boolean returnNotFound)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    CommitObj head = refMapping.resolveRefHead(ref);
-    if (head == null) {
-      return getValueNotFound(key, returnNotFound, emptyImmutableIndex(COMMIT_OP_SERIALIZER));
-    }
-    try {
-
-      StoreKey storeKey = keyToStoreKey(key);
-      IndexesLogic indexesLogic = indexesLogic(persist);
-      StoreIndex<CommitOp> index = indexesLogic.buildCompleteIndex(head, Optional.empty());
-
-      index.loadIfNecessary(singleton(storeKey));
-
-      StoreIndexElement<CommitOp> indexElement = index.get(storeKey);
-      if (indexElement == null || !indexElement.content().action().exists()) {
-        return getValueNotFound(key, returnNotFound, index);
-      }
-
-      ContentMapping contentMapping = new ContentMapping(persist);
-      Content content =
-          contentMapping.fetchContent(
-              requireNonNull(indexElement.content().value(), "Required value pointer is null"));
-
-      IdentifiedContentKey identifiedKey = buildIdentifiedKey(key, index, content, x -> null);
-
-      return contentResult(identifiedKey, content, null);
-    } catch (ObjNotFoundException e) {
-      throw objectNotFound(e);
-    }
-  }
-
-  private static ContentResult getValueNotFound(
-      ContentKey key, boolean returnNotFound, StoreIndex<CommitOp> index) {
-    if (returnNotFound) {
-      IdentifiedContentKey identifiedKey = buildIdentifiedKey(key, index, null, null, x -> null);
-      return contentResult(identifiedKey, null, null);
-    }
-    return null;
-  }
-
-  static IdentifiedContentKey buildIdentifiedKey(
-      ContentKey key,
-      StoreIndex<CommitOp> index,
-      Content content,
-      Function<List<String>, UUID> newContentIds) {
-    return buildIdentifiedKey(key, index, content.getType(), content.getId(), newContentIds);
-  }
-
-  static IdentifiedContentKey buildIdentifiedKey(
-      ContentKey key,
-      StoreIndex<CommitOp> index,
-      int payload,
-      UUID contentId,
-      Function<List<String>, UUID> newContentIds) {
-    String cid = contentId != null ? contentId.toString() : null;
-    Content.Type contentType = contentTypeForPayload(payload);
-    return buildIdentifiedKey(key, index, contentType, cid, newContentIds);
-  }
-
-  static IdentifiedContentKey buildIdentifiedKey(
-      ContentKey key,
-      StoreIndex<CommitOp> index,
-      Content.Type contentType,
-      String contentId,
-      Function<List<String>, UUID> newContentIds) {
-    return identifiedContentKeyFromContent(
-        key,
-        contentType,
-        contentId,
-        path -> {
-          StoreIndexElement<CommitOp> pathIndexElement = index.get(keyToStoreKey(path));
-          UUID id = null;
-          if (pathIndexElement != null && pathIndexElement.content().action().exists()) {
-            id = pathIndexElement.content().contentId();
-          }
-          if (id == null) {
-            id = newContentIds.apply(path);
-          }
-          return id != null ? id.toString() : null;
-        });
-  }
-
-  @Override
-  public Map<ContentKey, ContentResult> getValues(
-      Ref ref, Collection<ContentKey> keys, boolean returnNotFound)
-      throws ReferenceNotFoundException {
-    RefMapping refMapping = new RefMapping(persist);
-    CommitObj head = refMapping.resolveRefHead(ref);
-
-    try {
-      IndexesLogic indexesLogic = indexesLogic(persist);
-      StoreIndex<CommitOp> index =
-          head != null
-              ? indexesLogic.buildCompleteIndex(head, Optional.empty())
-              : emptyImmutableIndex(COMMIT_OP_SERIALIZER);
-
-      ContentMapping contentMapping = new ContentMapping(persist);
-      Map<ContentKey, Content> fetched = contentMapping.fetchContents(index, keys);
-      Map<ContentKey, ContentResult> result = newHashMapWithExpectedSize(keys.size());
-
-      for (ContentKey key : keys) {
-        Content content = fetched.get(key);
-        if (content != null) {
-          result.put(
-              key,
-              contentResult(buildIdentifiedKey(key, index, content, x -> null), content, null));
-        } else if (returnNotFound) {
-          IdentifiedContentKey identifiedKey =
-              buildIdentifiedKey(key, index, null, null, x -> null);
-          result.put(key, contentResult(identifiedKey, null, null));
-        }
-      }
-
-      return result;
-    } catch (ObjNotFoundException e) {
-      throw objectNotFound(e);
-    }
-  }
-
-  @Override
-  public CommitResult commit(
-      @Nonnull BranchName branch,
-      @Nonnull Optional<Hash> referenceHash,
-      @Nonnull CommitMeta metadata,
-      @Nonnull List<Operation> operations,
-      @Nonnull CommitValidator validator,
-      @Nonnull BiConsumer<ContentKey, String> addedContents)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    return committingOperation(
-        "commit",
-        branch,
-        referenceHash,
-        persist,
-        CommitImpl::new,
-        (commitImpl, retryState) ->
-            commitImpl.commit(retryState, metadata, operations, validator, addedContents));
-  }
-
-  @Override
-  public MergeResult merge(MergeOp mergeOp)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-    CommitterSupplier<Merge> supplier = MergeSquashImpl::new;
-
-    if (mergeOp.dryRun()) {
-      supplier = dryRunCommitterSupplier(supplier);
     }
 
-    MergeResult mergeResult =
-        committingOperation(
-            "merge",
-            mergeOp.toBranch(),
-            mergeOp.expectedHash(),
-            persist,
-            supplier,
-            (merge, retryState) -> merge.merge(retryState, mergeOp));
-
-    return mergeTransplantResponse(mergeResult);
-  }
-
-  @Override
-  public TransplantResult transplant(TransplantOp transplantOp)
-      throws ReferenceNotFoundException, ReferenceConflictException {
-
-    CommitterSupplier<Transplant> supplier = TransplantIndividualImpl::new;
-
-    if (transplantOp.dryRun()) {
-      supplier = dryRunCommitterSupplier(supplier);
+    @Override
+    public PaginationIterator<ReferenceInfo<CommitMeta>> getNamedRefs(GetNamedRefsParams params, String pagingToken) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    TransplantResult mergeResult =
-        committingOperation(
-            "transplant",
-            transplantOp.toBranch(),
-            transplantOp.expectedHash(),
-            persist,
-            supplier,
-            (transplant, retryState) -> transplant.transplant(retryState, transplantOp));
-
-    return mergeTransplantResponse(mergeResult);
-  }
-
-  private <R extends MergeTransplantResultBase> R mergeTransplantResponse(R mergeResult)
-      throws MergeConflictException {
-    if (!mergeResult.wasSuccessful()) {
-      throw new MergeConflictException(
-          String.format(
-              "The following keys have been changed in conflict: %s",
-              mergeResult.getDetails().entrySet().stream()
-                  .filter(e -> e.getValue().getConflict() != null)
-                  .map(Map.Entry::getKey)
-                  .sorted()
-                  .map(key -> String.format("'%s'", key))
-                  .collect(Collectors.joining(", "))),
-          mergeResult);
-    }
-
-    return mergeResult;
-  }
-
-  @Override
-  public PaginationIterator<Diff> getDiffs(
-      Ref from, Ref to, String pagingToken, KeyRestrictions keyRestrictions)
-      throws ReferenceNotFoundException {
-    KeyRanges keyRanges = keyRanges(pagingToken, keyRestrictions);
-
-    RefMapping refMapping = new RefMapping(persist);
-
-    CommitObj fromCommit = refMapping.resolveRefHead(from);
-    if (fromCommit == null) {
-      emptyOrNotFound(from, null);
-    }
-
-    CommitObj toCommit = refMapping.resolveRefHead(to);
-    if (toCommit == null) {
-      emptyOrNotFound(to, null);
-    }
-
-    CommitLogic commitLogic = commitLogic(persist);
-    DiffPagedResult<DiffEntry, StoreKey> diffIter =
-        commitLogic.diff(
-            diffQuery(
-                keyRanges.pagingTokenObj(),
-                fromCommit,
-                toCommit,
-                keyRanges.beginStoreKey(),
-                keyRanges.endStoreKey(),
-                true,
-                null));
-
-    ContentMapping contentMapping = new ContentMapping(persist);
-
-    BiPredicate<ContentKey, Content.Type> contentKeyPredicate =
-        keyRestrictions.contentKeyPredicate();
-    Predicate<DiffEntry> keyPred =
-        contentKeyPredicate != null
-            ? d -> {
-              ContentKey key = storeKeyToKey(d.key());
-              return key != null
-                  && (contentKeyPredicate.test(key, contentTypeForPayload(d.fromPayload()))
-                      || contentKeyPredicate.test(key, contentTypeForPayload(d.toPayload())));
+    private ReferenceInfo<CommitMeta> buildReferenceInfo(GetNamedRefsParams params, Optional<CommitObj> baseRefHead, CommitLogic commitLogic, NamedRef namedRef, CommitObj head) throws ObjNotFoundException {
+        ImmutableReferenceInfo.Builder<CommitMeta> refInfo = ReferenceInfo.<CommitMeta>builder().namedRef(namedRef);
+        if (head != null) {
+            refInfo.hash(objIdToHash(head.id()));
+            RetrieveOptions opts = params.getBranchRetrieveOptions();
+            if (namedRef instanceof TagName) {
+                opts = params.getTagRetrieveOptions();
             }
-            : x -> true;
-
-    Predicate<DiffEntry> stopPredicate;
-    ContentKey prefixKey = keyRestrictions.prefixKey();
-    if (prefixKey != null) {
-      StoreKey prefix = keyToStoreKeyNoVariant(prefixKey);
-      stopPredicate = d -> !d.key().startsWithElementsOrParts(prefix);
-    } else {
-      stopPredicate = x -> false;
+            if (opts.isRetrieveCommitMetaForHead()) {
+                refInfo.addParentHashes(objIdToHash(head.directParent()));
+                head.secondaryParents().forEach(p -> refInfo.addParentHashes(objIdToHash(p)));
+                refInfo.headCommitMeta(toCommitMeta(head)).commitSeq(head.seq());
+            }
+            if (!namedRef.equals(params.getBaseReference()) && (opts.isComputeAheadBehind() || opts.isComputeCommonAncestor())) {
+                if (baseRefHead.isPresent()) {
+                    CommitObj baseHead = baseRefHead.get();
+                    try {
+                        ObjId commonAncestorId = commitLogic.findCommonAncestor(baseHead.id(), head.id());
+                        refInfo.commonAncestor(objIdToHash(commonAncestorId));
+                        if (opts.isComputeAheadBehind()) {
+                            CommitObj commonAncestor = commitLogic.fetchCommit(commonAncestorId);
+                            long commonAncestorSeq = commonAncestor.seq();
+                            refInfo.aheadBehind(CommitsAheadBehind.of((int) (head.seq() - commonAncestorSeq), (int) (baseHead.seq() - commonAncestorSeq)));
+                        }
+                    } catch (NoSuchElementException e) {
+                        // no common ancestor
+                        refInfo.commonAncestor(NO_ANCESTOR);
+                        if (opts.isComputeAheadBehind()) {
+                            refInfo.aheadBehind(CommitsAheadBehind.of((int) head.seq(), (int) baseHead.seq()));
+                        }
+                    }
+                } else {
+                    refInfo.commonAncestor(NO_ANCESTOR);
+                    if (opts.isComputeAheadBehind()) {
+                        refInfo.aheadBehind(CommitsAheadBehind.of((int) head.seq(), 0));
+                    }
+                }
+            }
+        } else {
+            refInfo.hash(NO_ANCESTOR);
+        }
+        return refInfo.build();
     }
 
-    return new FilteringPaginationIterator<>(
-        diffIter,
-        d -> {
-          Function<ObjId, Content> contentFetcher =
-              id -> {
-                try {
-                  return contentMapping.fetchContent(id);
-                } catch (ObjNotFoundException e) {
-                  throw new RuntimeException(e.getMessage());
-                }
-              };
-          ContentKey contentKey = storeKeyToKey(d.key());
+    static <R> R emptyOrNotFound(Ref ref, R namedRefResult) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          IdentifiedContentKey fromKey =
-              d.fromId() != null
-                  ? buildIdentifiedKey(
-                      contentKey,
-                      diffIter.fromIndex(),
-                      contentTypeForPayload(d.fromPayload()),
-                      d.fromContentId() != null
-                          ? requireNonNull(d.fromContentId()).toString()
-                          : null,
-                      x -> null)
-                  : null;
+    @Override
+    public PaginationIterator<Commit> getCommits(Ref ref, boolean fetchAdditionalInfo) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          IdentifiedContentKey toKey =
-              d.toId() != null
-                  ? (Objects.equals(d.fromContentId(), d.toContentId())
-                      ? fromKey
-                      : buildIdentifiedKey(
-                          contentKey,
-                          diffIter.toIndex(),
-                          contentTypeForPayload(d.toPayload()),
-                          d.toContentId() != null
-                              ? requireNonNull(d.toContentId()).toString()
-                              : null,
-                          x -> null))
-                  : null;
+    @Override
+    public List<IdentifiedContentKey> getIdentifiedKeys(Ref ref, Collection<ContentKey> keys) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          return Diff.of(
-              fromKey,
-              toKey,
-              Optional.ofNullable(d.fromId()).map(contentFetcher),
-              Optional.ofNullable(d.toId()).map(contentFetcher));
-        },
-        keyPred,
-        stopPredicate) {
-      @Override
-      protected String computeTokenForCurrent() {
-        DiffEntry c = current();
-        return c != null ? tokenFor(c.key()) : null;
-      }
+    @Override
+    public PaginationIterator<KeyEntry> getKeys(Ref ref, String pagingToken, boolean withContent, KeyRestrictions keyRestrictions) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public String tokenForEntry(Diff entry) {
-        return tokenFor(keyToStoreKeyMin(entry.contentKey()));
-      }
+    static final class ContentKeyWithCommitOp {
 
-      private String tokenFor(StoreKey storeKey) {
-        return pagingToken(copyFromUtf8(storeKey.rawString())).asString();
-      }
-    };
-  }
+        final StoreKey storeKey;
 
-  @Override
-  public List<RepositoryConfig> getRepositoryConfig(
-      Set<RepositoryConfig.Type> repositoryConfigTypes) {
-    return new RepositoryConfigBackend(persist).getConfigs(repositoryConfigTypes);
-  }
+        final ContentKey key;
 
-  @Override
-  public RepositoryConfig updateRepositoryConfig(RepositoryConfig repositoryConfig)
-      throws ReferenceConflictException {
-    return new RepositoryConfigBackend(persist).updateConfig(repositoryConfig);
-  }
+        final CommitOp commitOp;
+
+        Content content;
+
+        ContentKeyWithCommitOp(StoreKey storeKey, ContentKey key, CommitOp commitOp) {
+            this.storeKey = storeKey;
+            this.key = key;
+            this.commitOp = commitOp;
+        }
+    }
+
+    @Override
+    public ContentResult getValue(Ref ref, ContentKey key, boolean returnNotFound) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static ContentResult getValueNotFound(ContentKey key, boolean returnNotFound, StoreIndex<CommitOp> index) {
+        if (returnNotFound) {
+            IdentifiedContentKey identifiedKey = buildIdentifiedKey(key, index, null, null, x -> null);
+            return contentResult(identifiedKey, null, null);
+        }
+        return null;
+    }
+
+    static IdentifiedContentKey buildIdentifiedKey(ContentKey key, StoreIndex<CommitOp> index, Content content, Function<List<String>, UUID> newContentIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IdentifiedContentKey buildIdentifiedKey(ContentKey key, StoreIndex<CommitOp> index, int payload, UUID contentId, Function<List<String>, UUID> newContentIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IdentifiedContentKey buildIdentifiedKey(ContentKey key, StoreIndex<CommitOp> index, Content.Type contentType, String contentId, Function<List<String>, UUID> newContentIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Map<ContentKey, ContentResult> getValues(Ref ref, Collection<ContentKey> keys, boolean returnNotFound) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CommitResult commit(@Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull CommitMeta metadata, @Nonnull List<Operation> operations, @Nonnull CommitValidator validator, @Nonnull BiConsumer<ContentKey, String> addedContents) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public MergeResult merge(MergeOp mergeOp) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public TransplantResult transplant(TransplantOp transplantOp) throws ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private <R extends MergeTransplantResultBase> R mergeTransplantResponse(R mergeResult) throws MergeConflictException {
+        if (!mergeResult.wasSuccessful()) {
+            throw new MergeConflictException(String.format("The following keys have been changed in conflict: %s", mergeResult.getDetails().entrySet().stream().filter(e -> e.getValue().getConflict() != null).map(Map.Entry::getKey).sorted().map(key -> String.format("'%s'", key)).collect(Collectors.joining(", "))), mergeResult);
+        }
+        return mergeResult;
+    }
+
+    @Override
+    public PaginationIterator<Diff> getDiffs(Ref from, Ref to, String pagingToken, KeyRestrictions keyRestrictions) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<RepositoryConfig> getRepositoryConfig(Set<RepositoryConfig.Type> repositoryConfigTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RepositoryConfig updateRepositoryConfig(RepositoryConfig repositoryConfig) throws ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

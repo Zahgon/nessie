@@ -17,14 +17,14 @@ package org.projectnessie.catalog.formats.iceberg.rest;
 
 public class IcebergException extends RuntimeException {
 
-  private final IcebergError error;
+    private final IcebergError error;
 
-  public IcebergException(IcebergError error) {
-    super(error.message());
-    this.error = error;
-  }
+    public IcebergException(IcebergError error) {
+        super(error.message());
+        this.error = error;
+    }
 
-  public IcebergErrorResponse toErrorResponse() {
-    return IcebergErrorResponse.icebergErrorResponse(error);
-  }
+    public IcebergErrorResponse toErrorResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@ import static org.projectnessie.client.http.impl.HttpUtils.DEFLATE;
 import static org.projectnessie.client.http.impl.HttpUtils.GZIP;
 import static org.projectnessie.client.http.impl.HttpUtils.HEADER_CONTENT_ENCODING;
 import static org.projectnessie.client.http.impl.HttpUtils.HEADER_CONTENT_TYPE;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -36,66 +35,54 @@ import org.slf4j.LoggerFactory;
  * Implements Nessie HTTP response processing using Java's new {@link HttpClient}, which is rather
  * straight forward, because we already have a "good old" {@link InputStream} at hand.
  */
-@SuppressWarnings("Since15") // IntelliJ warns about new APIs. 15 is misleading, it means 11
+// IntelliJ warns about new APIs. 15 is misleading, it means 11
+@SuppressWarnings("Since15")
 final class JavaResponseContext implements ResponseContext {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(JavaResponseContext.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(JavaResponseContext.class);
 
-  private final HttpResponse<InputStream> response;
-  private InputStream inputStream;
+    private final HttpResponse<InputStream> response;
 
-  JavaResponseContext(HttpResponse<InputStream> response) {
-    this.response = response;
-  }
+    private InputStream inputStream;
 
-  @Override
-  public Status getStatus() {
-    return Status.fromCode(response.statusCode());
-  }
-
-  @Override
-  public InputStream getInputStream() throws IOException {
-    if (inputStream == null) {
-      inputStream = maybeDecompress();
+    JavaResponseContext(HttpResponse<InputStream> response) {
+        this.response = response;
     }
-    return inputStream;
-  }
 
-  @Override
-  public String getContentType() {
-    return response.headers().firstValue(HEADER_CONTENT_TYPE).orElse(null);
-  }
-
-  @Override
-  public URI getRequestedUri() {
-    return response.uri();
-  }
-
-  @Override
-  public void close(Exception error) {
-    if (error != null) {
-      try {
-        LOGGER.debug(
-            "Closing unprocessed input stream for {} request to {} delegating to {} ...",
-            response.request().method(),
-            response.uri(),
-            response.body());
-        response.body().close();
-      } catch (IOException e) {
-        error.addSuppressed(e);
-      }
+    @Override
+    public Status getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private InputStream maybeDecompress() throws IOException {
-    InputStream base = response.body();
-    String contentEncoding = response.headers().firstValue(HEADER_CONTENT_ENCODING).orElse("");
-    if (GZIP.equals(contentEncoding)) {
-      return new GZIPInputStream(base);
-    } else if (DEFLATE.equals(contentEncoding)) {
-      return new InflaterInputStream(base);
-    } else {
-      return base;
+    @Override
+    public InputStream getInputStream() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public String getContentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public URI getRequestedUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close(Exception error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private InputStream maybeDecompress() throws IOException {
+        InputStream base = response.body();
+        String contentEncoding = response.headers().firstValue(HEADER_CONTENT_ENCODING).orElse("");
+        if (GZIP.equals(contentEncoding)) {
+            return new GZIPInputStream(base);
+        } else if (DEFLATE.equals(contentEncoding)) {
+            return new InflaterInputStream(base);
+        } else {
+            return base;
+        }
+    }
 }

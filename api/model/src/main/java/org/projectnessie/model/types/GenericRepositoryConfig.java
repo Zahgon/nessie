@@ -47,151 +47,76 @@ import org.projectnessie.model.RepositoryConfig;
  */
 @Value.Immutable
 @JsonSerialize(using = GenericRepositoryConfig.RepositoryConfigUnknownTypeSerializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = GenericRepositoryConfig.RepositoryConfigUnknownTypeSerializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = GenericRepositoryConfig.RepositoryConfigUnknownTypeSerializer3.class)
 @JsonDeserialize(using = GenericRepositoryConfig.RepositoryConfigUnknownTypeDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = GenericRepositoryConfig.RepositoryConfigUnknownTypeDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = GenericRepositoryConfig.RepositoryConfigUnknownTypeDeserializer3.class)
 public abstract class GenericRepositoryConfig implements RepositoryConfig {
 
-  @Override
-  @Value.Parameter(order = 1)
-  public abstract RepositoryConfig.Type getType();
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Schema(type = SchemaType.OBJECT)
-  @Value.Parameter(order = 3)
-  @JsonInclude(Include.NON_NULL)
-  @JsonUnwrapped
-  public abstract Map<String, Object> getAttributes();
-
-  static final class RepositoryConfigUnknownTypeSerializer
-      extends JsonSerializer<GenericRepositoryConfig> {
-
     @Override
-    public void serializeWithType(
-        GenericRepositoryConfig value,
-        JsonGenerator gen,
-        SerializerProvider serializers,
-        TypeSerializer typeSer)
-        throws IOException {
-      gen.writeStartObject();
-      gen.writeStringField("type", value.getType().name());
-      for (Entry<String, Object> entry : value.getAttributes().entrySet()) {
-        gen.writeFieldName(entry.getKey());
-        gen.writeObject(entry.getValue());
-      }
-      gen.writeEndObject();
-    }
+    @Value.Parameter(order = 1)
+    public abstract RepositoryConfig.Type getType();
 
-    @Override
-    public void serialize(
-        GenericRepositoryConfig value, JsonGenerator gen, SerializerProvider serializers) {
-      throw new UnsupportedOperationException();
-    }
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Schema(type = SchemaType.OBJECT)
+    @Value.Parameter(order = 3)
+    @JsonInclude(Include.NON_NULL)
+    @JsonUnwrapped
+    public abstract Map<String, Object> getAttributes();
 
-  static final class RepositoryConfigUnknownTypeDeserializer
-      extends JsonDeserializer<GenericRepositoryConfig> {
+    static final class RepositoryConfigUnknownTypeSerializer extends JsonSerializer<GenericRepositoryConfig> {
 
-    @Override
-    public GenericRepositoryConfig deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      @SuppressWarnings("unchecked")
-      Map<String, Object> all = p.readValueAs(Map.class);
-      Object type = all.remove("type");
-      if (type == null) {
-        type = "UNKNOWN_CONTENT_TYPE";
-      }
-      return GenericRepositoryConfig.repositoryConfigUnknownType(type.toString(), all);
-    }
-  }
-
-  static final class RepositoryConfigUnknownTypeSerializer3
-      extends tools.jackson.databind.ValueSerializer<GenericRepositoryConfig> {
-
-    @Override
-    public void serializeWithType(
-        GenericRepositoryConfig value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers,
-        tools.jackson.databind.jsontype.TypeSerializer typeSer)
-        throws tools.jackson.core.JacksonException {
-      gen.writeStartObject();
-      gen.writeStringProperty("type", value.getType().name());
-      for (Entry<String, Object> entry : value.getAttributes().entrySet()) {
-        gen.writePOJOProperty(entry.getKey(), entry.getValue());
-      }
-      gen.writeEndObject();
-    }
-
-    @Override
-    public void serialize(
-        GenericRepositoryConfig value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers) {
-      throw new UnsupportedOperationException();
-    }
-  }
-
-  static final class RepositoryConfigUnknownTypeDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<GenericRepositoryConfig> {
-
-    @Override
-    public GenericRepositoryConfig deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      if (p.currentToken() == tools.jackson.core.JsonToken.START_OBJECT) {
-        return fromMap(p.readValueAs(Map.class));
-      }
-
-      Map<String, Object> all = new LinkedHashMap<>();
-      Object type = p.getTypeId();
-      for (tools.jackson.core.JsonToken token = p.currentToken();
-          token == tools.jackson.core.JsonToken.PROPERTY_NAME;
-          token = p.nextToken()) {
-        String fieldName = p.currentName();
-        p.nextToken();
-        Object value = p.readValueAs(Object.class);
-        if ("type".equals(fieldName)) {
-          type = value;
-        } else {
-          all.put(fieldName, value);
+        @Override
+        public void serializeWithType(GenericRepositoryConfig value, JsonGenerator gen, SerializerProvider serializers, TypeSerializer typeSer) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
 
-      if (type == null) {
-        type = "UNKNOWN_CONTENT_TYPE";
-      }
-      return GenericRepositoryConfig.repositoryConfigUnknownType(type.toString(), all);
+        @Override
+        public void serialize(GenericRepositoryConfig value, JsonGenerator gen, SerializerProvider serializers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    private GenericRepositoryConfig fromMap(Map<?, ?> all) {
-      Map<String, Object> attributes = new LinkedHashMap<>();
-      all.forEach((key, value) -> attributes.put(key.toString(), value));
-      Object type = attributes.remove("type");
-      if (type == null) {
-        type = "UNKNOWN_CONTENT_TYPE";
-      }
-      return GenericRepositoryConfig.repositoryConfigUnknownType(type.toString(), attributes);
+    static final class RepositoryConfigUnknownTypeDeserializer extends JsonDeserializer<GenericRepositoryConfig> {
+
+        @Override
+        public GenericRepositoryConfig deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  public static GenericRepositoryConfig repositoryConfigUnknownType(
-      String type, Map<String, Object> all) {
-    return ImmutableGenericRepositoryConfig.of(
-        new RepositoryConfig.Type() {
-          @Override
-          public String name() {
-            return type;
-          }
+    static final class RepositoryConfigUnknownTypeSerializer3 extends tools.jackson.databind.ValueSerializer<GenericRepositoryConfig> {
 
-          @Override
-          public Class<? extends RepositoryConfig> type() {
-            return GenericRepositoryConfig.class;
-          }
-        },
-        all);
-  }
+        @Override
+        public void serializeWithType(GenericRepositoryConfig value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers, tools.jackson.databind.jsontype.TypeSerializer typeSer) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void serialize(GenericRepositoryConfig value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    static final class RepositoryConfigUnknownTypeDeserializer3 extends tools.jackson.databind.ValueDeserializer<GenericRepositoryConfig> {
+
+        @Override
+        public GenericRepositoryConfig deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private GenericRepositoryConfig fromMap(Map<?, ?> all) {
+            Map<String, Object> attributes = new LinkedHashMap<>();
+            all.forEach((key, value) -> attributes.put(key.toString(), value));
+            Object type = attributes.remove("type");
+            if (type == null) {
+                type = "UNKNOWN_CONTENT_TYPE";
+            }
+            return GenericRepositoryConfig.repositoryConfigUnknownType(type.toString(), attributes);
+        }
+    }
+
+    public static GenericRepositoryConfig repositoryConfigUnknownType(String type, Map<String, Object> all) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

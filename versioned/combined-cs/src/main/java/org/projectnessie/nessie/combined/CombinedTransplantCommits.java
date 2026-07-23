@@ -25,45 +25,20 @@ import org.projectnessie.model.MergeResponse;
 import org.projectnessie.model.Reference;
 
 final class CombinedTransplantCommits extends BaseTransplantCommitsBuilder {
-  private final TreeApi treeApi;
 
-  public CombinedTransplantCommits(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  @Override
-  public TransplantCommitsBuilder keepIndividualCommits(boolean keepIndividualCommits) {
-    if (!keepIndividualCommits) {
-      throw new IllegalArgumentException(
-          "Individual commits are always kept during transplant operations.");
-    }
-    return this;
-  }
-
-  @Override
-  public MergeResponse transplant() throws NessieNotFoundException, NessieConflictException {
-    ImmutableTransplant.Builder transplant =
-        ImmutableTransplant.builder()
-            .message(message)
-            .fromRefName(fromRefName)
-            .hashesToTransplant(hashesToTransplant)
-            .isDryRun(dryRun)
-            .isReturnConflictAsResult(returnConflictAsResult)
-            .isFetchAdditionalInfo(fetchAdditionalInfo);
-
-    if (defaultMergeMode != null) {
-      transplant.defaultKeyMergeMode(defaultMergeMode);
+    public CombinedTransplantCommits(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
 
-    if (mergeModes != null) {
-      transplant.keyMergeModes(mergeModes.values());
+    @Override
+    public TransplantCommitsBuilder keepIndividualCommits(boolean keepIndividualCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      return treeApi.transplantCommitsIntoBranch(
-          Reference.toPathString(branchName, hash), transplant.build());
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    @Override
+    public MergeResponse transplant() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

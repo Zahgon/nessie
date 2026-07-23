@@ -78,3 +78,8 @@ metastore_db/
 
 /.env
 /.included-builds.properties
+
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

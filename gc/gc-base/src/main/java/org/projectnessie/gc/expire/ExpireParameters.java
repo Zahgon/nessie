@@ -26,84 +26,94 @@ import org.projectnessie.gc.identify.IdentifyLiveContents;
 @Value.Immutable
 public interface ExpireParameters {
 
-  // Following defaults result in a serialized bloom filter size of about 3000000 bytes.
-  long DEFAULT_EXPECTED_FILE_COUNT = 1_000_000L;
-  double DEFAULT_FALSE_POSITIVE_PROBABILITY = 0.00001d;
-  double DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY = 0.0001d;
+    // Following defaults result in a serialized bloom filter size of about 3000000 bytes.
+    long DEFAULT_EXPECTED_FILE_COUNT = 1_000_000L;
 
-  static Builder builder() {
-    return ImmutableExpireParameters.builder();
-  }
+    double DEFAULT_FALSE_POSITIVE_PROBABILITY = 0.00001d;
 
-  interface Builder {
+    double DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY = 0.0001d;
 
-    /**
-     * The total number of expected live files for a single content, defaults to {@value
-     * #DEFAULT_EXPECTED_FILE_COUNT}, used to construct the bloom-filter identifying whether a file
-     * is live, see {@link #falsePositiveProbability(double)}.
-     */
-    @CanIgnoreReturnValue
-    Builder expectedFileCount(long expectedFileCount);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * The false-positive-probability used to construct the bloom-filter identifying whether a file
-     * is live, defaults to {@value #DEFAULT_EXPECTED_FILE_COUNT}, see {@link
-     * #expectedFileCount(long)}.
-     */
-    @CanIgnoreReturnValue
-    Builder falsePositiveProbability(double falsePositiveProbability);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder allowedFalsePositiveProbability(double allowedFalsePositiveProbability);
+        /**
+         * The total number of expected live files for a single content, defaults to {@value
+         * #DEFAULT_EXPECTED_FILE_COUNT}, used to construct the bloom-filter identifying whether a file
+         * is live, see {@link #falsePositiveProbability(double)}.
+         */
+        @CanIgnoreReturnValue
+        Builder expectedFileCount(long expectedFileCount);
 
-    /** Function used to recustively list files from a base location. */
-    @CanIgnoreReturnValue
-    Builder filesLister(FilesLister filesLister);
+        /**
+         * The false-positive-probability used to construct the bloom-filter identifying whether a file
+         * is live, defaults to {@value #DEFAULT_EXPECTED_FILE_COUNT}, see {@link
+         * #expectedFileCount(long)}.
+         */
+        @CanIgnoreReturnValue
+        Builder falsePositiveProbability(double falsePositiveProbability);
 
-    /** Function to retrieve all live files for a content-reference. */
-    @CanIgnoreReturnValue
-    Builder contentToFiles(ContentToFiles contentToFiles);
+        @CanIgnoreReturnValue
+        Builder allowedFalsePositiveProbability(double allowedFalsePositiveProbability);
 
-    /**
-     * The set of live content objects, the result of {@link
-     * IdentifyLiveContents#identifyLiveContents()}.
-     */
-    @CanIgnoreReturnValue
-    Builder liveContentSet(LiveContentSet liveContentSet);
+        /**
+         * Function used to recustively list files from a base location.
+         */
+        @CanIgnoreReturnValue
+        Builder filesLister(FilesLister filesLister);
 
-    /** Files newer than this instant will not be deleted. */
-    @CanIgnoreReturnValue
-    Builder maxFileModificationTime(Instant maxFileModificationTime);
+        /**
+         * Function to retrieve all live files for a content-reference.
+         */
+        @CanIgnoreReturnValue
+        Builder contentToFiles(ContentToFiles contentToFiles);
 
-    /** Function to delete files. */
-    @CanIgnoreReturnValue
-    Builder fileDeleter(FileDeleter fileDeleter);
+        /**
+         * The set of live content objects, the result of {@link
+         * IdentifyLiveContents#identifyLiveContents()}.
+         */
+        @CanIgnoreReturnValue
+        Builder liveContentSet(LiveContentSet liveContentSet);
 
-    ExpireParameters build();
-  }
+        /**
+         * Files newer than this instant will not be deleted.
+         */
+        @CanIgnoreReturnValue
+        Builder maxFileModificationTime(Instant maxFileModificationTime);
 
-  @Value.Default
-  default long expectedFileCount() {
-    return DEFAULT_EXPECTED_FILE_COUNT;
-  }
+        /**
+         * Function to delete files.
+         */
+        @CanIgnoreReturnValue
+        Builder fileDeleter(FileDeleter fileDeleter);
 
-  @Value.Default
-  default double falsePositiveProbability() {
-    return DEFAULT_FALSE_POSITIVE_PROBABILITY;
-  }
+        ExpireParameters build();
+    }
 
-  @Value.Default
-  default double allowedFalsePositiveProbability() {
-    return DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY;
-  }
+    @Value.Default
+    default long expectedFileCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  FilesLister filesLister();
+    @Value.Default
+    default double falsePositiveProbability() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  ContentToFiles contentToFiles();
+    @Value.Default
+    default double allowedFalsePositiveProbability() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  LiveContentSet liveContentSet();
+    FilesLister filesLister();
 
-  Instant maxFileModificationTime();
+    ContentToFiles contentToFiles();
 
-  FileDeleter fileDeleter();
+    LiveContentSet liveContentSet();
+
+    Instant maxFileModificationTime();
+
+    FileDeleter fileDeleter();
 }

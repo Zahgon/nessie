@@ -29,20 +29,20 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergMetadataLogEntry.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergMetadataLogEntry.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergMetadataLogEntry {
-  static Builder builder() {
-    return ImmutableIcebergMetadataLogEntry.builder();
-  }
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    IcebergMetadataLogEntry build();
-  }
+        @CanIgnoreReturnValue
+        Builder clear();
+
+        IcebergMetadataLogEntry build();
+    }
 }

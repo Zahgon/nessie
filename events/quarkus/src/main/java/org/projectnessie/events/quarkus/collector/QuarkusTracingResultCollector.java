@@ -24,37 +24,30 @@ import org.projectnessie.versioned.Result;
 
 public class QuarkusTracingResultCollector implements Consumer<Result> {
 
-  public static final String NESSIE_RESULTS_SPAN_NAME = "nessie.results";
-  public static final AttributeKey<String> NESSIE_RESULT_TYPE_ATTRIBUTE_KEY =
-      AttributeKey.stringKey("nessie.results.type");
-  public static final AttributeKey<String> ENDUSER_ID = AttributeKey.stringKey("enduser.id");
-  public static final AttributeKey<String> PEER_SERVICE = AttributeKey.stringKey("peer.service");
-  public static final AttributeKey<String> SERVICE_NAME = AttributeKey.stringKey("service.name");
+    public static final String NESSIE_RESULTS_SPAN_NAME = "nessie.results";
 
-  private final Consumer<Result> delegate;
-  private final String userName;
-  private final Tracer tracer;
+    public static final AttributeKey<String> NESSIE_RESULT_TYPE_ATTRIBUTE_KEY = AttributeKey.stringKey("nessie.results.type");
 
-  public QuarkusTracingResultCollector(Consumer<Result> delegate, String userName, Tracer tracer) {
-    this.delegate = delegate;
-    this.userName = userName;
-    this.tracer = tracer;
-  }
+    public static final AttributeKey<String> ENDUSER_ID = AttributeKey.stringKey("enduser.id");
 
-  @Override
-  public void accept(Result result) {
-    Span span =
-        tracer
-            .spanBuilder(NESSIE_RESULTS_SPAN_NAME)
-            .setAttribute(NESSIE_RESULT_TYPE_ATTRIBUTE_KEY, result.getResultType().name())
-            .setAttribute(ENDUSER_ID, userName)
-            .setAttribute(SERVICE_NAME, "Nessie")
-            .setAttribute(PEER_SERVICE, "Nessie")
-            .startSpan();
-    try (Scope ignored = span.makeCurrent()) {
-      delegate.accept(result);
-    } finally {
-      span.end();
+    public static final AttributeKey<String> PEER_SERVICE = AttributeKey.stringKey("peer.service");
+
+    public static final AttributeKey<String> SERVICE_NAME = AttributeKey.stringKey("service.name");
+
+    private final Consumer<Result> delegate;
+
+    private final String userName;
+
+    private final Tracer tracer;
+
+    public QuarkusTracingResultCollector(Consumer<Result> delegate, String userName, Tracer tracer) {
+        this.delegate = delegate;
+        this.userName = userName;
+        this.tracer = tracer;
     }
-  }
+
+    @Override
+    public void accept(Result result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

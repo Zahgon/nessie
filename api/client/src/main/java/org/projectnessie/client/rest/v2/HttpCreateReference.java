@@ -26,33 +26,14 @@ import org.projectnessie.model.SingleReferenceResponse;
 
 public class HttpCreateReference extends BaseCreateReferenceBuilder {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  protected HttpCreateReference(HttpClient client) {
-    this.client = client;
-  }
-
-  @Override
-  public Reference create() throws NessieNotFoundException, NessieConflictException {
-    Reference source;
-    if (sourceRefName == null) {
-      if (reference.getHash() == null) {
-        source = null;
-      } else {
-        source = Detached.of(reference.getHash());
-      }
-    } else {
-      source = Branch.of(sourceRefName, reference.getHash());
+    protected HttpCreateReference(HttpClient client) {
+        this.client = client;
     }
 
-    return client
-        .newRequest()
-        .path("trees")
-        .queryParam("name", reference.getName())
-        .queryParam("type", reference.getType().name())
-        .unwrap(NessieNotFoundException.class, NessieConflictException.class)
-        .post(source) // TODO: support all types
-        .readEntity(SingleReferenceResponse.class)
-        .getReference();
-  }
+    @Override
+    public Reference create() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

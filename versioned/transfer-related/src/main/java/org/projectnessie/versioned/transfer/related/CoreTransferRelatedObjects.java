@@ -17,25 +17,15 @@ package org.projectnessie.versioned.transfer.related;
 
 import static java.util.Collections.singleton;
 import static org.projectnessie.versioned.storage.common.objtypes.UniqueIdObj.uniqueId;
-
 import java.util.Set;
 import java.util.UUID;
 import org.projectnessie.model.Content;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 public class CoreTransferRelatedObjects implements TransferRelatedObjects {
-  @Override
-  public Set<ObjId> contentRelatedObjects(Content content) {
-    String cid = content.getId();
-    if (cid == null) {
-      return null;
+
+    @Override
+    public Set<ObjId> contentRelatedObjects(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    UUID contentId;
-    try {
-      contentId = UUID.fromString(cid);
-    } catch (Exception e) {
-      return null;
-    }
-    return singleton(uniqueId("content-id", contentId).id());
-  }
 }

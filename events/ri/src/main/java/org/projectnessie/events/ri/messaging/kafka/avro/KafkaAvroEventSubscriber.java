@@ -36,140 +36,73 @@ import org.projectnessie.model.Content;
 import org.projectnessie.model.IcebergTable;
 import org.projectnessie.model.IcebergView;
 
-/** An {@link EventSubscriber} that publishes events to a Kafka topic using Avro. */
+/**
+ * An {@link EventSubscriber} that publishes events to a Kafka topic using Avro.
+ */
 @ApplicationScoped
 public class KafkaAvroEventSubscriber extends AbstractKafkaEventSubscriber<SpecificRecord> {
 
-  public static final String CHANNEL = "nessie-kafka-avro";
+    public static final String CHANNEL = "nessie-kafka-avro";
 
-  /** Constructor required by CDI. */
-  @SuppressWarnings("unused")
-  public KafkaAvroEventSubscriber() {
-    super(null, null);
-  }
-
-  @Inject
-  public KafkaAvroEventSubscriber(
-      @Channel(CHANNEL) Emitter<SpecificRecord> emitter, MessagingEventSubscribersConfig config) {
-    super(emitter, config.subscribers().getOrDefault(CHANNEL, EventSubscriberConfig.EMPTY));
-  }
-
-  @Override
-  public void onCommit(org.projectnessie.events.api.CommitEvent upstreamEvent) {
-    CommitEvent downstreamEvent =
-        new CommitEvent(
-            upstreamEvent.getId(),
-            upstreamEvent.getReference().getName(),
-            upstreamEvent.getHashBefore(),
-            upstreamEvent.getHashAfter());
-    fireEvent(upstreamEvent, downstreamEvent);
-  }
-
-  @Override
-  public void onMerge(org.projectnessie.events.api.MergeEvent event) {
-    MergeEvent downstreamEvent =
-        new MergeEvent(
-            event.getId(),
-            event.getSourceReference().getName(),
-            event.getTargetReference().getName(),
-            event.getSourceHash(),
-            event.getHashBefore(),
-            event.getHashAfter(),
-            event.getCommonAncestorHash());
-    fireEvent(event, downstreamEvent);
-  }
-
-  @Override
-  public void onTransplant(org.projectnessie.events.api.TransplantEvent event) {
-    TransplantEvent downstreamEvent =
-        new TransplantEvent(
-            event.getId(),
-            event.getTargetReference().getName(),
-            event.getHashBefore(),
-            event.getHashAfter(),
-            event.getCommitCount());
-    fireEvent(event, downstreamEvent);
-  }
-
-  @Override
-  public void onContentStored(org.projectnessie.events.api.ContentStoredEvent upstreamEvent) {
-    OperationEvent downstreamEvent =
-        new OperationEvent(
-            OperationEventType.PUT,
-            upstreamEvent.getId(),
-            upstreamEvent.getReference().getName(),
-            upstreamEvent.getHash(),
-            upstreamEvent.getContentKey().toCanonicalString(),
-            upstreamEvent.getContent().getId(),
-            upstreamEvent.getContent().getType().toString(),
-            contentProperties(upstreamEvent.getContent()));
-    fireEvent(upstreamEvent, downstreamEvent);
-  }
-
-  private Map<String, String> contentProperties(Content content) {
-    if (content instanceof IcebergTable icebergTable) {
-      return Map.of(
-          "metadataLocation", icebergTable.getMetadataLocation(),
-          "snapshotId", String.valueOf(icebergTable.getSnapshotId()),
-          "specId", String.valueOf(icebergTable.getSpecId()),
-          "sortOrderId", String.valueOf(icebergTable.getSortOrderId()),
-          "schemaId", String.valueOf(icebergTable.getSchemaId()));
-    } else if (content instanceof IcebergView icebergView) {
-      return Map.of(
-          "metadataLocation", icebergView.getMetadataLocation(),
-          "schemaId", String.valueOf(icebergView.getSchemaId()));
+    /**
+     * Constructor required by CDI.
+     */
+    @SuppressWarnings("unused")
+    public KafkaAvroEventSubscriber() {
+        super(null, null);
     }
-    return Map.of();
-  }
 
-  @Override
-  public void onContentRemoved(org.projectnessie.events.api.ContentRemovedEvent upstreamEvent) {
-    OperationEvent downstreamEvent =
-        new OperationEvent(
-            OperationEventType.DELETE,
-            upstreamEvent.getId(),
-            upstreamEvent.getReference().getName(),
-            upstreamEvent.getHash(),
-            upstreamEvent.getContentKey().toCanonicalString(),
-            null,
-            null,
-            Map.of());
-    fireEvent(upstreamEvent, downstreamEvent);
-  }
+    @Inject
+    public KafkaAvroEventSubscriber(@Channel(CHANNEL) Emitter<SpecificRecord> emitter, MessagingEventSubscribersConfig config) {
+        super(emitter, config.subscribers().getOrDefault(CHANNEL, EventSubscriberConfig.EMPTY));
+    }
 
-  @Override
-  public void onReferenceCreated(org.projectnessie.events.api.ReferenceCreatedEvent upstreamEvent) {
-    ReferenceEvent downstreamEvent =
-        new ReferenceEvent(
-            ReferenceEventType.CREATED,
-            upstreamEvent.getId(),
-            upstreamEvent.getReference().getName(),
-            null,
-            upstreamEvent.getHashAfter());
-    fireEvent(upstreamEvent, downstreamEvent);
-  }
+    @Override
+    public void onCommit(org.projectnessie.events.api.CommitEvent upstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onReferenceUpdated(org.projectnessie.events.api.ReferenceUpdatedEvent upstreamEvent) {
-    ReferenceEvent downstreamEvent =
-        new ReferenceEvent(
-            ReferenceEventType.REASSIGNED,
-            upstreamEvent.getId(),
-            upstreamEvent.getReference().getName(),
-            upstreamEvent.getHashBefore(),
-            upstreamEvent.getHashAfter());
-    fireEvent(upstreamEvent, downstreamEvent);
-  }
+    @Override
+    public void onMerge(org.projectnessie.events.api.MergeEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onReferenceDeleted(org.projectnessie.events.api.ReferenceDeletedEvent upstreamEvent) {
-    ReferenceEvent downstreamEvent =
-        new ReferenceEvent(
-            ReferenceEventType.DELETED,
-            upstreamEvent.getId(),
-            upstreamEvent.getReference().getName(),
-            upstreamEvent.getHashBefore(),
-            null);
-    fireEvent(upstreamEvent, downstreamEvent);
-  }
+    @Override
+    public void onTransplant(org.projectnessie.events.api.TransplantEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onContentStored(org.projectnessie.events.api.ContentStoredEvent upstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Map<String, String> contentProperties(Content content) {
+        if (content instanceof IcebergTable icebergTable) {
+            return Map.of("metadataLocation", icebergTable.getMetadataLocation(), "snapshotId", String.valueOf(icebergTable.getSnapshotId()), "specId", String.valueOf(icebergTable.getSpecId()), "sortOrderId", String.valueOf(icebergTable.getSortOrderId()), "schemaId", String.valueOf(icebergTable.getSchemaId()));
+        } else if (content instanceof IcebergView icebergView) {
+            return Map.of("metadataLocation", icebergView.getMetadataLocation(), "schemaId", String.valueOf(icebergView.getSchemaId()));
+        }
+        return Map.of();
+    }
+
+    @Override
+    public void onContentRemoved(org.projectnessie.events.api.ContentRemovedEvent upstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onReferenceCreated(org.projectnessie.events.api.ReferenceCreatedEvent upstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onReferenceUpdated(org.projectnessie.events.api.ReferenceUpdatedEvent upstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void onReferenceDeleted(org.projectnessie.events.api.ReferenceDeletedEvent upstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

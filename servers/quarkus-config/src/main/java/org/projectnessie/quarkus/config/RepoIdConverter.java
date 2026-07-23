@@ -23,13 +23,11 @@ import org.eclipse.microprofile.config.spi.Converter;
  */
 public class RepoIdConverter implements Converter<String> {
 
-  public RepoIdConverter() {}
-
-  @Override
-  public String convert(String s) {
-    if (s == null) {
-      return null;
+    public RepoIdConverter() {
     }
-    return s.trim();
-  }
+
+    @Override
+    public String convert(String s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

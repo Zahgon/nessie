@@ -33,21 +33,8 @@ import picocli.CommandLine.Model.OptionSpec;
  */
 public class EnvironmentDefaultProvider implements IDefaultValueProvider {
 
-  @Override
-  public String defaultValue(ArgSpec argSpec) {
-    if (argSpec.isOption()) {
-      OptionSpec optionSpec = (OptionSpec) argSpec;
-      return Arrays.stream(optionSpec.names())
-          .filter(name -> name.startsWith("--"))
-          .map(name -> "NESSIE_GC_" + name.substring(2).replace('-', '_').toUpperCase(Locale.ROOT))
-          .flatMap(
-              name -> {
-                String envVal = System.getenv(name);
-                return envVal != null ? Stream.of(envVal) : Stream.empty();
-              })
-          .findFirst()
-          .orElse(null);
+    @Override
+    public String defaultValue(ArgSpec argSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 }

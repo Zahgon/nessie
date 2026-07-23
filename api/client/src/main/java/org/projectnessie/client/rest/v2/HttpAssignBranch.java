@@ -20,16 +20,15 @@ import org.projectnessie.client.http.HttpClient;
 import org.projectnessie.model.Branch;
 import org.projectnessie.model.Reference.ReferenceType;
 
-final class HttpAssignBranch extends BaseHttpAssignReference<Branch, AssignBranchBuilder>
-    implements AssignBranchBuilder {
+final class HttpAssignBranch extends BaseHttpAssignReference<Branch, AssignBranchBuilder> implements AssignBranchBuilder {
 
-  HttpAssignBranch(HttpClient client) {
-    super(client);
-    refType(ReferenceType.BRANCH);
-  }
+    HttpAssignBranch(HttpClient client) {
+        super(client);
+        refType(ReferenceType.BRANCH);
+    }
 
-  @Override
-  public AssignBranchBuilder branchName(String branchName) {
-    return refName(branchName);
-  }
+    @Override
+    public AssignBranchBuilder branchName(String branchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

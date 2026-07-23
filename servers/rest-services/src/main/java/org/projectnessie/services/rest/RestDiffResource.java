@@ -17,7 +17,6 @@ package org.projectnessie.services.rest;
 
 import static org.projectnessie.services.impl.RefUtil.toReference;
 import static org.projectnessie.services.rest.RestApiContext.NESSIE_V1;
-
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -37,67 +36,36 @@ import org.projectnessie.services.spi.DiffService;
 import org.projectnessie.services.spi.PagedResponseHandler;
 import org.projectnessie.versioned.VersionStore;
 
-/** REST endpoint for the diff-API. */
+/**
+ * REST endpoint for the diff-API.
+ */
 @RequestScoped
 @Path("api/v1/diffs")
 public class RestDiffResource implements HttpDiffApi {
-  // Cannot extend the DiffApiImplWithAuthz class, because then CDI gets confused
-  // about which interface to use - either HttpContentApi or the plain ContentApi. This can lead
-  // to various symptoms: complaints about varying validation-constraints in HttpTreeApi + TreeAPi,
-  // empty resources (no REST methods defined) and potentially other.
 
-  private final DiffService diffService;
+    // Cannot extend the DiffApiImplWithAuthz class, because then CDI gets confused
+    // about which interface to use - either HttpContentApi or the plain ContentApi. This can lead
+    // to various symptoms: complaints about varying validation-constraints in HttpTreeApi + TreeAPi,
+    // empty resources (no REST methods defined) and potentially other.
+    private final DiffService diffService;
 
-  // Mandated by CDI 2.0
-  public RestDiffResource() {
-    this(null, null, null, null);
-  }
+    // Mandated by CDI 2.0
+    public RestDiffResource() {
+        this(null, null, null, null);
+    }
 
-  @Inject
-  public RestDiffResource(
-      ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
-    this.diffService = new DiffApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
-  }
+    @Inject
+    public RestDiffResource(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        this.diffService = new DiffApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
+    }
 
-  private DiffService resource() {
-    return diffService;
-  }
+    private DiffService resource() {
+        return diffService;
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public DiffResponse getDiff(DiffParams params) throws NessieNotFoundException {
-    ImmutableDiffResponse.Builder builder = DiffResponse.builder();
-    return resource()
-        .getDiff(
-            params.getFromRef(),
-            params.getFromHashOnRef(),
-            params.getToRef(),
-            params.getToHashOnRef(),
-            null,
-            new PagedResponseHandler<>() {
-
-              @Override
-              public DiffResponse build() {
-                return builder.build();
-              }
-
-              @Override
-              public boolean addEntry(DiffEntry entry) {
-                builder.addDiffs(entry);
-                return true;
-              }
-
-              @Override
-              public void hasMore(String pagingToken) {
-                builder.isHasMore(true).token(pagingToken);
-              }
-            },
-            h -> builder.effectiveFromReference(toReference(h)),
-            h -> builder.effectiveToReference(toReference(h)),
-            null,
-            null,
-            null,
-            null,
-            null);
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public DiffResponse getDiff(DiffParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -24,224 +24,233 @@ import org.projectnessie.model.IdentifiedContentKey;
 import org.projectnessie.model.RepositoryConfig;
 import org.projectnessie.versioned.NamedRef;
 
-/** Describes a check operation. */
+/**
+ * Describes a check operation.
+ */
 @Value.Immutable
 public interface Check {
-  @Value.Parameter(order = 1)
-  CheckType type();
 
-  @Nullable
-  @Value.Parameter(order = 2)
-  NamedRef ref();
+    @Value.Parameter(order = 1)
+    CheckType type();
 
-  @Nullable
-  @Value.Parameter(order = 3)
-  ContentKey key();
+    @Nullable
+    @Value.Parameter(order = 2)
+    NamedRef ref();
 
-  @Nullable
-  @Value.Parameter(order = 4)
-  String contentId();
+    @Nullable
+    @Value.Parameter(order = 3)
+    ContentKey key();
 
-  @Nullable
-  @Value.Parameter(order = 5)
-  Content.Type contentType();
+    @Nullable
+    @Value.Parameter(order = 4)
+    String contentId();
 
-  @Nullable
-  @Value.Parameter(order = 6)
-  IdentifiedContentKey identifiedKey();
+    @Nullable
+    @Value.Parameter(order = 5)
+    Content.Type contentType();
 
-  @Nullable
-  @Value.Parameter(order = 7)
-  RepositoryConfig.Type repositoryConfigType();
+    @Nullable
+    @Value.Parameter(order = 6)
+    IdentifiedContentKey identifiedKey();
 
-  @Value.Parameter(order = 8)
-  Set<String> actions();
+    @Nullable
+    @Value.Parameter(order = 7)
+    RepositoryConfig.Type repositoryConfigType();
 
-  static Check check(CheckType type) {
-    return ImmutableCheck.of(type, null, null, null, null, null, null, Set.of());
-  }
+    @Value.Parameter(order = 8)
+    Set<String> actions();
 
-  static Check check(CheckType type, RepositoryConfig.Type repositoryConfigType) {
-    return ImmutableCheck.of(type, null, null, null, null, null, repositoryConfigType, Set.of());
-  }
-
-  static Check check(CheckType type, NamedRef ref) {
-    return ImmutableCheck.of(type, ref, null, null, null, null, null, Set.of());
-  }
-
-  static Check check(CheckType type, NamedRef ref, ContentKey key) {
-    return check(type, ref, key, Set.of());
-  }
-
-  static Check check(CheckType type, NamedRef ref, ContentKey key, Set<String> actions) {
-    return ImmutableCheck.of(type, ref, key, null, null, null, null, actions);
-  }
-
-  static Check check(CheckType type, NamedRef ref, IdentifiedContentKey identifiedKey) {
-    return check(type, ref, identifiedKey, Set.of());
-  }
-
-  static Check check(
-      CheckType type, NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    if (identifiedKey != null) {
-      IdentifiedContentKey.IdentifiedElement element = identifiedKey.lastElement();
-      return ImmutableCheck.of(
-          type,
-          ref,
-          identifiedKey.contentKey(),
-          element.contentId(),
-          identifiedKey.type(),
-          identifiedKey,
-          null,
-          actions);
+    static Check check(CheckType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return ImmutableCheck.of(type, ref, null, null, null, null, null, actions);
-  }
-
-  static ImmutableCheck.Builder builder(CheckType type) {
-    return ImmutableCheck.builder().type(type);
-  }
-
-  enum CheckType {
-    /** See {@link BatchAccessChecker#canViewReference(NamedRef)}. */
-    VIEW_REFERENCE(true, false, false),
-    /** See {@link BatchAccessChecker#canCreateReference(NamedRef)}. */
-    CREATE_REFERENCE(true, false, false),
-    /** See {@link BatchAccessChecker#canAssignRefToHash(NamedRef)}. */
-    ASSIGN_REFERENCE_TO_HASH(true, false, false),
-    /** See {@link BatchAccessChecker#canDeleteReference(NamedRef)}. */
-    DELETE_REFERENCE(true, false, false),
-    /** See {@link BatchAccessChecker#canReadEntries(NamedRef)}. */
-    READ_ENTRIES(true, false, false),
-    /** See {@link BatchAccessChecker#canReadContentKey(NamedRef, IdentifiedContentKey)}. */
-    READ_CONTENT_KEY(true, true, false),
-    /** See {@link BatchAccessChecker#canListCommitLog(NamedRef)}. */
-    LIST_COMMIT_LOG(true, false, false),
-    /** See {@link BatchAccessChecker#canCommitChangeAgainstReference(NamedRef)}. */
-    COMMIT_CHANGE_AGAINST_REFERENCE(true, false, false),
-    /** See {@link BatchAccessChecker#canReadEntityValue(NamedRef, IdentifiedContentKey)}. */
-    READ_ENTITY_VALUE(true, true, false),
-    /** See {@link BatchAccessChecker#canCreateEntity(NamedRef, IdentifiedContentKey)}. */
-    CREATE_ENTITY(true, true, false),
-    /** See {@link BatchAccessChecker#canUpdateEntity(NamedRef, IdentifiedContentKey)}. */
-    UPDATE_ENTITY(true, true, false),
-    /** See {@link BatchAccessChecker#canDeleteEntity(NamedRef, IdentifiedContentKey)}. */
-    DELETE_ENTITY(true, true, false),
-
-    READ_REPOSITORY_CONFIG(false, false, true),
-
-    UPDATE_REPOSITORY_CONFIG(false, false, true);
-
-    private final boolean ref;
-    private final boolean content;
-    private final boolean repositoryConfigType;
-
-    CheckType(boolean ref, boolean content, boolean repositoryConfigType) {
-      this.ref = ref;
-      this.content = content;
-      this.repositoryConfigType = repositoryConfigType;
+    static Check check(CheckType type, RepositoryConfig.Type repositoryConfigType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isRef() {
-      return ref;
+    static Check check(CheckType type, NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isContent() {
-      return content;
+    static Check check(CheckType type, NamedRef ref, ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public boolean isRepositoryConfigType() {
-      return repositoryConfigType;
+    static Check check(CheckType type, NamedRef ref, ContentKey key, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static Check canViewReference(NamedRef ref) {
-    return check(CheckType.VIEW_REFERENCE, ref);
-  }
+    static Check check(CheckType type, NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canCreateReference(NamedRef ref) {
-    return check(CheckType.CREATE_REFERENCE, ref);
-  }
+    static Check check(CheckType type, NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canAssignRefToHash(NamedRef ref) {
-    return check(CheckType.ASSIGN_REFERENCE_TO_HASH, ref);
-  }
+    static ImmutableCheck.Builder builder(CheckType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canDeleteReference(NamedRef ref) {
-    return check(CheckType.DELETE_REFERENCE, ref);
-  }
+    enum CheckType {
 
-  static Check canReadEntries(NamedRef ref) {
-    return check(CheckType.READ_ENTRIES, ref);
-  }
+        /**
+         * See {@link BatchAccessChecker#canViewReference(NamedRef)}.
+         */
+        VIEW_REFERENCE(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canCreateReference(NamedRef)}.
+         */
+        CREATE_REFERENCE(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canAssignRefToHash(NamedRef)}.
+         */
+        ASSIGN_REFERENCE_TO_HASH(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canDeleteReference(NamedRef)}.
+         */
+        DELETE_REFERENCE(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canReadEntries(NamedRef)}.
+         */
+        READ_ENTRIES(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canReadContentKey(NamedRef, IdentifiedContentKey)}.
+         */
+        READ_CONTENT_KEY(true, true, false),
+        /**
+         * See {@link BatchAccessChecker#canListCommitLog(NamedRef)}.
+         */
+        LIST_COMMIT_LOG(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canCommitChangeAgainstReference(NamedRef)}.
+         */
+        COMMIT_CHANGE_AGAINST_REFERENCE(true, false, false),
+        /**
+         * See {@link BatchAccessChecker#canReadEntityValue(NamedRef, IdentifiedContentKey)}.
+         */
+        READ_ENTITY_VALUE(true, true, false),
+        /**
+         * See {@link BatchAccessChecker#canCreateEntity(NamedRef, IdentifiedContentKey)}.
+         */
+        CREATE_ENTITY(true, true, false),
+        /**
+         * See {@link BatchAccessChecker#canUpdateEntity(NamedRef, IdentifiedContentKey)}.
+         */
+        UPDATE_ENTITY(true, true, false),
+        /**
+         * See {@link BatchAccessChecker#canDeleteEntity(NamedRef, IdentifiedContentKey)}.
+         */
+        DELETE_ENTITY(true, true, false),
+        READ_REPOSITORY_CONFIG(false, false, true),
+        UPDATE_REPOSITORY_CONFIG(false, false, true);
 
-  static Check canReadContentKey(NamedRef ref, ContentKey key) {
-    return check(CheckType.READ_CONTENT_KEY, ref, key);
-  }
+        private final boolean ref;
 
-  static Check canReadContentKey(NamedRef ref, ContentKey key, Set<String> actions) {
-    return check(CheckType.READ_CONTENT_KEY, ref, key, actions);
-  }
+        private final boolean content;
 
-  static Check canReadContentKey(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    return check(CheckType.READ_CONTENT_KEY, ref, identifiedKey);
-  }
+        private final boolean repositoryConfigType;
 
-  static Check canReadContentKey(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    return check(CheckType.READ_CONTENT_KEY, ref, identifiedKey, actions);
-  }
+        CheckType(boolean ref, boolean content, boolean repositoryConfigType) {
+            this.ref = ref;
+            this.content = content;
+            this.repositoryConfigType = repositoryConfigType;
+        }
 
-  static Check canListCommitLog(NamedRef ref) {
-    return check(CheckType.LIST_COMMIT_LOG, ref);
-  }
+        public boolean isRef() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  static Check canCommitChangeAgainstReference(NamedRef ref) {
-    return check(CheckType.COMMIT_CHANGE_AGAINST_REFERENCE, ref);
-  }
+        public boolean isContent() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  static Check canReadEntityValue(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    return check(CheckType.READ_ENTITY_VALUE, ref, identifiedKey);
-  }
+        public boolean isRepositoryConfigType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 
-  static Check canReadEntityValue(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    return check(CheckType.READ_ENTITY_VALUE, ref, identifiedKey, actions);
-  }
+    static Check canViewReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canCreateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    return check(CheckType.CREATE_ENTITY, ref, identifiedKey);
-  }
+    static Check canCreateReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canCreateEntity(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    return check(CheckType.CREATE_ENTITY, ref, identifiedKey, actions);
-  }
+    static Check canAssignRefToHash(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canUpdateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    return check(CheckType.UPDATE_ENTITY, ref, identifiedKey);
-  }
+    static Check canDeleteReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canUpdateEntity(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    return check(CheckType.UPDATE_ENTITY, ref, identifiedKey, actions);
-  }
+    static Check canReadEntries(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canDeleteEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    return check(CheckType.DELETE_ENTITY, ref, identifiedKey);
-  }
+    static Check canReadContentKey(NamedRef ref, ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canDeleteEntity(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    return check(CheckType.DELETE_ENTITY, ref, identifiedKey, actions);
-  }
+    static Check canReadContentKey(NamedRef ref, ContentKey key, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canReadRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
-    return check(CheckType.READ_REPOSITORY_CONFIG, repositoryConfigType);
-  }
+    static Check canReadContentKey(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Check canUpdateRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
-    return check(CheckType.UPDATE_REPOSITORY_CONFIG, repositoryConfigType);
-  }
+    static Check canReadContentKey(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canListCommitLog(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canCommitChangeAgainstReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canReadEntityValue(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canReadEntityValue(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canCreateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canCreateEntity(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canUpdateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canUpdateEntity(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canDeleteEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canDeleteEntity(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canReadRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Check canUpdateRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

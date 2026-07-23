@@ -20,30 +20,30 @@ import java.util.Optional;
 import software.amazon.awssdk.auth.credentials.AwsCredentials;
 import software.amazon.awssdk.auth.credentials.AwsSessionCredentials;
 
-/** A wrapper for AWS credentials to reduce AWS classes' exposure. */
+/**
+ * A wrapper for AWS credentials to reduce AWS classes' exposure.
+ */
 public class S3Credentials {
-  private final AwsCredentials credentials;
 
-  public S3Credentials(AwsCredentials credentials) {
-    this.credentials = credentials;
-  }
+    private final AwsCredentials credentials;
 
-  public String accessKeyId() {
-    return credentials.accessKeyId();
-  }
-
-  public String secretAccessKey() {
-    return credentials.secretAccessKey();
-  }
-
-  public Optional<String> sessionToken() {
-    if (credentials instanceof AwsSessionCredentials awsSessionCredentials) {
-      return Optional.of(awsSessionCredentials.sessionToken());
+    public S3Credentials(AwsCredentials credentials) {
+        this.credentials = credentials;
     }
-    return Optional.empty();
-  }
 
-  public Optional<Instant> expirationTime() {
-    return credentials.expirationTime();
-  }
+    public String accessKeyId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String secretAccessKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Optional<String> sessionToken() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Optional<Instant> expirationTime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

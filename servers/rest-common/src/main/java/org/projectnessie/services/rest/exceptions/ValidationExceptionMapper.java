@@ -31,31 +31,30 @@ import org.projectnessie.error.ErrorCode;
 @ApplicationScoped
 public class ValidationExceptionMapper extends BaseExceptionMapper<ValidationException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public ValidationExceptionMapper() {}
-
-  @Override
-  public Response toResponse(ValidationException exception) {
-    return buildExceptionResponse(ErrorCode.UNKNOWN, unwrapException(exception), exception);
-  }
-
-  protected String unwrapException(Throwable t) {
-    StringBuilder sb = new StringBuilder();
-    doUnwrapException(sb, t);
-    return sb.toString();
-  }
-
-  @SuppressWarnings("ReferenceEquality")
-  private void doUnwrapException(StringBuilder sb, Throwable t) {
-    if (t == null) {
-      return;
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public ValidationExceptionMapper() {
     }
-    sb.append(t);
-    if (t.getCause() != null && t != t.getCause()) {
-      sb.append('[');
-      doUnwrapException(sb, t.getCause());
-      sb.append(']');
+
+    @Override
+    public Response toResponse(ValidationException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    protected String unwrapException(Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("ReferenceEquality")
+    private void doUnwrapException(StringBuilder sb, Throwable t) {
+        if (t == null) {
+            return;
+        }
+        sb.append(t);
+        if (t.getCause() != null && t != t.getCause()) {
+            sb.append('[');
+            doUnwrapException(sb, t.getCause());
+            sb.append(']');
+        }
+    }
 }

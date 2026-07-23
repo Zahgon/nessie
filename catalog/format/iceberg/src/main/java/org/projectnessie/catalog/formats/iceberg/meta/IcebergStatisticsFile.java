@@ -30,52 +30,46 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergStatisticsFile.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergStatisticsFile.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergStatisticsFile {
 
-  static Builder builder() {
-    return ImmutableIcebergStatisticsFile.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergStatisticsFile statisticsFile(
-      long snapshotId,
-      String statisticsPath,
-      long fileSizeInBytes,
-      long fileFooterSizeInBytes,
-      List<IcebergBlobMetadata> blobMetadata) {
-    return ImmutableIcebergStatisticsFile.of(
-        snapshotId, statisticsPath, fileSizeInBytes, fileFooterSizeInBytes, blobMetadata);
-  }
+    static IcebergStatisticsFile statisticsFile(long snapshotId, String statisticsPath, long fileSizeInBytes, long fileFooterSizeInBytes, List<IcebergBlobMetadata> blobMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long snapshotId();
+    long snapshotId();
 
-  String statisticsPath();
+    String statisticsPath();
 
-  long fileSizeInBytes();
+    long fileSizeInBytes();
 
-  long fileFooterSizeInBytes();
+    long fileFooterSizeInBytes();
 
-  List<IcebergBlobMetadata> blobMetadata();
+    List<IcebergBlobMetadata> blobMetadata();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(long snapshotId);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder statisticsPath(String statisticsPath);
+        @CanIgnoreReturnValue
+        Builder snapshotId(long snapshotId);
 
-    @CanIgnoreReturnValue
-    Builder fileSizeInBytes(long fileSizeInBytes);
+        @CanIgnoreReturnValue
+        Builder statisticsPath(String statisticsPath);
 
-    @CanIgnoreReturnValue
-    Builder fileFooterSizeInBytes(long fileFooterSizeInBytes);
+        @CanIgnoreReturnValue
+        Builder fileSizeInBytes(long fileSizeInBytes);
 
-    IcebergStatisticsFile build();
-  }
+        @CanIgnoreReturnValue
+        Builder fileFooterSizeInBytes(long fileFooterSizeInBytes);
+
+        IcebergStatisticsFile build();
+    }
 }

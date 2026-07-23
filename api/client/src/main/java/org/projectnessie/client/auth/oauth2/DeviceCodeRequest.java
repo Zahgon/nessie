@@ -31,19 +31,20 @@ import org.immutables.value.Value;
 @JsonDeserialize(as = ImmutableDeviceCodeRequest.class)
 interface DeviceCodeRequest extends PublicClientRequest {
 
-  @Nullable
-  @JsonProperty("scope")
-  String getScope();
+    @Nullable
+    @JsonProperty("scope")
+    String getScope();
 
-  static Builder builder() {
-    return ImmutableDeviceCodeRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder extends PublicClientRequest.Builder<DeviceCodeRequest> {
-    @CanIgnoreReturnValue
-    Builder scope(String scope);
+    interface Builder extends PublicClientRequest.Builder<DeviceCodeRequest> {
 
-    @SuppressWarnings("ClassEscapesDefinedScope")
-    DeviceCodeRequest build();
-  }
+        @CanIgnoreReturnValue
+        Builder scope(String scope);
+
+        @SuppressWarnings("ClassEscapesDefinedScope")
+        DeviceCodeRequest build();
+    }
 }

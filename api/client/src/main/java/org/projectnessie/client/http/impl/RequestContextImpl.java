@@ -26,85 +26,83 @@ import org.projectnessie.client.http.ResponseContext;
 
 public class RequestContextImpl implements RequestContext {
 
-  private final HttpHeaders headers;
-  private final URI uri;
-  private final Method method;
-  private final Object body;
-  private List<BiConsumer<ResponseContext, Exception>> responseCallbacks;
+    private final HttpHeaders headers;
 
-  /**
-   * Construct a request context.
-   *
-   * @param headers map of all headers
-   * @param uri uri of the request
-   * @param method verb to be used
-   * @param body optional body of request
-   */
-  public RequestContextImpl(HttpHeaders headers, URI uri, Method method, Object body) {
-    this.headers = headers;
-    this.uri = uri;
-    this.method = method;
-    this.body = body;
-  }
+    private final URI uri;
 
-  @Override
-  public void putHeader(String name, String value) {
-    headers.put(name, value);
-  }
+    private final Method method;
 
-  @Override
-  public boolean containsHeader(String name) {
-    return headers.contains(name);
-  }
+    private final Object body;
 
-  @Override
-  public void removeHeader(String name) {
-    headers.remove(name);
-  }
+    private List<BiConsumer<ResponseContext, Exception>> responseCallbacks;
 
-  @Override
-  public URI getUri() {
-    return uri;
-  }
-
-  @Override
-  public Method getMethod() {
-    return method;
-  }
-
-  @Override
-  public Optional<String> getContentType() {
-    return headers.getFirstValue("Content-Type");
-  }
-
-  @Override
-  public Optional<Object> getBody() {
-    return Optional.ofNullable(body);
-  }
-
-  @Override
-  public boolean isFormEncoded() {
-    return getMethod() == Method.POST
-        && getContentType()
-            .filter(ct -> ct.equals("application/x-www-form-urlencoded"))
-            .isPresent();
-  }
-
-  @Override
-  public void addResponseCallback(BiConsumer<ResponseContext, Exception> responseCallback) {
-    if (responseCallbacks == null) {
-      responseCallbacks = new ArrayList<>();
+    /**
+     * Construct a request context.
+     *
+     * @param headers map of all headers
+     * @param uri uri of the request
+     * @param method verb to be used
+     * @param body optional body of request
+     */
+    public RequestContextImpl(HttpHeaders headers, URI uri, Method method, Object body) {
+        this.headers = headers;
+        this.uri = uri;
+        this.method = method;
+        this.body = body;
     }
-    responseCallbacks.add(responseCallback);
-  }
 
-  @Override
-  public List<BiConsumer<ResponseContext, Exception>> getResponseCallbacks() {
-    return responseCallbacks;
-  }
+    @Override
+    public void putHeader(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return method.toString() + " " + uri;
-  }
+    @Override
+    public boolean containsHeader(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void removeHeader(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public URI getUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Method getMethod() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<String> getContentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<Object> getBody() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isFormEncoded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void addResponseCallback(BiConsumer<ResponseContext, Exception> responseCallback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<BiConsumer<ResponseContext, Exception>> getResponseCallbacks() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

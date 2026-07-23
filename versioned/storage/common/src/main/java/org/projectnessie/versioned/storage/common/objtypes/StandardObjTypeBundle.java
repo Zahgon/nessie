@@ -21,11 +21,8 @@ import org.projectnessie.versioned.storage.common.persist.ObjTypeBundle;
 
 public class StandardObjTypeBundle implements ObjTypeBundle {
 
-  @Override
-  public void register(Consumer<ObjType> registrar) {
-    registrar.accept(JsonObj.TYPE);
-    for (StandardObjType objType : StandardObjType.values()) {
-      registrar.accept(objType);
+    @Override
+    public void register(Consumer<ObjType> registrar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

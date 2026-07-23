@@ -43,107 +43,63 @@ import org.slf4j.LoggerFactory;
 @ApplicationScoped
 public class NessieAuthMechanism implements HttpAuthenticationMechanism {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(NessieAuthMechanism.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(NessieAuthMechanism.class);
 
-  /**
-   * {@code HttpAuthenticationMechanism}s with a higher priority are "asked" first, let
-   * `NessieAuthMechanism` be called quite late, basically as the last one.
-   */
-  public static final int PRIORITY = 0;
+    /**
+     * {@code HttpAuthenticationMechanism}s with a higher priority are "asked" first, let
+     * `NessieAuthMechanism` be called quite late, basically as the last one.
+     */
+    public static final int PRIORITY = 0;
 
-  private final boolean enabled;
-  private final AuthenticationFailedException unauthorized;
-  private final Set<String> anonymousPaths;
-  private final Set<String> anonymousPathPrefixes;
+    private final boolean enabled;
 
-  @Inject
-  public NessieAuthMechanism(QuarkusNessieAuthenticationConfig config) {
-    this.enabled = config.enabled();
-    this.unauthorized = new AuthenticationFailedException("Missing or unrecognized credentials");
-    Set<String> paths = new HashSet<>();
-    config.anonymousPaths().ifPresent(paths::addAll);
-    config.anonymousPathPrefixes().ifPresent(paths::addAll);
-    this.anonymousPaths = paths;
-    this.anonymousPathPrefixes =
-        config
-            .anonymousPathPrefixes()
-            .map(prefixes -> prefixes.stream().map(p -> p + '/').collect(Collectors.toSet()))
-            .orElse(Set.of());
-  }
+    private final AuthenticationFailedException unauthorized;
 
-  boolean checkPath(String path) {
-    // Allow certain preconfigured paths (e.g. health checks) to be serviced without authentication.
-    return anonymousPaths.contains(path)
-        || anonymousPathPrefixes.stream().anyMatch(path::startsWith);
-  }
+    private final Set<String> anonymousPaths;
 
-  @Override
-  public int getPriority() {
-    return PRIORITY;
-  }
+    private final Set<String> anonymousPathPrefixes;
 
-  /**
-   * Nessie specific way to conditionally allow anonymous access.
-   *
-   * <p>First, anonymous access is always allowed for all resources, if {@link
-   * QuarkusNessieAuthenticationConfig#enabled()} is {@code false}.
-   *
-   * <p>If authentication is {@linkplain QuarkusNessieAuthenticationConfig#enabled() enabled}, then
-   * access to static resources and configured {@linkplain
-   * QuarkusNessieAuthenticationConfig#anonymousPaths() paths (exact match)} and {@linkplain
-   * QuarkusNessieAuthenticationConfig#anonymousPathPrefixes() path prefixes} does not need
-   * authenticated requests. All other requests must be authenticated, handled by an {@linkplain
-   * HttpAuthenticationMechanism auth mechanism} with a <em>higher</em> {@linkplain #getPriority()
-   * priority}, or this function lets the request {@linkplain AuthenticationFailedException fail}.
-   *
-   * <p>Authentication mechanisms are called by Quarkus and return a {@link Uni} that can either
-   * {@linkplain UniCreate#failure(Throwable) fail immediately}, {@linkplain UniCreate#item(Object)
-   * return} an authenticated security identity or return {@linkplain UniCreate#nullItem() null},
-   * which means that the {@link IdentityProvider}s with {@linkplain #getCredentialTypes() matching}
-   * {@linkplain AuthenticationRequest credential types} shall be called to actually generate the
-   * {@link SecurityIdentity}.
-   */
-  @Override
-  public Uni<SecurityIdentity> authenticate(
-      RoutingContext context, IdentityProviderManager identityProviderManager) {
-    if (enabled) {
-      LOGGER.info("Authenticating request for path: {}", context.request().path());
-      // Some (REST) resources shall be publicly accessible. In hindsight, this should have been
-      // configured using corresponding annotations on the endpoint and/or Quarkus path-based
-      // auth-mechanism configuration (see
-      // https://quarkus.io/guides/security-authentication-mechanisms#use-http-security-policy-to-enable-path-based-authentication).
-      // To not cause any configuration changes, we still stick to our previous way to configure
-      // this.
-      var path = context.request().path();
-      if (checkPath(path)) {
-        return anonymous();
-      }
-
-      // If none of the above matches, let the whole request fail. This prevents auth-mechanisms
-      // with a _lower_ priority from being asked (OIDC and others have a higher priority).
-      return Uni.createFrom().failure(unauthorized);
+    @Inject
+    public NessieAuthMechanism(QuarkusNessieAuthenticationConfig config) {
+        this.enabled = config.enabled();
+        this.unauthorized = new AuthenticationFailedException("Missing or unrecognized credentials");
+        Set<String> paths = new HashSet<>();
+        config.anonymousPaths().ifPresent(paths::addAll);
+        config.anonymousPathPrefixes().ifPresent(paths::addAll);
+        this.anonymousPaths = paths;
+        this.anonymousPathPrefixes = config.anonymousPathPrefixes().map(prefixes -> prefixes.stream().map(p -> p + '/').collect(Collectors.toSet())).orElse(Set.of());
     }
 
-    LOGGER.info("No authentication for path: {}", context.request().path());
-    return anonymous();
-  }
+    boolean checkPath(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * See Quarkus implementation of {@code
-   * io.quarkus.vertx.http.runtime.security.HttpAuthenticator.NoAuthenticationMechanism.authenticate(RoutingContext,
-   * IdentityProviderManager)}.
-   */
-  private Uni<SecurityIdentity> anonymous() {
-    return Uni.createFrom().optional(Optional.empty());
-  }
+    @Override
+    public int getPriority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Uni<ChallengeData> getChallenge(RoutingContext context) {
-    return Uni.createFrom().nothing();
-  }
+    @Override
+    public Uni<SecurityIdentity> authenticate(RoutingContext context, IdentityProviderManager identityProviderManager) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Uni<HttpCredentialTransport> getCredentialTransport(RoutingContext context) {
-    return Uni.createFrom().nothing();
-  }
+    /**
+     * See Quarkus implementation of {@code
+     * io.quarkus.vertx.http.runtime.security.HttpAuthenticator.NoAuthenticationMechanism.authenticate(RoutingContext,
+     * IdentityProviderManager)}.
+     */
+    private Uni<SecurityIdentity> anonymous() {
+        return Uni.createFrom().optional(Optional.empty());
+    }
+
+    @Override
+    public Uni<ChallengeData> getChallenge(RoutingContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Uni<HttpCredentialTransport> getCredentialTransport(RoutingContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -18,16 +18,13 @@ package org.projectnessie.server.store;
 import org.projectnessie.versioned.store.ContentSerializerBundle;
 import org.projectnessie.versioned.store.ContentSerializerRegistry;
 
-/** Serializer bundle for Iceberg tables+views, Delta Lake tables + namespaces. */
+/**
+ * Serializer bundle for Iceberg tables+views, Delta Lake tables + namespaces.
+ */
 public class MainSerializerBundle implements ContentSerializerBundle {
 
-  @Override
-  public void register(ContentSerializerRegistry registry) {
-    registry.register(new UnknownSerializer());
-    registry.register(new IcebergTableSerializer());
-    registry.register(new DeltaLakeTableSerializer());
-    registry.register(new IcebergViewSerializer());
-    registry.register(new NamespaceSerializer());
-    registry.register(new UDFSerializer());
-  }
+    @Override
+    public void register(ContentSerializerRegistry registry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

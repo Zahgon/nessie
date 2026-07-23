@@ -24,17 +24,12 @@ import javax.annotation.Nullable;
  */
 class RefreshTokensFlow extends AbstractFlow {
 
-  RefreshTokensFlow(OAuth2ClientConfig config) {
-    super(config);
-  }
+    RefreshTokensFlow(OAuth2ClientConfig config) {
+        super(config);
+    }
 
-  @Override
-  public Tokens fetchNewTokens(@Nullable Tokens currentTokens) {
-    Objects.requireNonNull(currentTokens, "currentTokens is null");
-    Objects.requireNonNull(
-        currentTokens.getRefreshToken(), "currentTokens.getRefreshTokens() is null");
-    RefreshTokenRequest.Builder request =
-        RefreshTokenRequest.builder().refreshToken(currentTokens.getRefreshToken().getPayload());
-    return invokeTokenEndpoint(request, RefreshTokenResponse.class);
-  }
+    @Override
+    public Tokens fetchNewTokens(@Nullable Tokens currentTokens) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

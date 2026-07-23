@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.cassandra;
 import static org.projectnessie.nessie.relocated.protobuf.UnsafeByteOperations.unsafeWrap;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromString;
 import static org.projectnessie.versioned.storage.serialize.ProtoSerialization.deserializePreviousPointers;
-
 import com.datastax.oss.driver.api.core.cql.Row;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -31,56 +30,34 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public final class CassandraSerde {
 
-  private CassandraSerde() {}
-
-  public static ByteString deserializeBytes(Row row, String col) {
-    ByteBuffer bytes = row.getByteBuffer(col);
-    return bytes != null ? unsafeWrap(bytes) : null;
-  }
-
-  public static Reference deserializeReference(Row row) {
-    ByteBuffer previous = row.getByteBuffer(5);
-    byte[] bytes;
-    if (previous != null) {
-      bytes = new byte[previous.remaining()];
-      previous.get(bytes);
-    } else {
-      bytes = null;
+    private CassandraSerde() {
     }
-    return Reference.reference(
-        row.getString(0),
-        deserializeObjId(row.getString(1)),
-        row.getBoolean(2),
-        row.getLong(3),
-        deserializeObjId(row.getString(4)),
-        deserializePreviousPointers(bytes));
-  }
 
-  public static ObjId deserializeObjId(String id) {
-    return id != null ? objIdFromString(id) : null;
-  }
-
-  public static String serializeObjId(ObjId id) {
-    return id != null ? id.toString() : null;
-  }
-
-  public static List<ObjId> deserializeObjIds(Row row, String col) {
-    List<ObjId> r = new ArrayList<>();
-    deserializeObjIds(row, col, r::add);
-    return r;
-  }
-
-  public static void deserializeObjIds(Row row, String col, Consumer<ObjId> consumer) {
-    List<String> s = row.getList(col, String.class);
-    if (s == null || s.isEmpty()) {
-      return;
+    public static ByteString deserializeBytes(Row row, String col) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    s.stream().map(ObjId::objIdFromString).forEach(consumer);
-  }
 
-  public static List<String> serializeObjIds(List<ObjId> values) {
-    return (values != null && !values.isEmpty())
-        ? values.stream().map(ObjId::toString).collect(Collectors.toList())
-        : null;
-  }
+    public static Reference deserializeReference(Row row) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ObjId deserializeObjId(String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String serializeObjId(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static List<ObjId> deserializeObjIds(Row row, String col) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void deserializeObjIds(Row row, String col, Consumer<ObjId> consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static List<String> serializeObjIds(List<ObjId> values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

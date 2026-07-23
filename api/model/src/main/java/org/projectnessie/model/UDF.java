@@ -31,73 +31,64 @@ import org.immutables.value.Value;
 @JsonTypeName("UDF")
 public abstract class UDF extends Content {
 
-  @NotBlank
-  @jakarta.validation.constraints.NotBlank
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @SuppressWarnings("DeprecatedIsStillUsed")
-  @Deprecated
-  public abstract String getSqlText();
+    @NotBlank
+    @jakarta.validation.constraints.NotBlank
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    @Deprecated
+    public abstract String getSqlText();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @SuppressWarnings("DeprecatedIsStillUsed")
-  @Deprecated
-  public abstract String getDialect();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    @Deprecated
+    public abstract String getDialect();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  public abstract String getVersionId();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public abstract String getVersionId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  public abstract String getSignatureId();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public abstract String getSignatureId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  public abstract String getMetadataLocation();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public abstract String getMetadataLocation();
 
-  @Override
-  public Type getType() {
-    return Type.UDF;
-  }
+    @Override
+    public Type getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public abstract UDF withId(String id);
+    @Override
+    public abstract UDF withId(String id);
 
-  public static ImmutableUDF.Builder builder() {
-    return ImmutableUDF.builder();
-  }
+    public static ImmutableUDF.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static UDF udf(String metadataLocation, String versionId, String signatureId) {
-    return builder()
-        .metadataLocation(metadataLocation)
-        .versionId(versionId)
-        .signatureId(signatureId)
-        .build();
-  }
+    public static UDF udf(String metadataLocation, String versionId, String signatureId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static UDF udf(String id, String metadataLocation, String versionId, String signatureId) {
-    return builder()
-        .id(id)
-        .metadataLocation(metadataLocation)
-        .versionId(versionId)
-        .signatureId(signatureId)
-        .build();
-  }
+    public static UDF udf(String id, String metadataLocation, String versionId, String signatureId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Deprecated
-  public static UDF of(String dialect, String sqlText) {
-    return builder().dialect(dialect).sqlText(sqlText).build();
-  }
+    @Deprecated
+    public static UDF of(String dialect, String sqlText) {
+        return builder().dialect(dialect).sqlText(sqlText).build();
+    }
 
-  @Deprecated
-  public static UDF of(String id, String dialect, String sqlText) {
-    return builder().id(id).dialect(dialect).sqlText(sqlText).build();
-  }
+    @Deprecated
+    public static UDF of(String id, String dialect, String sqlText) {
+        return builder().id(id).dialect(dialect).sqlText(sqlText).build();
+    }
 }

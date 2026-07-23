@@ -17,7 +17,6 @@ package org.projectnessie.quarkus.config.datasource;
 
 import static org.projectnessie.quarkus.config.datasource.DataSourceActivator.isDataSourceActive;
 import static org.projectnessie.quarkus.config.datasource.DataSourceActivator.newConfigValue;
-
 import io.smallrye.config.ConfigSourceInterceptor;
 import io.smallrye.config.ConfigSourceInterceptorContext;
 import io.smallrye.config.ConfigValue;
@@ -31,20 +30,8 @@ import jakarta.annotation.Priority;
 @Priority(Priorities.LIBRARY + 300)
 public class JdbcUrlInterceptor implements ConfigSourceInterceptor {
 
-  @Override
-  public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
-    ConfigValue value = context.proceed(name);
-    if (name.equals("quarkus.datasource.mysql.jdbc.url")) {
-      if (isDataSourceActive(context, name)) {
-        if (value != null) {
-          String url = value.getValue();
-          if (url.startsWith("jdbc:mysql:")) {
-            url = url.replace("jdbc:mysql:", "jdbc:mariadb:");
-            value = newConfigValue(value, url);
-          }
-        }
-      }
+    @Override
+    public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return value;
-  }
 }

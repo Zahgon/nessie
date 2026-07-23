@@ -38,46 +38,16 @@ import tools.jackson.core.JacksonException;
 @Provider
 @ApplicationScoped
 public class NessieExceptionMapper extends BaseExceptionMapper<Exception> {
-  private static final Logger LOGGER = LoggerFactory.getLogger(NessieExceptionMapper.class);
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public NessieExceptionMapper() {}
+    private static final Logger LOGGER = LoggerFactory.getLogger(NessieExceptionMapper.class);
 
-  @Override
-  public Response toResponse(Exception exception) {
-    ErrorCode errorCode;
-    String message;
-
-    if (exception instanceof BaseNessieClientServerException e) {
-      errorCode = e.getErrorCode();
-      message = exception.getMessage();
-    } else if (exception.getCause() instanceof BaseNessieClientServerException e) {
-      errorCode = e.getErrorCode();
-      message = exception.getCause().getMessage();
-    } else if (exception instanceof JsonParseException
-        || exception instanceof JsonMappingException
-        || exception instanceof JacksonException
-        || exception instanceof IllegalArgumentException) {
-      errorCode = ErrorCode.BAD_REQUEST;
-      message = exception.getMessage();
-    } else if (exception instanceof WebApplicationException webApplicationException) {
-      if (exception.getCause() instanceof IllegalArgumentException
-          && webApplicationException.getResponse().getStatus() == 404) {
-        errorCode = ErrorCode.BAD_REQUEST;
-        message = exception.getCause().getMessage();
-      } else {
-        return webApplicationException.getResponse();
-      }
-    } else {
-      LOGGER.warn("Unhandled exception returned as HTTP/500 to client", exception);
-      errorCode = ErrorCode.UNKNOWN;
-      message =
-          Throwables.getCausalChain(exception).stream()
-              .map(Throwable::toString)
-              .collect(Collectors.joining(", caused by "));
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public NessieExceptionMapper() {
     }
 
-    return buildExceptionResponse(errorCode, message, exception);
-  }
+    @Override
+    public Response toResponse(Exception exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

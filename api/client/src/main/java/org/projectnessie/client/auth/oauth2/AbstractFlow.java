@@ -47,60 +47,50 @@ import org.projectnessie.client.http.HttpResponse;
  */
 abstract class AbstractFlow implements Flow {
 
-  final OAuth2ClientConfig config;
+    final OAuth2ClientConfig config;
 
-  AbstractFlow(OAuth2ClientConfig config) {
-    this.config = config;
-  }
-
-  <REQ extends TokenRequestBase, RESP extends TokenResponseBase> Tokens invokeTokenEndpoint(
-      TokenRequestBase.Builder<REQ> request, Class<? extends RESP> responseClass) {
-    request.extraParameters(config.getExtraRequestParameters());
-    getScope().ifPresent(request::scope);
-    maybeAddClientId(request);
-    return invokeEndpoint(getResolvedTokenEndpoint(), request.build(), responseClass)
-        .asTokens(config.getClock());
-  }
-
-  DeviceCodeResponse invokeDeviceAuthEndpoint() {
-    DeviceCodeRequest.Builder request = DeviceCodeRequest.builder();
-    getScope().ifPresent(request::scope);
-    maybeAddClientId(request);
-    return invokeEndpoint(
-        config.getResolvedDeviceAuthEndpoint(), request.build(), DeviceCodeResponse.class);
-  }
-
-  Optional<String> getScope() {
-    return config.getScopes().stream().reduce((a, b) -> a + " " + b);
-  }
-
-  URI getResolvedTokenEndpoint() {
-    return config.getResolvedTokenEndpoint();
-  }
-
-  String getClientId() {
-    return config.getClientId();
-  }
-
-  boolean isPublicClient() {
-    return config.isPublicClient();
-  }
-
-  Optional<HttpAuthentication> getBasicAuthentication() {
-    return config.getBasicAuthentication();
-  }
-
-  private void maybeAddClientId(Object request) {
-    if (isPublicClient() && request instanceof PublicClientRequest.Builder) {
-      ((PublicClientRequest.Builder<?>) request).clientId(getClientId());
+    AbstractFlow(OAuth2ClientConfig config) {
+        this.config = config;
     }
-  }
 
-  private <REQ, RESP> RESP invokeEndpoint(
-      URI endpoint, REQ request, Class<? extends RESP> responseClass) {
-    HttpRequest req = config.getHttpClient().newRequest(endpoint);
-    getBasicAuthentication().ifPresent(req::authentication);
-    HttpResponse response = req.postForm(request);
-    return response.readEntity(responseClass);
-  }
+    <REQ extends TokenRequestBase, RESP extends TokenResponseBase> Tokens invokeTokenEndpoint(TokenRequestBase.Builder<REQ> request, Class<? extends RESP> responseClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    DeviceCodeResponse invokeDeviceAuthEndpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Optional<String> getScope() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    URI getResolvedTokenEndpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    String getClientId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    boolean isPublicClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Optional<HttpAuthentication> getBasicAuthentication() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void maybeAddClientId(Object request) {
+        if (isPublicClient() && request instanceof PublicClientRequest.Builder) {
+            ((PublicClientRequest.Builder<?>) request).clientId(getClientId());
+        }
+    }
+
+    private <REQ, RESP> RESP invokeEndpoint(URI endpoint, REQ request, Class<? extends RESP> responseClass) {
+        HttpRequest req = config.getHttpClient().newRequest(endpoint);
+        getBasicAuthentication().ifPresent(req::authentication);
+        HttpResponse response = req.postForm(request);
+        return response.readEntity(responseClass);
+    }
 }

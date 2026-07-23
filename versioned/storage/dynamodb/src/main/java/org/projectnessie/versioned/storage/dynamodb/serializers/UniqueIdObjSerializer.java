@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attribu
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attributeToString;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.bytesAttribute;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.Map;
 import org.projectnessie.versioned.storage.common.objtypes.UniqueIdObj;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
@@ -29,37 +28,29 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class UniqueIdObjSerializer implements ObjSerializer<UniqueIdObj> {
 
-  public static final UniqueIdObjSerializer INSTANCE = new UniqueIdObjSerializer();
+    public static final UniqueIdObjSerializer INSTANCE = new UniqueIdObjSerializer();
 
-  private static final String COL_UNIQUE = "u";
+    private static final String COL_UNIQUE = "u";
 
-  static final String COL_UNIQUE_SPACE = "s";
-  static final String COL_UNIQUE_VALUE = "v";
+    static final String COL_UNIQUE_SPACE = "s";
 
-  private UniqueIdObjSerializer() {}
+    static final String COL_UNIQUE_VALUE = "v";
 
-  @Override
-  public String attributeName() {
-    return COL_UNIQUE;
-  }
+    private UniqueIdObjSerializer() {
+    }
 
-  @Override
-  public void toMap(
-      UniqueIdObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    i.put(COL_UNIQUE_SPACE, fromS(obj.space()));
-    bytesAttribute(i, COL_UNIQUE_VALUE, obj.value());
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UniqueIdObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    return uniqueId(
-        id,
-        referenced,
-        attributeToString(i, COL_UNIQUE_SPACE),
-        attributeToBytes(i, COL_UNIQUE_VALUE));
-  }
+    @Override
+    public void toMap(UniqueIdObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UniqueIdObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

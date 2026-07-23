@@ -31,55 +31,34 @@ import org.projectnessie.tools.compatibility.api.Version;
 
 final class Util {
 
-  static final ExtensionContext.Namespace EXTENSION_CONTEXT_NAMESPACE =
-      ExtensionContext.Namespace.create(Util.class);
-  static final Namespace NAMESPACE = Namespace.create(EXTENSION_CONTEXT_NAMESPACE.getParts());
+    static final ExtensionContext.Namespace EXTENSION_CONTEXT_NAMESPACE = ExtensionContext.Namespace.create(Util.class);
 
-  private Util() {}
+    static final Namespace NAMESPACE = Namespace.create(EXTENSION_CONTEXT_NAMESPACE.getParts());
 
-  static Store extensionStore(ExtensionContext context) {
-    return context.getStore(ExtensionContext.Namespace.create(Util.class));
-  }
-
-  static RuntimeException throwUnchecked(Throwable e) {
-    Throwables.throwIfUnchecked(e);
-    return new RuntimeException(e);
-  }
-
-  static ExtensionContext classContext(ExtensionContext context) {
-    for (ExtensionContext c = Objects.requireNonNull(context, "context must not be null"); ; ) {
-      if ("class".equals(UniqueId.parse(c.getUniqueId()).getLastSegment().getType())) {
-        return c;
-      }
-      Optional<ExtensionContext> parent = c.getParent();
-      if (parent.isEmpty()) {
-        throw new IllegalArgumentException(
-            String.format("Context %s has no class part", context.getUniqueId()));
-      }
-      c = parent.get();
+    private Util() {
     }
-  }
 
-  static void forEachContextFromRoot(ExtensionContext current, Consumer<ExtensionContext> action) {
-    current.getParent().ifPresent(p -> forEachContextFromRoot(p, action));
-    action.accept(current);
-  }
-
-  static <T> T withClassLoader(ClassLoader classLoader, Callable<T> callable) throws Exception {
-    ClassLoader appClassLoader = Thread.currentThread().getContextClassLoader();
-    Thread.currentThread().setContextClassLoader(classLoader);
-    try {
-      return callable.call();
-    } finally {
-      Thread.currentThread().setContextClassLoader(appClassLoader);
+    static Store extensionStore(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static URI resolveNessieUri(URI base, Version version, Class<? extends NessieApi> apiType) {
-    String suffix = NessieApiV2.class.isAssignableFrom(apiType) ? "v2" : "v1";
-    if (version.isGreaterThanOrEqual(Version.NESSIE_URL_API_SUFFIX)) {
-      suffix = "api/" + suffix;
+    static RuntimeException throwUnchecked(Throwable e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return base.resolve(suffix);
-  }
+
+    static ExtensionContext classContext(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static void forEachContextFromRoot(ExtensionContext current, Consumer<ExtensionContext> action) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static <T> T withClassLoader(ClassLoader classLoader, Callable<T> callable) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static URI resolveNessieUri(URI base, Version version, Class<? extends NessieApi> apiType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

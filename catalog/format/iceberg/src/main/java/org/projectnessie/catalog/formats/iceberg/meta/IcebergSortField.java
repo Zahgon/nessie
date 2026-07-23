@@ -32,66 +32,54 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergSortField.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSortField.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergSortField {
 
-  static Builder builder() {
-    return ImmutableIcebergSortField.builder();
-  }
-
-  static IcebergSortField sortField(
-      String transform, int sourceId, NessieSortDirection direction, NessieNullOrder nullOrder) {
-    return ImmutableIcebergSortField.of(transform, sourceId, direction, nullOrder);
-  }
-
-  String transform();
-
-  // TODO need a way to retrieve the result-type of `transform()`, see
-  //  org.apache.iceberg.transforms.Transforms.fromString(java.lang.String)
-  //  see also IcebergPartitionField.transform
-
-  int sourceId();
-
-  NessieSortDirection direction();
-
-  NessieNullOrder nullOrder();
-
-  default boolean satisfies(IcebergSortField other) {
-    if (Objects.equals(this, other)) {
-      return true;
-    } else if (sourceId() != other.sourceId()
-        || !direction().equals(other.direction())
-        || !nullOrder().equals(other.nullOrder())) {
-      return false;
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // TODO add an `IcebergTransform` type and implement checks for the following
-    //  return transform().satisfiesOrderOf(other.transform());
-    return transform().equals(other.transform());
-  }
+    static IcebergSortField sortField(String transform, int sourceId, NessieSortDirection direction, NessieNullOrder nullOrder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    String transform();
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergSortField field);
+    // TODO need a way to retrieve the result-type of `transform()`, see
+    //  org.apache.iceberg.transforms.Transforms.fromString(java.lang.String)
+    //  see also IcebergPartitionField.transform
+    int sourceId();
 
-    @CanIgnoreReturnValue
-    Builder transform(String transform);
+    NessieSortDirection direction();
 
-    @CanIgnoreReturnValue
-    Builder sourceId(int sourceId);
+    NessieNullOrder nullOrder();
 
-    @CanIgnoreReturnValue
-    Builder direction(NessieSortDirection direction);
+    default boolean satisfies(IcebergSortField other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder nullOrder(NessieNullOrder nullOrder);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    IcebergSortField build();
-  }
+        @CanIgnoreReturnValue
+        Builder clear();
+
+        @CanIgnoreReturnValue
+        Builder from(IcebergSortField field);
+
+        @CanIgnoreReturnValue
+        Builder transform(String transform);
+
+        @CanIgnoreReturnValue
+        Builder sourceId(int sourceId);
+
+        @CanIgnoreReturnValue
+        Builder direction(NessieSortDirection direction);
+
+        @CanIgnoreReturnValue
+        Builder nullOrder(NessieNullOrder nullOrder);
+
+        IcebergSortField build();
+    }
 }

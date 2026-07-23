@@ -16,7 +16,6 @@
 package org.projectnessie.model;
 
 import static org.projectnessie.model.Validation.validateHashOrRelativeSpec;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -31,95 +30,70 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
 import org.immutables.value.Value;
 
-@Schema(
-    type = SchemaType.OBJECT,
-    title = "Reference",
-    oneOf = {Branch.class, Tag.class, Detached.class},
-    discriminatorMapping = {
-      @DiscriminatorMapping(value = "TAG", schema = Tag.class),
-      @DiscriminatorMapping(value = "BRANCH", schema = Branch.class),
-      @DiscriminatorMapping(value = "DETACHED", schema = Detached.class)
-    },
-    discriminatorProperty = "type",
-    // Smallrye does neither support JsonFormat nor javax.validation.constraints.Pattern :(
-    properties = {
-      @SchemaProperty(name = "name", pattern = Validation.REF_NAME_REGEX),
-      @SchemaProperty(name = "hash", pattern = Validation.HASH_REGEX),
-      @SchemaProperty(name = "metadata", nullable = true)
-    })
-@JsonSubTypes({
-  @JsonSubTypes.Type(Branch.class),
-  @JsonSubTypes.Type(Tag.class),
-  @JsonSubTypes.Type(Detached.class)
-})
+@Schema(type = SchemaType.OBJECT, title = "Reference", oneOf = { Branch.class, Tag.class, Detached.class }, discriminatorMapping = { @DiscriminatorMapping(value = "TAG", schema = Tag.class), @DiscriminatorMapping(value = "BRANCH", schema = Branch.class), @DiscriminatorMapping(value = "DETACHED", schema = Detached.class) }, discriminatorProperty = "type", // Smallrye does neither support JsonFormat nor javax.validation.constraints.Pattern :(
+properties = { @SchemaProperty(name = "name", pattern = Validation.REF_NAME_REGEX), @SchemaProperty(name = "hash", pattern = Validation.HASH_REGEX), @SchemaProperty(name = "metadata", nullable = true) })
+@JsonSubTypes({ @JsonSubTypes.Type(Branch.class), @JsonSubTypes.Type(Tag.class), @JsonSubTypes.Type(Detached.class) })
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 public interface Reference extends Base {
-  /** Human-readable reference name. */
-  @NotBlank
-  @jakarta.validation.constraints.NotBlank
-  @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  String getName();
 
-  /**
-   * Commit ID of the reference.
-   *
-   * <p>Will be an "exact" commit ID (no relative parts) when returned from a Nessie server. Might
-   * contain relative parts when used as an <em>input</em> to a Nessie API functionality (since
-   * Nessie spec 2.1.0).
-   */
-  @Pattern(
-      regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  String getHash();
+    /**
+     * Human-readable reference name.
+     */
+    @NotBlank
+    @jakarta.validation.constraints.NotBlank
+    @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    String getName();
 
-  /**
-   * Validation rule using {@link
-   * org.projectnessie.model.Validation#validateHashOrRelativeSpec(String)}.
-   */
-  @Value.Check
-  default void checkHash() {
-    String hash = getHash();
-    if (hash != null) {
-      validateHashOrRelativeSpec(hash);
+    /**
+     * Commit ID of the reference.
+     *
+     * <p>Will be an "exact" commit ID (no relative parts) when returned from a Nessie server. Might
+     * contain relative parts when used as an <em>input</em> to a Nessie API functionality (since
+     * Nessie spec 2.1.0).
+     */
+    @Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    String getHash();
+
+    @Value.Check
+    default void checkHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Returns a {@link ReferenceMetadata} instance that contains additional metadata about this
-   * reference. Note that this is <b>only added</b> by the server when <b>explicitly</b> requested
-   * by the client.
-   *
-   * @return A {@link ReferenceMetadata} instance that contains additional metadata about this
-   *     reference. Note that this is <b>only added</b> by the server when <b>explicitly</b>
-   *     requested by the client.
-   */
-  @JsonInclude(Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  ReferenceMetadata getMetadata();
+    /**
+     * Returns a {@link ReferenceMetadata} instance that contains additional metadata about this
+     * reference. Note that this is <b>only added</b> by the server when <b>explicitly</b> requested
+     * by the client.
+     *
+     * @return A {@link ReferenceMetadata} instance that contains additional metadata about this
+     *     reference. Note that this is <b>only added</b> by the server when <b>explicitly</b>
+     *     requested by the client.
+     */
+    @JsonInclude(Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    ReferenceMetadata getMetadata();
 
-  @JsonIgnore
-  @Value.Redacted
-  ReferenceType getType();
+    @JsonIgnore
+    @Value.Redacted
+    ReferenceType getType();
 
-  default String toPathString() {
-    return toPathString(getName(), getHash());
-  }
+    default String toPathString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static String toPathString(String name, String hash) {
-    return Util.toPathStringRef(name, hash);
-  }
+    static String toPathString(String name, String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The reference type as an enum. */
-  @Schema(enumeration = {"branch", "tag"}) // Required to have lower-case values in OpenAPI
-  enum ReferenceType {
-    BRANCH,
-    TAG
-  }
+    /**
+     * The reference type as an enum.
+     */
+    // Required to have lower-case values in OpenAPI
+    @Schema(enumeration = { "branch", "tag" })
+    enum ReferenceType {
+
+        BRANCH, TAG
+    }
 }

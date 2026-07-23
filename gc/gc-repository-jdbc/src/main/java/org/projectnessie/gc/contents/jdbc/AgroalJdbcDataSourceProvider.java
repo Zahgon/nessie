@@ -36,139 +36,93 @@ import org.slf4j.LoggerFactory;
 @Value.Immutable
 public abstract class AgroalJdbcDataSourceProvider implements JdbcDataSourceProvider {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(AgroalJdbcDataSourceProvider.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AgroalJdbcDataSourceProvider.class);
 
-  public static Builder builder() {
-    return ImmutableAgroalJdbcDataSourceProvider.builder();
-  }
-
-  @SuppressWarnings({"UnusedReturnValue", "unused"})
-  public interface Builder {
-    Builder poolMinSize(int minSize);
-
-    Builder poolMaxSize(int maxSize);
-
-    Builder poolInitialSize(int initialSize);
-
-    Builder poolConnectionLifetime(Duration connectionLifetime);
-
-    Builder poolAcquisitionTimeout(Duration acquisitionTimeout);
-
-    Builder jdbcUrl(String jdbcUrl);
-
-    Builder addCredentials(Object credentials);
-
-    Builder addCredentials(Object... credentials);
-
-    Builder addAllCredentials(Iterable<?> credentials);
-
-    Builder addSecurityProviders(AgroalSecurityProvider securityProvider);
-
-    Builder addSecurityProviders(AgroalSecurityProvider... securityProviders);
-
-    Builder addAllSecurityProviders(Iterable<? extends AgroalSecurityProvider> securityProviders);
-
-    default Builder usernamePasswordCredentials(String jdbcUser, String jdbcPassword) {
-      if (jdbcUser != null) {
-        addCredentials(new NamePrincipal(jdbcUser));
-      }
-      if (jdbcPassword != null) {
-        addCredentials(new SimplePassword(jdbcPassword));
-      }
-      return this;
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Builder transactionIsolation(TransactionIsolation transactionIsolation);
+    @SuppressWarnings({ "UnusedReturnValue", "unused" })
+    public interface Builder {
 
-    Builder putJdbcProperties(String key, String value);
+        Builder poolMinSize(int minSize);
 
-    Builder putAllJdbcProperties(Map<String, ? extends String> entries);
+        Builder poolMaxSize(int maxSize);
 
-    AgroalJdbcDataSourceProvider build();
-  }
+        Builder poolInitialSize(int initialSize);
 
-  @Value.Default
-  int poolMinSize() {
-    return 2;
-  }
+        Builder poolConnectionLifetime(Duration connectionLifetime);
 
-  @Value.Default
-  int poolMaxSize() {
-    return 5;
-  }
+        Builder poolAcquisitionTimeout(Duration acquisitionTimeout);
 
-  @Value.Default
-  int poolInitialSize() {
-    return 2;
-  }
+        Builder jdbcUrl(String jdbcUrl);
 
-  @Value.Default
-  Duration poolConnectionLifetime() {
-    return Duration.of(5, ChronoUnit.MINUTES);
-  }
+        Builder addCredentials(Object credentials);
 
-  @Value.Default
-  Duration poolAcquisitionTimeout() {
-    return Duration.of(10, ChronoUnit.SECONDS);
-  }
+        Builder addCredentials(Object... credentials);
 
-  abstract String jdbcUrl();
+        Builder addAllCredentials(Iterable<?> credentials);
 
-  abstract List<AgroalSecurityProvider> securityProviders();
+        Builder addSecurityProviders(AgroalSecurityProvider securityProvider);
 
-  abstract List<Object> credentials();
+        Builder addSecurityProviders(AgroalSecurityProvider... securityProviders);
 
-  @Value.Default
-  TransactionIsolation transactionIsolation() {
-    return TransactionIsolation.READ_COMMITTED;
-  }
+        Builder addAllSecurityProviders(Iterable<? extends AgroalSecurityProvider> securityProviders);
 
-  abstract Map<String, String> jdbcProperties();
-
-  @Value.Lazy
-  @Override
-  public DataSource dataSource() throws SQLException {
-    AgroalDataSourceConfigurationSupplier dataSourceConfiguration =
-        new AgroalDataSourceConfigurationSupplier();
-    AgroalConnectionPoolConfigurationSupplier poolConfiguration =
-        dataSourceConfiguration.connectionPoolConfiguration();
-    AgroalConnectionFactoryConfigurationSupplier connectionFactoryConfiguration =
-        poolConfiguration.connectionFactoryConfiguration();
-
-    if (LOGGER.isDebugEnabled()) {
-      LOGGER.debug("Connecting to JDBC URL {}", jdbcUrl());
-      for (Object credential : credentials()) {
-        if (credential instanceof NamePrincipal namePrincipal) {
-          LOGGER.debug("Connecting using name principal {}", namePrincipal.getName());
-        } else if (credential instanceof SimplePassword) {
-          LOGGER.debug("Connecting using given password (not logged)");
+        default Builder usernamePasswordCredentials(String jdbcUser, String jdbcPassword) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
 
-      LOGGER.debug(
-          "JDBC pool options: initial-size={}, max-size={}, min-size={}, connection-lifetime={}, acquisition-timeout={}",
-          poolInitialSize(),
-          poolMaxSize(),
-          poolMinSize(),
-          poolConnectionLifetime(),
-          poolAcquisitionTimeout());
-      jdbcProperties().forEach((k, v) -> LOGGER.debug("Using JDBC property {}={}", k, v));
+        Builder transactionIsolation(TransactionIsolation transactionIsolation);
+
+        Builder putJdbcProperties(String key, String value);
+
+        Builder putAllJdbcProperties(Map<String, ? extends String> entries);
+
+        AgroalJdbcDataSourceProvider build();
     }
 
-    poolConfiguration
-        .initialSize(poolInitialSize())
-        .maxSize(poolMaxSize())
-        .minSize(poolMinSize())
-        .maxLifetime(poolConnectionLifetime())
-        .acquisitionTimeout(poolAcquisitionTimeout());
+    @Value.Default
+    int poolMinSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    securityProviders().forEach(connectionFactoryConfiguration::addSecurityProvider);
-    connectionFactoryConfiguration.jdbcUrl(jdbcUrl());
-    jdbcProperties().forEach(connectionFactoryConfiguration::jdbcProperty);
-    credentials().forEach(connectionFactoryConfiguration::credential);
-    connectionFactoryConfiguration.jdbcTransactionIsolation(transactionIsolation());
-    connectionFactoryConfiguration.autoCommit(false);
+    @Value.Default
+    int poolMaxSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return AgroalDataSource.from(dataSourceConfiguration.get());
-  }
+    @Value.Default
+    int poolInitialSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    Duration poolConnectionLifetime() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    Duration poolAcquisitionTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    abstract String jdbcUrl();
+
+    abstract List<AgroalSecurityProvider> securityProviders();
+
+    abstract List<Object> credentials();
+
+    @Value.Default
+    TransactionIsolation transactionIsolation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    abstract Map<String, String> jdbcProperties();
+
+    @Value.Lazy
+    @Override
+    public DataSource dataSource() throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

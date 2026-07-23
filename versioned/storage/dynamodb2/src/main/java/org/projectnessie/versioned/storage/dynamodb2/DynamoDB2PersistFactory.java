@@ -21,15 +21,16 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 final class DynamoDB2PersistFactory implements PersistFactory {
-  private final DynamoDB2Backend backend;
 
-  DynamoDB2PersistFactory(DynamoDB2Backend backend) {
-    this.backend = backend;
-  }
+    private final DynamoDB2Backend backend;
 
-  @Override
-  @Nonnull
-  public Persist newPersist(@Nonnull StoreConfig config) {
-    return new DynamoDB2Persist(backend, config);
-  }
+    DynamoDB2PersistFactory(DynamoDB2Backend backend) {
+        this.backend = backend;
+    }
+
+    @Override
+    @Nonnull
+    public Persist newPersist(@Nonnull StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

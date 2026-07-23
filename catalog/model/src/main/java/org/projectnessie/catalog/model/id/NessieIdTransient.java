@@ -22,51 +22,53 @@ import java.nio.ByteBuffer;
  * This {@link NessieId} implementation should be used only in transient objects.
  */
 final class NessieIdTransient implements NessieId {
-  private static final NessieId INSTANCE = new NessieIdTransient();
 
-  private NessieIdTransient() {}
+    private static final NessieId INSTANCE = new NessieIdTransient();
 
-  static NessieId nessieIdTransient() {
-    return INSTANCE;
-  }
+    private NessieIdTransient() {
+    }
 
-  @Override
-  public int size() {
-    throw new UnsupportedOperationException("Transient ID");
-  }
+    static NessieId nessieIdTransient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte byteAt(int index) {
-    throw new UnsupportedOperationException("Transient ID");
-  }
+    @Override
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public long longAt(int index) {
-    throw new UnsupportedOperationException("Transient ID");
-  }
+    @Override
+    public byte byteAt(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ByteBuffer id() {
-    throw new UnsupportedOperationException("Transient ID");
-  }
+    @Override
+    public long longAt(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String idAsString() {
-    throw new UnsupportedOperationException("Transient ID");
-  }
+    @Override
+    public ByteBuffer id() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] idAsBytes() {
-    throw new UnsupportedOperationException("Transient ID");
-  }
+    @Override
+    public String idAsString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean equals(Object obj) {
-    return obj == this;
-  }
+    @Override
+    public byte[] idAsBytes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return 2;
-  }
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

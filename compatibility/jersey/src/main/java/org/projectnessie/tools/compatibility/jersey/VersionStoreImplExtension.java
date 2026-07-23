@@ -29,19 +29,14 @@ import org.projectnessie.versioned.storage.versionstore.VersionStoreImpl;
 
 public class VersionStoreImplExtension implements Extension {
 
-  private static Supplier<Persist> persist;
+    private static Supplier<Persist> persist;
 
-  public static VersionStoreImplExtension forPersist(Supplier<Persist> persist) {
-    VersionStoreImplExtension.persist = persist;
-    return new VersionStoreImplExtension();
-  }
+    public static VersionStoreImplExtension forPersist(Supplier<Persist> persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
-    abd.addBean()
-        .addType(new TypeLiteral<VersionStore>() {})
-        .addQualifier(Default.Literal.INSTANCE)
-        .scope(ApplicationScoped.class)
-        .produceWith(i -> new VersionStoreImpl(persist.get()));
-  }
+    @SuppressWarnings("unused")
+    public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.gc.iceberg.mocks;
 
 import static org.apache.iceberg.types.Types.NestedField.optional;
 import static org.apache.iceberg.types.Types.NestedField.required;
-
 import jakarta.annotation.Nullable;
 import org.apache.avro.Schema;
 import org.apache.avro.generic.IndexedRecord;
@@ -30,59 +29,49 @@ import org.immutables.value.Value;
 @Value.Immutable
 public abstract class MockManifestEntry implements IndexedRecord {
 
-  public enum Status {
-    EXISTING,
-    ADDED,
-    DELETED
-  }
+    public enum Status {
 
-  @Value.Default
-  public Status status() {
-    return Status.ADDED;
-  }
+        EXISTING, ADDED, DELETED
+    }
 
-  @Nullable
-  public abstract Long snapshotId();
+    @Value.Default
+    public Status status() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  public abstract Long sequenceNumber();
+    @Nullable
+    public abstract Long snapshotId();
 
-  public abstract String filePath();
+    @Nullable
+    public abstract Long sequenceNumber();
 
-  public abstract StructType partitionType();
+    public abstract String filePath();
 
-  // ids for data-file columns are assigned from 1000
-  static final Types.NestedField STATUS = required(0, "status", Types.IntegerType.get());
-  static final Types.NestedField SNAPSHOT_ID = optional(1, "snapshot_id", Types.LongType.get());
-  static final Types.NestedField SEQUENCE_NUMBER =
-      optional(3, "sequence_number", Types.LongType.get());
-  static final int DATA_FILE_ID = 2;
+    public abstract StructType partitionType();
 
-  @Override
-  @Value.Auxiliary
-  public Schema getSchema() {
-    StructType fileSchema = MockManifestFile.fileType(partitionType());
-    return AvroSchemaUtil.convert(
-        new org.apache.iceberg.Schema(
-            STATUS, SNAPSHOT_ID, SEQUENCE_NUMBER, required(DATA_FILE_ID, "data_file", fileSchema)),
-        "manifest_entry");
-  }
+    // ids for data-file columns are assigned from 1000
+    static final Types.NestedField STATUS = required(0, "status", Types.IntegerType.get());
 
-  @Override
-  public void put(int i, Object v) {
-    throw new UnsupportedOperationException();
-  }
+    static final Types.NestedField SNAPSHOT_ID = optional(1, "snapshot_id", Types.LongType.get());
 
-  @Override
-  @SuppressWarnings("EnumOrdinal")
-  public Object get(int i) {
-    String field = getSchema().getFields().get(i).name();
-    return switch (field) {
-      case "status" -> status().ordinal();
-      case "snapshot_id" -> snapshotId();
-      case "sequence_number" -> sequenceNumber();
-      case "data_file" -> BridgeToIceberg.dummyIndexedDataFile(filePath(), partitionType());
-      default -> throw new IllegalArgumentException("Unknown field '" + field + "'");
-    };
-  }
+    static final Types.NestedField SEQUENCE_NUMBER = optional(3, "sequence_number", Types.LongType.get());
+
+    static final int DATA_FILE_ID = 2;
+
+    @Override
+    @Value.Auxiliary
+    public Schema getSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void put(int i, Object v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @SuppressWarnings("EnumOrdinal")
+    public Object get(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

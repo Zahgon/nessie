@@ -31,63 +31,58 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergSnapshotRef.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSnapshotRef.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergSnapshotRef {
-  static Builder builder() {
-    return ImmutableIcebergSnapshotRef.builder();
-  }
 
-  static IcebergSnapshotRef snapshotRef(
-      long snapshotId,
-      String type,
-      Integer minSnapshotsToKeep,
-      Long maxSnapshotAgeMs,
-      Long maxRefAgeMs) {
-    return ImmutableIcebergSnapshotRef.of(
-        snapshotId, type, minSnapshotsToKeep, maxSnapshotAgeMs, maxRefAgeMs);
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long snapshotId();
+    static IcebergSnapshotRef snapshotRef(long snapshotId, String type, Integer minSnapshotsToKeep, Long maxSnapshotAgeMs, Long maxRefAgeMs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String type();
+    long snapshotId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Integer minSnapshotsToKeep();
+    String type();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Long maxSnapshotAgeMs();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Integer minSnapshotsToKeep();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Long maxRefAgeMs();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Long maxSnapshotAgeMs();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Long maxRefAgeMs();
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(long snapshotId);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder type(String type);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder minSnapshotsToKeep(Integer minSnapshotsToKeep);
+        @CanIgnoreReturnValue
+        Builder snapshotId(long snapshotId);
 
-    @CanIgnoreReturnValue
-    Builder maxSnapshotAgeMs(Long maxSnapshotAgeMs);
+        @CanIgnoreReturnValue
+        Builder type(String type);
 
-    @CanIgnoreReturnValue
-    Builder maxRefAgeMs(Long maxRefAgeMs);
+        @CanIgnoreReturnValue
+        Builder minSnapshotsToKeep(Integer minSnapshotsToKeep);
 
-    IcebergSnapshotRef build();
-  }
+        @CanIgnoreReturnValue
+        Builder maxSnapshotAgeMs(Long maxSnapshotAgeMs);
+
+        @CanIgnoreReturnValue
+        Builder maxRefAgeMs(Long maxRefAgeMs);
+
+        IcebergSnapshotRef build();
+    }
 }

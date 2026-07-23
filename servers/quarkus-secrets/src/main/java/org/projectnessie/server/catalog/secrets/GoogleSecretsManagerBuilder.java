@@ -27,14 +27,14 @@ import org.projectnessie.quarkus.config.QuarkusSecretsConfig.ExternalSecretsMana
 @SecretsManagerType(ExternalSecretsManagerType.GOOGLE)
 public class GoogleSecretsManagerBuilder implements SecretsManagerBuilder {
 
-  @Inject SecretManagerServiceClient client;
+    @Inject
+    SecretManagerServiceClient client;
 
-  @Inject QuarkusSecretsConfig secretsConfig;
+    @Inject
+    QuarkusSecretsConfig secretsConfig;
 
-  @Override
-  public SecretsManager buildManager() {
-    String prefix =
-        secretsConfig.path().map(String::trim).map(p -> p.endsWith(".") ? p : p + ".").orElse("");
-    return new GcsSecretsManager(client, prefix, secretsConfig.getSecretTimeout());
-  }
+    @Override
+    public SecretsManager buildManager() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -31,44 +31,52 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableS3StsCache.class)
 public interface S3StsCache {
 
-  /** Default value for {@link #sessionCacheMaxSize()}. */
-  int DEFAULT_MAX_SESSION_CREDENTIAL_CACHE_ENTRIES = 1000;
+    /**
+     * Default value for {@link #sessionCacheMaxSize()}.
+     */
+    int DEFAULT_MAX_SESSION_CREDENTIAL_CACHE_ENTRIES = 1000;
 
-  /** Default value for {@link #clientsCacheMaxSize()}. */
-  int DEFAULT_MAX_STS_CLIENT_CACHE_ENTRIES = 50;
+    /**
+     * Default value for {@link #clientsCacheMaxSize()}.
+     */
+    int DEFAULT_MAX_STS_CLIENT_CACHE_ENTRIES = 50;
 
-  /** Default value for {@link #sessionGracePeriod()}. */
-  Duration DEFAULT_SESSION_REFRESH_GRACE_PERIOD = Duration.ofMinutes(5);
+    /**
+     * Default value for {@link #sessionGracePeriod()}.
+     */
+    Duration DEFAULT_SESSION_REFRESH_GRACE_PERIOD = Duration.ofMinutes(5);
 
-  /**
-   * The time period to subtract from the S3 session credentials (assumed role credentials) expiry
-   * time to define the time when those credentials become eligible for refreshing.
-   */
-  Optional<Duration> sessionGracePeriod();
+    /**
+     * The time period to subtract from the S3 session credentials (assumed role credentials) expiry
+     * time to define the time when those credentials become eligible for refreshing.
+     */
+    Optional<Duration> sessionGracePeriod();
 
-  @JsonIgnore
-  @Value.Default
-  default Duration effectiveSessionGracePeriod() {
-    return sessionGracePeriod().orElse(DEFAULT_SESSION_REFRESH_GRACE_PERIOD);
-  }
+    @JsonIgnore
+    @Value.Default
+    default Duration effectiveSessionGracePeriod() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Maximum number of entries to keep in the session credentials cache (assumed role credentials).
-   */
-  OptionalInt sessionCacheMaxSize();
+    /**
+     * Maximum number of entries to keep in the session credentials cache (assumed role credentials).
+     */
+    OptionalInt sessionCacheMaxSize();
 
-  @JsonIgnore
-  @Value.Default
-  default int effectiveSessionCacheMaxSize() {
-    return sessionCacheMaxSize().orElse(DEFAULT_MAX_SESSION_CREDENTIAL_CACHE_ENTRIES);
-  }
+    @JsonIgnore
+    @Value.Default
+    default int effectiveSessionCacheMaxSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Maximum number of entries to keep in the STS clients cache. */
-  OptionalInt clientsCacheMaxSize();
+    /**
+     * Maximum number of entries to keep in the STS clients cache.
+     */
+    OptionalInt clientsCacheMaxSize();
 
-  @JsonIgnore
-  @Value.Default
-  default int effectiveClientsCacheMaxSize() {
-    return clientsCacheMaxSize().orElse(DEFAULT_MAX_STS_CLIENT_CACHE_ENTRIES);
-  }
+    @JsonIgnore
+    @Value.Default
+    default int effectiveClientsCacheMaxSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

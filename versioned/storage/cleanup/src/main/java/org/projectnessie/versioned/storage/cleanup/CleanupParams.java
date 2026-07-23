@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.cleanup;
 import static org.projectnessie.versioned.storage.common.logic.InternalRef.REF_REFS;
 import static org.projectnessie.versioned.storage.common.logic.InternalRef.REF_REPO;
 import static org.projectnessie.versioned.transfer.related.CompositeTransferRelatedObjects.createCompositeTransferRelatedObjects;
-
 import java.util.List;
 import java.util.function.IntFunction;
 import org.immutables.value.Value;
@@ -37,159 +36,95 @@ import org.projectnessie.versioned.transfer.related.TransferRelatedObjects;
  */
 @NessieImmutable
 public interface CleanupParams {
-  // Following defaults result in a serialized bloom filter size of about 3000000 bytes.
-  long DEFAULT_EXPECTED_OBJ_COUNT = 1_000_000L;
-  double DEFAULT_FALSE_POSITIVE_PROBABILITY = 0.00001d;
-  double DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY = 0.0001d;
-  boolean DEFAULT_ALLOW_DUPLICATE_COMMIT_TRAVERSALS = false;
-  int DEFAULT_PENDING_OBJS_BATCH_SIZE = 20;
-  int DEFAULT_RECENT_OBJ_IDS_FILTER_SIZE = 100_000;
 
-  static ImmutableCleanupParams.Builder builder() {
-    return ImmutableCleanupParams.builder();
-  }
+    // Following defaults result in a serialized bloom filter size of about 3000000 bytes.
+    long DEFAULT_EXPECTED_OBJ_COUNT = 1_000_000L;
 
-  /**
-   * Number of expected {@link Obj}s, defaults to {@value #DEFAULT_EXPECTED_OBJ_COUNT}, used to size
-   * the bloom filter identifying the referenced {@link Obj}s. If {@link
-   * ReferencedObjectsResolver#resolve()} throws {@link MustRestartWithBiggerFilterException}, it is
-   * recommended to increase this value.
-   */
-  @Value.Default
-  default long expectedObjCount() {
-    return DEFAULT_EXPECTED_OBJ_COUNT;
-  }
+    double DEFAULT_FALSE_POSITIVE_PROBABILITY = 0.00001d;
 
-  /**
-   * Returns an updated instance of {@code this} value with {@link #expectedObjCount()} increased by
-   * {@value #DEFAULT_EXPECTED_OBJ_COUNT} as a convenience function to handle {@link
-   * MustRestartWithBiggerFilterException} thrown by {@link ReferencedObjectsResolver#resolve()} .
-   */
-  default CleanupParams withIncreasedExpectedObjCount() {
-    return builder()
-        .from(this)
-        .expectedObjCount(expectedObjCount() + DEFAULT_EXPECTED_OBJ_COUNT)
-        .build();
-  }
+    double DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY = 0.0001d;
 
-  /**
-   * Related to {@link #expectedObjCount()}, used to size the bloom filter identifying the
-   * referenced {@link Obj}s, defaults to {@value #DEFAULT_FALSE_POSITIVE_PROBABILITY}.
-   */
-  @Value.Default
-  default double falsePositiveProbability() {
-    return DEFAULT_FALSE_POSITIVE_PROBABILITY;
-  }
+    boolean DEFAULT_ALLOW_DUPLICATE_COMMIT_TRAVERSALS = false;
 
-  /**
-   * Maximum allowed FPP, checked when adding to the bloom filter identifying the referenced {@link
-   * Obj}s, defaults to {@value #DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY}. If this value is
-   * exceeded, a {@link MustRestartWithBiggerFilterException} will be thrown from {@link
-   * ReferencedObjectsResolver#resolve()}.
-   */
-  @Value.Default
-  default double allowedFalsePositiveProbability() {
-    return DEFAULT_ALLOWED_FALSE_POSITIVE_PROBABILITY;
-  }
+    int DEFAULT_PENDING_OBJS_BATCH_SIZE = 20;
 
-  /** Helper functionality to identify related {@link Obj}s, see {@link TransferRelatedObjects}. */
-  @Value.Default
-  default TransferRelatedObjects relatedObjects() {
-    return createCompositeTransferRelatedObjects();
-  }
+    int DEFAULT_RECENT_OBJ_IDS_FILTER_SIZE = 100_000;
 
-  /**
-   * {@link ReferencedObjectsResolver} tries to not walk a commit more than once by memoizing the
-   * visited {@link CommitObj#id() commit IDs}, default is {@link
-   * #DEFAULT_ALLOW_DUPLICATE_COMMIT_TRAVERSALS}. Setting this to {@code true} disables this
-   * optimization.
-   */
-  @Value.Default
-  default boolean allowDuplicateCommitTraversals() {
-    return DEFAULT_ALLOW_DUPLICATE_COMMIT_TRAVERSALS;
-  }
+    static ImmutableCleanupParams.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Rate limit for commit objects per second during {@link ReferencedObjectsResolver#resolve()},
-   * default is unlimited. Any positive value enables rate limiting, any value {@code <=0} disables
-   * rate limiting.
-   */
-  @Value.Default
-  default int resolveCommitRatePerSecond() {
-    return 0;
-  }
+    @Value.Default
+    default long expectedObjCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Rate limit for (non commit) objects per second during {@link
-   * ReferencedObjectsResolver#resolve()}, default is unlimited. Any positive value enables rate
-   * limiting, any value {@code <=0} disables rate limiting.
-   */
-  @Value.Default
-  default int resolveObjRatePerSecond() {
-    return 0;
-  }
+    default CleanupParams withIncreasedExpectedObjCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Rate limit for scanning objects per second during {@link PurgeObjects#purge()}, default is
-   * unlimited. Any positive value enables rate limiting, any value {@code <=0} disables rate
-   * limiting.
-   */
-  @Value.Default
-  default int purgeScanObjRatePerSecond() {
-    return 0;
-  }
+    @Value.Default
+    default double falsePositiveProbability() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Rate limit for purging objects per second during {@link PurgeObjects#purge()}, default is
-   * unlimited. Any positive value enables rate limiting, any value {@code <=0} disables rate
-   * limiting.
-   */
-  @Value.Default
-  default int purgeDeleteObjRatePerSecond() {
-    return 0;
-  }
+    @Value.Default
+    default double allowedFalsePositiveProbability() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * {@link ReferencedObjectsResolver} attempts to fetch objects from the backend database in
-   * batches, this parameter defines the batch size, defaults to {@link
-   * #DEFAULT_PENDING_OBJS_BATCH_SIZE}.
-   */
-  @Value.Default
-  default int pendingObjsBatchSize() {
-    return DEFAULT_PENDING_OBJS_BATCH_SIZE;
-  }
+    @Value.Default
+    default TransferRelatedObjects relatedObjects() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Size of the "recent object IDs" filter to prevent processing the same {@link ObjId}s. This *
-   * happens, when the values referenced from the commit index are iterated, because it iterates *
-   * over all keys, not only the keys added by a particular commit.
-   *
-   * <p>The value defaults to {@value #DEFAULT_RECENT_OBJ_IDS_FILTER_SIZE}. It should be higher than
-   * the maximum number of keys in a commit.
-   */
-  @Value.Default
-  default int recentObjIdsFilterSize() {
-    return DEFAULT_RECENT_OBJ_IDS_FILTER_SIZE;
-  }
+    @Value.Default
+    default boolean allowDuplicateCommitTraversals() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Rate limiter factory for the rate limits defined above, useful for testing purposes. */
-  @Value.Default
-  default IntFunction<RateLimit> rateLimitFactory() {
-    return RateLimit::create;
-  }
+    @Value.Default
+    default int resolveCommitRatePerSecond() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Defines the names of the Nessie internal references, do not change. */
-  @Value.Default
-  default List<String> internalReferenceNames() {
-    return List.of(REF_REFS.name(), REF_REPO.name());
-  }
+    @Value.Default
+    default int resolveObjRatePerSecond() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Optionally enable a dry-run mode, which does not delete any objects from the backend database,
-   * defaults to {@code false}.
-   */
-  @Value.Default
-  default boolean dryRun() {
-    return false;
-  }
+    @Value.Default
+    default int purgeScanObjRatePerSecond() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default int purgeDeleteObjRatePerSecond() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default int pendingObjsBatchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default int recentObjIdsFilterSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default IntFunction<RateLimit> rateLimitFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default List<String> internalReferenceNames() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default boolean dryRun() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

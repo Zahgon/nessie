@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.rest;
 
 import static java.net.URLEncoder.encode;
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.net.URI;
 import org.projectnessie.catalog.model.snapshot.NessieEntitySnapshot;
 import org.projectnessie.catalog.service.api.CatalogService;
@@ -25,20 +24,15 @@ import org.projectnessie.model.ContentKey;
 import org.projectnessie.model.Reference;
 
 class CatalogUriResolverImpl implements CatalogService.CatalogUriResolver {
-  private final URI baseUri;
 
-  CatalogUriResolverImpl(ExternalBaseUri requestUri) {
-    this.baseUri = requestUri.catalogBaseURI();
-  }
+    private final URI baseUri;
 
-  @Override
-  public URI icebergSnapshot(
-      Reference effectiveReference, ContentKey key, NessieEntitySnapshot<?> snapshot) {
-    return baseUri.resolve(
-        "trees/"
-            + encode(effectiveReference.toPathString(), UTF_8)
-            + "/snapshot/"
-            + encode(key.toPathStringEscaped(), UTF_8)
-            + "?format=iceberg");
-  }
+    CatalogUriResolverImpl(ExternalBaseUri requestUri) {
+        this.baseUri = requestUri.catalogBaseURI();
+    }
+
+    @Override
+    public URI icebergSnapshot(Reference effectiveReference, ContentKey key, NessieEntitySnapshot<?> snapshot) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

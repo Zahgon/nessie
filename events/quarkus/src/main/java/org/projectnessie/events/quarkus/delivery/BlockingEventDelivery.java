@@ -27,27 +27,15 @@ import org.projectnessie.events.spi.EventSubscriber;
  */
 class BlockingEventDelivery extends StandardEventDelivery {
 
-  private final Vertx vertx;
+    private final Vertx vertx;
 
-  BlockingEventDelivery(
-      Event event, EventSubscriber subscriber, QuarkusEventConfig.RetryConfig config, Vertx vertx) {
-    super(event, subscriber, config, vertx);
-    this.vertx = vertx;
-  }
+    BlockingEventDelivery(Event event, EventSubscriber subscriber, QuarkusEventConfig.RetryConfig config, Vertx vertx) {
+        super(event, subscriber, config, vertx);
+        this.vertx = vertx;
+    }
 
-  @Override
-  void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError) {
-    vertx.<Void>executeBlocking(
-        () -> {
-          try {
-            getSelf().tryDeliver(currentAttempt);
-            getSelf().deliverySuccessful(currentAttempt);
-          } catch (Exception e) {
-            getSelf().attemptFailed(currentAttempt, nextDelay, addSuppressed(e, previousError));
-          }
-          return null;
-        },
-        false // accept concurrent executions (ordering is not guaranteed)
-        );
-  }
+    @Override
+    void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,46 +19,30 @@ import java.util.function.LongSupplier;
 
 public interface ObjType {
 
-  /** Must be unique among all registered object types. */
-  String name();
+    /**
+     * Must be unique among all registered object types.
+     */
+    String name();
 
-  /** Must be unique among all registered object types. */
-  String shortName();
+    /**
+     * Must be unique among all registered object types.
+     */
+    String shortName();
 
-  /** The target class that objects of this type should be serialized from and deserialized to. */
-  Class<? extends Obj> targetClass();
+    /**
+     * The target class that objects of this type should be serialized from and deserialized to.
+     */
+    Class<? extends Obj> targetClass();
 
-  /**
-   * Allows an object type to define how long a particular object instance can be cached.
-   *
-   * <p>{@value #CACHE_UNLIMITED}, which is the default implementation, defines that an object
-   * instance can be cached forever.
-   *
-   * <p>{@value #NOT_CACHED} defines that an object instance must never be cached.
-   *
-   * <p>A positive value defines the timestamp in microseconds since epoch when the cached object
-   * can be evicted
-   */
-  default long cachedObjectExpiresAtMicros(Obj obj, LongSupplier clock) {
-    return CACHE_UNLIMITED;
-  }
+    default long cachedObjectExpiresAtMicros(Obj obj, LongSupplier clock) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Allows an object type to define how long the fact of a non-existing object instance can be
-   * cached.
-   *
-   * <p>{@value #CACHE_UNLIMITED} defines that an object instance can be cached forever.
-   *
-   * <p>{@value #NOT_CACHED}, which is the default implementation, defines that an object instance
-   * must never be cached.
-   *
-   * <p>A positive value defines the timestamp in microseconds since epoch when the negative-cache
-   * sentinel can be evicted
-   */
-  default long negativeCacheExpiresAtMicros(LongSupplier clock) {
-    return NOT_CACHED;
-  }
+    default long negativeCacheExpiresAtMicros(LongSupplier clock) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long CACHE_UNLIMITED = -1L;
-  long NOT_CACHED = 0L;
+    long CACHE_UNLIMITED = -1L;
+
+    long NOT_CACHED = 0L;
 }

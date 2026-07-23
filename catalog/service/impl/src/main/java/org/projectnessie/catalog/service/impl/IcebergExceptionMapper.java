@@ -21,15 +21,14 @@ import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 import org.projectnessie.catalog.formats.iceberg.rest.IcebergException;
 
 public class IcebergExceptionMapper implements BackendExceptionMapper.Analyzer {
-  public static final IcebergExceptionMapper INSTANCE = new IcebergExceptionMapper();
 
-  private IcebergExceptionMapper() {}
+    public static final IcebergExceptionMapper INSTANCE = new IcebergExceptionMapper();
 
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof IcebergException) {
-      return BackendErrorStatus.of(BackendErrorCode.ICEBERG_ERROR, th);
+    private IcebergExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

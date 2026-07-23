@@ -23,7 +23,6 @@ import static org.projectnessie.catalog.service.impl.Util.objIdToNessieId;
 import static org.projectnessie.catalog.service.objtypes.EntityObj.entityObjIdForContent;
 import static org.projectnessie.nessie.tasks.api.TaskState.successState;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.randomObjId;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
@@ -54,69 +53,44 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 final class ImportSnapshotWorker {
-  private static final Logger LOGGER = LoggerFactory.getLogger(ImportSnapshotWorker.class);
 
-  private final EntitySnapshotTaskRequest taskRequest;
+    private static final Logger LOGGER = LoggerFactory.getLogger(ImportSnapshotWorker.class);
 
-  ImportSnapshotWorker(EntitySnapshotTaskRequest taskRequest) {
-    this.taskRequest = taskRequest;
-  }
+    private final EntitySnapshotTaskRequest taskRequest;
 
-  EntitySnapshotObj.Builder importSnapshot() {
-    Content content = taskRequest.content();
-    if (content instanceof IcebergTable icebergTable) {
-      return importIcebergTable(icebergTable, (NessieTableSnapshot) taskRequest.snapshot());
-    }
-    if (content instanceof IcebergView icebergView) {
-      return importIcebergView(icebergView, (NessieViewSnapshot) taskRequest.snapshot());
+    ImportSnapshotWorker(EntitySnapshotTaskRequest taskRequest) {
+        this.taskRequest = taskRequest;
     }
 
-    throw new UnsupportedOperationException("Unsupported Nessie content type " + content.getType());
-  }
+    EntitySnapshotObj.Builder importSnapshot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private EntitySnapshotObj.Builder importIcebergTable(
-      IcebergTable content, NessieTableSnapshot snapshot) {
-    NessieId snapshotId = objIdToNessieId(taskRequest.objId());
-
-    LOGGER.debug(
-        "{} Iceberg table metadata from object store for snapshot ID {} from {}",
-        snapshot == null ? "Fetching" : "Storing",
-        taskRequest.objId(),
-        content.getMetadataLocation());
-
-    ObjId entityObjId = entityObjIdForContent(content);
-
-    // snapshot!=null means that we already have the snapshot (via a committing operation - like a
-    // table update) and do not need to import it but can just store it.
-    if (snapshot == null) {
-      StorageUri metadataLocation = StorageUri.of(content.getMetadataLocation());
-      NessieTable table;
-      IcebergTableMetadata tableMetadata;
-      try {
-        tableMetadata = icebergMetadata(metadataLocation, IcebergTableMetadata.class);
-        table = entityObjForContent(content, tableMetadata, entityObjId);
-      } catch (Exception e) {
-        throw new RuntimeException(
-            "Failed to read table metadata from " + content.getMetadataLocation(), e);
-      }
-
-      snapshot =
-          icebergTableSnapshotToNessie(
-              snapshotId,
-              null,
-              table,
-              tableMetadata,
-              snap -> {
+    private EntitySnapshotObj.Builder importIcebergTable(IcebergTable content, NessieTableSnapshot snapshot) {
+        NessieId snapshotId = objIdToNessieId(taskRequest.objId());
+        LOGGER.debug("{} Iceberg table metadata from object store for snapshot ID {} from {}", snapshot == null ? "Fetching" : "Storing", taskRequest.objId(), content.getMetadataLocation());
+        ObjId entityObjId = entityObjIdForContent(content);
+        // snapshot!=null means that we already have the snapshot (via a committing operation - like a
+        // table update) and do not need to import it but can just store it.
+        if (snapshot == null) {
+            StorageUri metadataLocation = StorageUri.of(content.getMetadataLocation());
+            NessieTable table;
+            IcebergTableMetadata tableMetadata;
+            try {
+                tableMetadata = icebergMetadata(metadataLocation, IcebergTableMetadata.class);
+                table = entityObjForContent(content, tableMetadata, entityObjId);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to read table metadata from " + content.getMetadataLocation(), e);
+            }
+            snapshot = icebergTableSnapshotToNessie(snapshotId, null, table, tableMetadata, snap -> {
                 if (snap.manifestList() != null) {
-                  // If the Iceberg snapshot references a manifest-list, use it. This is the regular
-                  // case.
-                  return snap.manifestList();
+                    // If the Iceberg snapshot references a manifest-list, use it. This is the regular
+                    // case.
+                    return snap.manifestList();
                 }
-
                 if (snap.manifests() == null || snap.manifests().isEmpty()) {
-                  return null;
+                    return null;
                 }
-
                 // If the Iceberg snapshot references manifest files and no manifest list, which can
                 // happen for old Iceberg format v1 snapshots, generate a manifest list location,
                 // which is then generated by the manifest-group import-worker.
@@ -129,143 +103,72 @@ final class ImportSnapshotWorker {
                 // https://github.com/apache/iceberg/pull/21/files#diff-f32244ab465f79a1dbda5582bf74404b018d044de022e047e1e9f4f9bbf32452R52-R63,
                 // which the same logic as today, see
                 // https://github.com/apache/iceberg/blob/8109e420e6d563a73e17ff23c321f1a48a2b976d/core/src/main/java/org/apache/iceberg/SnapshotParser.java#L79-L89.
-
-                String listFile =
-                    String.format(
-                        "snap-%d-%d-%s%s",
-                        snap.snapshotId(),
-                        // attempt (we use a random number)
-                        ThreadLocalRandom.current().nextLong(1000000, Long.MAX_VALUE),
-                        // commit-id (we use a random one)
-                        UUID.randomUUID(),
-                        IcebergFileFormat.AVRO.fileExtension());
-
+                String listFile = String.format("snap-%d-%d-%s%s", snap.snapshotId(), // attempt (we use a random number)
+                ThreadLocalRandom.current().nextLong(1000000, Long.MAX_VALUE), // commit-id (we use a random one)
+                UUID.randomUUID(), IcebergFileFormat.AVRO.fileExtension());
                 return metadataLocation.resolve(listFile).toString();
-              });
+            });
+        }
+        return EntitySnapshotObj.builder().id(nessieIdToObjId(snapshotId)).entity(entityObjId).snapshot(snapshot).content(content).taskState(successState());
     }
 
-    return EntitySnapshotObj.builder()
-        .id(nessieIdToObjId(snapshotId))
-        .entity(entityObjId)
-        .snapshot(snapshot)
-        .content(content)
-        .taskState(successState());
-  }
-
-  private EntitySnapshotObj.Builder importIcebergView(
-      IcebergView content, NessieViewSnapshot snapshot) {
-    NessieId snapshotId = objIdToNessieId(taskRequest.objId());
-
-    LOGGER.debug(
-        "{} Iceberg view metadata from object store for snapshot ID {} from {}",
-        snapshot == null ? "Fetching" : "Storing",
-        taskRequest.objId(),
-        content.getMetadataLocation());
-
-    ObjId entityObjId = entityObjIdForContent(content);
-
-    // snapshot!=null means that we already have the snapshot (via a committing operation - like a
-    // table update) and do not need to import it but can just store it.
-    if (snapshot == null) {
-      NessieView view;
-      IcebergViewMetadata viewMetadata;
-      StorageUri metadataLocation = StorageUri.of(content.getMetadataLocation());
-      try {
-        viewMetadata = icebergMetadata(metadataLocation, IcebergViewMetadata.class);
-        view =
-            entityObjForContent(
-                content,
-                viewMetadata,
-                entityObjId,
-                () ->
-                    viewMetadata.versions().stream()
-                        .filter(v -> v.versionId() == viewMetadata.currentVersionId())
-                        .findFirst()
-                        .orElseThrow(
-                            () ->
-                                new IllegalStateException(
-                                    "Iceberg view has no version element with the id for the current-version-ID"))
-                        .timestampMs());
-      } catch (Exception e) {
-        throw new RuntimeException(
-            "Failed to read view metadata from " + content.getMetadataLocation(), e);
-      }
-
-      snapshot = icebergViewSnapshotToNessie(snapshotId, null, view, viewMetadata);
+    private EntitySnapshotObj.Builder importIcebergView(IcebergView content, NessieViewSnapshot snapshot) {
+        NessieId snapshotId = objIdToNessieId(taskRequest.objId());
+        LOGGER.debug("{} Iceberg view metadata from object store for snapshot ID {} from {}", snapshot == null ? "Fetching" : "Storing", taskRequest.objId(), content.getMetadataLocation());
+        ObjId entityObjId = entityObjIdForContent(content);
+        // snapshot!=null means that we already have the snapshot (via a committing operation - like a
+        // table update) and do not need to import it but can just store it.
+        if (snapshot == null) {
+            NessieView view;
+            IcebergViewMetadata viewMetadata;
+            StorageUri metadataLocation = StorageUri.of(content.getMetadataLocation());
+            try {
+                viewMetadata = icebergMetadata(metadataLocation, IcebergViewMetadata.class);
+                view = entityObjForContent(content, viewMetadata, entityObjId, () -> viewMetadata.versions().stream().filter(v -> v.versionId() == viewMetadata.currentVersionId()).findFirst().orElseThrow(() -> new IllegalStateException("Iceberg view has no version element with the id for the current-version-ID")).timestampMs());
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to read view metadata from " + content.getMetadataLocation(), e);
+            }
+            snapshot = icebergViewSnapshotToNessie(snapshotId, null, view, viewMetadata);
+        }
+        return EntitySnapshotObj.builder().id(nessieIdToObjId(snapshotId)).entity(entityObjId).snapshot(snapshot).content(content).taskState(successState());
     }
 
-    return EntitySnapshotObj.builder()
-        .id(nessieIdToObjId(snapshotId))
-        .entity(entityObjId)
-        .snapshot(snapshot)
-        .content(content)
-        .taskState(successState());
-  }
-
-  private NessieTable entityObjForContent(
-      IcebergTable content, IcebergTableMetadata tableMetadata, ObjId entityObjId)
-      throws ObjTooLargeException {
-    NessieTable table;
-    try {
-      EntityObj entity = (EntityObj) taskRequest.persist().fetchObj(entityObjId);
-      table = (NessieTable) entity.entity();
-    } catch (ObjNotFoundException nf) {
-
-      NessieTable.Builder tableBuilder =
-          NessieTable.builder()
-              .createdTimestamp(Instant.ofEpochMilli(tableMetadata.lastUpdatedMs()))
-              .tableFormat(TableFormat.ICEBERG)
-              .icebergUuid(tableMetadata.tableUuid())
-              .nessieContentId(content.getId());
-
-      table = tableBuilder.build();
-
-      if (taskRequest.persist().storeObj(buildEntityObj(entityObjId, table))) {
-        LOGGER.debug("Persisted new entity object for content ID {}", content.getId());
-      }
+    private NessieTable entityObjForContent(IcebergTable content, IcebergTableMetadata tableMetadata, ObjId entityObjId) throws ObjTooLargeException {
+        NessieTable table;
+        try {
+            EntityObj entity = (EntityObj) taskRequest.persist().fetchObj(entityObjId);
+            table = (NessieTable) entity.entity();
+        } catch (ObjNotFoundException nf) {
+            NessieTable.Builder tableBuilder = NessieTable.builder().createdTimestamp(Instant.ofEpochMilli(tableMetadata.lastUpdatedMs())).tableFormat(TableFormat.ICEBERG).icebergUuid(tableMetadata.tableUuid()).nessieContentId(content.getId());
+            table = tableBuilder.build();
+            if (taskRequest.persist().storeObj(buildEntityObj(entityObjId, table))) {
+                LOGGER.debug("Persisted new entity object for content ID {}", content.getId());
+            }
+        }
+        return table;
     }
-    return table;
-  }
 
-  private NessieView entityObjForContent(
-      IcebergView content,
-      IcebergViewMetadata viewMetadata,
-      ObjId entityObjId,
-      LongSupplier lastUpdatedMs)
-      throws ObjTooLargeException {
-    NessieView view;
-    try {
-      EntityObj entity = (EntityObj) taskRequest.persist().fetchObj(entityObjId);
-      view = (NessieView) entity.entity();
-    } catch (ObjNotFoundException nf) {
-
-      NessieView.Builder viewBuilder =
-          NessieView.builder()
-              .createdTimestamp(Instant.ofEpochMilli(lastUpdatedMs.getAsLong()))
-              .tableFormat(TableFormat.ICEBERG)
-              .icebergUuid(viewMetadata.viewUuid())
-              .nessieContentId(content.getId());
-
-      view = viewBuilder.build();
-
-      if (taskRequest.persist().storeObj(buildEntityObj(entityObjId, view))) {
-        LOGGER.debug("Persisted new entity object for content ID {}", content.getId());
-      }
+    private NessieView entityObjForContent(IcebergView content, IcebergViewMetadata viewMetadata, ObjId entityObjId, LongSupplier lastUpdatedMs) throws ObjTooLargeException {
+        NessieView view;
+        try {
+            EntityObj entity = (EntityObj) taskRequest.persist().fetchObj(entityObjId);
+            view = (NessieView) entity.entity();
+        } catch (ObjNotFoundException nf) {
+            NessieView.Builder viewBuilder = NessieView.builder().createdTimestamp(Instant.ofEpochMilli(lastUpdatedMs.getAsLong())).tableFormat(TableFormat.ICEBERG).icebergUuid(viewMetadata.viewUuid()).nessieContentId(content.getId());
+            view = viewBuilder.build();
+            if (taskRequest.persist().storeObj(buildEntityObj(entityObjId, view))) {
+                LOGGER.debug("Persisted new entity object for content ID {}", content.getId());
+            }
+        }
+        return view;
     }
-    return view;
-  }
 
-  private static EntityObj buildEntityObj(ObjId entityObjId, NessieEntity entity) {
-    return EntityObj.builder()
-        .id(entityObjId)
-        .entity(entity)
-        .versionToken(randomObjId().toString())
-        .build();
-  }
+    private static EntityObj buildEntityObj(ObjId entityObjId, NessieEntity entity) {
+        return EntityObj.builder().id(entityObjId).entity(entity).versionToken(randomObjId().toString()).build();
+    }
 
-  private <T> T icebergMetadata(StorageUri metadataLocation, Class<? extends T> metadataType)
-      throws IOException {
-    InputStream input = readMetadata(taskRequest.objectIO(), metadataLocation);
-    return IcebergJson.objectMapper().readValue(input, metadataType);
-  }
+    private <T> T icebergMetadata(StorageUri metadataLocation, Class<? extends T> metadataType) throws IOException {
+        InputStream input = readMetadata(taskRequest.objectIO(), metadataLocation);
+        return IcebergJson.objectMapper().readValue(input, metadataType);
+    }
 }

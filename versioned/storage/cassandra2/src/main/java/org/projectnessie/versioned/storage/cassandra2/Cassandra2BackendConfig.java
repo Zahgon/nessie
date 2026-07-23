@@ -21,26 +21,27 @@ import org.immutables.value.Value;
 
 @Value.Immutable
 public interface Cassandra2BackendConfig extends Cassandra2Config {
-  CqlSession client();
 
-  @Value.Default
-  default String keyspace() {
-    return "nessie";
-  }
+    CqlSession client();
 
-  @Override
-  @Value.Default
-  default Duration ddlTimeout() {
-    return Duration.parse(DEFAULT_DDL_TIMEOUT);
-  }
+    @Value.Default
+    default String keyspace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Default
-  default Duration dmlTimeout() {
-    return Duration.parse(DEFAULT_DML_TIMEOUT);
-  }
+    @Override
+    @Value.Default
+    default Duration ddlTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ImmutableCassandra2BackendConfig.Builder builder() {
-    return ImmutableCassandra2BackendConfig.builder();
-  }
+    @Override
+    @Value.Default
+    default Duration dmlTimeout() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static ImmutableCassandra2BackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

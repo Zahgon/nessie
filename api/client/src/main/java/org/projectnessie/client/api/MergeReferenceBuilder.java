@@ -29,38 +29,33 @@ import org.projectnessie.model.Reference;
  */
 public interface MergeReferenceBuilder extends MergeTransplantBuilder<MergeReferenceBuilder> {
 
-  /**
-   * Sets a custom merge commit message. The message is auto-generated if not set.
-   *
-   * <p>How the auto-generated message is constructed is not specified.
-   *
-   * @since {@link NessieApiV2}
-   * @see #commitMeta(CommitMeta)
-   */
-  @Override
-  MergeReferenceBuilder message(String message);
+    /**
+     * Sets a custom merge commit message. The message is auto-generated if not set.
+     *
+     * <p>How the auto-generated message is constructed is not specified.
+     *
+     * @since {@link NessieApiV2}
+     * @see #commitMeta(CommitMeta)
+     */
+    @Override
+    MergeReferenceBuilder message(String message);
 
-  /**
-   * Specify commit properties for the merge-commit, including the commit message, author(s), author
-   * timestamp, signed-off, properties.
-   *
-   * <p>If the given {@link CommitMeta} contains a non-empty message, the message specified via
-   * {@link #message(String)} will be ignored by the server.
-   *
-   * @since {@link NessieApiV2}
-   */
-  MergeReferenceBuilder commitMeta(CommitMeta commitMeta);
+    /**
+     * Specify commit properties for the merge-commit, including the commit message, author(s), author
+     * timestamp, signed-off, properties.
+     *
+     * <p>If the given {@link CommitMeta} contains a non-empty message, the message specified via
+     * {@link #message(String)} will be ignored by the server.
+     *
+     * @since {@link NessieApiV2}
+     */
+    MergeReferenceBuilder commitMeta(CommitMeta commitMeta);
 
-  MergeReferenceBuilder fromHash(
-      @NotBlank @jakarta.validation.constraints.NotBlank String fromHash);
+    MergeReferenceBuilder fromHash(@NotBlank @jakarta.validation.constraints.NotBlank String fromHash);
 
-  /**
-   * Convenience for {@link #fromRefName(String) fromRefName(fromRef.getName())}{@code .}{@link
-   * #fromHash(String) fromHash(fromRef.getHash())}.
-   */
-  default MergeReferenceBuilder fromRef(Reference fromRef) {
-    return fromRefName(fromRef.getName()).fromHash(fromRef.getHash());
-  }
+    default MergeReferenceBuilder fromRef(Reference fromRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  MergeResponse merge() throws NessieNotFoundException, NessieConflictException;
+    MergeResponse merge() throws NessieNotFoundException, NessieConflictException;
 }

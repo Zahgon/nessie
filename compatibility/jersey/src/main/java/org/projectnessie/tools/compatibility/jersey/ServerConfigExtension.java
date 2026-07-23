@@ -25,30 +25,22 @@ import org.projectnessie.services.config.ExceptionConfig;
 import org.projectnessie.services.config.ServerConfig;
 
 public class ServerConfigExtension implements Extension {
-  public static final ServerConfig SERVER_CONFIG =
-      new ServerConfig() {
+
+    public static final ServerConfig SERVER_CONFIG = new ServerConfig() {
+
         @Override
         public String getDefaultBranch() {
-          return "main";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean sendStacktraceToClient() {
-          return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 
-  @SuppressWarnings("unused")
-  public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
-    abd.addBean()
-        .addType(ServerConfig.class)
-        .addQualifier(Default.Literal.INSTANCE)
-        .scope(ApplicationScoped.class)
-        .produceWith(i -> SERVER_CONFIG);
-    abd.addBean()
-        .addType(ExceptionConfig.class)
-        .addQualifier(Default.Literal.INSTANCE)
-        .scope(ApplicationScoped.class)
-        .produceWith(i -> SERVER_CONFIG);
-  }
+    @SuppressWarnings("unused")
+    public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

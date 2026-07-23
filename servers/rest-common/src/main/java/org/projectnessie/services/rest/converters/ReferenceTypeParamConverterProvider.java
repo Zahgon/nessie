@@ -30,30 +30,23 @@ import org.projectnessie.model.Reference.ReferenceType;
 @Provider
 public class ReferenceTypeParamConverterProvider implements ParamConverterProvider {
 
-  private static final ReferenceTypeParamConverter REFERENCE_TYPE_PARAM_CONVERTER =
-      new ReferenceTypeParamConverter();
-
-  @Override
-  public <T> ParamConverter<T> getConverter(
-      Class<T> rawType, Type genericType, Annotation[] annotations) {
-    if (rawType == ReferenceType.class) {
-      @SuppressWarnings("unchecked")
-      ParamConverter<T> r = (ParamConverter<T>) REFERENCE_TYPE_PARAM_CONVERTER;
-      return r;
-    }
-    return null;
-  }
-
-  static final class ReferenceTypeParamConverter implements ParamConverter<ReferenceType> {
+    private static final ReferenceTypeParamConverter REFERENCE_TYPE_PARAM_CONVERTER = new ReferenceTypeParamConverter();
 
     @Override
-    public ReferenceType fromString(String value) {
-      return ReferenceType.valueOf(value.toUpperCase(Locale.ROOT));
+    public <T> ParamConverter<T> getConverter(Class<T> rawType, Type genericType, Annotation[] annotations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public String toString(ReferenceType value) {
-      return value.name().toLowerCase(Locale.ROOT);
+    static final class ReferenceTypeParamConverter implements ParamConverter<ReferenceType> {
+
+        @Override
+        public ReferenceType fromString(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString(ReferenceType value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

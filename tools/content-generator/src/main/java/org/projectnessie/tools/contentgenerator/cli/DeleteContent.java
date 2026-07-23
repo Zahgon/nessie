@@ -26,38 +26,19 @@ import org.projectnessie.model.ContentKey;
 import org.projectnessie.model.Operation;
 import picocli.CommandLine.Command;
 
-/** Deletes content objects. */
-@Command(
-    name = "delete",
-    mixinStandardHelpOptions = true,
-    description = "Delete selected content objects")
+/**
+ * Deletes content objects.
+ */
+@Command(name = "delete", mixinStandardHelpOptions = true, description = "Delete selected content objects")
 public class DeleteContent extends BulkCommittingCommand {
 
-  @Override
-  protected void processBatch(NessieApiV2 api, Branch ref, List<ContentKey> keys) {
-    String defaultMsg =
-        keys.size() == 1 ? "Delete " + keys.get(0) : "Delete " + keys.size() + " keys.";
-
-    try {
-      Branch head =
-          api.commitMultipleOperations()
-              .commitMeta(commitMetaFromMessage(defaultMsg))
-              .branch(ref)
-              .operations(keys.stream().map(Operation.Delete::of).collect(Collectors.toList()))
-              .commit();
-
-      spec.commandLine().getOut().printf("Deleted %s keys in %s%n", keys.size(), head);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    @Override
+    protected void processBatch(NessieApiV2 api, Branch ref, List<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  protected Iterator<List<ContentKey>> partitionKeys(Stream<ContentKey> input, int batchSize) {
-    // Note: Nessie Servers generally return entries in the natural order of ContentKey, so sorting
-    // the stream in the reverse order could have a significant memory impact. At this point the
-    // task of allocating enough heap and/or providing command args to limit the size of the stream
-    // is left to the user.
-    return super.partitionKeys(input.sorted(Comparator.reverseOrder()), batchSize);
-  }
+    @Override
+    protected Iterator<List<ContentKey>> partitionKeys(Stream<ContentKey> input, int batchSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

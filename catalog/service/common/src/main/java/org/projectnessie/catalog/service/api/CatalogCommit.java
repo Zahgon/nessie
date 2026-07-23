@@ -32,30 +32,31 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableCatalogCommit.class)
 public interface CatalogCommit {
 
-  List<CatalogOperation> getOperations();
+    List<CatalogOperation> getOperations();
 
-  static Builder builder() {
-    return ImmutableCatalogCommit.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(CatalogCommit instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addOperations(CatalogOperation element);
+        @CanIgnoreReturnValue
+        Builder from(CatalogCommit instance);
 
-    @CanIgnoreReturnValue
-    Builder addOperations(CatalogOperation... elements);
+        @CanIgnoreReturnValue
+        Builder addOperations(CatalogOperation element);
 
-    @CanIgnoreReturnValue
-    @JsonProperty("operations")
-    Builder operations(Iterable<? extends CatalogOperation> elements);
+        @CanIgnoreReturnValue
+        Builder addOperations(CatalogOperation... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllOperations(Iterable<? extends CatalogOperation> elements);
+        @CanIgnoreReturnValue
+        @JsonProperty("operations")
+        Builder operations(Iterable<? extends CatalogOperation> elements);
 
-    CatalogCommit build();
-  }
+        @CanIgnoreReturnValue
+        Builder addAllOperations(Iterable<? extends CatalogOperation> elements);
+
+        CatalogCommit build();
+    }
 }

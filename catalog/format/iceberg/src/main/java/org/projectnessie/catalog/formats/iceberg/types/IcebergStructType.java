@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.types;
 
 import static org.projectnessie.catalog.formats.iceberg.manifest.Avro.avroNullable;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -41,87 +40,64 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergStructType.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergStructType.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({"type", "fields"})
+@JsonPropertyOrder({ "type", "fields" })
 @JsonTypeName(IcebergStructType.TYPE_NAME)
 public interface IcebergStructType extends IcebergComplexType {
-  String ICEBERG_FIELD_NAME_PROP = "iceberg-field-name";
-  String FIELD_ID_PROP = "field-id";
-  String TYPE_NAME = "struct";
 
-  @Override
-  @Value.Default
-  default String type() {
-    return TYPE_NAME;
-  }
+    String ICEBERG_FIELD_NAME_PROP = "iceberg-field-name";
 
-  List<IcebergNestedField> fields();
+    String FIELD_ID_PROP = "field-id";
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonIgnore
-  String avroRecordName();
+    String TYPE_NAME = "struct";
 
-  @Override
-  @Value.Lazy
-  default Schema avroSchema(int fieldId) {
-    // TODO Iceberg computes recordName a little different, see
-    //  org.apache.iceberg.avro.TypeToSchema.struct
-    String recordName = avroRecordName();
-    if (recordName == null) {
-      recordName = "r" + fieldId;
+    @Override
+    @Value.Default
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    List<Schema.Field> fields = new ArrayList<>();
-    for (IcebergNestedField structField : fields()) {
-      String avroName = structField.avroName();
+    List<IcebergNestedField> fields();
 
-      Schema avroSchema = structField.avroSchema();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonIgnore
+    String avroRecordName();
 
-      Schema.Field field =
-          structField.required()
-              ? new Schema.Field(avroName, avroSchema, structField.doc())
-              : new Schema.Field(
-                  avroName, avroNullable(avroSchema), structField.doc(), JsonProperties.NULL_VALUE);
-
-      if (!avroName.equals(structField.name())) {
-        field.addProp(ICEBERG_FIELD_NAME_PROP, structField.name());
-      }
-      field.addProp(FIELD_ID_PROP, structField.id());
-      fields.add(field);
+    @Override
+    @Value.Lazy
+    default Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return Schema.createRecord(recordName, null, null, false, fields);
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableIcebergStructType.builder();
-  }
+    interface Builder {
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergType instance);
+        @CanIgnoreReturnValue
+        Builder from(IcebergType instance);
 
-    @CanIgnoreReturnValue
-    Builder type(String type);
+        @CanIgnoreReturnValue
+        Builder type(String type);
 
-    @CanIgnoreReturnValue
-    Builder addField(IcebergNestedField element);
+        @CanIgnoreReturnValue
+        Builder addField(IcebergNestedField element);
 
-    @CanIgnoreReturnValue
-    Builder addFields(IcebergNestedField... elements);
+        @CanIgnoreReturnValue
+        Builder addFields(IcebergNestedField... elements);
 
-    @CanIgnoreReturnValue
-    Builder fields(Iterable<? extends IcebergNestedField> elements);
+        @CanIgnoreReturnValue
+        Builder fields(Iterable<? extends IcebergNestedField> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllFields(Iterable<? extends IcebergNestedField> elements);
+        @CanIgnoreReturnValue
+        Builder addAllFields(Iterable<? extends IcebergNestedField> elements);
 
-    IcebergStructType build();
-  }
+        IcebergStructType build();
+    }
 }

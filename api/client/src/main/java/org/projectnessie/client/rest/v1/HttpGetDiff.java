@@ -26,77 +26,63 @@ import org.projectnessie.model.DiffResponse;
 
 final class HttpGetDiff extends BaseGetDiffBuilder<DiffParams> {
 
-  private static final String PAGINATION_ERROR_MESSAGE =
-      "Diff pagination is not supported in API v1.";
+    private static final String PAGINATION_ERROR_MESSAGE = "Diff pagination is not supported in API v1.";
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpGetDiff(NessieApiClient client) {
-    // Note: the token is ignored, its is not supported by Diff API v1
-    super((params, pageToken) -> params);
-    this.client = client;
-  }
+    HttpGetDiff(NessieApiClient client) {
+        // Note: the token is ignored, its is not supported by Diff API v1
+        super((params, pageToken) -> params);
+        this.client = client;
+    }
 
-  @Override
-  public GetDiffBuilder pageToken(String pageToken) {
-    throw new UnsupportedOperationException(PAGINATION_ERROR_MESSAGE);
-  }
+    @Override
+    public GetDiffBuilder pageToken(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder maxRecords(int maxRecords) {
-    throw new UnsupportedOperationException(PAGINATION_ERROR_MESSAGE);
-  }
+    @Override
+    public GetDiffBuilder maxRecords(int maxRecords) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder key(ContentKey key) {
-    throw new UnsupportedOperationException(
-        "Requesting individual keys is not supported in API v1.");
-  }
+    @Override
+    public GetDiffBuilder key(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder keys(Collection<ContentKey> keys) {
-    throw new UnsupportedOperationException(
-        "Requesting individual keys is not supported in API v1.");
-  }
+    @Override
+    public GetDiffBuilder keys(Collection<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder minKey(ContentKey minKey) {
-    throw new UnsupportedOperationException("Requesting key ranges is not supported in API v1.");
-  }
+    @Override
+    public GetDiffBuilder minKey(ContentKey minKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder maxKey(ContentKey maxKey) {
-    throw new UnsupportedOperationException("Requesting key ranges is not supported in API v1.");
-  }
+    @Override
+    public GetDiffBuilder maxKey(ContentKey maxKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder prefixKey(ContentKey prefixKey) {
-    throw new UnsupportedOperationException("Requesting key prefix is not supported in API v1.");
-  }
+    @Override
+    public GetDiffBuilder prefixKey(ContentKey prefixKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder filter(String filter) {
-    throw new UnsupportedOperationException("CEL key filter is not supported in API v1.");
-  }
+    @Override
+    public GetDiffBuilder filter(String filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected DiffParams params() {
-    return DiffParams.builder()
-        .fromRef(fromRefName)
-        .fromHashOnRef(fromHashOnRef)
-        .toRef(toRefName)
-        .toHashOnRef(toHashOnRef)
-        .build();
-  }
+    @Override
+    protected DiffParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DiffResponse get(DiffParams params) throws NessieNotFoundException {
-    DiffParamsBuilder builder =
-        DiffParams.builder()
-            .fromRef(params.getFromRef())
-            .fromHashOnRef(params.getFromHashOnRef())
-            .toRef(params.getToRef())
-            .toHashOnRef(params.getToHashOnRef());
-    return client.getDiffApi().getDiff(builder.build());
-  }
+    @Override
+    public DiffResponse get(DiffParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

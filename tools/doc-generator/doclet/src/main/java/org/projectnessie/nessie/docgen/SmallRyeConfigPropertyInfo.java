@@ -38,219 +38,78 @@ import org.projectnessie.nessie.docgen.annotations.ConfigDocs.ConfigItem;
 import org.projectnessie.nessie.docgen.annotations.ConfigDocs.ConfigPropertyName;
 
 public class SmallRyeConfigPropertyInfo implements PropertyInfo {
-  private final Property property;
-  private final String propertyName;
-  private final DocCommentTree doc;
-  private final ExecutableElement element;
 
-  SmallRyeConfigPropertyInfo(
-      ExecutableElement element, Property property, String propertyName, DocCommentTree doc) {
-    this.element = element;
-    this.property = property;
-    this.propertyName = propertyName;
-    this.doc = doc;
-  }
+    private final Property property;
 
-  @Override
-  public Element propertyElement() {
-    return element;
-  }
+    private final String propertyName;
 
-  @Override
-  public String propertyName() {
-    return propertyName;
-  }
+    private final DocCommentTree doc;
 
-  public Optional<String> prefixOverride() {
-    ConfigItem item = element.getAnnotation(ConfigItem.class);
-    if (item != null) {
-      String section = item.section();
-      if (section != null && !section.isEmpty()) {
-        return Optional.of(section);
-      }
-    }
-    return Optional.empty();
-  }
+    private final ExecutableElement element;
 
-  public boolean sectionDocFromType() {
-    ConfigItem item = element.getAnnotation(ConfigItem.class);
-    return item != null && item.sectionDocFromType();
-  }
+    SmallRyeConfigPropertyInfo(ExecutableElement element, Property property, String propertyName, DocCommentTree doc) {
+        this.element = element;
+        this.property = property;
+        this.propertyName = propertyName;
+        this.doc = doc;
+    }
 
-  @Override
-  public String propertySuffix() {
-    if (property.isMap()) {
-      ConfigPropertyName ci = element.getAnnotation(ConfigPropertyName.class);
-      return ci == null || ci.value().isEmpty() ? "name" : ci.value();
+    @Override
+    public Element propertyElement() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return "";
-  }
 
-  @Override
-  public String simplifiedTypeName() {
-    return simplifiedTypeName(property);
-  }
+    @Override
+    public String propertyName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean isSettableType() {
-    return isSettableType(property);
-  }
+    public Optional<String> prefixOverride() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Optional<Class<?>> groupType() {
-    Property p = property;
-    if (p.isOptional()) {
-      p = p.asOptional().getNestedProperty();
+    public boolean sectionDocFromType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (p.isCollection()) {
-      p = p.asCollection().getElement();
-    }
-    if (p.isMap()) {
-      p = p.asMap().getValueProperty();
-    }
-    return p.isGroup()
-        ? Optional.of(p.asGroup().getGroupType().getInterfaceType())
-        : Optional.empty();
-  }
 
-  public static boolean isSettableType(Property property) {
-    if (property.isOptional()) {
-      MayBeOptionalProperty nested = property.asOptional().getNestedProperty();
-      return isSettableType(nested);
+    @Override
+    public String propertySuffix() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (property.isCollection()) {
-      return true;
-    }
-    if (property.isMap()) {
-      MapProperty map = property.asMap();
-      Property value = map.getValueProperty();
-      return isSettableType(value);
-    }
-    if (property.isPrimitive()) {
-      return true;
-    }
-    if (property.isLeaf()) {
-      return true;
-    }
-    if (property.isGroup()) {
-      // Represents a type that consists of multiple fields/properties, which are documented
-      // underneath this property.
-      return false;
-    }
-    throw new UnsupportedOperationException("Don't know how to handle " + property);
-  }
 
-  public static String simplifiedTypeName(Property property) {
-    if (property.isOptional()) {
-      MayBeOptionalProperty nested = property.asOptional().getNestedProperty();
-      return simplifiedTypeName(nested);
+    @Override
+    public String simplifiedTypeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (property.isCollection()) {
-      CollectionProperty coll = property.asCollection();
-      Property element = coll.getElement();
-      return "list of " + simplifiedTypeName(element);
-    }
-    if (property.isMap()) {
-      MapProperty map = property.asMap();
-      Property value = map.getValueProperty();
-      return simplifiedTypeName(value);
-    }
-    if (property.isPrimitive()) {
-      return property.asPrimitive().getPrimitiveType().getSimpleName();
-    }
-    if (property.isLeaf()) {
-      LeafProperty leaf = property.asLeaf();
-      Class<?> rawType = leaf.getValueRawType();
-      if (rawType.isEnum()) {
-        return Arrays.stream(rawType.getEnumConstants())
-            .map(Enum.class::cast)
-            .map(Enum::name)
-            .collect(Collectors.joining(", "));
-      }
-      if (property.hasConvertWith()) {
-        // A smallrye-config converter always takes a string.
-        return "string";
-      }
-      if (rawType == OptionalInt.class) {
-        return "int";
-      }
-      if (rawType == OptionalLong.class) {
-        return "long";
-      }
-      if (rawType == OptionalDouble.class) {
-        return "double";
-      }
-      if (rawType == Boolean.class) {
-        return "boolean";
-      }
-      if (rawType == Byte.class) {
-        return "byte";
-      }
-      if (rawType == Short.class) {
-        return "short";
-      }
-      if (rawType == Integer.class) {
-        return "int";
-      }
-      if (rawType == Long.class) {
-        return "long";
-      }
-      if (rawType == Float.class) {
-        return "float";
-      }
-      if (rawType == Double.class) {
-        return "double";
-      }
-      if (rawType == Character.class) {
-        return "char";
-      }
-      if (rawType == String.class) {
-        return "string";
-      }
-      if (rawType == Duration.class) {
-        return "duration";
-      }
-      if (rawType == Instant.class) {
-        return "instant";
-      }
-      if (rawType == URI.class) {
-        return "uri";
-      }
-      if (rawType == Path.class) {
-        return "path";
-      }
-      return rawType.getSimpleName();
-    }
-    if (property.isGroup()) {
-      // Represents a type that consists of multiple fields/properties, which are documented
-      // underneath this property.
-      return "";
-    }
-    throw new UnsupportedOperationException("Don't know how to handle " + property);
-  }
 
-  @Override
-  public DocCommentTree doc() {
-    return doc;
-  }
+    public boolean isSettableType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String defaultValue() {
-    return defaultValue(property);
-  }
+    @Override
+    public Optional<Class<?>> groupType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String defaultValue(Property property) {
-    if (property.isOptional()) {
-      MayBeOptionalProperty nested = property.asOptional().getNestedProperty();
-      return defaultValue(nested);
+    public static boolean isSettableType(Property property) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (property.isPrimitive()) {
-      PrimitiveProperty primitive = property.asPrimitive();
-      return primitive.hasDefaultValue() ? primitive.getDefaultValue() : null;
+
+    public static String simplifiedTypeName(Property property) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (property.isLeaf()) {
-      LeafProperty leaf = property.asLeaf();
-      return leaf.hasDefaultValue() ? leaf.getDefaultValue() : null;
+
+    @Override
+    public DocCommentTree doc() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
+
+    @Override
+    public String defaultValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String defaultValue(Property property) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -29,33 +29,22 @@ import org.projectnessie.model.ContentKey;
 @Provider
 public class ContentKeyParamConverterProvider implements ParamConverterProvider {
 
-  private static final class ContentKeyParamConverter implements ParamConverter<ContentKey> {
+    private static final class ContentKeyParamConverter implements ParamConverter<ContentKey> {
 
+        @Override
+        public ContentKey fromString(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString(ContentKey value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @SuppressWarnings("unchecked")
     @Override
-    public ContentKey fromString(String value) {
-      if (value == null) {
-        return null;
-      }
-
-      return ContentKey.fromPathString(value);
+    public <T> ParamConverter<T> getConverter(Class<T> rawType, Type genericType, Annotation[] annotations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    @Override
-    public String toString(ContentKey value) {
-      if (value == null) {
-        return null;
-      }
-      return value.toPathString();
-    }
-  }
-
-  @SuppressWarnings("unchecked")
-  @Override
-  public <T> ParamConverter<T> getConverter(
-      Class<T> rawType, Type genericType, Annotation[] annotations) {
-    if (rawType.equals(ContentKey.class)) {
-      return (ParamConverter<T>) new ContentKeyParamConverter();
-    }
-    return null;
-  }
 }

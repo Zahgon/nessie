@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.jdbc.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexObj.index;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeBytes;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
-
 import com.google.common.collect.ImmutableMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -35,44 +34,27 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class IndexObjSerializer implements ObjSerializer<IndexObj> {
 
-  public static final ObjSerializer<IndexObj> INSTANCE = new IndexObjSerializer();
+    public static final ObjSerializer<IndexObj> INSTANCE = new IndexObjSerializer();
 
-  private static final String COL_INDEX_INDEX = "i_index";
+    private static final String COL_INDEX_INDEX = "i_index";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(COL_INDEX_INDEX, JdbcColumnType.VARBINARY);
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_INDEX_INDEX, JdbcColumnType.VARBINARY);
 
-  private IndexObjSerializer() {}
-
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
-
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      IndexObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException, ObjTooLargeException {
-    ByteString index = obj.index();
-    if (index.size() > maxSerializedIndexSize) {
-      throw new ObjTooLargeException(index.size(), maxSerializedIndexSize);
+    private IndexObjSerializer() {
     }
-    serializeBytes(ps, nameToIdx.apply(COL_INDEX_INDEX), index, databaseSpecific);
-  }
 
-  @Override
-  public IndexObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    ByteString index = deserializeBytes(rs, COL_INDEX_INDEX);
-    if (index != null) {
-      return index(id, referenced, index);
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalStateException("Index column for object ID " + id + " is null");
-  }
+
+    @Override
+    public void serialize(PreparedStatement ps, IndexObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException, ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

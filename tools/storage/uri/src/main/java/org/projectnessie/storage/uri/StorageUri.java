@@ -28,253 +28,167 @@ import javax.annotation.Nullable;
  * many actual object store locations do not always match the URI syntax.
  */
 public class StorageUri implements Comparable<StorageUri> {
-  public static final String SCHEME_FILE = "file";
 
-  public static final Comparator<StorageUri> COMPARATOR =
-      Comparator.<StorageUri, String>comparing(u -> normalizedForCompare(u.scheme))
-          .thenComparing(u -> normalizedForCompare(u.authority))
-          .thenComparing(u -> normalizedForCompare(u.path));
+    public static final String SCHEME_FILE = "file";
 
-  private final String scheme;
-  private final String authority;
-  private final String path;
+    public static final Comparator<StorageUri> COMPARATOR = Comparator.<StorageUri, String>comparing(u -> normalizedForCompare(u.scheme)).thenComparing(u -> normalizedForCompare(u.authority)).thenComparing(u -> normalizedForCompare(u.path));
 
-  private StorageUri(String location) {
-    // `file:` URIs may come in different forms that are considered equivalent by java.net.URI
-    // Convert to the form used by File.toURI().toString()
-    this.scheme = scheme(location);
-    if (scheme != null) {
-      String schemeSpecific = location.substring(scheme.length() + 1);
-      if (schemeSpecific.startsWith("//")) {
-        int pathPos = schemeSpecific.indexOf('/', 2);
-        if (pathPos < 0) {
-          this.authority = emptyToNull(schemeSpecific.substring(2));
-          this.path = null;
+    private final String scheme;
+
+    private final String authority;
+
+    private final String path;
+
+    private StorageUri(String location) {
+        // `file:` URIs may come in different forms that are considered equivalent by java.net.URI
+        // Convert to the form used by File.toURI().toString()
+        this.scheme = scheme(location);
+        if (scheme != null) {
+            String schemeSpecific = location.substring(scheme.length() + 1);
+            if (schemeSpecific.startsWith("//")) {
+                int pathPos = schemeSpecific.indexOf('/', 2);
+                if (pathPos < 0) {
+                    this.authority = emptyToNull(schemeSpecific.substring(2));
+                    this.path = null;
+                } else {
+                    this.authority = emptyToNull(schemeSpecific.substring(2, pathPos));
+                    this.path = normalizedPath(schemeSpecific.substring(pathPos));
+                }
+            } else {
+                this.authority = null;
+                this.path = normalizedPath(schemeSpecific);
+            }
         } else {
-          this.authority = emptyToNull(schemeSpecific.substring(2, pathPos));
-          this.path = normalizedPath(schemeSpecific.substring(pathPos));
+            this.authority = null;
+            this.path = normalizedPath(location);
         }
-      } else {
-        this.authority = null;
-        this.path = normalizedPath(schemeSpecific);
-      }
-    } else {
-      this.authority = null;
-      this.path = normalizedPath(location);
-    }
-  }
-
-  private StorageUri(String scheme, String authority, String path) {
-    this.scheme = scheme;
-    this.authority = authority;
-    this.path = path;
-  }
-
-  public String location() {
-    StringBuilder location = new StringBuilder();
-    if (scheme != null) {
-      location.append(scheme);
-      location.append(':');
     }
 
-    if (authority != null) {
-      location.append("//");
-      location.append(authority);
+    private StorageUri(String scheme, String authority, String path) {
+        this.scheme = scheme;
+        this.authority = authority;
+        this.path = path;
     }
 
-    if (path != null) {
-      location.append(path);
+    public String location() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return location.toString();
-  }
-
-  public static StorageUri of(String location) {
-    return new StorageUri(location);
-  }
-
-  public static StorageUri of(URI uri) {
-    return of(uri.toString());
-  }
-
-  @Override
-  public String toString() {
-    return location();
-  }
-
-  @Nullable
-  private static String scheme(String location) {
-    int schemePos = location.indexOf(':');
-    if (schemePos > 0) {
-      return location.substring(0, schemePos).toLowerCase(Locale.ROOT);
-    }
-    return null;
-  }
-
-  @Nullable
-  public String scheme() {
-    return scheme;
-  }
-
-  @Nullable
-  public String authority() {
-    return authority;
-  }
-
-  @Nonnull
-  public String requiredAuthority() {
-    return Preconditions.checkNotNull(
-        authority, "Missing required authority in storage location: %s", this);
-  }
-
-  @Nullable
-  public String path() {
-    return path;
-  }
-
-  @Nonnull
-  public String requiredPath() {
-    return Preconditions.checkNotNull(path, "Missing required path in storage location: %s", this);
-  }
-
-  public String pathWithoutLeadingTrailingSlash() {
-    String p = path;
-    if (p == null) {
-      return "";
-    }
-    if (p.startsWith("/")) {
-      p = p.length() == 1 ? "" : p.substring(1);
-    }
-    if (p.endsWith("/")) {
-      p = p.substring(0, p.length() - 1);
-    }
-    return p;
-  }
-
-  public boolean isAbsolute() {
-    return scheme != null;
-  }
-
-  public StorageUri withTrailingSeparator() {
-    if (path == null) {
-      return new StorageUri(scheme, authority, "/");
-    } else if (!path.endsWith("/")) {
-      return new StorageUri(scheme, authority, path + "/");
+    public static StorageUri of(String location) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return this;
-  }
-
-  @Override
-  public int compareTo(@Nonnull StorageUri other) {
-    return COMPARATOR.compare(this, other);
-  }
-
-  @Override
-  public int hashCode() {
-    int h = 1;
-    h = 31 * h + (scheme == null ? 0 : scheme.hashCode());
-    h = 31 * h + (authority == null ? 0 : authority.hashCode());
-    h = 31 * h + (path == null ? 0 : path.hashCode());
-    return h;
-  }
-
-  @Override
-  public boolean equals(Object other) {
-    if (this == other) {
-      return true;
+    public static StorageUri of(URI uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return other instanceof StorageUri o
-        && Objects.equals(this.scheme, o.scheme)
-        && Objects.equals(this.authority, o.authority)
-        && Objects.equals(this.path, o.path);
-  }
-
-  private static String normalizedForCompare(String value) {
-    return value == null ? "" : value;
-  }
-
-  private static String emptyToNull(String value) {
-    return (value == null || value.isEmpty()) ? null : value;
-  }
-
-  private static String normalizedPath(String loc) {
-    StringBuilder norm = new StringBuilder(loc.length());
-    for (int pos = 0; pos < loc.length(); ) {
-      int idx = loc.indexOf('/', pos);
-      if (idx < 0) {
-        idx = loc.length();
-      } else {
-        idx++; // skip the '/'
-      }
-
-      norm.append(loc, pos, idx);
-      // drop excessive path separators
-      while (idx < loc.length() && loc.charAt(idx) == '/') {
-        idx++;
-      }
-      pos = idx;
-    }
-    return norm.toString();
-  }
-
-  public StorageUri relativize(StorageUri child) {
-    if (!Objects.equals(this.scheme, child.scheme)
-        || !Objects.equals(this.authority, child.authority)) {
-      return child;
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String nested = child.path == null ? "/" : child.path;
-    String base = path == null ? "/" : path;
-    if (!base.endsWith("/")) {
-      base += "/";
+    @Nullable
+    private static String scheme(String location) {
+        int schemePos = location.indexOf(':');
+        if (schemePos > 0) {
+            return location.substring(0, schemePos).toLowerCase(Locale.ROOT);
+        }
+        return null;
     }
 
-    if (!nested.startsWith(base)) {
-      return child;
+    @Nullable
+    public String scheme() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String rel = nested.substring(base.length());
-    return of(rel);
-  }
-
-  public StorageUri relativize(String subLocation) {
-    return relativize(StorageUri.of(subLocation));
-  }
-
-  public StorageUri resolve(StorageUri rel) {
-    if (rel.scheme() != null) {
-      return rel; // `rel` is not relative
+    @Nullable
+    public String authority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Preconditions.checkArgument(
-        !normalizedForCompare(rel.path).startsWith("."),
-        "Parent and self-references are not supported: %s",
-        rel.path);
-
-    if (rel.path.startsWith("/")) { // absolute path
-      return new StorageUri(scheme, authority, rel.path);
+    @Nonnull
+    public String requiredAuthority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (path == null) {
-      return new StorageUri(scheme, authority, "/" + rel.path);
+    @Nullable
+    public String path() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (!path.startsWith("/")) { // `this` is an opaque URI
-      return rel;
+    @Nonnull
+    public String requiredPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (path.endsWith("/")) {
-      return new StorageUri(scheme, authority, path + rel.path);
+    public String pathWithoutLeadingTrailingSlash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    int pos = path.lastIndexOf('/');
-    String basePath = path.substring(0, pos + 1);
-    return new StorageUri(scheme, authority, basePath + rel.path);
-  }
+    public boolean isAbsolute() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public StorageUri resolve(String subPath) {
-    return resolve(StorageUri.of(subPath));
-  }
+    public StorageUri withTrailingSeparator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int compareTo(@Nonnull StorageUri other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static String normalizedForCompare(String value) {
+        return value == null ? "" : value;
+    }
+
+    private static String emptyToNull(String value) {
+        return (value == null || value.isEmpty()) ? null : value;
+    }
+
+    private static String normalizedPath(String loc) {
+        StringBuilder norm = new StringBuilder(loc.length());
+        for (int pos = 0; pos < loc.length(); ) {
+            int idx = loc.indexOf('/', pos);
+            if (idx < 0) {
+                idx = loc.length();
+            } else {
+                // skip the '/'
+                idx++;
+            }
+            norm.append(loc, pos, idx);
+            // drop excessive path separators
+            while (idx < loc.length() && loc.charAt(idx) == '/') {
+                idx++;
+            }
+            pos = idx;
+        }
+        return norm.toString();
+    }
+
+    public StorageUri relativize(StorageUri child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StorageUri relativize(String subLocation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StorageUri resolve(StorageUri rel) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public StorageUri resolve(String subPath) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

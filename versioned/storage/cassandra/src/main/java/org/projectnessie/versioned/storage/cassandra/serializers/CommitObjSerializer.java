@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.cassandra.serializers;
 import static org.projectnessie.versioned.storage.common.indexes.StoreKey.keyFromString;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexStripe.indexStripe;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteBuffer;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -42,145 +41,44 @@ import org.projectnessie.versioned.storage.common.proto.StorageTypes.Stripes;
 
 public class CommitObjSerializer extends ObjSerializer<CommitObj> {
 
-  private static final CqlColumn COL_COMMIT_CREATED =
-      new CqlColumn("c_created", CqlColumnType.BIGINT);
-  private static final CqlColumn COL_COMMIT_SEQ = new CqlColumn("c_seq", CqlColumnType.BIGINT);
-  private static final CqlColumn COL_COMMIT_MESSAGE =
-      new CqlColumn("c_message", CqlColumnType.VARCHAR);
-  private static final CqlColumn COL_COMMIT_HEADERS =
-      new CqlColumn("c_headers", CqlColumnType.VARBINARY);
-  private static final CqlColumn COL_COMMIT_REFERENCE_INDEX =
-      new CqlColumn("c_reference_index", CqlColumnType.OBJ_ID);
-  private static final CqlColumn COL_COMMIT_REFERENCE_INDEX_STRIPES =
-      new CqlColumn("c_reference_index_stripes", CqlColumnType.VARBINARY);
-  private static final CqlColumn COL_COMMIT_TAIL =
-      new CqlColumn("c_tail", CqlColumnType.OBJ_ID_LIST);
-  private static final CqlColumn COL_COMMIT_SECONDARY_PARENTS =
-      new CqlColumn("c_secondary_parents", CqlColumnType.OBJ_ID_LIST);
-  private static final CqlColumn COL_COMMIT_INCREMENTAL_INDEX =
-      new CqlColumn("c_incremental_index", CqlColumnType.VARBINARY);
-  private static final CqlColumn COL_COMMIT_INCOMPLETE_INDEX =
-      new CqlColumn("c_incomplete_index", CqlColumnType.BOOL);
-  private static final CqlColumn COL_COMMIT_TYPE =
-      new CqlColumn("c_commit_type", CqlColumnType.NAME);
+    private static final CqlColumn COL_COMMIT_CREATED = new CqlColumn("c_created", CqlColumnType.BIGINT);
 
-  private static final Set<CqlColumn> COLS =
-      ImmutableSet.<CqlColumn>builder()
-          .add(COL_COMMIT_CREATED)
-          .add(COL_COMMIT_SEQ)
-          .add(COL_COMMIT_MESSAGE)
-          .add(COL_COMMIT_HEADERS)
-          .add(COL_COMMIT_REFERENCE_INDEX)
-          .add(COL_COMMIT_REFERENCE_INDEX_STRIPES)
-          .add(COL_COMMIT_TAIL)
-          .add(COL_COMMIT_SECONDARY_PARENTS)
-          .add(COL_COMMIT_INCREMENTAL_INDEX)
-          .add(COL_COMMIT_INCOMPLETE_INDEX)
-          .add(COL_COMMIT_TYPE)
-          .build();
+    private static final CqlColumn COL_COMMIT_SEQ = new CqlColumn("c_seq", CqlColumnType.BIGINT);
 
-  public static final ObjSerializer<CommitObj> INSTANCE = new CommitObjSerializer();
+    private static final CqlColumn COL_COMMIT_MESSAGE = new CqlColumn("c_message", CqlColumnType.VARCHAR);
 
-  private CommitObjSerializer() {
-    super(COLS);
-  }
+    private static final CqlColumn COL_COMMIT_HEADERS = new CqlColumn("c_headers", CqlColumnType.VARBINARY);
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      CommitObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize)
-      throws ObjTooLargeException {
+    private static final CqlColumn COL_COMMIT_REFERENCE_INDEX = new CqlColumn("c_reference_index", CqlColumnType.OBJ_ID);
 
-    stmt.setLong(COL_COMMIT_CREATED.name(), obj.created());
-    stmt.setLong(COL_COMMIT_SEQ.name(), obj.seq());
-    stmt.setString(COL_COMMIT_MESSAGE.name(), obj.message());
+    private static final CqlColumn COL_COMMIT_REFERENCE_INDEX_STRIPES = new CqlColumn("c_reference_index_stripes", CqlColumnType.VARBINARY);
 
-    Headers.Builder hb = Headers.newBuilder();
-    for (String h : obj.headers().keySet()) {
-      hb.addHeaders(HeaderEntry.newBuilder().setName(h).addAllValues(obj.headers().getAll(h)));
-    }
-    stmt.setByteBuffer(COL_COMMIT_HEADERS.name(), ByteBuffer.wrap(hb.build().toByteArray()));
-    stmt.setString(
-        COL_COMMIT_REFERENCE_INDEX.name(), CassandraSerde.serializeObjId(obj.referenceIndex()));
+    private static final CqlColumn COL_COMMIT_TAIL = new CqlColumn("c_tail", CqlColumnType.OBJ_ID_LIST);
 
-    Stripes.Builder b = Stripes.newBuilder();
-    obj.referenceIndexStripes().stream()
-        .map(
-            s ->
-                Stripe.newBuilder()
-                    .setFirstKey(s.firstKey().rawString())
-                    .setLastKey(s.lastKey().rawString())
-                    .setSegment(s.segment().asBytes()))
-        .forEach(b::addStripes);
-    stmt.setByteBuffer(
-        COL_COMMIT_REFERENCE_INDEX_STRIPES.name(), b.build().toByteString().asReadOnlyByteBuffer());
+    private static final CqlColumn COL_COMMIT_SECONDARY_PARENTS = new CqlColumn("c_secondary_parents", CqlColumnType.OBJ_ID_LIST);
 
-    stmt.setList(COL_COMMIT_TAIL.name(), CassandraSerde.serializeObjIds(obj.tail()), String.class);
-    stmt.setList(
-        COL_COMMIT_SECONDARY_PARENTS.name(),
-        CassandraSerde.serializeObjIds(obj.secondaryParents()),
-        String.class);
+    private static final CqlColumn COL_COMMIT_INCREMENTAL_INDEX = new CqlColumn("c_incremental_index", CqlColumnType.VARBINARY);
 
-    ByteString index = obj.incrementalIndex();
-    if (index.size() > incrementalIndexLimit) {
-      throw new ObjTooLargeException(index.size(), incrementalIndexLimit);
-    }
-    stmt.setByteBuffer(COL_COMMIT_INCREMENTAL_INDEX.name(), index.asReadOnlyByteBuffer());
+    private static final CqlColumn COL_COMMIT_INCOMPLETE_INDEX = new CqlColumn("c_incomplete_index", CqlColumnType.BOOL);
 
-    stmt.setBoolean(COL_COMMIT_INCOMPLETE_INDEX.name(), obj.incompleteIndex());
-    stmt.setString(COL_COMMIT_TYPE.name(), obj.commitType().name());
-  }
+    private static final CqlColumn COL_COMMIT_TYPE = new CqlColumn("c_commit_type", CqlColumnType.NAME);
 
-  @Override
-  public CommitObj deserialize(
-      Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    CommitObj.Builder b =
-        CommitObj.commitBuilder()
-            .id(id)
-            .referenced(referenced)
-            .created(row.getLong(COL_COMMIT_CREATED.name()))
-            .seq(row.getLong(COL_COMMIT_SEQ.name()))
-            .message(row.getString(COL_COMMIT_MESSAGE.name()))
-            .referenceIndex(
-                CassandraSerde.deserializeObjId(row.getString(COL_COMMIT_REFERENCE_INDEX.name())))
-            .incrementalIndex(
-                CassandraSerde.deserializeBytes(row, COL_COMMIT_INCREMENTAL_INDEX.name()))
-            .incompleteIndex(row.getBoolean(COL_COMMIT_INCOMPLETE_INDEX.name()))
-            .commitType(CommitType.valueOf(row.getString(COL_COMMIT_TYPE.name())));
-    CassandraSerde.deserializeObjIds(row, COL_COMMIT_TAIL.name(), b::addTail);
-    CassandraSerde.deserializeObjIds(
-        row, COL_COMMIT_SECONDARY_PARENTS.name(), b::addSecondaryParents);
+    private static final Set<CqlColumn> COLS = ImmutableSet.<CqlColumn>builder().add(COL_COMMIT_CREATED).add(COL_COMMIT_SEQ).add(COL_COMMIT_MESSAGE).add(COL_COMMIT_HEADERS).add(COL_COMMIT_REFERENCE_INDEX).add(COL_COMMIT_REFERENCE_INDEX_STRIPES).add(COL_COMMIT_TAIL).add(COL_COMMIT_SECONDARY_PARENTS).add(COL_COMMIT_INCREMENTAL_INDEX).add(COL_COMMIT_INCOMPLETE_INDEX).add(COL_COMMIT_TYPE).build();
 
-    try {
-      CommitHeaders.Builder h = CommitHeaders.newCommitHeaders();
-      Headers headers = Headers.parseFrom(row.getByteBuffer("c_headers"));
-      for (HeaderEntry e : headers.getHeadersList()) {
-        for (String v : e.getValuesList()) {
-          h.add(e.getName(), v);
-        }
-      }
-      b.headers(h.build());
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    public static final ObjSerializer<CommitObj> INSTANCE = new CommitObjSerializer();
+
+    private CommitObjSerializer() {
+        super(COLS);
     }
 
-    try {
-      Stripes stripes = Stripes.parseFrom(row.getByteBuffer("c_reference_index_stripes"));
-      stripes.getStripesList().stream()
-          .map(
-              s ->
-                  indexStripe(
-                      keyFromString(s.getFirstKey()),
-                      keyFromString(s.getLastKey()),
-                      objIdFromByteBuffer(s.getSegment().asReadOnlyByteBuffer())))
-          .forEach(b::addReferenceIndexStripes);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(CommitObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return b.build();
-  }
+    @Override
+    public CommitObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

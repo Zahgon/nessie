@@ -16,16 +16,15 @@
 package org.projectnessie.versioned.storage.cache;
 
 public final class PersistCaches {
-  private PersistCaches() {}
 
-  /** Produces a {@link CacheBackend} with the given maximum capacity. */
-  public static CacheBackend newBackend(CacheConfig cacheConfig) {
-    return new CaffeineCacheBackend(cacheConfig);
-  }
+    private PersistCaches() {
+    }
 
-  /** Wraps distributed invalidations around a cache backend. */
-  public static CacheBackend wrapBackendForDistributedUsage(
-      DistributedCacheInvalidations distributedCacheInvalidations) {
-    return new DistributedInvalidationsCacheBackend(distributedCacheInvalidations);
-  }
+    public static CacheBackend newBackend(CacheConfig cacheConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static CacheBackend wrapBackendForDistributedUsage(DistributedCacheInvalidations distributedCacheInvalidations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

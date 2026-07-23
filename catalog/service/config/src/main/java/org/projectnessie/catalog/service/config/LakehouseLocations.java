@@ -26,18 +26,25 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface LakehouseLocations {
-  Map<String, LakehouseStorageLocations<?, ?>> locationsBySchema();
 
-  /** Typed convenience for {@link #locationsBySchema()}{@code .get("s3")}. */
-  LakehouseStorageLocations<S3NamedBucketOptions, S3BucketOptions> s3Locations();
+    Map<String, LakehouseStorageLocations<?, ?>> locationsBySchema();
 
-  /** Typed convenience for {@link #locationsBySchema()}{@code .get("gs")}. */
-  LakehouseStorageLocations<GcsNamedBucketOptions, GcsBucketOptions> gcsLocations();
+    /**
+     * Typed convenience for {@link #locationsBySchema()}{@code .get("s3")}.
+     */
+    LakehouseStorageLocations<S3NamedBucketOptions, S3BucketOptions> s3Locations();
 
-  /** Typed convenience for {@link #locationsBySchema()}{@code .get("abfs")}. */
-  LakehouseStorageLocations<AdlsNamedFileSystemOptions, AdlsFileSystemOptions> adlsLocations();
+    /**
+     * Typed convenience for {@link #locationsBySchema()}{@code .get("gs")}.
+     */
+    LakehouseStorageLocations<GcsNamedBucketOptions, GcsBucketOptions> gcsLocations();
 
-  static LakehouseLocations buildLakehouseLocations(LakehouseConfig config) {
-    return LakehouseLocationsBuilder.build(config);
-  }
+    /**
+     * Typed convenience for {@link #locationsBySchema()}{@code .get("abfs")}.
+     */
+    LakehouseStorageLocations<AdlsNamedFileSystemOptions, AdlsFileSystemOptions> adlsLocations();
+
+    static LakehouseLocations buildLakehouseLocations(LakehouseConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

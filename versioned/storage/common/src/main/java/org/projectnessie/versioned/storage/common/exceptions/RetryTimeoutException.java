@@ -19,20 +19,21 @@ import java.time.Duration;
 
 public final class RetryTimeoutException extends Exception {
 
-  private final int retry;
-  private final long timeNanos;
+    private final int retry;
 
-  public RetryTimeoutException(int retry, long timeNanos) {
-    super("Retry timeout after " + Duration.ofNanos(timeNanos) + ", " + retry + " retries");
-    this.retry = retry;
-    this.timeNanos = timeNanos;
-  }
+    private final long timeNanos;
 
-  public int getRetry() {
-    return retry;
-  }
+    public RetryTimeoutException(int retry, long timeNanos) {
+        super("Retry timeout after " + Duration.ofNanos(timeNanos) + ", " + retry + " retries");
+        this.retry = retry;
+        this.timeNanos = timeNanos;
+    }
 
-  public long getTimeNanos() {
-    return timeNanos;
-  }
+    public int getRetry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long getTimeNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

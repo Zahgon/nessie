@@ -28,108 +28,121 @@ import org.projectnessie.catalog.formats.iceberg.meta.IcebergNestedField;
 @JsonSerialize(using = IcebergTypes.IcebergTypeSerializer.class)
 @tools.jackson.databind.annotation.JsonSerialize(using = IcebergTypes.IcebergTypeSerializer3.class)
 @JsonDeserialize(using = IcebergTypes.IcebergTypeDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = IcebergTypes.IcebergTypeDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = IcebergTypes.IcebergTypeDeserializer3.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergType {
 
-  String TYPE_BOOLEAN = "boolean";
-  String TYPE_UUID = "uuid";
-  String TYPE_INT = "int";
-  String TYPE_LONG = "long";
-  String TYPE_FLOAT = "float";
-  String TYPE_DOUBLE = "double";
-  String TYPE_DATE = "date";
-  String TYPE_TIME = "time";
-  String TYPE_STRING = "string";
-  String TYPE_BINARY = "binary";
-  String TYPE_TIMESTAMP = "timestamp";
-  String TYPE_TIMESTAMP_TZ = "timestamptz";
-  String TYPE_FIXED = "fixed";
-  String TYPE_DECIMAL = "decimal";
-  String TYPE_STRUCT = "struct";
-  String TYPE_LIST = "list";
-  String TYPE_MAP = "map";
+    String TYPE_BOOLEAN = "boolean";
 
-  static IcebergBooleanType booleanType() {
-    return IcebergTypes.BOOLEAN;
-  }
+    String TYPE_UUID = "uuid";
 
-  static IcebergUuidType uuidType() {
-    return IcebergTypes.UUID;
-  }
+    String TYPE_INT = "int";
 
-  static IcebergIntegerType integerType() {
-    return IcebergTypes.INTEGER;
-  }
+    String TYPE_LONG = "long";
 
-  static IcebergLongType longType() {
-    return IcebergTypes.LONG;
-  }
+    String TYPE_FLOAT = "float";
 
-  static IcebergFloatType floatType() {
-    return IcebergTypes.FLOAT;
-  }
+    String TYPE_DOUBLE = "double";
 
-  static IcebergDoubleType doubleType() {
-    return IcebergTypes.DOUBLE;
-  }
+    String TYPE_DATE = "date";
 
-  static IcebergDateType dateType() {
-    return IcebergTypes.DATE;
-  }
+    String TYPE_TIME = "time";
 
-  static IcebergTimeType timeType() {
-    return IcebergTypes.TIME;
-  }
+    String TYPE_STRING = "string";
 
-  static IcebergStringType stringType() {
-    return IcebergTypes.STRING;
-  }
+    String TYPE_BINARY = "binary";
 
-  static IcebergBinaryType binaryType() {
-    return IcebergTypes.BINARY;
-  }
+    String TYPE_TIMESTAMP = "timestamp";
 
-  static IcebergTimestampType timestamptzType() {
-    return IcebergTypes.TIMESTAMPTZ;
-  }
+    String TYPE_TIMESTAMP_TZ = "timestamptz";
 
-  static IcebergTimestampType timestampType() {
-    return IcebergTypes.TIMESTAMP;
-  }
+    String TYPE_FIXED = "fixed";
 
-  static IcebergFixedType fixedType(int length) {
-    return ImmutableIcebergFixedType.of(length);
-  }
+    String TYPE_DECIMAL = "decimal";
 
-  static IcebergDecimalType decimalType(int precision, int scale) {
-    return ImmutableIcebergDecimalType.of(precision, scale);
-  }
+    String TYPE_STRUCT = "struct";
 
-  static IcebergStructType structType(List<IcebergNestedField> fields, String recordName) {
-    return ImmutableIcebergStructType.of(TYPE_STRUCT, fields, recordName);
-  }
+    String TYPE_LIST = "list";
 
-  static IcebergListType listType(int elementId, IcebergType element, boolean required) {
-    return ImmutableIcebergListType.of(TYPE_LIST, elementId, element, required);
-  }
+    String TYPE_MAP = "map";
 
-  static IcebergMapType mapType(
-      int keyId, IcebergType key, int valueId, IcebergType value, boolean valueRequired) {
-    return ImmutableIcebergMapType.of(TYPE_MAP, keyId, key, valueId, value, valueRequired);
-  }
+    static IcebergBooleanType booleanType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String type();
+    static IcebergUuidType uuidType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  int compare(Object left, Object right);
+    static IcebergIntegerType integerType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  byte[] serializeSingleValue(@NotNull Object value);
+    static IcebergLongType longType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  Object deserializeSingleValue(byte[] value);
+    static IcebergFloatType floatType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  Schema avroSchema(int fieldId);
+    static IcebergDoubleType doubleType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergDateType dateType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergTimeType timeType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergStringType stringType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergBinaryType binaryType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergTimestampType timestamptzType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergTimestampType timestampType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergFixedType fixedType(int length) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergDecimalType decimalType(int precision, int scale) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergStructType structType(List<IcebergNestedField> fields, String recordName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergListType listType(int elementId, IcebergType element, boolean required) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static IcebergMapType mapType(int keyId, IcebergType key, int valueId, IcebergType value, boolean valueRequired) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    String type();
+
+    int compare(Object left, Object right);
+
+    byte[] serializeSingleValue(@NotNull Object value);
+
+    Object deserializeSingleValue(byte[] value);
+
+    Schema avroSchema(int fieldId);
 }

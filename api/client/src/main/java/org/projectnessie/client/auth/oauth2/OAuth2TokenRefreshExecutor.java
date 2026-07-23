@@ -23,66 +23,37 @@ import javax.annotation.Nonnull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-final class OAuth2TokenRefreshExecutor extends ScheduledThreadPoolExecutor
-    implements AutoCloseable {
+final class OAuth2TokenRefreshExecutor extends ScheduledThreadPoolExecutor implements AutoCloseable {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(OAuth2TokenRefreshExecutor.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(OAuth2TokenRefreshExecutor.class);
 
-  private final OAuth2ClientConfig config;
+    private final OAuth2ClientConfig config;
 
-  OAuth2TokenRefreshExecutor(OAuth2ClientConfig config) {
-    super(1, new OAuth2TokenRefreshThreadFactory(config.getClientName()));
-    this.config = config;
-    setKeepAliveTime(config.getBackgroundThreadIdleTimeout().toNanos(), TimeUnit.NANOSECONDS);
-    allowCoreThreadTimeOut(true);
-  }
-
-  @Override
-  public void close() {
-    if (!isShutdown()) {
-      shutdown();
-      try {
-        if (!awaitTermination(10, TimeUnit.SECONDS)) {
-          if (!shutdownNow().isEmpty()) {
-            LOGGER.warn(
-                "[{}] OAuth2 token refresh executor did not terminate within 10 seconds",
-                config.getClientName());
-          }
-        }
-      } catch (InterruptedException e) {
-        LOGGER.warn(
-            "[{}] OAuth2 token refresh executor termination interrupted",
-            config.getClientName(),
-            e);
-        Thread.currentThread().interrupt();
-      }
-    }
-  }
-
-  private static final class OAuth2TokenRefreshThreadFactory implements ThreadFactory {
-
-    private final String clientName;
-    private final AtomicInteger threadCounter = new AtomicInteger();
-
-    OAuth2TokenRefreshThreadFactory(String clientName) {
-      this.clientName = clientName;
+    OAuth2TokenRefreshExecutor(OAuth2ClientConfig config) {
+        super(1, new OAuth2TokenRefreshThreadFactory(config.getClientName()));
+        this.config = config;
+        setKeepAliveTime(config.getBackgroundThreadIdleTimeout().toNanos(), TimeUnit.NANOSECONDS);
+        allowCoreThreadTimeOut(true);
     }
 
     @Override
-    public Thread newThread(@Nonnull Runnable r) {
-      Thread thread =
-          new Thread(
-              () -> {
-                LOGGER.debug("[{}] Starting new OAuth2 token refresh thread", clientName);
-                try {
-                  r.run();
-                } finally {
-                  LOGGER.debug("[{}] OAuth2 token refresh thread exiting", clientName);
-                }
-              });
-      thread.setName(clientName + "-token-refresh-" + threadCounter.incrementAndGet());
-      thread.setDaemon(true);
-      return thread;
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    private static final class OAuth2TokenRefreshThreadFactory implements ThreadFactory {
+
+        private final String clientName;
+
+        private final AtomicInteger threadCounter = new AtomicInteger();
+
+        OAuth2TokenRefreshThreadFactory(String clientName) {
+            this.clientName = clientName;
+        }
+
+        @Override
+        public Thread newThread(@Nonnull Runnable r) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -40,21 +40,22 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @SuppressWarnings("immutables:subtype")
 public interface NessieView extends NessieEntity {
 
-  @Override
-  @Value.NonAttribute
-  default String type() {
-    return "VIEW";
-  }
+    @Override
+    @Value.NonAttribute
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableNessieView.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder extends NessieEntity.Builder<Builder> {
-    @CanIgnoreReturnValue
-    Builder from(NessieView instance);
+    @SuppressWarnings("unused")
+    interface Builder extends NessieEntity.Builder<Builder> {
 
-    NessieView build();
-  }
+        @CanIgnoreReturnValue
+        Builder from(NessieView instance);
+
+        NessieView build();
+    }
 }

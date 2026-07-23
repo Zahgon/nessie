@@ -31,106 +31,91 @@ import org.projectnessie.versioned.StoreWorker;
  */
 public class DefaultStoreWorker implements StoreWorker {
 
-  public static StoreWorker instance() {
-    return Lazy.INSTANCE;
-  }
-
-  public static int payloadForContent(Content c) {
-    return serializer(c).payload();
-  }
-
-  public static int payloadForContent(Content.Type contentType) {
-    return serializer(contentType).payload();
-  }
-
-  public static Content.Type contentTypeForPayload(int payload) {
-    Content.Type contentType =
-        payload >= 0 && payload < Registry.BY_PAYLOAD.length
-            ? Registry.BY_PAYLOAD[payload].contentType()
-            : null;
-    if (contentType == null) {
-      throw new IllegalArgumentException("Unknown payload " + payload);
+    public static StoreWorker instance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return contentType;
-  }
 
-  private static final class Lazy {
-    private static final DefaultStoreWorker INSTANCE = new DefaultStoreWorker();
-  }
-
-  private static final class Registry {
-    private static final ContentSerializer<?>[] BY_PAYLOAD;
-    private static final Map<Content.Type, ContentSerializer<?>> BY_TYPE;
-
-    static {
-      Map<String, ContentSerializer<?>> byName = new HashMap<>();
-      Map<Content.Type, ContentSerializer<?>> byType = new HashMap<>();
-      List<ContentSerializer<?>> byPayload = new ArrayList<>();
-
-      for (ContentSerializerBundle bundle : ServiceLoader.load(ContentSerializerBundle.class)) {
-        bundle.register(
-            contentTypeSerializer -> {
-              Content.Type contentType = contentTypeSerializer.contentType();
-              if (byName.put(contentType.name(), contentTypeSerializer) != null) {
-                throw new IllegalStateException(
-                    "Found more than one ContentTypeSerializer for name " + contentType.name());
-              }
-              if (contentTypeSerializer.payload() != 0
-                  && byType.put(contentType, contentTypeSerializer) != null) {
-                throw new IllegalStateException(
-                    "Found more than one ContentTypeSerializer for content type "
-                        + contentType.type());
-              }
-              while (byPayload.size() <= contentTypeSerializer.payload()) {
-                byPayload.add(null);
-              }
-              if (byPayload.set(contentTypeSerializer.payload(), contentTypeSerializer) != null) {
-                throw new IllegalStateException(
-                    "Found more than one ContentTypeSerializer for content payload "
-                        + contentTypeSerializer.payload());
-              }
-            });
-      }
-
-      BY_PAYLOAD = byPayload.toArray(new ContentSerializer[0]);
-      BY_TYPE = byType;
+    public static int payloadForContent(Content c) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static @Nonnull <C extends Content> ContentSerializer<C> serializer(C content) {
-    return serializer(content.getType());
-  }
-
-  private static @Nonnull <C extends Content> ContentSerializer<C> serializer(
-      Content.Type contentType) {
-    @SuppressWarnings("unchecked")
-    ContentSerializer<C> serializer = (ContentSerializer<C>) Registry.BY_TYPE.get(contentType);
-    if (serializer == null) {
-      throw new IllegalArgumentException("No type registered for " + contentType);
+    public static int payloadForContent(Content.Type contentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return serializer;
-  }
 
-  private static @Nonnull <C extends Content> ContentSerializer<C> serializer(int payload) {
-    @SuppressWarnings("unchecked")
-    ContentSerializer<C> serializer =
-        payload >= 0 && payload < Registry.BY_PAYLOAD.length
-            ? (ContentSerializer<C>) Registry.BY_PAYLOAD[payload]
-            : null;
-    if (serializer == null) {
-      throw new IllegalArgumentException("Unknown payload " + payload);
+    public static Content.Type contentTypeForPayload(int payload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return serializer;
-  }
 
-  @Override
-  public ByteString toStoreOnReferenceState(Content content) {
-    return serializer(content).toStoreOnReferenceState(content);
-  }
+    private static final class Lazy {
 
-  @Override
-  public Content valueFromStore(int payload, ByteString onReferenceValue) {
-    ContentSerializer<Content> serializer = serializer(payload);
-    return serializer.valueFromStore(onReferenceValue);
-  }
+        private static final DefaultStoreWorker INSTANCE = new DefaultStoreWorker();
+    }
+
+    private static final class Registry {
+
+        private static final ContentSerializer<?>[] BY_PAYLOAD;
+
+        private static final Map<Content.Type, ContentSerializer<?>> BY_TYPE;
+
+        static {
+            Map<String, ContentSerializer<?>> byName = new HashMap<>();
+            Map<Content.Type, ContentSerializer<?>> byType = new HashMap<>();
+            List<ContentSerializer<?>> byPayload = new ArrayList<>();
+            for (ContentSerializerBundle bundle : ServiceLoader.load(ContentSerializerBundle.class)) {
+                bundle.register(contentTypeSerializer -> {
+                    Content.Type contentType = contentTypeSerializer.contentType();
+                    if (byName.put(contentType.name(), contentTypeSerializer) != null) {
+                        throw new IllegalStateException("Found more than one ContentTypeSerializer for name " + contentType.name());
+                    }
+                    if (contentTypeSerializer.payload() != 0 && byType.put(contentType, contentTypeSerializer) != null) {
+                        throw new IllegalStateException("Found more than one ContentTypeSerializer for content type " + contentType.type());
+                    }
+                    while (byPayload.size() <= contentTypeSerializer.payload()) {
+                        byPayload.add(null);
+                    }
+                    if (byPayload.set(contentTypeSerializer.payload(), contentTypeSerializer) != null) {
+                        throw new IllegalStateException("Found more than one ContentTypeSerializer for content payload " + contentTypeSerializer.payload());
+                    }
+                });
+            }
+            BY_PAYLOAD = byPayload.toArray(new ContentSerializer[0]);
+            BY_TYPE = byType;
+        }
+    }
+
+    @Nonnull
+    private static <C extends Content> ContentSerializer<C> serializer(C content) {
+        return serializer(content.getType());
+    }
+
+    @Nonnull
+    private static <C extends Content> ContentSerializer<C> serializer(Content.Type contentType) {
+        @SuppressWarnings("unchecked")
+        ContentSerializer<C> serializer = (ContentSerializer<C>) Registry.BY_TYPE.get(contentType);
+        if (serializer == null) {
+            throw new IllegalArgumentException("No type registered for " + contentType);
+        }
+        return serializer;
+    }
+
+    @Nonnull
+    private static <C extends Content> ContentSerializer<C> serializer(int payload) {
+        @SuppressWarnings("unchecked")
+        ContentSerializer<C> serializer = payload >= 0 && payload < Registry.BY_PAYLOAD.length ? (ContentSerializer<C>) Registry.BY_PAYLOAD[payload] : null;
+        if (serializer == null) {
+            throw new IllegalArgumentException("Unknown payload " + payload);
+        }
+        return serializer;
+    }
+
+    @Override
+    public ByteString toStoreOnReferenceState(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Content valueFromStore(int payload, ByteString onReferenceValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

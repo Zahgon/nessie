@@ -23,27 +23,27 @@ import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.ReferenceHistoryResponse;
 
 final class CombinedReferenceHistory implements ReferenceHistoryBuilder {
-  private final TreeApi treeApi;
-  private final ReferenceHistoryParamsBuilder params = ReferenceHistoryParams.builder();
 
-  CombinedReferenceHistory(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  @Override
-  public ReferenceHistoryBuilder refName(String refName) {
-    params.ref(refName);
-    return this;
-  }
+    private final ReferenceHistoryParamsBuilder params = ReferenceHistoryParams.builder();
 
-  @Override
-  public ReferenceHistoryBuilder headCommitsToScan(Integer headCommitsToScan) {
-    params.headCommitsToScan(headCommitsToScan);
-    return this;
-  }
+    CombinedReferenceHistory(TreeApi treeApi) {
+        this.treeApi = treeApi;
+    }
 
-  @Override
-  public ReferenceHistoryResponse get() throws NessieNotFoundException {
-    return treeApi.getReferenceHistory(params.build());
-  }
+    @Override
+    public ReferenceHistoryBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceHistoryBuilder headCommitsToScan(Integer headCommitsToScan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ReferenceHistoryResponse get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

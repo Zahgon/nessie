@@ -28,16 +28,15 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieIcebergBlobMetadata.class)
 public interface NessieIcebergBlobMetadata {
 
-  static NessieIcebergBlobMetadata blobMetadata(
-      String type, long sequenceNumber, List<Integer> fields, Map<String, String> properties) {
-    return ImmutableNessieIcebergBlobMetadata.of(type, sequenceNumber, fields, properties);
-  }
+    static NessieIcebergBlobMetadata blobMetadata(String type, long sequenceNumber, List<Integer> fields, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String type();
+    String type();
 
-  long sequenceNumber();
+    long sequenceNumber();
 
-  List<Integer> fields();
+    List<Integer> fields();
 
-  Map<String, String> properties();
+    Map<String, String> properties();
 }

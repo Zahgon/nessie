@@ -36,75 +36,54 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableCommitResponse.class)
 public interface CommitResponse {
 
-  static ImmutableCommitResponse.Builder builder() {
-    return ImmutableCommitResponse.builder();
-  }
-
-  /**
-   * Returns updated information about the branch where the commit was applied.
-   *
-   * <p>Specifically, the hash of the {@link Branch} will be the hash of the applied commit.
-   */
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  Branch getTargetBranch();
-
-  @JsonView(Views.V2.class)
-  @Nullable
-  @jakarta.annotation.Nullable // for V1 backwards compatibility
-  List<AddedContent> getAddedContents();
-
-  @Value.NonAttribute
-  default Map<ContentKey, String> toAddedContentsMap() {
-    List<AddedContent> added = getAddedContents();
-    if (added == null) {
-      throw new UnsupportedOperationException("toAddedContentsMap is not available in API v1");
+    static ImmutableCommitResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return added.stream().collect(Collectors.toMap(AddedContent::getKey, AddedContent::contentId));
-  }
 
-  /**
-   * If new content has been added to Nessie for the given {@link ContentKey key}, updates the
-   * {@link Content#getId() content ID} of the given {@link Content content} with the content ID
-   * returned by Nessie.
-   *
-   * <p>Returns the {@code content} parameter value, if no content for the given {@code key} has
-   * been added.
-   *
-   * <p>Note: This convenience function only works for REST API v2.
-   */
-  @SuppressWarnings("unchecked")
-  default <T extends Content> T contentWithAssignedId(ContentKey key, T content) {
-    List<AddedContent> addedContents = getAddedContents();
-    if (addedContents == null) {
-      throw new UnsupportedOperationException("toAddedContentsMap is not available in API v1");
-    }
-    return (T)
-        getAddedContents().stream()
-            .filter(added -> added.getKey().equals(key))
-            .findFirst()
-            .map(added -> content.withId(added.contentId()))
-            .orElse(content);
-  }
-
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableAddedContent.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableAddedContent.class)
-  @JsonDeserialize(as = ImmutableAddedContent.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableAddedContent.class)
-  interface AddedContent {
+    /**
+     * Returns updated information about the branch where the commit was applied.
+     *
+     * <p>Specifically, the hash of the {@link Branch} will be the hash of the applied commit.
+     */
     @NotNull
     @jakarta.validation.constraints.NotNull
-    @Value.Parameter(order = 1)
-    ContentKey getKey();
+    Branch getTargetBranch();
 
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    @Value.Parameter(order = 2)
-    String contentId();
+    @JsonView(Views.V2.class)
+    @Nullable
+    // for V1 backwards compatibility
+    @jakarta.annotation.Nullable
+    List<AddedContent> getAddedContents();
 
-    static AddedContent addedContent(ContentKey key, String contentId) {
-      return ImmutableAddedContent.of(key, contentId);
+    @Value.NonAttribute
+    default Map<ContentKey, String> toAddedContentsMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @SuppressWarnings("unchecked")
+    default <T extends Content> T contentWithAssignedId(ContentKey key, T content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableAddedContent.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableAddedContent.class)
+    @JsonDeserialize(as = ImmutableAddedContent.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableAddedContent.class)
+    interface AddedContent {
+
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        @Value.Parameter(order = 1)
+        ContentKey getKey();
+
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        @Value.Parameter(order = 2)
+        String contentId();
+
+        static AddedContent addedContent(ContentKey key, String contentId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

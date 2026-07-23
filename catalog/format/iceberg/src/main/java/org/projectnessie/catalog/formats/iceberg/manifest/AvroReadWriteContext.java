@@ -22,30 +22,31 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface AvroReadWriteContext {
-  static Builder builder() {
-    return ImmutableAvroReadWriteContext.builder();
-  }
 
-  Map<String, Schema> schemaOverrides();
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    Map<String, Schema> schemaOverrides();
 
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder putSchemaOverride(String key, Schema value);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder putSchemaOverride(Map.Entry<String, ? extends Schema> entry);
+        @CanIgnoreReturnValue
+        Builder putSchemaOverride(String key, Schema value);
 
-    @CanIgnoreReturnValue
-    Builder schemaOverrides(Map<String, ? extends Schema> entries);
+        @CanIgnoreReturnValue
+        Builder putSchemaOverride(Map.Entry<String, ? extends Schema> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllSchemaOverrides(Map<String, ? extends Schema> entries);
+        @CanIgnoreReturnValue
+        Builder schemaOverrides(Map<String, ? extends Schema> entries);
 
-    AvroReadWriteContext build();
-  }
+        @CanIgnoreReturnValue
+        Builder putAllSchemaOverrides(Map<String, ? extends Schema> entries);
+
+        AvroReadWriteContext build();
+    }
 }

@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attribu
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attributeToString;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.objIdToAttribute;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.Map;
 import org.projectnessie.versioned.storage.common.objtypes.RefObj;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
@@ -29,48 +28,33 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class RefObjSerializer implements ObjSerializer<RefObj> {
 
-  public static final RefObjSerializer INSTANCE = new RefObjSerializer();
+    public static final RefObjSerializer INSTANCE = new RefObjSerializer();
 
-  private static final String COL_REF = "e";
+    private static final String COL_REF = "e";
 
-  private static final String COL_REF_NAME = "n";
-  private static final String COL_REF_INITIAL_POINTER = "p";
-  private static final String COL_REF_CREATED_AT = "c";
-  private static final String COL_REF_EXTENDED_INFO = "e";
+    private static final String COL_REF_NAME = "n";
 
-  private RefObjSerializer() {}
+    private static final String COL_REF_INITIAL_POINTER = "p";
 
-  @Override
-  public String attributeName() {
-    return COL_REF;
-  }
+    private static final String COL_REF_CREATED_AT = "c";
 
-  @Override
-  public void toMap(
-      RefObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    i.put(COL_REF_NAME, fromS(obj.name()));
-    i.put(COL_REF_CREATED_AT, fromS(Long.toString(obj.createdAtMicros())));
-    objIdToAttribute(i, COL_REF_INITIAL_POINTER, obj.initialPointer());
-    ObjId extendedInfoObj = obj.extendedInfoObj();
-    if (extendedInfoObj != null) {
-      objIdToAttribute(i, COL_REF_EXTENDED_INFO, extendedInfoObj);
+    private static final String COL_REF_EXTENDED_INFO = "e";
+
+    private RefObjSerializer() {
     }
-  }
 
-  @Override
-  public RefObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    String createdAtStr = attributeToString(i, COL_REF_CREATED_AT);
-    long createdAt = createdAtStr != null ? Long.parseLong(createdAtStr) : 0L;
-    return ref(
-        id,
-        referenced,
-        attributeToString(i, COL_REF_NAME),
-        attributeToObjId(i, COL_REF_INITIAL_POINTER),
-        createdAt,
-        attributeToObjId(i, COL_REF_EXTENDED_INFO));
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void toMap(RefObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RefObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

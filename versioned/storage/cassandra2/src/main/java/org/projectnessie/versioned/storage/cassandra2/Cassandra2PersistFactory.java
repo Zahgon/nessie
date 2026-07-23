@@ -21,15 +21,16 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 final class Cassandra2PersistFactory implements PersistFactory {
-  private final Cassandra2Backend backend;
 
-  Cassandra2PersistFactory(Cassandra2Backend backend) {
-    this.backend = backend;
-  }
+    private final Cassandra2Backend backend;
 
-  @Override
-  @Nonnull
-  public Persist newPersist(@Nonnull StoreConfig config) {
-    return new Cassandra2Persist(backend, config);
-  }
+    Cassandra2PersistFactory(Cassandra2Backend backend) {
+        this.backend = backend;
+    }
+
+    @Override
+    @Nonnull
+    public Persist newPersist(@Nonnull StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

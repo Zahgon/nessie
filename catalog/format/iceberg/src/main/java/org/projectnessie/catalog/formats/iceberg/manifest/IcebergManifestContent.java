@@ -16,33 +16,27 @@
 package org.projectnessie.catalog.formats.iceberg.manifest;
 
 public enum IcebergManifestContent {
-  DATA("data", 0),
-  DELETES("deletes", 1),
-  ;
 
-  private final String stringValue;
-  private final int intValue;
+    DATA("data", 0), DELETES("deletes", 1);
 
-  IcebergManifestContent(String stringValue, int intValue) {
-    this.stringValue = stringValue;
-    this.intValue = intValue;
-  }
+    private final String stringValue;
 
-  public static IcebergManifestContent fromStringValue(String content) {
-    return switch (content) {
-      case "data" -> DATA;
-      case "deletes" -> DELETES;
-      default ->
-          throw new IllegalStateException(
-              "Illegal value for 'content', must be 'data' or 'deletes'");
-    };
-  }
+    private final int intValue;
 
-  public String stringValue() {
-    return stringValue;
-  }
+    IcebergManifestContent(String stringValue, int intValue) {
+        this.stringValue = stringValue;
+        this.intValue = intValue;
+    }
 
-  public int intValue() {
-    return intValue;
-  }
+    public static IcebergManifestContent fromStringValue(String content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String stringValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int intValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -28,39 +28,35 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockSchema {
 
-  public static final MockSchema DEFAULT_EMPTY = MockTableMetadata.empty().schema(0);
+    public static final MockSchema DEFAULT_EMPTY = MockTableMetadata.empty().schema(0);
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("type", type()).put("schema-id", schemaId());
-    fields(node.putArray("fields"));
-    return node;
-  }
-
-  @Value.Default
-  public List<MockField> fields() {
-    return Collections.singletonList(ImmutableMockField.builder().build());
-  }
-
-  private void fields(ArrayNode fields) {
-    for (MockField field : fields()) {
-      fields.add(field.jsonNode());
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Default
-  public String type() {
-    return "struct";
-  }
+    @Value.Default
+    public List<MockField> fields() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public int schemaId() {
-    return 0;
-  }
+    private void fields(ArrayNode fields) {
+        for (MockField field : fields()) {
+            fields.add(field.jsonNode());
+        }
+    }
 
-  public Schema toSchema() {
-    return new Schema(
-        schemaId(), fields().stream().map(MockField::toNestedField).collect(Collectors.toList()));
-  }
+    @Value.Default
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int schemaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Schema toSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

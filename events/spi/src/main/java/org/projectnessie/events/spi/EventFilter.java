@@ -28,72 +28,47 @@ import org.projectnessie.events.api.Event;
 @FunctionalInterface
 public interface EventFilter extends Predicate<Event> {
 
-  /** Returns a filter that matches all events. */
-  static EventFilter all() {
-    return e -> true;
-  }
+    static EventFilter all() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches no events. */
-  static EventFilter none() {
-    return e -> false;
-  }
+    static EventFilter none() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events that match all the given filters. */
-  static EventFilter and(EventFilter... filters) {
-    return e -> {
-      for (EventFilter f : filters) {
-        if (!f.test(e)) {
-          return false;
-        }
-      }
-      return true;
-    };
-  }
+    static EventFilter and(EventFilter... filters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events that match at least one of the given filters. */
-  static EventFilter or(EventFilter... filters) {
-    return e -> {
-      for (EventFilter f : filters) {
-        if (f.test(e)) {
-          return true;
-        }
-      }
-      return false;
-    };
-  }
+    static EventFilter or(EventFilter... filters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events that do not match the given filter. */
-  static EventFilter not(EventFilter filter) {
-    return e -> !filter.test(e);
-  }
+    static EventFilter not(EventFilter filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events that have the given repository id. */
-  static EventFilter repositoryId(String id) {
-    return e -> e.getRepositoryId().equals(id);
-  }
+    static EventFilter repositoryId(String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events created after the given instant. */
-  static EventFilter createdAfter(Instant i) {
-    return e -> e.getEventCreationTimestamp().isAfter(i);
-  }
+    static EventFilter createdAfter(Instant i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events created before the given instant. */
-  static EventFilter createdBefore(Instant i) {
-    return e -> e.getEventCreationTimestamp().isBefore(i);
-  }
+    static EventFilter createdBefore(Instant i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events initiated by the given username. */
-  static EventFilter initiatedBy(String username) {
-    return e -> e.getEventInitiator().filter(s -> s.equals(username)).isPresent();
-  }
+    static EventFilter initiatedBy(String username) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events that have a property with the given key. */
-  static EventFilter hasProperty(String key) {
-    return e -> e.getProperties().containsKey(key);
-  }
+    static EventFilter hasProperty(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns a filter that matches all events that have a property with the given key and value. */
-  static EventFilter hasProperty(String key, String value) {
-    return e -> e.getProperties().containsKey(key) && e.getProperties().get(key).equals(value);
-  }
+    static EventFilter hasProperty(String key, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

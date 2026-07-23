@@ -29,33 +29,34 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergSnapshotLogEntry.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSnapshotLogEntry.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergSnapshotLogEntry {
-  static Builder builder() {
-    return ImmutableIcebergSnapshotLogEntry.builder();
-  }
 
-  static IcebergSnapshotLogEntry snapshotLogEntry(long timestampMs, long snapshotId) {
-    return ImmutableIcebergSnapshotLogEntry.of(timestampMs, snapshotId);
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long timestampMs();
+    static IcebergSnapshotLogEntry snapshotLogEntry(long timestampMs, long snapshotId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long snapshotId();
+    long timestampMs();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    long snapshotId();
 
-    @CanIgnoreReturnValue
-    Builder timestampMs(long timestampMs);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(long snapshotId);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    IcebergSnapshotLogEntry build();
-  }
+        @CanIgnoreReturnValue
+        Builder timestampMs(long timestampMs);
+
+        @CanIgnoreReturnValue
+        Builder snapshotId(long snapshotId);
+
+        IcebergSnapshotLogEntry build();
+    }
 }

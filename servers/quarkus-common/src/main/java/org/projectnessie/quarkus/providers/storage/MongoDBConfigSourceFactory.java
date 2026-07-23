@@ -36,56 +36,9 @@ import org.projectnessie.quarkus.config.VersionStoreConfig;
  * store types.
  */
 public class MongoDBConfigSourceFactory implements ConfigSourceFactory {
-  @Override
-  public Iterable<ConfigSource> getConfigSources(ConfigSourceContext context) {
-    return List.of(
-        new ConfigSource() {
-          static final String ACTIVE_PROPERTY = "quarkus.mongodb.active";
-          static final Set<String> PROPERTY_NAMES = Set.of(ACTIVE_PROPERTY);
 
-          @SuppressWarnings("deprecation")
-          private String activeValue() {
-            var storeType = context.getValue("nessie.version.store.type");
-            if (storeType == null) {
-              return "false";
-            }
-
-            return switch (VersionStoreConfig.VersionStoreType.valueOf(
-                storeType.getValue().toUpperCase(Locale.ROOT))) {
-              case MONGODB, MONGODB2 -> "true";
-              default -> "false";
-            };
-          }
-
-          @Override
-          public Map<String, String> getProperties() {
-            return Map.of(ACTIVE_PROPERTY, activeValue());
-          }
-
-          @Override
-          public int getOrdinal() {
-            // allows overriding the value in config files, system properties and environment
-            // variables
-            return 150;
-          }
-
-          @Override
-          public Set<String> getPropertyNames() {
-            return PROPERTY_NAMES;
-          }
-
-          @Override
-          public String getValue(String propertyName) {
-            if (ACTIVE_PROPERTY.equals(propertyName)) {
-              return activeValue();
-            }
-            return null;
-          }
-
-          @Override
-          public String getName() {
-            return "MongoDB-active config provider";
-          }
-        });
-  }
+    @Override
+    public Iterable<ConfigSource> getConfigSources(ConfigSourceContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

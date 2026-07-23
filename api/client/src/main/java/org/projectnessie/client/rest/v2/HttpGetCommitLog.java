@@ -25,38 +25,20 @@ import org.projectnessie.model.Reference;
 
 final class HttpGetCommitLog extends BaseGetCommitLogBuilder<CommitLogParams> {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  HttpGetCommitLog(HttpClient client) {
-    super(CommitLogParams::forNextPage);
-    this.client = client;
-  }
+    HttpGetCommitLog(HttpClient client) {
+        super(CommitLogParams::forNextPage);
+        this.client = client;
+    }
 
-  @Override
-  protected CommitLogParams params() {
-    return CommitLogParams.builder()
-        .fetchOption(fetchOption)
-        .startHash(untilHash)
-        .maxRecords(maxRecords)
-        .filter(filter)
-        .build();
-  }
+    @Override
+    protected CommitLogParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected LogResponse get(CommitLogParams p) throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("trees/{ref}/history")
-        .resolveTemplate(
-            "ref",
-            Reference.toPathString(refName, hashOnRef)) // TODO: move refName, hashOnRef to params
-        .queryParam("max-records", p.maxRecords())
-        .queryParam("page-token", p.pageToken())
-        .queryParam("filter", p.filter())
-        .queryParam("limit-hash", p.startHash())
-        .queryParam("fetch", FetchOption.getFetchOptionName(p.fetchOption()))
-        .unwrap(NessieNotFoundException.class)
-        .get()
-        .readEntity(LogResponse.class);
-  }
+    @Override
+    protected LogResponse get(CommitLogParams p) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

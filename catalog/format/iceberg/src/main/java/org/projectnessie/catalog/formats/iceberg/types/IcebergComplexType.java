@@ -18,28 +18,22 @@ package org.projectnessie.catalog.formats.iceberg.types;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-@JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    property = "type",
-    include = JsonTypeInfo.As.EXISTING_PROPERTY)
-@JsonSubTypes({
-  @JsonSubTypes.Type(IcebergStructType.class),
-  @JsonSubTypes.Type(IcebergListType.class),
-  @JsonSubTypes.Type(IcebergMapType.class)
-})
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type", include = JsonTypeInfo.As.EXISTING_PROPERTY)
+@JsonSubTypes({ @JsonSubTypes.Type(IcebergStructType.class), @JsonSubTypes.Type(IcebergListType.class), @JsonSubTypes.Type(IcebergMapType.class) })
 public interface IcebergComplexType extends IcebergType {
-  @Override
-  default int compare(Object left, Object right) {
-    throw new UnsupportedOperationException();
-  }
 
-  @Override
-  default byte[] serializeSingleValue(Object value) {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    default int compare(Object left, Object right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default Object deserializeSingleValue(byte[] value) {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    default byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    default Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -25,38 +25,24 @@ import org.projectnessie.model.ser.Views;
 
 // This type does effectively the same thing as the old ViewAwareJsonPayloadMapper.
 @ApplicationScoped
-@Alternative // Want to replace
-// io.quarkiverse.reactive.messaging.nats.jetstream.client.mapper.SerializerImpl
-public class ViewAwareSerializer implements Serializer {
-  private final ObjectMapper objectMapper;
+// Want to replace
+@Alternative
+public class // io.quarkiverse.reactive.messaging.nats.jetstream.client.mapper.SerializerImpl
+ViewAwareSerializer implements Serializer {
 
-  public ViewAwareSerializer(ObjectMapper objectMapper) {
-    this.objectMapper = objectMapper;
-  }
+    private final ObjectMapper objectMapper;
 
-  @Override
-  public <T> byte[] toBytes(T payload) {
-    try {
-      if (payload == null) {
-        return new byte[0];
-      } else if (payload instanceof byte[] bb) {
-        return bb;
-      } else {
-        assert objectMapper != null;
-        return objectMapper.writerWithView(Views.V2.class).writeValueAsBytes(payload);
-      }
-    } catch (JsonProcessingException e) {
-      throw new RuntimeException(e);
+    public ViewAwareSerializer(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
     }
-  }
 
-  @Override
-  public <T> T readValue(byte[] data, Class<T> type) {
-    try {
-      assert objectMapper != null;
-      return objectMapper.readerWithView(Views.V2.class).readValue(data, type);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    @Override
+    public <T> byte[] toBytes(T payload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public <T> T readValue(byte[] data, Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

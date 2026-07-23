@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.tasks.api;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -27,117 +26,96 @@ import org.projectnessie.nessie.tasks.api.JacksonSerializers.InstantAsLongSerial
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 
-/** Task state as a value object. */
+/**
+ * Task state as a value object.
+ */
 @Value.Immutable
 @JsonSerialize(as = ImmutableTaskState.class)
 @JsonDeserialize(as = ImmutableTaskState.class)
 public interface TaskState {
-  /** The current task status. */
-  @Value.Parameter(order = 1)
-  TaskStatus status();
 
-  /**
-   * Represents the earliest timestamp when a retryable error can be retried or the value/state of a
-   * running task can be refreshed. Only valid for {@link TaskStatus#RUNNING RUNNING} and {@link
-   * TaskStatus#ERROR_RETRY ERROR_RETRY}.
-   */
-  @Value.Parameter(order = 2)
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @JsonDeserialize(using = InstantAsLongDeserializer.class)
-  @JsonSerialize(using = InstantAsLongSerializer.class)
-  Instant retryNotBefore();
+    /**
+     * The current task status.
+     */
+    @Value.Parameter(order = 1)
+    TaskStatus status();
 
-  /**
-   * Represents the earliest timestamp when a task service can assume that a {@link
-   * TaskStatus#RUNNING RUNNING} task is lost and should be re-started. Only valid for {@link
-   * TaskStatus#RUNNING RUNNING}.
-   */
-  @Value.Parameter(order = 3)
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @JsonDeserialize(using = InstantAsLongDeserializer.class)
-  @JsonSerialize(using = InstantAsLongSerializer.class)
-  Instant lostNotBefore();
+    /**
+     * Represents the earliest timestamp when a retryable error can be retried or the value/state of a
+     * running task can be refreshed. Only valid for {@link TaskStatus#RUNNING RUNNING} and {@link
+     * TaskStatus#ERROR_RETRY ERROR_RETRY}.
+     */
+    @Value.Parameter(order = 2)
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonDeserialize(using = InstantAsLongDeserializer.class)
+    @JsonSerialize(using = InstantAsLongSerializer.class)
+    Instant retryNotBefore();
 
-  /**
-   * Represents an error message. Only valid for {@link TaskStatus#FAILURE FAILURE} and {@link
-   * TaskStatus#ERROR_RETRY ERROR_RETRY}.
-   */
-  @Value.Parameter(order = 4)
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  String message();
+    /**
+     * Represents the earliest timestamp when a task service can assume that a {@link
+     * TaskStatus#RUNNING RUNNING} task is lost and should be re-started. Only valid for {@link
+     * TaskStatus#RUNNING RUNNING}.
+     */
+    @Value.Parameter(order = 3)
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonDeserialize(using = InstantAsLongDeserializer.class)
+    @JsonSerialize(using = InstantAsLongSerializer.class)
+    Instant lostNotBefore();
 
-  /**
-   * An error code associated with this task state. Error codes are machine-readable representations
-   * of failures and are meant to be interpreted by the {@link TaskBehavior} implementation that
-   * manages the related task.
-   *
-   * <p>On the other hand, the value of {@link #message()} is meant to be interpreted by humans.
-   *
-   * <p>Storing error codes in {@link TaskState} is intended to allow reporting task errors /
-   * exceptions to the caller the same way whether the task fails for the first time in the server
-   * that executed it, or it is reloaded from storage in another server.
-   *
-   * @see TaskBehavior#stateAsException(TaskObj)
-   */
-  @Value.Parameter(order = 5)
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  String errorCode();
+    /**
+     * Represents an error message. Only valid for {@link TaskStatus#FAILURE FAILURE} and {@link
+     * TaskStatus#ERROR_RETRY ERROR_RETRY}.
+     */
+    @Value.Parameter(order = 4)
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    String message();
 
-  @SuppressWarnings("ClassInitializationDeadlock")
-  TaskState SUCCESS = ImmutableTaskState.of(TaskStatus.SUCCESS, null, null, null, null);
+    /**
+     * An error code associated with this task state. Error codes are machine-readable representations
+     * of failures and are meant to be interpreted by the {@link TaskBehavior} implementation that
+     * manages the related task.
+     *
+     * <p>On the other hand, the value of {@link #message()} is meant to be interpreted by humans.
+     *
+     * <p>Storing error codes in {@link TaskState} is intended to allow reporting task errors /
+     * exceptions to the caller the same way whether the task fails for the first time in the server
+     * that executed it, or it is reloaded from storage in another server.
+     *
+     * @see TaskBehavior#stateAsException(TaskObj)
+     */
+    @Value.Parameter(order = 5)
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    String errorCode();
 
-  static TaskState successState() {
-    return SUCCESS;
-  }
+    @SuppressWarnings("ClassInitializationDeadlock")
+    TaskState SUCCESS = ImmutableTaskState.of(TaskStatus.SUCCESS, null, null, null, null);
 
-  static TaskState runningState(@Nonnull Instant retryNotBefore, @Nonnull Instant lostNotBefore) {
-    return ImmutableTaskState.of(TaskStatus.RUNNING, retryNotBefore, lostNotBefore, null, null);
-  }
-
-  static TaskState retryableErrorState(
-      @Nonnull Instant retryNotBefore, @Nonnull String message, @Nonnull String errorCode) {
-    return ImmutableTaskState.of(TaskStatus.ERROR_RETRY, retryNotBefore, null, message, errorCode);
-  }
-
-  static TaskState failureState(@Nonnull String message, String errorCode) {
-    return ImmutableTaskState.of(TaskStatus.FAILURE, null, null, message, errorCode);
-  }
-
-  static TaskState taskState(
-      TaskStatus taskStatus,
-      Instant retryNotBefore,
-      Instant lostNotBefore,
-      String message,
-      String errorCode) {
-    return ImmutableTaskState.of(taskStatus, retryNotBefore, lostNotBefore, message, errorCode);
-  }
-
-  @Value.Check
-  default void check() {
-    switch (status()) {
-      case SUCCESS -> {
-        checkState(retryNotBefore() == null, "retryNotBefore must be null for SUCCESS");
-        checkState(lostNotBefore() == null, "retryNotBefore must be null for SUCCESS");
-      }
-      case FAILURE -> {
-        checkState(retryNotBefore() == null, "retryNotBefore must be null for FAILURE");
-        checkState(lostNotBefore() == null, "lostNotBefore must be null for FAILURE");
-        checkState(message() != null, "message must not be null for FAILURE");
-      }
-      case RUNNING -> {
-        checkState(retryNotBefore() != null, "retryNotBefore must not be null for RUNNING");
-        checkState(lostNotBefore() != null, "lostNotBefore must not be null for RUNNING");
-      }
-      case ERROR_RETRY -> {
-        checkState(retryNotBefore() != null, "retryNotBefore must not be null for ERROR_RETRY");
-        checkState(lostNotBefore() == null, "lostNotBefore must be null for ERROR_RETRY");
-        checkState(message() != null, "message must not be null for ERROR_RETRY");
-      }
-      default -> throw new IllegalStateException("Unknown task status " + status());
+    static TaskState successState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    static TaskState runningState(@Nonnull Instant retryNotBefore, @Nonnull Instant lostNotBefore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static TaskState retryableErrorState(@Nonnull Instant retryNotBefore, @Nonnull String message, @Nonnull String errorCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static TaskState failureState(@Nonnull String message, String errorCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static TaskState taskState(TaskStatus taskStatus, Instant retryNotBefore, Instant lostNotBefore, String message, String errorCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -21,45 +21,45 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.jsontype.impl.TypeIdResolverBase;
 import org.projectnessie.model.ContentMetadata;
 
-/** Dynamic {@link ContentMetadata} object (de)serialization for <em>Jackson</em>. */
+/**
+ * Dynamic {@link ContentMetadata} object (de)serialization for <em>Jackson</em>.
+ */
 public final class ContentMetadataVariantResolver extends TypeIdResolverBase {
 
-  private JavaType baseType;
+    private JavaType baseType;
 
-  public ContentMetadataVariantResolver() {}
-
-  @Override
-  public void init(JavaType bt) {
-    baseType = bt;
-  }
-
-  @Override
-  public String idFromValue(Object value) {
-    return getId(value);
-  }
-
-  @Override
-  public String idFromValueAndType(Object value, Class<?> suggestedType) {
-    return getId(value);
-  }
-
-  @Override
-  public JsonTypeInfo.Id getMechanism() {
-    return JsonTypeInfo.Id.CUSTOM;
-  }
-
-  private String getId(Object value) {
-    if (value instanceof ContentMetadata contentMetadata) {
-      return contentMetadata.getVariant();
+    public ContentMetadataVariantResolver() {
     }
 
-    return null;
-  }
+    @Override
+    public void init(JavaType bt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public JavaType typeFromId(DatabindContext context, String id) {
-    // Currently there are no specialized ContentMetadata implementations, so this one always
-    // returns GenericContentMetadata.
-    return context.constructSpecializedType(baseType, GenericContentMetadata.class);
-  }
+    @Override
+    public String idFromValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String idFromValueAndType(Object value, Class<?> suggestedType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JsonTypeInfo.Id getMechanism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String getId(Object value) {
+        if (value instanceof ContentMetadata contentMetadata) {
+            return contentMetadata.getVariant();
+        }
+        return null;
+    }
+
+    @Override
+    public JavaType typeFromId(DatabindContext context, String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

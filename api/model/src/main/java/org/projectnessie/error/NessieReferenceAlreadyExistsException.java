@@ -20,20 +20,21 @@ package org.projectnessie.error;
  * same name is already present in the store.
  */
 public class NessieReferenceAlreadyExistsException extends NessieConflictException {
-  public NessieReferenceAlreadyExistsException(String message, Throwable cause) {
-    super(message, cause);
-  }
 
-  public NessieReferenceAlreadyExistsException(String message) {
-    super(message);
-  }
+    public NessieReferenceAlreadyExistsException(String message, Throwable cause) {
+        super(message, cause);
+    }
 
-  public NessieReferenceAlreadyExistsException(NessieError error) {
-    super(error);
-  }
+    public NessieReferenceAlreadyExistsException(String message) {
+        super(message);
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.REFERENCE_ALREADY_EXISTS;
-  }
+    public NessieReferenceAlreadyExistsException(NessieError error) {
+        super(error);
+    }
+
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

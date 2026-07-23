@@ -22,14 +22,14 @@ import org.projectnessie.model.Reference;
 
 final class HttpCreateReference extends BaseCreateReferenceBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpCreateReference(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpCreateReference(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Reference create() throws NessieNotFoundException, NessieConflictException {
-    return client.getTreeApi().createReference(sourceRefName, reference);
-  }
+    @Override
+    public Reference create() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

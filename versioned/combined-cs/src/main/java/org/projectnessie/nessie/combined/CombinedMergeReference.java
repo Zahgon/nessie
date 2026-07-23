@@ -25,45 +25,20 @@ import org.projectnessie.model.MergeResponse;
 import org.projectnessie.model.Reference;
 
 final class CombinedMergeReference extends BaseMergeReferenceBuilder {
-  private final TreeApi treeApi;
 
-  public CombinedMergeReference(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  @Override
-  public MergeReferenceBuilder keepIndividualCommits(boolean keepIndividualCommits) {
-    if (keepIndividualCommits) {
-      throw new IllegalArgumentException("Commits are always squashed during merge operations.");
-    }
-    return this;
-  }
-
-  @Override
-  public MergeResponse merge() throws NessieNotFoundException, NessieConflictException {
-    @SuppressWarnings("deprecation")
-    ImmutableMerge.Builder merge =
-        ImmutableMerge.builder()
-            .fromHash(fromHash)
-            .fromRefName(fromRefName)
-            .message(message)
-            .commitMeta(commitMeta)
-            .isDryRun(dryRun)
-            .isFetchAdditionalInfo(fetchAdditionalInfo)
-            .isReturnConflictAsResult(returnConflictAsResult);
-
-    if (defaultMergeMode != null) {
-      merge.defaultKeyMergeMode(defaultMergeMode);
+    public CombinedMergeReference(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
 
-    if (mergeModes != null) {
-      merge.keyMergeModes(mergeModes.values());
+    @Override
+    public MergeReferenceBuilder keepIndividualCommits(boolean keepIndividualCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      return treeApi.mergeRefIntoBranch(Reference.toPathString(branchName, hash), merge.build());
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    @Override
+    public MergeResponse merge() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

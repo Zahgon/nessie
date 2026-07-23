@@ -20,16 +20,15 @@ import org.projectnessie.client.api.AssignTagBuilder;
 import org.projectnessie.model.Reference.ReferenceType;
 import org.projectnessie.model.Tag;
 
-final class CombinedAssignTag extends BaseCombinedAssignReference<Tag, AssignTagBuilder>
-    implements AssignTagBuilder {
+final class CombinedAssignTag extends BaseCombinedAssignReference<Tag, AssignTagBuilder> implements AssignTagBuilder {
 
-  CombinedAssignTag(TreeApi treeApi) {
-    super(treeApi);
-    refType(ReferenceType.TAG);
-  }
+    CombinedAssignTag(TreeApi treeApi) {
+        super(treeApi);
+        refType(ReferenceType.TAG);
+    }
 
-  @Override
-  public AssignTagBuilder tagName(String tagName) {
-    return refName(tagName);
-  }
+    @Override
+    public AssignTagBuilder tagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -23,33 +23,28 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockSortOrderField {
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("transform", transform())
-        .put("source-id", sourceId())
-        .put("direction", direction())
-        .put("null-order", nullOrder());
-    return node;
-  }
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public int sourceId() {
-    return 0;
-  }
+    @Value.Default
+    public int sourceId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String transform() {
-    return "identity";
-  }
+    @Value.Default
+    public String transform() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String direction() {
-    return "asc";
-  }
+    @Value.Default
+    public String direction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String nullOrder() {
-    return "nulls-last";
-  }
+    @Value.Default
+    public String nullOrder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

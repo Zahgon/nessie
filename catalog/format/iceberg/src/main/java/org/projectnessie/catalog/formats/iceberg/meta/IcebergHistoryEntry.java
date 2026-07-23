@@ -29,34 +29,34 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergHistoryEntry.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergHistoryEntry.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergHistoryEntry {
-  static Builder builder() {
-    return ImmutableIcebergHistoryEntry.builder();
-  }
 
-  static IcebergHistoryEntry historyEntry(long timestampMs, String metadataFile) {
-    return ImmutableIcebergHistoryEntry.of(timestampMs, metadataFile);
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long timestampMs();
+    static IcebergHistoryEntry historyEntry(long timestampMs, String metadataFile) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String metadataFile();
+    long timestampMs();
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    String metadataFile();
 
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder timestampMs(long timestampMs);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder metadataFile(String metadataFile);
+        @CanIgnoreReturnValue
+        Builder timestampMs(long timestampMs);
 
-    IcebergHistoryEntry build();
-  }
+        @CanIgnoreReturnValue
+        Builder metadataFile(String metadataFile);
+
+        IcebergHistoryEntry build();
+    }
 }

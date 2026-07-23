@@ -20,18 +20,17 @@ import org.projectnessie.model.Reference;
 
 public abstract class BaseCreateReferenceBuilder implements CreateReferenceBuilder {
 
-  protected Reference reference;
-  protected String sourceRefName;
+    protected Reference reference;
 
-  @Override
-  public CreateReferenceBuilder sourceRefName(String sourceRefName) {
-    this.sourceRefName = sourceRefName;
-    return this;
-  }
+    protected String sourceRefName;
 
-  @Override
-  public CreateReferenceBuilder reference(Reference reference) {
-    this.reference = reference;
-    return this;
-  }
+    @Override
+    public CreateReferenceBuilder sourceRefName(String sourceRefName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CreateReferenceBuilder reference(Reference reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

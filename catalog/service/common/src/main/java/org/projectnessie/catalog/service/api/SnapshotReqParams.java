@@ -24,42 +24,16 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface SnapshotReqParams {
-  ParsedReference ref();
 
-  SnapshotFormat snapshotFormat();
+    ParsedReference ref();
 
-  OptionalInt reqVersion();
+    SnapshotFormat snapshotFormat();
 
-  Optional<NessieId> manifestFileId();
+    OptionalInt reqVersion();
 
-  static SnapshotReqParams forSnapshotHttpReq(
-      ParsedReference ref, String format, String specVersion) {
-    SnapshotFormat snapshotFormat;
-    OptionalInt reqVersion = OptionalInt.empty();
+    Optional<NessieId> manifestFileId();
 
-    if (format == null) {
-      // No table format specified, return the NessieTableSnapshot as JSON
-      snapshotFormat = SnapshotFormat.NESSIE_SNAPSHOT;
-    } else {
-      format = format.toUpperCase(Locale.ROOT);
-      SnapshotResultFormat tableFormat = SnapshotResultFormat.valueOf(format);
-      switch (tableFormat) {
-        case ICEBERG -> {
-          // Return the snapshot as an Iceberg table-metadata using either the spec-version given
-          // in the request or the one used when the table-metadata was written.
-          // TODO Does requesting a table-metadata using another spec-version make any sense?
-          // TODO Response should respect the JsonView / spec-version
-          // TODO Add a check that the original table format was Iceberg (not Delta)
-          snapshotFormat = SnapshotFormat.ICEBERG_TABLE_METADATA;
-          if (specVersion != null) {
-            reqVersion = OptionalInt.of(Integer.parseInt(specVersion));
-          }
-        }
-        case NESSIE -> snapshotFormat = SnapshotFormat.NESSIE_SNAPSHOT;
-        default -> throw new UnsupportedOperationException();
-      }
+    static SnapshotReqParams forSnapshotHttpReq(ParsedReference ref, String format, String specVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return ImmutableSnapshotReqParams.of(ref, snapshotFormat, reqVersion, Optional.empty());
-  }
 }

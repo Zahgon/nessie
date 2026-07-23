@@ -19,7 +19,6 @@ import static org.projectnessie.versioned.storage.common.objtypes.CommitHeaders.
 import static org.projectnessie.versioned.storage.common.objtypes.TagObj.tag;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToBytes;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.bytesToBinary;
-
 import java.util.List;
 import org.bson.Document;
 import org.bson.types.Binary;
@@ -31,67 +30,31 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class TagObjSerializer implements ObjSerializer<TagObj> {
 
-  public static final TagObjSerializer INSTANCE = new TagObjSerializer();
+    public static final TagObjSerializer INSTANCE = new TagObjSerializer();
 
-  private static final String COL_TAG = "t";
+    private static final String COL_TAG = "t";
 
-  private static final String COL_TAG_MESSAGE = "m";
-  private static final String COL_TAG_HEADERS = "h";
-  private static final String COL_TAG_SIGNATURE = "s";
+    private static final String COL_TAG_MESSAGE = "m";
 
-  private TagObjSerializer() {}
+    private static final String COL_TAG_HEADERS = "h";
 
-  @Override
-  public String fieldName() {
-    return COL_TAG;
-  }
+    private static final String COL_TAG_SIGNATURE = "s";
 
-  @Override
-  public void objToDoc(
-      TagObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    String message = obj.message();
-    if (message != null) {
-      doc.put(COL_TAG_MESSAGE, message);
+    private TagObjSerializer() {
     }
 
-    Document headerDoc = new Document();
-    CommitHeaders headers = obj.headers();
-    if (headers != null) {
-      for (String s : headers.keySet()) {
-        headerDoc.put(s, headers.getAll(s));
-      }
-      if (!headerDoc.isEmpty()) {
-        doc.put(COL_TAG_HEADERS, headerDoc);
-      }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ByteString signature = obj.signature();
-    if (signature != null) {
-      doc.put(COL_TAG_SIGNATURE, bytesToBinary(signature));
-    }
-  }
-
-  @Override
-  public TagObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    CommitHeaders tagHeaders = null;
-    Document headerDoc = doc.get(COL_TAG_HEADERS, Document.class);
-    if (headerDoc != null) {
-      CommitHeaders.Builder headers = newCommitHeaders();
-      headerDoc.forEach(
-          (k, o) -> {
-            @SuppressWarnings({"unchecked", "rawtypes"})
-            List<String> l = (List) o;
-            l.forEach(hv -> headers.add(k, hv));
-          });
-      tagHeaders = headers.build();
+    @Override
+    public void objToDoc(TagObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return tag(
-        id,
-        referenced,
-        doc.getString(COL_TAG_MESSAGE),
-        tagHeaders,
-        binaryToBytes(doc.get(COL_TAG_SIGNATURE, Binary.class)));
-  }
+    @Override
+    public TagObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -20,7 +20,6 @@ import static java.lang.String.format;
 import static org.projectnessie.catalog.files.adls.AdlsLocation.adlsLocation;
 import static org.projectnessie.catalog.files.config.AdlsFileSystemOptions.DELEGATION_KEY_DEFAULT_EXPIRY;
 import static org.projectnessie.catalog.files.config.AdlsFileSystemOptions.DELEGATION_SAS_DEFAULT_EXPIRY;
-
 import com.azure.core.credential.TokenCredential;
 import com.azure.core.http.HttpClient;
 import com.azure.core.util.Configuration;
@@ -60,245 +59,98 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class AdlsClientSupplier {
-  private static final Logger LOGGER = LoggerFactory.getLogger(AdlsClientSupplier.class);
 
-  public record AdlsSasToken(String token, Instant expiresAt) {}
+    private static final Logger LOGGER = LoggerFactory.getLogger(AdlsClientSupplier.class);
 
-  private final HttpClient httpClient;
-  private final AdlsConfig adlsConfig;
-  private final AdlsOptions adlsOptions;
-  private final SecretsProvider secretsProvider;
-
-  public AdlsClientSupplier(
-      HttpClient httpClient,
-      AdlsConfig adlsConfig,
-      AdlsOptions adlsOptions,
-      SecretsProvider secretsProvider) {
-    this.httpClient = httpClient;
-    this.adlsConfig = adlsConfig;
-    this.adlsOptions = adlsOptions;
-    this.secretsProvider = secretsProvider;
-  }
-
-  AdlsOptions adlsOptions() {
-    return adlsOptions;
-  }
-
-  public DataLakeFileClient fileClientForLocation(StorageUri uri) {
-    DataLakeFileSystemClient fileSystem = fileSystemClient(uri);
-    String path = uri.requiredPath();
-    if (path.startsWith("/")) {
-      path = path.substring(1);
+    public record AdlsSasToken(String token, Instant expiresAt) {
     }
 
-    return fileSystem.getFileClient(path);
-  }
+    private final HttpClient httpClient;
 
-  DataLakeFileSystemClient fileSystemClient(StorageUri uri) {
-    Configuration clientConfig = buildClientConfiguration();
+    private final AdlsConfig adlsConfig;
 
-    AdlsNamedFileSystemOptions fileSystemOptions = adlsOptions.resolveOptionsForUri(uri);
+    private final AdlsOptions adlsOptions;
 
-    String endpoint = endpointForLocation(uri, fileSystemOptions);
+    private final SecretsProvider secretsProvider;
 
-    return buildFileSystemClient(uri, fileSystemOptions, clientConfig, endpoint);
-  }
-
-  public Optional<AdlsSasToken> generateUserDelegationSas(
-      StorageLocations storageLocations, AdlsNamedFileSystemOptions fileSystemOptions) {
-    if (!fileSystemOptions.effectiveUserDelegation().enable().orElse(false)) {
-      return Optional.empty();
+    public AdlsClientSupplier(HttpClient httpClient, AdlsConfig adlsConfig, AdlsOptions adlsOptions, SecretsProvider secretsProvider) {
+        this.httpClient = httpClient;
+        this.adlsConfig = adlsConfig;
+        this.adlsOptions = adlsOptions;
+        this.secretsProvider = secretsProvider;
     }
 
-    if (fileSystemOptions.authType().orElse(AzureAuthType.NONE) == AzureAuthType.NONE) {
-      LOGGER.warn(
-          "User delegation enabled for {}, but auth-type is NONE",
-          storageLocations.warehouseLocation());
+    AdlsOptions adlsOptions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Configuration clientConfig = buildClientConfiguration();
-
-    String endpoint = endpointForLocation(storageLocations.warehouseLocation(), fileSystemOptions);
-
-    DataLakeFileSystemClient client =
-        buildFileSystemClient(
-            storageLocations.warehouseLocation(), fileSystemOptions, clientConfig, endpoint);
-
-    DataLakeServiceClientBuilder dataLakeServiceClientBuilder =
-        new DataLakeServiceClientBuilder()
-            .endpoint(endpoint)
-            .httpClient(httpClient)
-            .configuration(clientConfig);
-
-    checkState(
-        applyCredentials(
-            fileSystemOptions,
-            dataLakeServiceClientBuilder::credential,
-            dataLakeServiceClientBuilder::sasToken,
-            dataLakeServiceClientBuilder::credential));
-
-    Duration keyValidity =
-        fileSystemOptions
-            .effectiveUserDelegation()
-            .keyExpiry()
-            .orElse(DELEGATION_KEY_DEFAULT_EXPIRY);
-    Duration sasValidity =
-        fileSystemOptions
-            .effectiveUserDelegation()
-            .sasExpiry()
-            .orElse(DELEGATION_SAS_DEFAULT_EXPIRY);
-
-    Instant start = Instant.now();
-    OffsetDateTime startTime = start.truncatedTo(ChronoUnit.SECONDS).atOffset(ZoneOffset.UTC);
-    OffsetDateTime keyExpiry = start.plus(keyValidity).atOffset(ZoneOffset.UTC);
-    OffsetDateTime sasExpiry = start.plus(sasValidity).atOffset(ZoneOffset.UTC);
-
-    DataLakeServiceClient dataLakeServiceClient = dataLakeServiceClientBuilder.buildClient();
-    UserDelegationKey userDelegationKey =
-        dataLakeServiceClient.getUserDelegationKey(startTime, keyExpiry);
-
-    PathSasPermission pathSasPermission = new PathSasPermission();
-    pathSasPermission.setListPermission(true);
-    pathSasPermission.setReadPermission(true);
-    if (!storageLocations.writeableLocations().isEmpty()) {
-      pathSasPermission.setAddPermission(true);
-      pathSasPermission.setWritePermission(true);
-      pathSasPermission.setDeletePermission(true);
+    public DataLakeFileClient fileClientForLocation(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    DataLakeServiceSasSignatureValues sasSignatureValues =
-        new DataLakeServiceSasSignatureValues(sasExpiry, pathSasPermission);
-
-    String sasToken = client.generateUserDelegationSas(sasSignatureValues, userDelegationKey);
-
-    return Optional.of(new AdlsSasToken(sasToken, sasExpiry.toInstant()));
-  }
-
-  private DataLakeFileSystemClient buildFileSystemClient(
-      StorageUri uri,
-      AdlsNamedFileSystemOptions fileSystemOptions,
-      Configuration clientConfig,
-      String endpoint) {
-    // MUST set the endpoint FIRST, because it ALSO sets accountName, fileSystemName and sasToken!
-    // See com.azure.storage.file.datalake.DataLakeFileSystemClientBuilder.endpoint
-
-    DataLakeFileSystemClientBuilder clientBuilder =
-        new DataLakeFileSystemClientBuilder()
-            .httpClient(httpClient)
-            .configuration(clientConfig)
-            .endpoint(endpoint);
-
-    buildRequestRetryOptions(fileSystemOptions).ifPresent(clientBuilder::retryOptions);
-    AdlsLocation location = adlsLocation(uri);
-    location.container().ifPresent(clientBuilder::fileSystemName);
-
-    if (!applyCredentials(
-        fileSystemOptions,
-        clientBuilder::credential,
-        clientBuilder::sasToken,
-        clientBuilder::credential)) {
-      clientBuilder.setAnonymousAccess();
+    DataLakeFileSystemClient fileSystemClient(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return clientBuilder.buildClient();
-  }
+    public Optional<AdlsSasToken> generateUserDelegationSas(StorageLocations storageLocations, AdlsNamedFileSystemOptions fileSystemOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static String endpointForLocation(
-      StorageUri uri, AdlsFileSystemOptions fileSystemOptions) {
-    return fileSystemOptions
-        .endpoint()
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    format(
-                        "Mandatory ADLS endpoint is not configured for storage account %s.",
-                        uri.requiredAuthority())));
-  }
+    private DataLakeFileSystemClient buildFileSystemClient(StorageUri uri, AdlsNamedFileSystemOptions fileSystemOptions, Configuration clientConfig, String endpoint) {
+        // MUST set the endpoint FIRST, because it ALSO sets accountName, fileSystemName and sasToken!
+        // See com.azure.storage.file.datalake.DataLakeFileSystemClientBuilder.endpoint
+        DataLakeFileSystemClientBuilder clientBuilder = new DataLakeFileSystemClientBuilder().httpClient(httpClient).configuration(clientConfig).endpoint(endpoint);
+        buildRequestRetryOptions(fileSystemOptions).ifPresent(clientBuilder::retryOptions);
+        AdlsLocation location = adlsLocation(uri);
+        location.container().ifPresent(clientBuilder::fileSystemName);
+        if (!applyCredentials(fileSystemOptions, clientBuilder::credential, clientBuilder::sasToken, clientBuilder::credential)) {
+            clientBuilder.setAnonymousAccess();
+        }
+        return clientBuilder.buildClient();
+    }
 
-  private Configuration buildClientConfiguration() {
-    ConfigurationBuilder clientConfigBuilder = new ConfigurationBuilder();
-    adlsConfig.configuration().forEach(clientConfigBuilder::putProperty);
-    return clientConfigBuilder.build();
-  }
+    private static String endpointForLocation(StorageUri uri, AdlsFileSystemOptions fileSystemOptions) {
+        return fileSystemOptions.endpoint().orElseThrow(() -> new IllegalArgumentException(format("Mandatory ADLS endpoint is not configured for storage account %s.", uri.requiredAuthority())));
+    }
 
-  private boolean applyCredentials(
-      AdlsFileSystemOptions fileSystemOptions,
-      Consumer<StorageSharedKeyCredential> sharedKeyCredentialConsumer,
-      Consumer<String> sasTokenConsumer,
-      Consumer<TokenCredential> tokenCredentialConsumer) {
-    AzureAuthType authType = fileSystemOptions.authType().orElse(AzureAuthType.NONE);
-    return switch (authType) {
-      case NONE -> false;
-      case STORAGE_SHARED_KEY -> {
-        BasicCredentials account =
-            fileSystemOptions
-                .account()
-                .map(
-                    secretName ->
-                        secretsProvider.getSecret(
-                            secretName, SecretType.BASIC, BasicCredentials.class))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .orElseThrow(() -> new IllegalStateException("storage shared key missing"));
+    private Configuration buildClientConfiguration() {
+        ConfigurationBuilder clientConfigBuilder = new ConfigurationBuilder();
+        adlsConfig.configuration().forEach(clientConfigBuilder::putProperty);
+        return clientConfigBuilder.build();
+    }
 
-        sharedKeyCredentialConsumer.accept(
-            new StorageSharedKeyCredential(account.name(), account.secret()));
-        yield true;
-      }
-      case SAS_TOKEN -> {
-        sasTokenConsumer.accept(
-            fileSystemOptions
-                .sasToken()
-                .map(
-                    secretName ->
-                        secretsProvider.getSecret(secretName, SecretType.KEY, KeySecret.class))
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .orElseThrow(() -> new IllegalStateException("SAS token missing"))
-                .key());
-        yield true;
-      }
-      case APPLICATION_DEFAULT -> {
-        tokenCredentialConsumer.accept(DefaultAzureCredentialsLazy.DEFAULT_AZURE_CREDENTIAL);
-        yield true;
-      }
-      default -> throw new IllegalArgumentException("Unsupported auth type " + authType);
-    };
-  }
+    private boolean applyCredentials(AdlsFileSystemOptions fileSystemOptions, Consumer<StorageSharedKeyCredential> sharedKeyCredentialConsumer, Consumer<String> sasTokenConsumer, Consumer<TokenCredential> tokenCredentialConsumer) {
+        AzureAuthType authType = fileSystemOptions.authType().orElse(AzureAuthType.NONE);
+        return switch(authType) {
+            case NONE ->
+                false;
+            case STORAGE_SHARED_KEY ->
+                {
+                    BasicCredentials account = fileSystemOptions.account().map(secretName -> secretsProvider.getSecret(secretName, SecretType.BASIC, BasicCredentials.class)).filter(Optional::isPresent).map(Optional::get).orElseThrow(() -> new IllegalStateException("storage shared key missing"));
+                    sharedKeyCredentialConsumer.accept(new StorageSharedKeyCredential(account.name(), account.secret()));
+                    yield true;
+                }
+            case SAS_TOKEN ->
+                {
+                    sasTokenConsumer.accept(fileSystemOptions.sasToken().map(secretName -> secretsProvider.getSecret(secretName, SecretType.KEY, KeySecret.class)).filter(Optional::isPresent).map(Optional::get).orElseThrow(() -> new IllegalStateException("SAS token missing")).key());
+                    yield true;
+                }
+            case APPLICATION_DEFAULT ->
+                {
+                    tokenCredentialConsumer.accept(DefaultAzureCredentialsLazy.DEFAULT_AZURE_CREDENTIAL);
+                    yield true;
+                }
+            default ->
+                throw new IllegalArgumentException("Unsupported auth type " + authType);
+        };
+    }
 
-  private static final class DefaultAzureCredentialsLazy {
-    static final DefaultAzureCredential DEFAULT_AZURE_CREDENTIAL =
-        new DefaultAzureCredentialBuilder().build();
-  }
+    private static final class DefaultAzureCredentialsLazy {
 
-  static Optional<RequestRetryOptions> buildRequestRetryOptions(
-      AdlsFileSystemOptions fileSystemOptions) {
-    return fileSystemOptions
-        .retryPolicy()
-        .flatMap(
-            strategy ->
-                switch (strategy) {
-                  case NONE -> Optional.empty();
-                  case EXPONENTIAL_BACKOFF ->
-                      Optional.of(
-                          new RequestRetryOptions(
-                              RetryPolicyType.EXPONENTIAL,
-                              fileSystemOptions.maxRetries().orElse(null),
-                              fileSystemOptions.tryTimeout().orElse(null),
-                              fileSystemOptions.retryDelay().orElse(null),
-                              fileSystemOptions.maxRetryDelay().orElse(null),
-                              null));
-                  case FIXED_DELAY ->
-                      Optional.of(
-                          new RequestRetryOptions(
-                              RetryPolicyType.FIXED,
-                              fileSystemOptions.maxRetries().orElse(null),
-                              fileSystemOptions.tryTimeout().orElse(null),
-                              fileSystemOptions.retryDelay().orElse(null),
-                              fileSystemOptions.maxRetryDelay().orElse(null),
-                              null));
-                  default ->
-                      throw new IllegalArgumentException("Invalid retry strategy: " + strategy);
-                });
-  }
+        static final DefaultAzureCredential DEFAULT_AZURE_CREDENTIAL = new DefaultAzureCredentialBuilder().build();
+    }
+
+    static Optional<RequestRetryOptions> buildRequestRetryOptions(AdlsFileSystemOptions fileSystemOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

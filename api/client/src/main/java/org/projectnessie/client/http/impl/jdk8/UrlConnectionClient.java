@@ -28,35 +28,34 @@ import org.projectnessie.client.http.impl.HttpRuntimeConfig;
  */
 final class UrlConnectionClient implements HttpClient {
 
-  public static final String UNSUPPORTED_CONFIG_MESSAGE =
-      "Nessie's URLConnection client does not support the configuration options to specify SSL parameters. Switch to Java 11 instead.";
+    public static final String UNSUPPORTED_CONFIG_MESSAGE = "Nessie's URLConnection client does not support the configuration options to specify SSL parameters. Switch to Java 11 instead.";
 
-  private final HttpRuntimeConfig config;
+    private final HttpRuntimeConfig config;
 
-  /**
-   * Construct an HTTP client with a universal Accept header.
-   *
-   * @param config http client configuration
-   */
-  UrlConnectionClient(HttpRuntimeConfig config) {
-    this.config = config;
-    if (config.getSslParameters() != null) {
-      throw new IllegalArgumentException(UNSUPPORTED_CONFIG_MESSAGE);
+    /**
+     * Construct an HTTP client with a universal Accept header.
+     *
+     * @param config http client configuration
+     */
+    UrlConnectionClient(HttpRuntimeConfig config) {
+        this.config = config;
+        if (config.getSslParameters() != null) {
+            throw new IllegalArgumentException(UNSUPPORTED_CONFIG_MESSAGE);
+        }
     }
-  }
 
-  @Override
-  public HttpRequest newRequest(URI baseUri) {
-    return new UrlConnectionRequest(config, baseUri);
-  }
+    @Override
+    public HttpRequest newRequest(URI baseUri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public URI getBaseUri() {
-    return config.getBaseUri();
-  }
+    @Override
+    public URI getBaseUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() {
-    config.close();
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

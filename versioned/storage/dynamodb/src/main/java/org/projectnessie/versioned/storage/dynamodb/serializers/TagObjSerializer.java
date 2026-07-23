@@ -23,7 +23,6 @@ import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.bytesAt
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromL;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromM;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -36,70 +35,31 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class TagObjSerializer implements ObjSerializer<TagObj> {
 
-  public static final TagObjSerializer INSTANCE = new TagObjSerializer();
+    public static final TagObjSerializer INSTANCE = new TagObjSerializer();
 
-  private static final String COL_TAG = "t";
+    private static final String COL_TAG = "t";
 
-  private static final String COL_TAG_MESSAGE = "m";
-  private static final String COL_TAG_HEADERS = "h";
-  private static final String COL_TAG_SIGNATURE = "s";
+    private static final String COL_TAG_MESSAGE = "m";
 
-  private TagObjSerializer() {}
+    private static final String COL_TAG_HEADERS = "h";
 
-  @Override
-  public String attributeName() {
-    return COL_TAG;
-  }
+    private static final String COL_TAG_SIGNATURE = "s";
 
-  @Override
-  public void toMap(
-      TagObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    String message = obj.message();
-    if (message != null) {
-      i.put(COL_TAG_MESSAGE, fromS(message));
+    private TagObjSerializer() {
     }
 
-    Map<String, AttributeValue> headerMap = new HashMap<>();
-    CommitHeaders headers = obj.headers();
-    if (headers != null) {
-      for (String s : headers.keySet()) {
-        headerMap.put(
-            s,
-            fromL(
-                headers.getAll(s).stream()
-                    .map(AttributeValue::fromS)
-                    .collect(Collectors.toList())));
-      }
-      if (!headerMap.isEmpty()) {
-        i.put(COL_TAG_HEADERS, fromM(headerMap));
-      }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ByteString signature = obj.signature();
-    if (signature != null) {
-      bytesAttribute(i, COL_TAG_SIGNATURE, signature);
-    }
-  }
-
-  @Override
-  public TagObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    CommitHeaders tagHeaders = null;
-    AttributeValue headerMap = i.get(COL_TAG_HEADERS);
-    if (headerMap != null) {
-      CommitHeaders.Builder headers = newCommitHeaders();
-      headerMap.m().forEach((k, l) -> l.l().forEach(hv -> headers.add(k, hv.s())));
-      tagHeaders = headers.build();
+    @Override
+    public void toMap(TagObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return tag(
-        id,
-        referenced,
-        attributeToString(i, COL_TAG_MESSAGE),
-        tagHeaders,
-        attributeToBytes(i, COL_TAG_SIGNATURE));
-  }
+    @Override
+    public TagObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

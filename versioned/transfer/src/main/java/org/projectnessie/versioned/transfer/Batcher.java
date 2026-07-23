@@ -26,33 +26,33 @@ import java.util.function.Consumer;
  * used in a <em>try-with-resource</em>.
  */
 final class Batcher<T> implements AutoCloseable {
-  private final Set<T> buffer;
-  private final int capacity;
-  private final Consumer<List<T>> flush;
 
-  Batcher(int capacity, Consumer<List<T>> flush) {
-    this.capacity = capacity;
-    this.flush = flush;
-    this.buffer = Sets.newLinkedHashSetWithExpectedSize(capacity);
-  }
+    private final Set<T> buffer;
 
-  void add(T entity) {
-    buffer.add(entity);
-    if (buffer.size() == capacity) {
-      flush();
+    private final int capacity;
+
+    private final Consumer<List<T>> flush;
+
+    Batcher(int capacity, Consumer<List<T>> flush) {
+        this.capacity = capacity;
+        this.flush = flush;
+        this.buffer = Sets.newLinkedHashSetWithExpectedSize(capacity);
     }
-  }
 
-  private void flush() {
-    if (!buffer.isEmpty()) {
-      ArrayList<T> list = new ArrayList<>(buffer);
-      buffer.clear();
-      flush.accept(list);
+    void add(T entity) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void close() {
-    flush();
-  }
+    private void flush() {
+        if (!buffer.isEmpty()) {
+            ArrayList<T> list = new ArrayList<>(buffer);
+            buffer.clear();
+            flush.accept(list);
+        }
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

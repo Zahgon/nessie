@@ -22,26 +22,20 @@ import org.projectnessie.model.LogResponse;
 
 final class HttpGetCommitLog extends BaseGetCommitLogBuilder<CommitLogParams> {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpGetCommitLog(NessieApiClient client) {
-    super(CommitLogParams::forNextPage);
-    this.client = client;
-  }
+    HttpGetCommitLog(NessieApiClient client) {
+        super(CommitLogParams::forNextPage);
+        this.client = client;
+    }
 
-  @Override
-  protected CommitLogParams params() {
-    return CommitLogParams.builder()
-        .filter(filter)
-        .maxRecords(maxRecords)
-        .fetchOption(fetchOption)
-        .startHash(untilHash)
-        .endHash(hashOnRef)
-        .build();
-  }
+    @Override
+    protected CommitLogParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected LogResponse get(CommitLogParams p) throws NessieNotFoundException {
-    return client.getTreeApi().getCommitLog(refName, p);
-  }
+    @Override
+    protected LogResponse get(CommitLogParams p) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

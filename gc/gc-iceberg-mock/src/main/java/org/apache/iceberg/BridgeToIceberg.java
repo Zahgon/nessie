@@ -20,30 +20,21 @@ import org.apache.iceberg.V2Metadata.DataFileWrapper;
 import org.apache.iceberg.avro.AvroSchemaUtil;
 import org.apache.iceberg.types.Types.StructType;
 
-/** Uses package-private classes and functions from Iceberg, only for testing purposes. */
+/**
+ * Uses package-private classes and functions from Iceberg, only for testing purposes.
+ */
 public final class BridgeToIceberg {
 
-  private BridgeToIceberg() {}
+    private BridgeToIceberg() {
+    }
 
-  public static final Metrics DUMMY_METRICS =
-      new Metrics(
-          42L,
-          Collections.emptyMap(),
-          Collections.emptyMap(),
-          Collections.emptyMap(),
-          Collections.emptyMap());
+    public static final Metrics DUMMY_METRICS = new Metrics(42L, Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap(), Collections.emptyMap());
 
-  public static DataFile dummyDataFile(String filePath, StructType partitionType) {
-    PartitionData partitionData = new PartitionData(partitionType);
-    return new GenericDataFile(
-        0, filePath, FileFormat.PARQUET, partitionData, 42L, DUMMY_METRICS, null, null, 0, null);
-  }
+    public static DataFile dummyDataFile(String filePath, StructType partitionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static StructLike dummyIndexedDataFile(String filePath, StructType partitionType) {
-    DataFile dataFile = dummyDataFile(filePath, partitionType);
-    DataFileWrapper<?> indexed = new DataFileWrapper<>();
-    indexed.wrap(dataFile);
-    var avroSchema = AvroSchemaUtil.convert(partitionType);
-    return new IndexedStructLike(avroSchema).wrap(indexed);
-  }
+    public static StructLike dummyIndexedDataFile(String filePath, StructType partitionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

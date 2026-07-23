@@ -31,26 +31,22 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieTimestampTypeSpec.class)
 public interface NessieTimestampTypeSpec extends NessieTypeSpec {
 
-  int precision();
+    int precision();
 
-  boolean withTimeZone();
+    boolean withTimeZone();
 
-  @Override
-  default NessieType type() {
-    return NessieType.TIMESTAMP;
-  }
+    @Override
+    default NessieType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default StringBuilder asString(StringBuilder targetBuffer) {
-    return targetBuffer
-        .append("timestamp(")
-        .append(precision())
-        .append(withTimeZone() ? ", with" : ", without")
-        .append(" timezone)");
-  }
+    @Override
+    default StringBuilder asString(StringBuilder targetBuffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher.hash(type().lowerCaseName()).hash(precision()).hash(withTimeZone());
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

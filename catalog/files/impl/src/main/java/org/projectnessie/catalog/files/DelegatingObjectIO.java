@@ -28,62 +28,41 @@ import org.projectnessie.catalog.files.api.StorageLocations;
 import org.projectnessie.storage.uri.StorageUri;
 
 public abstract class DelegatingObjectIO implements ObjectIO {
-  protected abstract ObjectIO resolve(StorageUri uri);
 
-  @Override
-  public void ping(StorageUri uri) throws IOException {
-    resolve(uri).ping(uri);
-  }
+    protected abstract ObjectIO resolve(StorageUri uri);
 
-  @Override
-  public OutputStream writeObject(StorageUri uri) throws IOException {
-    return resolve(uri).writeObject(uri);
-  }
-
-  @Override
-  public InputStream readObject(StorageUri uri) throws IOException {
-    return resolve(uri).readObject(uri);
-  }
-
-  @Override
-  public Optional<String> canResolve(StorageUri uri) {
-    try {
-      ObjectIO resolved = resolve(uri);
-      return resolved.canResolve(uri);
-    } catch (IllegalArgumentException e) {
-      return Optional.of(e.getMessage());
+    @Override
+    public void ping(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void configureIcebergWarehouse(
-      StorageUri warehouse,
-      BiConsumer<String, String> defaultConfig,
-      BiConsumer<String, String> configOverride) {
-    resolve(warehouse).configureIcebergWarehouse(warehouse, defaultConfig, configOverride);
-  }
+    @Override
+    public OutputStream writeObject(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void configureIcebergTable(
-      StorageLocations storageLocations,
-      BiConsumer<String, String> config,
-      BiConsumer<String, Map<String, String>> storageCredential,
-      Predicate<Duration> enableRequestSigning,
-      boolean canDoCredentialsVending) {
-    resolve(storageLocations.warehouseLocation())
-        .configureIcebergTable(
-            storageLocations,
-            config,
-            storageCredential,
-            enableRequestSigning,
-            canDoCredentialsVending);
-  }
+    @Override
+    public InputStream readObject(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void trinoSampleConfig(
-      StorageUri warehouse,
-      Map<String, String> icebergConfig,
-      BiConsumer<String, String> properties) {
-    resolve(warehouse).trinoSampleConfig(warehouse, icebergConfig, properties);
-  }
+    @Override
+    public Optional<String> canResolve(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void configureIcebergWarehouse(StorageUri warehouse, BiConsumer<String, String> defaultConfig, BiConsumer<String, String> configOverride) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void configureIcebergTable(StorageLocations storageLocations, BiConsumer<String, String> config, BiConsumer<String, Map<String, String>> storageCredential, Predicate<Duration> enableRequestSigning, boolean canDoCredentialsVending) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void trinoSampleConfig(StorageUri warehouse, Map<String, String> icebergConfig, BiConsumer<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

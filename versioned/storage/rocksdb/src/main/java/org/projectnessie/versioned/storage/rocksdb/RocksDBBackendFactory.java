@@ -20,23 +20,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class RocksDBBackendFactory implements BackendFactory<RocksDBBackendConfig> {
 
-  public static final String NAME = "RocksDB";
+    public static final String NAME = "RocksDB";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public RocksDBBackendConfig newConfigInstance() {
-    return RocksDBBackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public RocksDBBackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public RocksDBBackend buildBackend(@Nonnull RocksDBBackendConfig config) {
-    return new RocksDBBackend(config);
-  }
+    @Override
+    @Nonnull
+    public RocksDBBackend buildBackend(@Nonnull RocksDBBackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

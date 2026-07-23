@@ -27,84 +27,68 @@ import org.projectnessie.client.http.HttpResponseFactory;
 import org.projectnessie.client.http.RequestFilter;
 import org.projectnessie.client.http.ResponseFilter;
 
-/** Implementation specific HTTP configuration holder. */
+/**
+ * Implementation specific HTTP configuration holder.
+ */
 @Value.Immutable
 public interface HttpRuntimeConfig extends AutoCloseable {
 
-  static ImmutableHttpRuntimeConfig.Builder builder() {
-    return ImmutableHttpRuntimeConfig.builder();
-  }
-
-  @Value.Check
-  default void check() {
-    URI baseUri = getBaseUri();
-    if (baseUri != null && !HttpUtils.isHttpUri(baseUri)) {
-      throw new IllegalArgumentException(
-          String.format(
-              "Cannot start http client. %s must be a valid http or https address", baseUri));
+    static ImmutableHttpRuntimeConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  URI getBaseUri();
-
-  ObjectMapper getMapper();
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  Class<?> getJsonView();
-
-  HttpResponseFactory responseFactory();
-
-  int getReadTimeoutMillis();
-
-  int getConnectionTimeoutMillis();
-
-  boolean isDisableCompression();
-
-  SSLContext getSslContext();
-
-  @Nullable
-  HttpAuthentication getAuthentication();
-
-  List<RequestFilter> getRequestFilters();
-
-  List<ResponseFilter> getResponseFilters();
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  String getFollowRedirects();
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  SSLParameters getSslParameters();
-
-  @Value.Default
-  default boolean isHttp11Only() {
-    // TODO Jersey/Grizzly has a serious bug that prevents it from working with Java's new HTTP
-    //  client, if the HTTP client's not tied to a particular HTTP version.
-    //  Background: HTTP clients send an 'Upgrade' header using HTTP/1.1 in the first request.
-    //  This lets Jersey/Grizzly call
-    //  'org.glassfish.grizzly.http.HttpHeader.setIgnoreContentModifiers(true)'
-    //  from 'org.glassfish.grizzly.http.HttpCodecFilter.handleRead', which __prevents__ that the
-    //  response contains the 'Content-Type' header, which in turn lets Nessie's HTTP client fail,
-    //  because there's not 'Content-Type' header.
-    //  Quarkus is not affected by the above issue.
-
-    return true;
-  }
-
-  @Value.Default
-  default int getClientSpec() {
-    return 2;
-  }
-
-  @Override
-  default void close() {
-    HttpAuthentication authentication = getAuthentication();
-    if (authentication != null) {
-      authentication.close();
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    URI getBaseUri();
+
+    ObjectMapper getMapper();
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    Class<?> getJsonView();
+
+    HttpResponseFactory responseFactory();
+
+    int getReadTimeoutMillis();
+
+    int getConnectionTimeoutMillis();
+
+    boolean isDisableCompression();
+
+    SSLContext getSslContext();
+
+    @Nullable
+    HttpAuthentication getAuthentication();
+
+    List<RequestFilter> getRequestFilters();
+
+    List<ResponseFilter> getResponseFilters();
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    String getFollowRedirects();
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    SSLParameters getSslParameters();
+
+    @Value.Default
+    default boolean isHttp11Only() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default int getClientSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    default void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

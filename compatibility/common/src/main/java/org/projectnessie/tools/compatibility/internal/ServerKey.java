@@ -17,7 +17,6 @@ package org.projectnessie.tools.compatibility.internal;
 
 import static java.util.Objects.requireNonNull;
 import static org.junit.platform.commons.support.AnnotationSupport.findRepeatableAnnotations;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -27,75 +26,51 @@ import org.projectnessie.client.api.NessieApi;
 import org.projectnessie.tools.compatibility.api.NessieServerProperty;
 import org.projectnessie.tools.compatibility.api.Version;
 
-/** Value object representing the version, type and configuration of a {@link NessieApi}. */
+/**
+ * Value object representing the version, type and configuration of a {@link NessieApi}.
+ */
 final class ServerKey {
-  private final Version version;
-  private final String storageName;
-  private final Map<String, String> config;
 
-  ServerKey(Version version, String storageName, Map<String, String> config) {
-    this.version = requireNonNull(version, "version");
-    this.storageName = requireNonNull(storageName, "storageName");
-    this.config = requireNonNull(config, "config");
-  }
+    private final Version version;
 
-  public static ServerKey forContext(
-      ExtensionContext context,
-      Version version,
-      String storageName,
-      Map<String, String> defaultConfig) {
-    Map<String, String> config = new HashMap<>(defaultConfig);
-    Util.forEachContextFromRoot(
-        context,
-        c ->
-            c.getTestClass()
-                .ifPresent(
-                    instance ->
-                        findRepeatableAnnotations(instance, NessieServerProperty.class)
-                            .forEach(prop -> config.put(prop.name(), prop.value()))));
+    private final String storageName;
 
-    return new ServerKey(version, storageName, config);
-  }
+    private final Map<String, String> config;
 
-  Version getVersion() {
-    return version;
-  }
-
-  String getStorageName() {
-    return storageName;
-  }
-
-  Map<String, String> getConfig() {
-    return config;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    ServerKey(Version version, String storageName, Map<String, String> config) {
+        this.version = requireNonNull(version, "version");
+        this.storageName = requireNonNull(storageName, "storageName");
+        this.config = requireNonNull(config, "config");
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
+
+    public static ServerKey forContext(ExtensionContext context, Version version, String storageName, Map<String, String> defaultConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ServerKey serverKey = (ServerKey) o;
-    return Objects.equals(version, serverKey.version)
-        && Objects.equals(storageName, serverKey.storageName)
-        && Objects.equals(config, serverKey.config);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(version, storageName, config);
-  }
+    Version getVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.format(
-        "server-%s-%s-%s",
-        getVersion(),
-        storageName,
-        config.entrySet().stream()
-            .map(e -> e.getKey() + '=' + e.getValue())
-            .collect(Collectors.joining("_")));
-  }
+    String getStorageName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Map<String, String> getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

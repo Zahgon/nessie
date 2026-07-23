@@ -25,125 +25,93 @@ import org.apache.avro.io.DatumReader;
 import org.apache.avro.io.Decoder;
 import org.projectnessie.catalog.formats.iceberg.IcebergSpec;
 
-public abstract class IcebergManifestListReader
-    implements AutoCloseable, Iterator<IcebergManifestFile> {
-  public abstract IcebergSpec spec();
+public abstract class IcebergManifestListReader implements AutoCloseable, Iterator<IcebergManifestFile> {
 
-  public abstract long snapshotId();
+    public abstract IcebergSpec spec();
 
-  public abstract long parentSnapshotId();
+    public abstract long snapshotId();
 
-  public abstract long sequenceNumber();
+    public abstract long parentSnapshotId();
 
-  private IcebergManifestListReader() {}
+    public abstract long sequenceNumber();
 
-  public static IcebergManifestListReader openManifestListReader(SeekableInput input) {
-    try {
-      DataFileReader<IcebergManifestFile> reader = null;
-      try {
-        ListEntryReader datumReader = new ListEntryReader();
+    private IcebergManifestListReader() {
+    }
 
-        reader = new DataFileReader<>(input, datumReader);
+    public static IcebergManifestListReader openManifestListReader(SeekableInput input) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        int formatVersion = Integer.parseInt(reader.getMetaString("format-version"));
-        long snapshotId = Long.parseLong(reader.getMetaString("snapshot-id"));
-        String parentIdString = reader.getMetaString("parent-snapshot-id");
-        long parentSnapshotId =
-            // TODO Iceberg can literally write the string "null" into this Avro metadata property
-            parentIdString != null && !"null".equals(parentIdString)
-                ? Long.parseLong(parentIdString)
-                : -1L;
-        long sequenceNumber =
-            formatVersion >= 2 ? Long.parseLong(reader.getMetaString("sequence-number")) : 0L;
+    private static final class ListEntryReader implements DatumReader<IcebergManifestFile> {
 
-        IcebergSpec spec = IcebergSpec.forVersion(formatVersion);
-        datumReader.avroSchema = spec.avroBundle().schemaManifestFile();
+        private Schema readSchema;
 
-        try {
-          return new ManifestListReaderImplList(
-              reader, spec, snapshotId, parentSnapshotId, sequenceNumber);
-        } finally {
-          reader = null;
+        private AvroTyped<IcebergManifestFile> avroSchema;
+
+        @Override
+        public void setSchema(Schema schema) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      } finally {
-        if (reader != null) {
-          reader.close();
+
+        @Override
+        public IcebergManifestFile read(IcebergManifestFile reuse, Decoder in) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
-    }
-  }
-
-  private static final class ListEntryReader implements DatumReader<IcebergManifestFile> {
-    private Schema readSchema;
-    private AvroTyped<IcebergManifestFile> avroSchema;
-
-    @Override
-    public void setSchema(Schema schema) {
-      this.readSchema = schema;
     }
 
-    @Override
-    public IcebergManifestFile read(IcebergManifestFile reuse, Decoder in) throws IOException {
-      return avroSchema.read(in, readSchema);
+    private static final class ManifestListReaderImplList extends IcebergManifestListReader {
+
+        private final DataFileReader<IcebergManifestFile> reader;
+
+        private final IcebergSpec spec;
+
+        private final long snapshotId;
+
+        private final long parentSnapshotId;
+
+        private final long sequenceNumber;
+
+        private ManifestListReaderImplList(DataFileReader<IcebergManifestFile> reader, IcebergSpec spec, long snapshotId, long parentSnapshotId, long sequenceNumber) {
+            this.reader = reader;
+            this.spec = spec;
+            this.snapshotId = snapshotId;
+            this.parentSnapshotId = parentSnapshotId;
+            this.sequenceNumber = sequenceNumber;
+        }
+
+        @Override
+        public IcebergSpec spec() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public long snapshotId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public long parentSnapshotId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public long sequenceNumber() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean hasNext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public IcebergManifestFile next() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void close() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
-
-  private static final class ManifestListReaderImplList extends IcebergManifestListReader {
-
-    private final DataFileReader<IcebergManifestFile> reader;
-    private final IcebergSpec spec;
-    private final long snapshotId;
-    private final long parentSnapshotId;
-    private final long sequenceNumber;
-
-    private ManifestListReaderImplList(
-        DataFileReader<IcebergManifestFile> reader,
-        IcebergSpec spec,
-        long snapshotId,
-        long parentSnapshotId,
-        long sequenceNumber) {
-      this.reader = reader;
-      this.spec = spec;
-      this.snapshotId = snapshotId;
-      this.parentSnapshotId = parentSnapshotId;
-      this.sequenceNumber = sequenceNumber;
-    }
-
-    @Override
-    public IcebergSpec spec() {
-      return spec;
-    }
-
-    @Override
-    public long snapshotId() {
-      return snapshotId;
-    }
-
-    @Override
-    public long parentSnapshotId() {
-      return parentSnapshotId;
-    }
-
-    @Override
-    public long sequenceNumber() {
-      return sequenceNumber;
-    }
-
-    @Override
-    public boolean hasNext() {
-      return reader.hasNext();
-    }
-
-    @Override
-    public IcebergManifestFile next() {
-      return reader.next();
-    }
-
-    @Override
-    public void close() throws Exception {
-      reader.close();
-    }
-  }
 }

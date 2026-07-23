@@ -23,7 +23,6 @@ import static org.projectnessie.events.ri.messaging.MessageHeaders.EVENT_TYPE;
 import static org.projectnessie.events.ri.messaging.MessageHeaders.INITIATOR;
 import static org.projectnessie.events.ri.messaging.MessageHeaders.REPOSITORY_ID;
 import static org.projectnessie.events.ri.messaging.MessageHeaders.SPEC_VERSION;
-
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Set;
@@ -51,140 +50,81 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class AbstractMessagingEventSubscriber<T> implements EventSubscriber {
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(AbstractMessagingEventSubscriber.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractMessagingEventSubscriber.class);
 
-  private final Emitter<T> emitter;
-  private final EventSubscriberConfig config;
+    private final Emitter<T> emitter;
 
-  private String serverSpecVersion;
-  private String apiVersion;
+    private final EventSubscriberConfig config;
 
-  private EventFilter eventFilter;
-  private EventTypeFilter eventTypeFilter;
+    private String serverSpecVersion;
 
-  public AbstractMessagingEventSubscriber(Emitter<T> emitter, EventSubscriberConfig config) {
-    this.emitter = emitter;
-    this.config = config;
-  }
+    private String apiVersion;
 
-  @Override
-  public boolean isBlocking() {
-    // We don't wait for the broker acknowledgement, so we can tell Nessie
-    // that we don't do blocking I/O.
-    return false;
-  }
+    private EventFilter eventFilter;
 
-  @Override
-  public void onSubscribe(EventSubscription subscription) {
-    // Use this method to initialize the subscriber.
-    // You can also use the passed-in EventSubscription to inspect the Nessie system configuration.
+    private EventTypeFilter eventTypeFilter;
 
-    // Save these for later, they will be included in all outgoing message headers.
-    serverSpecVersion = subscription.getSystemConfiguration().getSpecVersion();
-    apiVersion = String.valueOf(subscription.getSystemConfiguration().getMaxSupportedApiVersion());
-
-    // Create the event filter based on the repositoryIds set in the configuration.
-    // If the repositoryIds set is empty, we want to watch all repositories.
-    // Otherwise, we only want to watch to the repositories in the set, and discard all others
-    // (Nessie won't even send events from such repositories to us).
-    Set<String> ids = config.repositoryIds().orElse(Set.of());
-    eventFilter = ids.isEmpty() ? EventFilter.all() : e -> ids.contains(e.getRepositoryId());
-
-    // Create the event type filter based on the eventTypes set in the configuration.
-    // If the eventTypes set is empty, we want to watch all event types.
-    // Otherwise, we only want to watch the event types in the set, and discard all others
-    // (Nessie won't even send events of such types to us).
-    Set<EventType> eventTypes = config.eventTypes().orElse(Set.of());
-    eventTypeFilter = eventTypes.isEmpty() ? EventTypeFilter.all() : EventTypeFilter.of(eventTypes);
-
-    LOGGER.info("Nessie subscription id: {}", subscription.getId());
-  }
-
-  @Override
-  public final EventFilter getEventFilter() {
-    return eventFilter;
-  }
-
-  @Override
-  public final EventTypeFilter getEventTypeFilter() {
-    return eventTypeFilter;
-  }
-
-  @Override
-  public void close() {
-    // Called when the Nessie server is stopped. Use it to close any resources, such as the
-    // underlying message producer.
-    emitter.complete();
-    LOGGER.info("Event subscriber closed");
-  }
-
-  /**
-   * Sends the event to the messaging system.
-   *
-   * <p>This method is invoked on a Nessie thread, so it should not block for too long. It is
-   * therefore advisable to use either the fire-and-forget method, or the so-called asynchronous
-   * send method with callback, so that the Nessie server is not blocked by a slow broker.
-   */
-  protected void fireEvent(Event upstreamEvent, T downstreamEvent) {
-    try {
-      Message<T> message = createMessage(upstreamEvent, downstreamEvent);
-      message =
-          message.withAckWithMetadata(this::onWriteAck).withNackWithMetadata(this::onWriteNack);
-      emitter.send(message);
-    } catch (RuntimeException e) {
-      LOGGER.error("Failed to send event with id={}", upstreamEvent.getIdAsText(), e);
-      throw e;
+    public AbstractMessagingEventSubscriber(Emitter<T> emitter, EventSubscriberConfig config) {
+        this.emitter = emitter;
+        this.config = config;
     }
-  }
 
-  /**
-   * Creates a message to be sent to the messaging system.
-   *
-   * @param upstreamEvent The event received from Nessie.
-   * @param messagePayload The message payload to send to the messaging system.
-   * @return The message to be sent to the messaging system.
-   */
-  protected abstract Message<T> createMessage(Event upstreamEvent, T messagePayload);
-
-  /**
-   * Creates the headers for the message to be sent to the messaging system.
-   *
-   * @param event The event to be sent.
-   * @param headers A consumer that accepts the header name and value.
-   */
-  protected void createHeaders(Event event, BiConsumer<String, String> headers) {
-    headers.accept(EVENT_ID.key(), event.getIdAsText());
-    headers.accept(SPEC_VERSION.key(), serverSpecVersion);
-    headers.accept(API_VERSION.key(), apiVersion);
-    headers.accept(EVENT_TYPE.key(), event.getType().name());
-    headers.accept(REPOSITORY_ID.key(), event.getRepositoryId());
-    event.getEventInitiator().ifPresent(user -> headers.accept(INITIATOR.key(), user));
-    headers.accept(EVENT_CREATION_TIME.key(), event.getEventCreationTimestamp().toString());
-    // For commits and operations, add the commit creation time as well
-    if (event instanceof CommitEvent commitEvent) {
-      Instant commitTime = Objects.requireNonNull(commitEvent.getCommitMeta().getCommitTime());
-      headers.accept(COMMIT_CREATION_TIME.key(), commitTime.toString());
-    } else if (event instanceof ContentEvent contentEvent) {
-      Instant commitTime = contentEvent.getCommitCreationTimestamp();
-      headers.accept(COMMIT_CREATION_TIME.key(), commitTime.toString());
+    @Override
+    public boolean isBlocking() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Called when the message has been successfully written to the messaging system.
-   *
-   * @param metadata The metadata of the message that was written.
-   * @return A completion stage that completes when the ack has been processed.
-   */
-  protected abstract CompletionStage<Void> onWriteAck(Metadata metadata);
+    @Override
+    public void onSubscribe(EventSubscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Called when the message could not be written to the messaging system.
-   *
-   * @param error The error that occurred.
-   * @param metadata The metadata of the message that was not written.
-   * @return A completion stage that completes when the nack has been processed.
-   */
-  protected abstract CompletionStage<Void> onWriteNack(Throwable error, Metadata metadata);
+    @Override
+    public final EventFilter getEventFilter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public final EventTypeFilter getEventTypeFilter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected void fireEvent(Event upstreamEvent, T downstreamEvent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Creates a message to be sent to the messaging system.
+     *
+     * @param upstreamEvent The event received from Nessie.
+     * @param messagePayload The message payload to send to the messaging system.
+     * @return The message to be sent to the messaging system.
+     */
+    protected abstract Message<T> createMessage(Event upstreamEvent, T messagePayload);
+
+    protected void createHeaders(Event event, BiConsumer<String, String> headers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Called when the message has been successfully written to the messaging system.
+     *
+     * @param metadata The metadata of the message that was written.
+     * @return A completion stage that completes when the ack has been processed.
+     */
+    protected abstract CompletionStage<Void> onWriteAck(Metadata metadata);
+
+    /**
+     * Called when the message could not be written to the messaging system.
+     *
+     * @param error The error that occurred.
+     * @param metadata The metadata of the message that was not written.
+     * @return A completion stage that completes when the nack has been processed.
+     */
+    protected abstract CompletionStage<Void> onWriteNack(Throwable error, Metadata metadata);
 }

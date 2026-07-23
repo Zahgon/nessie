@@ -17,7 +17,6 @@ package org.projectnessie.events.quarkus.delivery;
 
 import static org.projectnessie.events.service.EventService.EVENT_ID_MDC_KEY;
 import static org.projectnessie.events.service.EventService.SUBSCRIPTION_ID_MDC_KEY;
-
 import java.time.Duration;
 import org.projectnessie.events.api.Event;
 import org.projectnessie.events.spi.EventSubscription;
@@ -27,94 +26,62 @@ import org.slf4j.MDC;
 
 class LoggingEventDelivery extends DelegatingEventDelivery {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(LoggingEventDelivery.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(LoggingEventDelivery.class);
 
-  static boolean isLoggingEnabled() {
-    return LOGGER.isDebugEnabled();
-  }
-
-  private final Event event;
-  private final EventSubscription subscription;
-
-  private final Logger logger;
-
-  LoggingEventDelivery(
-      RetriableEventDelivery delegate, Event event, EventSubscription subscription) {
-    this(delegate, event, subscription, LOGGER);
-  }
-
-  LoggingEventDelivery(
-      RetriableEventDelivery delegate, Event event, EventSubscription subscription, Logger logger) {
-    super(delegate);
-    this.event = event;
-    this.subscription = subscription;
-    this.logger = logger;
-    setSelf(this);
-  }
-
-  @Override
-  public void start() {
-    mdcPut();
-    logger.debug("Starting delivery for event: {}", event);
-    try {
-      super.start();
-    } finally {
-      mdcRemove();
+    static boolean isLoggingEnabled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  void deliverySuccessful(int lastAttempt) {
-    mdcPut();
-    logger.debug("Event delivered successfully");
-    try {
-      super.deliverySuccessful(lastAttempt);
-    } finally {
-      mdcRemove();
+    private final Event event;
+
+    private final EventSubscription subscription;
+
+    private final Logger logger;
+
+    LoggingEventDelivery(RetriableEventDelivery delegate, Event event, EventSubscription subscription) {
+        this(delegate, event, subscription, LOGGER);
     }
-  }
 
-  @Override
-  void deliveryFailed(int lastAttempt, Throwable error) {
-    mdcPut();
-    logger.debug("Event delivery failed", error);
-    try {
-      super.deliveryFailed(lastAttempt, error);
-    } finally {
-      mdcRemove();
+    LoggingEventDelivery(RetriableEventDelivery delegate, Event event, EventSubscription subscription, Logger logger) {
+        super(delegate);
+        this.event = event;
+        this.subscription = subscription;
+        this.logger = logger;
+        setSelf(this);
     }
-  }
 
-  @Override
-  void deliveryRejected() {
-    mdcPut();
-    logger.debug("Subscriber rejected event, aborting delivery");
-    try {
-      super.deliveryRejected();
-    } finally {
-      mdcRemove();
+    @Override
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError) {
-    mdcPut();
-    logger.debug(
-        "Event delivery attempt {} failed, retrying in {}", lastAttempt, nextDelay, lastError);
-    try {
-      super.scheduleRetry(lastAttempt, nextDelay, lastError);
-    } finally {
-      mdcRemove();
+    @Override
+    void deliverySuccessful(int lastAttempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void mdcPut() {
-    MDC.put(SUBSCRIPTION_ID_MDC_KEY, subscription.getIdAsText());
-    MDC.put(EVENT_ID_MDC_KEY, event.getIdAsText());
-  }
+    @Override
+    void deliveryFailed(int lastAttempt, Throwable error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void mdcRemove() {
-    MDC.remove(SUBSCRIPTION_ID_MDC_KEY);
-    MDC.remove(EVENT_ID_MDC_KEY);
-  }
+    @Override
+    void deliveryRejected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void mdcPut() {
+        MDC.put(SUBSCRIPTION_ID_MDC_KEY, subscription.getIdAsText());
+        MDC.put(EVENT_ID_MDC_KEY, event.getIdAsText());
+    }
+
+    private void mdcRemove() {
+        MDC.remove(SUBSCRIPTION_ID_MDC_KEY);
+        MDC.remove(EVENT_ID_MDC_KEY);
+    }
 }

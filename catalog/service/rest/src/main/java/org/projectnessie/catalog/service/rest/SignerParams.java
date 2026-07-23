@@ -36,39 +36,23 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableSignerParams.class)
 public abstract class SignerParams {
 
-  private static final ObjectMapper SMILE_MAPPER = new SmileMapper().findAndRegisterModules();
+    private static final ObjectMapper SMILE_MAPPER = new SmileMapper().findAndRegisterModules();
 
-  public abstract String keyName();
+    public abstract String keyName();
 
-  public abstract String signature();
+    public abstract String signature();
 
-  public abstract SignerSignature signerSignature();
+    public abstract SignerSignature signerSignature();
 
-  public static SignerParams fromPathParam(String pathParam) {
-    try {
-      byte[] bin = Base64.getUrlDecoder().decode(pathParam);
-      try (InputStream is = new GZIPInputStream(new ByteArrayInputStream(bin))) {
-        return SMILE_MAPPER.readValue(is, SignerParams.class);
-      }
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    public static SignerParams fromPathParam(String pathParam) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public String toPathParam() {
-    try {
-      ByteArrayOutputStream out = new ByteArrayOutputStream();
-      try (OutputStream gzip = new GZIPOutputStream(out)) {
-        SMILE_MAPPER.writeValue(gzip, this);
-      }
-      byte[] bin = out.toByteArray();
-      return Base64.getUrlEncoder().withoutPadding().encodeToString(bin);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    public String toPathParam() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static ImmutableSignerParams.Builder builder() {
-    return ImmutableSignerParams.builder();
-  }
+    public static ImmutableSignerParams.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

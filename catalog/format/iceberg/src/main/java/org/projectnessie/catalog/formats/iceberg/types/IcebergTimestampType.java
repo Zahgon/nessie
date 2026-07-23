@@ -19,60 +19,55 @@ import org.apache.avro.LogicalTypes;
 import org.apache.avro.Schema;
 
 public final class IcebergTimestampType extends IcebergPrimitiveType {
-  private static final Schema TIMESTAMP_SCHEMA =
-      LogicalTypes.timestampMicros().addToSchema(Schema.create(Schema.Type.LONG));
-  private static final Schema TIMESTAMPTZ_SCHEMA =
-      LogicalTypes.timestampMicros().addToSchema(Schema.create(Schema.Type.LONG));
-  public static final String ADJUST_TO_UTC_PROP = "adjust-to-utc";
 
-  static {
-    TIMESTAMP_SCHEMA.addProp(ADJUST_TO_UTC_PROP, false);
-    TIMESTAMPTZ_SCHEMA.addProp(ADJUST_TO_UTC_PROP, true);
-  }
+    private static final Schema TIMESTAMP_SCHEMA = LogicalTypes.timestampMicros().addToSchema(Schema.create(Schema.Type.LONG));
 
-  private final boolean adjustToUTC;
+    private static final Schema TIMESTAMPTZ_SCHEMA = LogicalTypes.timestampMicros().addToSchema(Schema.create(Schema.Type.LONG));
 
-  IcebergTimestampType(boolean adjustToUTC) {
-    this.adjustToUTC = adjustToUTC;
-  }
+    public static final String ADJUST_TO_UTC_PROP = "adjust-to-utc";
 
-  public boolean adjustToUTC() {
-    return adjustToUTC;
-  }
-
-  @Override
-  public String type() {
-    return adjustToUTC() ? TYPE_TIMESTAMP_TZ : TYPE_TIMESTAMP;
-  }
-
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return adjustToUTC() ? TIMESTAMPTZ_SCHEMA : TIMESTAMP_SCHEMA;
-  }
-
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return IcebergLongType.serializeLong((Long) value);
-  }
-
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return IcebergLongType.deserializeLong(value);
-  }
-
-  @Override
-  public int hashCode() {
-    return type().hashCode() ^ (adjustToUTC ? 1 : 0);
-  }
-
-  @Override
-  public boolean equals(Object obj) {
-    if (!(obj instanceof IcebergTimestampType o)) {
-      return false;
+    static {
+        TIMESTAMP_SCHEMA.addProp(ADJUST_TO_UTC_PROP, false);
+        TIMESTAMPTZ_SCHEMA.addProp(ADJUST_TO_UTC_PROP, true);
     }
-    if (obj == this) {
-      return true;
+
+    private final boolean adjustToUTC;
+
+    IcebergTimestampType(boolean adjustToUTC) {
+        this.adjustToUTC = adjustToUTC;
     }
-    return o.adjustToUTC == adjustToUTC;
-  }
+
+    public boolean adjustToUTC() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

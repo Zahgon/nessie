@@ -17,7 +17,6 @@ package org.projectnessie.nessie.cli.commands;
 
 import static java.lang.String.format;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_FAINT;
-
 import java.util.List;
 import java.util.stream.Stream;
 import org.jline.utils.AttributedStringBuilder;
@@ -29,57 +28,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class ListReferencesCommand extends NessieListingCommand<ListReferencesCommandSpec> {
-  public ListReferencesCommand() {}
 
-  @Override
-  protected Stream<String> executeListing(BaseNessieCli cli, ListReferencesCommandSpec spec)
-      throws Exception {
-    FetchOption fetchOption = FetchOption.MINIMAL;
-
-    String filter = null;
-    if (spec.getFilter() != null) {
-      filter = spec.getFilter();
-    } else {
-      if (spec.getStartsWith() != null) {
-        filter = format("ref.name.startsWith('%s')", spec.getStartsWith());
-      }
-      if (spec.getContains() != null) {
-        String f = format("ref.name.contains('%s')", spec.getContains());
-        filter = filter == null ? f : format("(%s && %s)", filter, f);
-      }
+    public ListReferencesCommand() {
     }
 
-    @SuppressWarnings("resource")
-    GetAllReferencesBuilder refs = cli.mandatoryNessieApi().getAllReferences().fetch(fetchOption);
-
-    if (filter != null) {
-      refs.filter(filter);
+    @Override
+    protected Stream<String> executeListing(BaseNessieCli cli, ListReferencesCommandSpec spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return refs.stream()
-        .flatMap(
-            ref ->
-                Stream.of(
-                    new AttributedStringBuilder()
-                        .append(format(" %-6s ", ref.getType().name()), STYLE_FAINT)
-                        .append(ref.getName())
-                        .append(format(" @ %s", ref.getHash()), STYLE_FAINT)
-                        .toAnsi(cli.terminal())));
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.LIST + " " + Token.TokenType.REFERENCES;
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String description() {
-    return "List named references (branches and tags).";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.LIST), List.of(Token.TokenType.LIST, Token.TokenType.REFERENCES));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

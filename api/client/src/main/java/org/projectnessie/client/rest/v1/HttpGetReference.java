@@ -21,17 +21,15 @@ import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Reference;
 
 final class HttpGetReference extends BaseGetReferenceBuilder {
-  private final NessieApiClient client;
 
-  HttpGetReference(NessieApiClient client) {
-    this.client = client;
-  }
+    private final NessieApiClient client;
 
-  @Override
-  public Reference get() throws NessieNotFoundException {
-    return client
-        .getTreeApi()
-        .getReferenceByName(
-            GetReferenceParams.builder().refName(refName).fetchOption(fetchOption).build());
-  }
+    HttpGetReference(NessieApiClient client) {
+        this.client = client;
+    }
+
+    @Override
+    public Reference get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

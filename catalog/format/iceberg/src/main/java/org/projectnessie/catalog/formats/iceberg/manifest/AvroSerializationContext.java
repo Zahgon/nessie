@@ -21,7 +21,6 @@ import static org.projectnessie.catalog.formats.iceberg.meta.IcebergTablePropert
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergTableProperties.AVRO_COMPRESSION_LEVEL_DEFAULT;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergTableProperties.DELETE_AVRO_COMPRESSION;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergTableProperties.DELETE_AVRO_COMPRESSION_LEVEL;
-
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -31,89 +30,67 @@ import org.apache.avro.file.DataFileWriter;
 
 final class AvroSerializationContext {
 
-  void applyToDataFileWriter(DataFileWriter<?> entryWriter) {
-    entryWriter.setCodec(codec());
-    syncInterval().ifPresent(entryWriter::setSyncInterval);
-    flushOnEveryBlock().ifPresent(entryWriter::setFlushOnEveryBlock);
-  }
-
-  private enum Codec {
-    UNCOMPRESSED,
-    SNAPPY,
-    GZIP,
-    ZSTD
-  }
-
-  private static final int ZSTD_COMPRESSION_LEVEL_DEFAULT = 1;
-  private static final int GZIP_COMPRESSION_LEVEL_DEFAULT = 9;
-
-  private final CodecFactory codec;
-
-  private AvroSerializationContext(CodecFactory codec) {
-    this.codec = codec;
-  }
-
-  static AvroSerializationContext dataSerializationContext(Map<String, String> config) {
-    String codecAsString = config.getOrDefault(AVRO_COMPRESSION, AVRO_COMPRESSION_DEFAULT);
-    String compressionLevel =
-        config.getOrDefault(AVRO_COMPRESSION_LEVEL, AVRO_COMPRESSION_LEVEL_DEFAULT);
-    CodecFactory codec = toCodec(codecAsString, compressionLevel);
-
-    return new AvroSerializationContext(codec);
-  }
-
-  static AvroSerializationContext deleteSerializationContext(Map<String, String> config) {
-    String codecAsString = config.get(DELETE_AVRO_COMPRESSION);
-    String compressionLevel =
-        config.getOrDefault(DELETE_AVRO_COMPRESSION_LEVEL, AVRO_COMPRESSION_LEVEL_DEFAULT);
-    CodecFactory codec =
-        codecAsString != null
-            ? toCodec(codecAsString, compressionLevel)
-            // default delete config using data config
-            : dataSerializationContext(config).codec();
-
-    return new AvroSerializationContext(codec);
-  }
-
-  private static CodecFactory toCodec(String codecAsString, String compressionLevel) {
-    CodecFactory codecFactory;
-    try {
-      codecFactory =
-          switch (Codec.valueOf(codecAsString.toUpperCase(Locale.ENGLISH))) {
-            case UNCOMPRESSED -> CodecFactory.nullCodec();
-            case SNAPPY -> CodecFactory.snappyCodec();
-            case ZSTD ->
-                CodecFactory.zstandardCodec(
-                    compressionLevelAsInt(compressionLevel, ZSTD_COMPRESSION_LEVEL_DEFAULT));
-            case GZIP ->
-                CodecFactory.deflateCodec(
-                    compressionLevelAsInt(compressionLevel, GZIP_COMPRESSION_LEVEL_DEFAULT));
-            default ->
-                throw new IllegalArgumentException(
-                    "Unsupported compression codec: " + codecAsString);
-          };
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException("Unsupported compression codec: " + codecAsString);
+    void applyToDataFileWriter(DataFileWriter<?> entryWriter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return codecFactory;
-  }
 
-  private static int compressionLevelAsInt(
-      String tableCompressionLevel, int defaultCompressionLevel) {
-    return tableCompressionLevel != null
-        ? Integer.parseInt(tableCompressionLevel)
-        : defaultCompressionLevel;
-  }
+    private enum Codec {
 
-  CodecFactory codec() {
-    return codec;
-  }
+        UNCOMPRESSED, SNAPPY, GZIP, ZSTD
+    }
 
-  OptionalInt syncInterval() {
-    return OptionalInt.empty();
-  }
+    private static final int ZSTD_COMPRESSION_LEVEL_DEFAULT = 1;
 
-  Optional<Boolean> flushOnEveryBlock() {
-    return Optional.empty();
-  }
+    private static final int GZIP_COMPRESSION_LEVEL_DEFAULT = 9;
+
+    private final CodecFactory codec;
+
+    private AvroSerializationContext(CodecFactory codec) {
+        this.codec = codec;
+    }
+
+    static AvroSerializationContext dataSerializationContext(Map<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static AvroSerializationContext deleteSerializationContext(Map<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static CodecFactory toCodec(String codecAsString, String compressionLevel) {
+        CodecFactory codecFactory;
+        try {
+            codecFactory = switch(Codec.valueOf(codecAsString.toUpperCase(Locale.ENGLISH))) {
+                case UNCOMPRESSED ->
+                    CodecFactory.nullCodec();
+                case SNAPPY ->
+                    CodecFactory.snappyCodec();
+                case ZSTD ->
+                    CodecFactory.zstandardCodec(compressionLevelAsInt(compressionLevel, ZSTD_COMPRESSION_LEVEL_DEFAULT));
+                case GZIP ->
+                    CodecFactory.deflateCodec(compressionLevelAsInt(compressionLevel, GZIP_COMPRESSION_LEVEL_DEFAULT));
+                default ->
+                    throw new IllegalArgumentException("Unsupported compression codec: " + codecAsString);
+            };
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Unsupported compression codec: " + codecAsString);
+        }
+        return codecFactory;
+    }
+
+    private static int compressionLevelAsInt(String tableCompressionLevel, int defaultCompressionLevel) {
+        return tableCompressionLevel != null ? Integer.parseInt(tableCompressionLevel) : defaultCompressionLevel;
+    }
+
+    CodecFactory codec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    OptionalInt syncInterval() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Optional<Boolean> flushOnEveryBlock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

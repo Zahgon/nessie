@@ -22,15 +22,10 @@ import org.apache.iceberg.io.FileIO;
 
 public final class ManifestReaderUtil {
 
-  private ManifestReaderUtil() {}
+    private ManifestReaderUtil() {
+    }
 
-  public static CloseableIterable<String> readPathsFromManifest(
-      ManifestFile manifest, Map<Integer, PartitionSpec> specsById, FileIO io) {
-    // entry.file() is package private. Hence, this Util class under iceberg package.
-    return CloseableIterable.transform(
-        ManifestFiles.open(manifest, io, specsById)
-            .select(ImmutableList.of("file_path"))
-            .liveEntries(),
-        entry -> entry.file().location());
-  }
+    public static CloseableIterable<String> readPathsFromManifest(ManifestFile manifest, Map<Integer, PartitionSpec> specsById, FileIO io) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

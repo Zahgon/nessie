@@ -16,7 +16,6 @@
 package org.projectnessie.client.api.ns;
 
 import static org.projectnessie.error.ContentKeyErrorDetails.contentKeyErrorDetails;
-
 import org.projectnessie.client.api.DeleteNamespaceResult;
 import org.projectnessie.client.api.NessieApiV2;
 import org.projectnessie.client.builder.BaseDeleteNamespaceBuilder;
@@ -43,86 +42,20 @@ import org.projectnessie.model.Reference;
  * managed as ordinary content objects.
  */
 public final class ClientSideDeleteNamespace extends BaseDeleteNamespaceBuilder {
-  private final NessieApiV2 api;
 
-  public ClientSideDeleteNamespace(NessieApiV2 api) {
-    this.api = api;
-  }
+    private final NessieApiV2 api;
 
-  @Override
-  public void delete()
-      throws NessieNamespaceNotFoundException,
-          NessieReferenceNotFoundException,
-          NessieNamespaceNotEmptyException {
-    deleteWithResponse();
-  }
-
-  @Override
-  public DeleteNamespaceResult deleteWithResponse()
-      throws NessieNamespaceNotFoundException,
-          NessieReferenceNotFoundException,
-          NessieNamespaceNotEmptyException {
-    ContentKey key = namespace.toContentKey();
-    Content existing;
-    Reference ref;
-    try {
-      ContentResponse contentResponse =
-          api.getContent().refName(refName).hashOnRef(hashOnRef).getSingle(key);
-      ref = contentResponse.getEffectiveReference();
-      if (!(ref instanceof Branch)) {
-        throw new NessieReferenceNotFoundException(
-            "Must only commit against a branch, but got " + ref);
-      }
-      existing = contentResponse.getContent();
-    } catch (NessieContentNotFoundException e) {
-      existing = null;
-      ref = null;
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
+    public ClientSideDeleteNamespace(NessieApiV2 api) {
+        this.api = api;
     }
 
-    if (!(existing instanceof Namespace)) {
-      throw new NessieNamespaceNotFoundException(
-          contentKeyErrorDetails(key),
-          String.format("Namespace '%s' does not exist", key.toCanonicalString()));
+    @Override
+    public void delete() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException, NessieNamespaceNotEmptyException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      if (api
-          .getEntries()
-          .reference(ref)
-          .filter(String.format("entry.encodedKey.startsWith('%s.')", namespace.toPathString()))
-          .stream()
-          .findAny()
-          .isPresent()) {
-        throw new NessieNamespaceNotEmptyException(
-            contentKeyErrorDetails(key),
-            String.format("Namespace '%s' is not empty", key.toCanonicalString()));
-      }
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
+    @Override
+    public DeleteNamespaceResult deleteWithResponse() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException, NessieNamespaceNotEmptyException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    try {
-      CommitMeta meta = commitMeta;
-      if (meta == null) {
-        meta = CommitMeta.fromMessage("delete namespace " + key);
-      } else if (meta.getMessage().isEmpty()) {
-        meta = CommitMeta.builder().from(meta).message("delete namespace " + key).build();
-      }
-
-      CommitResponse commit =
-          api.commitMultipleOperations()
-              .branch((Branch) ref)
-              .commitMeta(meta)
-              .operation(Delete.of(key))
-              .commitWithResponse();
-
-      return DeleteNamespaceResult.of(namespace, commit.getTargetBranch());
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
-    } catch (NessieConflictException e) {
-      throw new IllegalStateException(e);
-    }
-  }
 }

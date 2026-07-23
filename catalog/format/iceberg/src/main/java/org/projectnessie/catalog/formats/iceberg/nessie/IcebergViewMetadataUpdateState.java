@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.nessie;
 
 import static java.time.Instant.now;
-
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -39,85 +38,77 @@ import org.projectnessie.model.ContentKey;
  * </ul>
  */
 public class IcebergViewMetadataUpdateState {
-  private final NessieViewSnapshot.Builder builder;
-  private final ContentKey key;
-  private final boolean viewExists;
 
-  private NessieViewSnapshot snapshot;
-  private int lastAddedSchemaId = -1;
-  private long lastAddedVersionId = -1;
-  private final Set<Integer> addedSchemaIds = new HashSet<>();
-  private final Set<Long> addedVersionIds = new HashSet<>();
-  private final Set<CatalogOps> catalogOps = EnumSet.noneOf(CatalogOps.class);
+    private final NessieViewSnapshot.Builder builder;
 
-  public IcebergViewMetadataUpdateState(
-      NessieViewSnapshot snapshot, ContentKey key, boolean viewExists) {
-    this.snapshot = snapshot;
-    this.builder = NessieViewSnapshot.builder().from(snapshot);
-    this.key = key;
-    this.viewExists = viewExists;
-  }
+    private final ContentKey key;
 
-  public NessieViewSnapshot.Builder builder() {
-    return builder;
-  }
+    private final boolean viewExists;
 
-  public void addCatalogOp(CatalogOps op) {
-    catalogOps.add(op);
-  }
+    private NessieViewSnapshot snapshot;
 
-  public Set<CatalogOps> catalogOps() {
-    return catalogOps;
-  }
+    private int lastAddedSchemaId = -1;
 
-  public NessieViewSnapshot snapshot() {
-    return snapshot;
-  }
+    private long lastAddedVersionId = -1;
 
-  public int lastAddedSchemaId() {
-    return lastAddedSchemaId;
-  }
+    private final Set<Integer> addedSchemaIds = new HashSet<>();
 
-  public void schemaAdded(int schemaId) {
-    if (schemaId >= 0) {
-      addedSchemaIds.add(schemaId);
+    private final Set<Long> addedVersionIds = new HashSet<>();
+
+    private final Set<CatalogOps> catalogOps = EnumSet.noneOf(CatalogOps.class);
+
+    public IcebergViewMetadataUpdateState(NessieViewSnapshot snapshot, ContentKey key, boolean viewExists) {
+        this.snapshot = snapshot;
+        this.builder = NessieViewSnapshot.builder().from(snapshot);
+        this.key = key;
+        this.viewExists = viewExists;
     }
-    lastAddedSchemaId = schemaId;
-  }
 
-  public boolean isAddedSchema(int schemaId) {
-    return addedSchemaIds.contains(schemaId);
-  }
-
-  public long lastAddedVersionId() {
-    return lastAddedVersionId;
-  }
-
-  public void versionAdded(long versionId) {
-    if (versionId >= 0) {
-      addedVersionIds.add(versionId);
+    public NessieViewSnapshot.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    lastAddedVersionId = versionId;
-  }
 
-  public boolean isAddedVersion(long versionId) {
-    return addedVersionIds.contains(versionId);
-  }
-
-  public IcebergViewMetadataUpdateState checkRequirements(
-      List<IcebergUpdateRequirement> requirements) {
-    for (IcebergUpdateRequirement requirement : requirements) {
-      requirement.checkForView(snapshot, viewExists, key);
+    public void addCatalogOp(CatalogOps op) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  public IcebergViewMetadataUpdateState applyUpdates(List<IcebergMetadataUpdate> updates) {
-    Instant now = now();
-    for (IcebergMetadataUpdate update : updates) {
-      update.applyToView(this);
-      snapshot = builder.lastUpdatedTimestamp(now).build();
+    public Set<CatalogOps> catalogOps() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
+
+    public NessieViewSnapshot snapshot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int lastAddedSchemaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void schemaAdded(int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAddedSchema(int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long lastAddedVersionId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void versionAdded(long versionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAddedVersion(long versionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public IcebergViewMetadataUpdateState checkRequirements(List<IcebergUpdateRequirement> requirements) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public IcebergViewMetadataUpdateState applyUpdates(List<IcebergMetadataUpdate> updates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

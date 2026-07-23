@@ -15,20 +15,22 @@
  */
 package org.projectnessie.client.auth.oauth2;
 
-/** A secret value. */
+/**
+ * A secret value.
+ */
 public final class Secret {
 
-  private final char[] value;
+    private final char[] value;
 
-  public Secret(String value) {
-    this.value = value.toCharArray();
-  }
+    public Secret(String value) {
+        this.value = value.toCharArray();
+    }
 
-  boolean isNotEmpty() {
-    return value.length > 0;
-  }
+    boolean isNotEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String getString() {
-    return new String(value);
-  }
+    String getString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

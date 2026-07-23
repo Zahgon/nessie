@@ -20,23 +20,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class Cassandra2BackendFactory implements BackendFactory<Cassandra2BackendConfig> {
 
-  public static final String NAME = "Cassandra2";
+    public static final String NAME = "Cassandra2";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public Cassandra2BackendConfig newConfigInstance() {
-    return Cassandra2BackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public Cassandra2BackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public Cassandra2Backend buildBackend(@Nonnull Cassandra2BackendConfig config) {
-    return new Cassandra2Backend(config, false);
-  }
+    @Override
+    @Nonnull
+    public Cassandra2Backend buildBackend(@Nonnull Cassandra2BackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

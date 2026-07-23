@@ -26,14 +26,15 @@ import org.projectnessie.quarkus.config.QuarkusSecretsConfig.ExternalSecretsMana
 @Dependent
 @SecretsManagerType(ExternalSecretsManagerType.AZURE)
 public class AzureSecretsManagerBuilder implements SecretsManagerBuilder {
-  @Inject SecretAsyncClient client;
 
-  @Inject QuarkusSecretsConfig secretsConfig;
+    @Inject
+    SecretAsyncClient client;
 
-  @Override
-  public SecretsManager buildManager() {
-    String prefix =
-        secretsConfig.path().map(String::trim).map(p -> p.endsWith(".") ? p : p + ".").orElse("");
-    return new AzureSecretsManager(client, prefix, secretsConfig.getSecretTimeout());
-  }
+    @Inject
+    QuarkusSecretsConfig secretsConfig;
+
+    @Override
+    public SecretsManager buildManager() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

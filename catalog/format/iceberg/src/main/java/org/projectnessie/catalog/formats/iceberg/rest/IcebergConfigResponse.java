@@ -33,65 +33,65 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergConfigResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergConfigResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergConfigResponse {
-  Map<String, String> defaults();
 
-  Map<String, String> overrides();
+    Map<String, String> defaults();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<IcebergEndpoint> endpoints();
+    Map<String, String> overrides();
 
-  static Builder builder() {
-    return ImmutableIcebergConfigResponse.builder();
-  }
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<IcebergEndpoint> endpoints();
 
-  @SuppressWarnings("unused")
-  interface Builder {
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergConfigResponse instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder putDefault(String key, String value);
+        @CanIgnoreReturnValue
+        Builder from(IcebergConfigResponse instance);
 
-    @CanIgnoreReturnValue
-    Builder putDefault(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putDefault(String key, String value);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder defaults(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putDefault(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllDefaults(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder defaults(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder putOverride(String key, String value);
+        @CanIgnoreReturnValue
+        Builder putAllDefaults(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder putOverride(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putOverride(String key, String value);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder overrides(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putOverride(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllOverrides(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder overrides(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder addEndpoint(IcebergEndpoint element);
+        @CanIgnoreReturnValue
+        Builder putAllOverrides(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder addEndpoints(IcebergEndpoint... elements);
+        @CanIgnoreReturnValue
+        Builder addEndpoint(IcebergEndpoint element);
 
-    @CanIgnoreReturnValue
-    Builder endpoints(Iterable<? extends IcebergEndpoint> elements);
+        @CanIgnoreReturnValue
+        Builder addEndpoints(IcebergEndpoint... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllEndpoints(Iterable<? extends IcebergEndpoint> elements);
+        @CanIgnoreReturnValue
+        Builder endpoints(Iterable<? extends IcebergEndpoint> elements);
 
-    IcebergConfigResponse build();
-  }
+        @CanIgnoreReturnValue
+        Builder addAllEndpoints(Iterable<? extends IcebergEndpoint> elements);
+
+        IcebergConfigResponse build();
+    }
 }

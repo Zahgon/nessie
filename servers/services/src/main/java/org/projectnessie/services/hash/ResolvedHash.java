@@ -31,26 +31,30 @@ import org.projectnessie.versioned.WithHash;
 @SuppressWarnings("immutables:subtype")
 public interface ResolvedHash extends WithHash<NamedRef> {
 
-  /** The {@link NamedRef}; can be {@link DetachedRef}. */
-  NamedRef getNamedRef();
+    /**
+     * The {@link NamedRef}; can be {@link DetachedRef}.
+     */
+    NamedRef getNamedRef();
 
-  /**
-   * The ref's HEAD, if available. Will always be empty for {@link DetachedRef}. Exposed mostly to
-   * avoid re-fetching the HEAD many times.
-   */
-  Optional<Hash> getHead();
+    /**
+     * The ref's HEAD, if available. Will always be empty for {@link DetachedRef}. Exposed mostly to
+     * avoid re-fetching the HEAD many times.
+     */
+    Optional<Hash> getHead();
 
-  /** The effective resolved hash, never {@code null}. */
-  @Override
-  Hash getHash();
+    /**
+     * The effective resolved hash, never {@code null}.
+     */
+    @Override
+    Hash getHash();
 
-  @Value.NonAttribute
-  @Override
-  default NamedRef getValue() {
-    return getNamedRef();
-  }
+    @Value.NonAttribute
+    @Override
+    default NamedRef getValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ResolvedHash of(NamedRef ref, Optional<Hash> head, Hash resolved) {
-    return ImmutableResolvedHash.builder().namedRef(ref).head(head).hash(resolved).build();
-  }
+    static ResolvedHash of(NamedRef ref, Optional<Hash> head, Hash resolved) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

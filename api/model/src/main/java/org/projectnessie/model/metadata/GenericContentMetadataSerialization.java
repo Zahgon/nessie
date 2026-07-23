@@ -29,115 +29,55 @@ import java.util.Map.Entry;
 
 public class GenericContentMetadataSerialization {
 
-  static final class GenericContentMetadataSerializer
-      extends JsonSerializer<GenericContentMetadata> {
+    static final class GenericContentMetadataSerializer extends JsonSerializer<GenericContentMetadata> {
 
-    @Override
-    public void serializeWithType(
-        GenericContentMetadata value,
-        JsonGenerator gen,
-        SerializerProvider serializers,
-        TypeSerializer typeSer)
-        throws IOException {
-      gen.writeStartObject();
-      gen.writeStringField("variant", value.getVariant());
-      for (Entry<String, Object> entry : value.getAttributes().entrySet()) {
-        gen.writeFieldName(entry.getKey());
-        gen.writeObject(entry.getValue());
-      }
-      gen.writeEndObject();
-    }
-
-    @Override
-    public void serialize(
-        GenericContentMetadata value, JsonGenerator gen, SerializerProvider serializers) {
-      throw new UnsupportedOperationException();
-    }
-  }
-
-  static final class GenericContentMetadataDeserializer
-      extends JsonDeserializer<GenericContentMetadata> {
-
-    @Override
-    public GenericContentMetadata deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      @SuppressWarnings("unchecked")
-      Map<String, Object> all = p.readValueAs(Map.class);
-      Object variant = all.remove("variant");
-      if (variant == null) {
-        variant = "UNKNOWN_VARIANT";
-      }
-      return GenericContentMetadata.genericContentMetadata(variant.toString(), all);
-    }
-  }
-
-  static final class GenericContentMetadataSerializer3
-      extends tools.jackson.databind.ValueSerializer<GenericContentMetadata> {
-
-    @Override
-    public void serializeWithType(
-        GenericContentMetadata value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers,
-        tools.jackson.databind.jsontype.TypeSerializer typeSer)
-        throws tools.jackson.core.JacksonException {
-      gen.writeStartObject();
-      gen.writeStringProperty("variant", value.getVariant());
-      for (Entry<String, Object> entry : value.getAttributes().entrySet()) {
-        gen.writePOJOProperty(entry.getKey(), entry.getValue());
-      }
-      gen.writeEndObject();
-    }
-
-    @Override
-    public void serialize(
-        GenericContentMetadata value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers) {
-      throw new UnsupportedOperationException();
-    }
-  }
-
-  static final class GenericContentMetadataDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<GenericContentMetadata> {
-
-    @Override
-    public GenericContentMetadata deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      if (p.currentToken() == tools.jackson.core.JsonToken.START_OBJECT) {
-        return fromMap(p.readValueAs(Map.class));
-      }
-
-      Map<String, Object> all = new LinkedHashMap<>();
-      Object variant = p.getTypeId();
-      for (tools.jackson.core.JsonToken token = p.currentToken();
-          token == tools.jackson.core.JsonToken.PROPERTY_NAME;
-          token = p.nextToken()) {
-        String fieldName = p.currentName();
-        p.nextToken();
-        Object value = p.readValueAs(Object.class);
-        if ("variant".equals(fieldName)) {
-          variant = value;
-        } else {
-          all.put(fieldName, value);
+        @Override
+        public void serializeWithType(GenericContentMetadata value, JsonGenerator gen, SerializerProvider serializers, TypeSerializer typeSer) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
 
-      if (variant == null) {
-        variant = "UNKNOWN_VARIANT";
-      }
-      return GenericContentMetadata.genericContentMetadata(variant.toString(), all);
+        @Override
+        public void serialize(GenericContentMetadata value, JsonGenerator gen, SerializerProvider serializers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    private GenericContentMetadata fromMap(Map<?, ?> all) {
-      Map<String, Object> attributes = new LinkedHashMap<>();
-      all.forEach((key, value) -> attributes.put(key.toString(), value));
-      Object variant = attributes.remove("variant");
-      if (variant == null) {
-        variant = "UNKNOWN_VARIANT";
-      }
-      return GenericContentMetadata.genericContentMetadata(variant.toString(), attributes);
+    static final class GenericContentMetadataDeserializer extends JsonDeserializer<GenericContentMetadata> {
+
+        @Override
+        public GenericContentMetadata deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    static final class GenericContentMetadataSerializer3 extends tools.jackson.databind.ValueSerializer<GenericContentMetadata> {
+
+        @Override
+        public void serializeWithType(GenericContentMetadata value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers, tools.jackson.databind.jsontype.TypeSerializer typeSer) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void serialize(GenericContentMetadata value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    static final class GenericContentMetadataDeserializer3 extends tools.jackson.databind.ValueDeserializer<GenericContentMetadata> {
+
+        @Override
+        public GenericContentMetadata deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private GenericContentMetadata fromMap(Map<?, ?> all) {
+            Map<String, Object> attributes = new LinkedHashMap<>();
+            all.forEach((key, value) -> attributes.put(key.toString(), value));
+            Object variant = attributes.remove("variant");
+            if (variant == null) {
+                variant = "UNKNOWN_VARIANT";
+            }
+            return GenericContentMetadata.genericContentMetadata(variant.toString(), attributes);
+        }
+    }
 }

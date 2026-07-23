@@ -20,42 +20,28 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 
 @Value.Immutable
 public interface WriteBatching {
-  int DEFAULT_BATCH_SIZE = 100;
-  boolean DEFAULT_OPTIMISTIC = true;
 
-  static ImmutableWriteBatching.Builder builder() {
-    return ImmutableWriteBatching.builder();
-  }
+    int DEFAULT_BATCH_SIZE = 100;
 
-  Persist persist();
+    boolean DEFAULT_OPTIMISTIC = true;
 
-  /**
-   * The maximum number of objects to be stored in a single batch.
-   *
-   * <p>A value of {@code 0} or fewer means "infinite batching" and effectively disables flushes,
-   * preventing all writes from being persisted. This can be useful for testing in dry-run mode, but
-   * should not be used in production.
-   */
-  @Value.Default
-  default int batchSize() {
-    return DEFAULT_BATCH_SIZE;
-  }
+    static ImmutableWriteBatching.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Optimistic batching means, that the {@link BatchingPersist batching} implementation assumes
-   * that objects to be stored do not already exist, all row-level checks are not in effect, the
-   * {@link BatchingPersist batching} implementation effectively "trusts" the called to do the right
-   * thing.
-   *
-   * <p><em>IMPORTANT NOTE:</em> there is currently no implementation that supports strict checks
-   * that would provide the same guarantees as live-production {@code Persist} implementations.
-   */
-  @Value.Default
-  default boolean optimistic() {
-    return DEFAULT_OPTIMISTIC;
-  }
+    Persist persist();
 
-  default BatchingPersist create() {
-    return new BatchingPersistImpl(this);
-  }
+    @Value.Default
+    default int batchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default boolean optimistic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default BatchingPersist create() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

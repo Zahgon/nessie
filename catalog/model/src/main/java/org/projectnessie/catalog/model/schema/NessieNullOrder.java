@@ -29,62 +29,51 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 @JsonSerialize(using = NessieNullOrder.NessieNullOrderSerializer.class)
 @JsonDeserialize(using = NessieNullOrder.NessieNullOrderDeserializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = NessieNullOrder.NessieNullOrderSerializer3.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = NessieNullOrder.NessieNullOrderDeserializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = NessieNullOrder.NessieNullOrderSerializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = NessieNullOrder.NessieNullOrderDeserializer3.class)
 public interface NessieNullOrder {
-  String name();
 
-  String jsonValue();
+    String name();
 
-  String NULLS_FIRST_VALUE = "nulls-first";
-  String NULLS_LAST_VALUE = "nulls-last";
-  NessieNullOrder NULLS_FIRST = ImmutableNessieNullOrder.of("NULLS_FIRST", NULLS_FIRST_VALUE);
-  NessieNullOrder NULLS_LAST = ImmutableNessieNullOrder.of("NULLS_LAST", NULLS_LAST_VALUE);
+    String jsonValue();
 
-  class NessieNullOrderSerializer extends JsonSerializer<NessieNullOrder> {
-    @Override
-    public void serialize(NessieNullOrder value, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeString(value.jsonValue());
+    String NULLS_FIRST_VALUE = "nulls-first";
+
+    String NULLS_LAST_VALUE = "nulls-last";
+
+    NessieNullOrder NULLS_FIRST = ImmutableNessieNullOrder.of("NULLS_FIRST", NULLS_FIRST_VALUE);
+
+    NessieNullOrder NULLS_LAST = ImmutableNessieNullOrder.of("NULLS_LAST", NULLS_LAST_VALUE);
+
+    class NessieNullOrderSerializer extends JsonSerializer<NessieNullOrder> {
+
+        @Override
+        public void serialize(NessieNullOrder value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class NessieNullOrderDeserializer extends JsonDeserializer<NessieNullOrder> {
-    @Override
-    public NessieNullOrder deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      String text = p.getText();
-      return switch (text) {
-        case NULLS_FIRST_VALUE -> NULLS_FIRST;
-        case NULLS_LAST_VALUE -> NULLS_LAST;
-        default -> ImmutableNessieNullOrder.of(text, text);
-      };
-    }
-  }
+    class NessieNullOrderDeserializer extends JsonDeserializer<NessieNullOrder> {
 
-  class NessieNullOrderSerializer3 extends tools.jackson.databind.ValueSerializer<NessieNullOrder> {
-    @Override
-    public void serialize(
-        NessieNullOrder value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers) {
-      gen.writeString(value.jsonValue());
+        @Override
+        public NessieNullOrder deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class NessieNullOrderDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<NessieNullOrder> {
-    @Override
-    public NessieNullOrder deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) {
-      String text = p.getString();
-      return switch (text) {
-        case NULLS_FIRST_VALUE -> NULLS_FIRST;
-        case NULLS_LAST_VALUE -> NULLS_LAST;
-        default -> ImmutableNessieNullOrder.of(text, text);
-      };
+    class NessieNullOrderSerializer3 extends tools.jackson.databind.ValueSerializer<NessieNullOrder> {
+
+        @Override
+        public void serialize(NessieNullOrder value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    class NessieNullOrderDeserializer3 extends tools.jackson.databind.ValueDeserializer<NessieNullOrder> {
+
+        @Override
+        public NessieNullOrder deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -20,30 +20,17 @@ import org.projectnessie.error.NessieNotFoundException;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-/** Implementation to read all references. */
+/**
+ * Implementation to read all references.
+ */
 @Command(name = "refs", mixinStandardHelpOptions = true, description = "Read references")
 public class ReadReferences extends AbstractCommand {
 
-  @Option(
-      names = {"-L", "--limit"},
-      description =
-          "Limit the number of references to read. A value <= 0 means unlimited. Defaults to 0.")
-  private long limit = 0;
+    @Option(names = { "-L", "--limit" }, description = "Limit the number of references to read. A value <= 0 means unlimited. Defaults to 0.")
+    private long limit = 0;
 
-  @Override
-  public void execute() throws NessieNotFoundException {
-    try (NessieApiV2 api = createNessieApiInstance()) {
-      spec.commandLine()
-          .getOut()
-          .printf(
-              "Reading %s references...%n%n",
-              limit > 0 ? "up to " + String.format("%,d", limit) : "all");
-      long count =
-          api.getAllReferences().stream()
-              .limit(limit > 0 ? limit : Long.MAX_VALUE)
-              .peek(reference -> spec.commandLine().getOut().println(reference))
-              .count();
-      spec.commandLine().getOut().printf("%nDone reading %,d references.%n%n", count);
+    @Override
+    public void execute() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

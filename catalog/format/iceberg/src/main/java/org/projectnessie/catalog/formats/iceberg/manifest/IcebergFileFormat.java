@@ -16,25 +16,23 @@
 package org.projectnessie.catalog.formats.iceberg.manifest;
 
 public enum IcebergFileFormat {
-  ORC("orc", true),
-  PARQUET("parquet", true),
-  AVRO("avro", true),
-  METADATA("metadata.json", false),
-  ;
 
-  private final String fileExtension;
-  private final boolean splittable;
+    ORC("orc", true), PARQUET("parquet", true), AVRO("avro", true), METADATA("metadata.json", false);
 
-  IcebergFileFormat(String fileExtension, boolean splittable) {
-    this.fileExtension = "." + fileExtension;
-    this.splittable = splittable;
-  }
+    private final String fileExtension;
 
-  public boolean splittable() {
-    return splittable;
-  }
+    private final boolean splittable;
 
-  public String fileExtension() {
-    return fileExtension;
-  }
+    IcebergFileFormat(String fileExtension, boolean splittable) {
+        this.fileExtension = "." + fileExtension;
+        this.splittable = splittable;
+    }
+
+    public boolean splittable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String fileExtension() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

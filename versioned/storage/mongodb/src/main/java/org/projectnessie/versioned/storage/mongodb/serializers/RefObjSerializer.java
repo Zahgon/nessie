@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.mongodb.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.RefObj.ref;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToObjId;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.objIdToBinary;
-
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.projectnessie.versioned.storage.common.objtypes.RefObj;
@@ -27,43 +26,33 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class RefObjSerializer implements ObjSerializer<RefObj> {
 
-  public static final RefObjSerializer INSTANCE = new RefObjSerializer();
+    public static final RefObjSerializer INSTANCE = new RefObjSerializer();
 
-  private static final String COL_REF = "e";
+    private static final String COL_REF = "e";
 
-  private static final String COL_REF_NAME = "n";
-  private static final String COL_REF_INITIAL_POINTER = "p";
-  private static final String COL_REF_CREATED_AT = "c";
-  private static final String COL_REF_EXTENDED_INFO = "e";
+    private static final String COL_REF_NAME = "n";
 
-  private RefObjSerializer() {}
+    private static final String COL_REF_INITIAL_POINTER = "p";
 
-  @Override
-  public String fieldName() {
-    return COL_REF;
-  }
+    private static final String COL_REF_CREATED_AT = "c";
 
-  @Override
-  public void objToDoc(
-      RefObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    doc.put(COL_REF_NAME, obj.name());
-    doc.put(COL_REF_CREATED_AT, obj.createdAtMicros());
-    doc.put(COL_REF_INITIAL_POINTER, objIdToBinary(obj.initialPointer()));
-    ObjId extendedInfoObj = obj.extendedInfoObj();
-    if (extendedInfoObj != null) {
-      doc.put(COL_REF_EXTENDED_INFO, objIdToBinary(extendedInfoObj));
+    private static final String COL_REF_EXTENDED_INFO = "e";
+
+    private RefObjSerializer() {
     }
-  }
 
-  @Override
-  public RefObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    return ref(
-        id,
-        referenced,
-        doc.getString(COL_REF_NAME),
-        binaryToObjId(doc.get(COL_REF_INITIAL_POINTER, Binary.class)),
-        doc.getLong(COL_REF_CREATED_AT),
-        binaryToObjId(doc.get(COL_REF_EXTENDED_INFO, Binary.class)));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void objToDoc(RefObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RefObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

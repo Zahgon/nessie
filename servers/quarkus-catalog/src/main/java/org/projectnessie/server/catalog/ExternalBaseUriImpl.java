@@ -24,10 +24,11 @@ import org.projectnessie.catalog.service.rest.ExternalBaseUri;
 @RequestScoped
 public class ExternalBaseUriImpl implements ExternalBaseUri {
 
-  @Inject UriInfo uriInfo;
+    @Inject
+    UriInfo uriInfo;
 
-  @Override
-  public URI externalBaseURI() {
-    return uriInfo.getBaseUri().normalize();
-  }
+    @Override
+    public URI externalBaseURI() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

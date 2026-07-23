@@ -33,72 +33,53 @@ import org.projectnessie.quarkus.providers.storage.JdbcBackendBuilder;
 @Priority(Priorities.LIBRARY + 400)
 public class DataSourceActivator implements ConfigSourceInterceptor {
 
-  /**
-   * The default ordinal to use for modified {@code quarkus.datasource.*.active} properties. It must
-   * be higher than the ordinal of the application.properties classpath config source (250) but
-   * lower than the ordinal of the user-supplied application.properties (260).
-   */
-  static final int DEFAULT_ORDINAL = 251;
+    /**
+     * The default ordinal to use for modified {@code quarkus.datasource.*.active} properties. It must
+     * be higher than the ordinal of the application.properties classpath config source (250) but
+     * lower than the ordinal of the user-supplied application.properties (260).
+     */
+    static final int DEFAULT_ORDINAL = 251;
 
-  private static String activeDataSourceName;
-  private static VersionStoreType versionStoreType;
+    private static String activeDataSourceName;
 
-  @Override
-  public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
-    ConfigValue value = context.proceed(name);
-    if (name.startsWith("quarkus.datasource.") && name.endsWith(".active")) {
-      boolean active = isDataSourceActive(context, name);
-      if (value == null
-          || value.getValue() == null
-          || active != Boolean.parseBoolean(value.getValue())) {
-        value = newConfigValue(value, active ? "true" : "false");
-      }
+    private static VersionStoreType versionStoreType;
+
+    @Override
+    public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return value;
-  }
 
-  @SuppressWarnings("deprecation")
-  static boolean isDataSourceActive(ConfigSourceInterceptorContext context, String name) {
-    VersionStoreType type = versionStoreType(context);
-    return (type == VersionStoreType.JDBC || type == VersionStoreType.JDBC2)
-        && dataSourceName(name).equals(activeDataSourceName(context));
-  }
-
-  static ConfigValue newConfigValue(ConfigValue current, String newValue) {
-    ConfigValueBuilder builder = current == null ? ConfigValue.builder() : current.from();
-    int ordinal = current == null ? DEFAULT_ORDINAL : current.getConfigSourceOrdinal() + 1;
-    return builder.withConfigSourceOrdinal(ordinal).withValue(newValue).build();
-  }
-
-  private static synchronized VersionStoreType versionStoreType(
-      ConfigSourceInterceptorContext context) {
-    if (versionStoreType == null) {
-      ConfigValue value = context.proceed("nessie.version.store.type");
-      versionStoreType =
-          value == null || value.getValue() == null
-              ? VersionStoreType.IN_MEMORY
-              : VersionStoreType.valueOf(value.getValue());
+    @SuppressWarnings("deprecation")
+    static boolean isDataSourceActive(ConfigSourceInterceptorContext context, String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return versionStoreType;
-  }
 
-  private static String dataSourceName(String property) {
-    if (property.equals("quarkus.datasource.active")) {
-      return JdbcBackendBuilder.DEFAULT_DATA_SOURCE_NAME;
+    static ConfigValue newConfigValue(ConfigValue current, String newValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String dataSourceName = property.substring("quarkus.datasource.".length());
-    dataSourceName = dataSourceName.substring(0, dataSourceName.indexOf('.'));
-    return JdbcBackendBuilder.unquoteDataSourceName(dataSourceName);
-  }
 
-  private static synchronized String activeDataSourceName(ConfigSourceInterceptorContext context) {
-    if (activeDataSourceName == null) {
-      ConfigValue value = context.proceed("nessie.version.store.persist.jdbc.datasource");
-      activeDataSourceName =
-          value == null || value.getValue() == null
-              ? JdbcBackendBuilder.DEFAULT_DATA_SOURCE_NAME
-              : JdbcBackendBuilder.unquoteDataSourceName(value.getValue());
+    private static synchronized VersionStoreType versionStoreType(ConfigSourceInterceptorContext context) {
+        if (versionStoreType == null) {
+            ConfigValue value = context.proceed("nessie.version.store.type");
+            versionStoreType = value == null || value.getValue() == null ? VersionStoreType.IN_MEMORY : VersionStoreType.valueOf(value.getValue());
+        }
+        return versionStoreType;
     }
-    return activeDataSourceName;
-  }
+
+    private static String dataSourceName(String property) {
+        if (property.equals("quarkus.datasource.active")) {
+            return JdbcBackendBuilder.DEFAULT_DATA_SOURCE_NAME;
+        }
+        String dataSourceName = property.substring("quarkus.datasource.".length());
+        dataSourceName = dataSourceName.substring(0, dataSourceName.indexOf('.'));
+        return JdbcBackendBuilder.unquoteDataSourceName(dataSourceName);
+    }
+
+    private static synchronized String activeDataSourceName(ConfigSourceInterceptorContext context) {
+        if (activeDataSourceName == null) {
+            ConfigValue value = context.proceed("nessie.version.store.persist.jdbc.datasource");
+            activeDataSourceName = value == null || value.getValue() == null ? JdbcBackendBuilder.DEFAULT_DATA_SOURCE_NAME : JdbcBackendBuilder.unquoteDataSourceName(value.getValue());
+        }
+        return activeDataSourceName;
+    }
 }

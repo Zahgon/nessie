@@ -29,87 +29,78 @@ import org.projectnessie.model.ser.Views.V2;
 
 public class KafkaJsonEventSerialization {
 
-  static {
-    int apiVersion = NessieConfiguration.getBuiltInConfig().getMaxSupportedApiVersion();
-    if (apiVersion != 2) {
-      throw new IllegalStateException(
-          "Unexpected API version, this class might be outdated: " + apiVersion);
-    }
-  }
-
-  public static class Serializer
-      implements org.apache.kafka.common.serialization.Serializer<Event> {
-
-    private final ObjectMapper objectMapper;
-
-    public Serializer() {
-      objectMapper = CDI.current().select(ObjectMapper.class).get();
+    static {
+        int apiVersion = NessieConfiguration.getBuiltInConfig().getMaxSupportedApiVersion();
+        if (apiVersion != 2) {
+            throw new IllegalStateException("Unexpected API version, this class might be outdated: " + apiVersion);
+        }
     }
 
-    @Override
-    public byte[] serialize(String topic, Event data) {
-      return serializeWithView(data);
+    public static class Serializer implements org.apache.kafka.common.serialization.Serializer<Event> {
+
+        private final ObjectMapper objectMapper;
+
+        public Serializer() {
+            objectMapper = CDI.current().select(ObjectMapper.class).get();
+        }
+
+        @Override
+        public byte[] serialize(String topic, Event data) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public byte[] serialize(String topic, Headers headers, Event data) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private byte[] serializeWithView(Event data) {
+            if (data == null) {
+                return null;
+            }
+            try {
+                return objectMapper.writerWithView(Views.V2.class).writeValueAsBytes(data);
+            } catch (Exception e) {
+                throw new SerializationException("Error serializing JSON message", e);
+            }
+        }
     }
 
-    @Override
-    public byte[] serialize(String topic, Headers headers, Event data) {
-      return serializeWithView(data);
+    /**
+     * Not used by production code, but used in tests.
+     */
+    public static class Deserializer implements org.apache.kafka.common.serialization.Deserializer<Event> {
+
+        private final ObjectMapper objectMapper;
+
+        public Deserializer() {
+            objectMapper = CDI.current().select(ObjectMapper.class).get();
+        }
+
+        @Override
+        public Event deserialize(String topic, byte[] data) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Event deserialize(String topic, Headers headers, byte[] data) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private Event deserializeWithView(byte[] data, int apiVersion) {
+            try {
+                Class<?> view = switch(apiVersion) {
+                    case 1 ->
+                        V1.class;
+                    case 2 ->
+                        V2.class;
+                    default ->
+                        throw new IllegalArgumentException("Unsupported API version: " + apiVersion);
+                };
+                return objectMapper.readerWithView(view).readValue(data, Event.class);
+            } catch (Exception e) {
+                throw new SerializationException("Error deserializing JSON message", e);
+            }
+        }
     }
-
-    private byte[] serializeWithView(Event data) {
-      if (data == null) {
-        return null;
-      }
-      try {
-        return objectMapper.writerWithView(Views.V2.class).writeValueAsBytes(data);
-      } catch (Exception e) {
-        throw new SerializationException("Error serializing JSON message", e);
-      }
-    }
-  }
-
-  /** Not used by production code, but used in tests. */
-  public static class Deserializer
-      implements org.apache.kafka.common.serialization.Deserializer<Event> {
-
-    private final ObjectMapper objectMapper;
-
-    public Deserializer() {
-      objectMapper = CDI.current().select(ObjectMapper.class).get();
-    }
-
-    @Override
-    public Event deserialize(String topic, byte[] data) {
-      if (data == null) {
-        return null;
-      }
-      return deserializeWithView(data, 2);
-    }
-
-    @Override
-    public Event deserialize(String topic, Headers headers, byte[] data) {
-      if (data == null) {
-        return null;
-      }
-      Header apiVersionHeader = headers.lastHeader(MessageHeaders.API_VERSION.key());
-      byte[] value = apiVersionHeader == null ? null : apiVersionHeader.value();
-      int apiVersion = value == null || value.length == 0 ? 2 : value[0] - '0';
-      return deserializeWithView(data, apiVersion);
-    }
-
-    private Event deserializeWithView(byte[] data, int apiVersion) {
-      try {
-        Class<?> view =
-            switch (apiVersion) {
-              case 1 -> V1.class;
-              case 2 -> V2.class;
-              default ->
-                  throw new IllegalArgumentException("Unsupported API version: " + apiVersion);
-            };
-        return objectMapper.readerWithView(view).readValue(data, Event.class);
-      } catch (Exception e) {
-        throw new SerializationException("Error deserializing JSON message", e);
-      }
-    }
-  }
 }

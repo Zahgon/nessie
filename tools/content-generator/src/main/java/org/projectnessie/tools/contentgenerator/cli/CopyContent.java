@@ -30,65 +30,21 @@ import picocli.CommandLine.Option;
 @Command(name = "copy", mixinStandardHelpOptions = true, description = "Repeatedly copy content")
 public class CopyContent extends CommittingCommand {
 
-  @Option(
-      names = {"-r", "--ref", "--branch"},
-      description = "Branch name for making changes (defaults to the default branch if not set).")
-  private String ref;
+    @Option(names = { "-r", "--ref", "--branch" }, description = "Branch name for making changes (defaults to the default branch if not set).")
+    private String ref;
 
-  @Min(value = 1, message = "At least one copy is to be made.")
-  @Option(
-      names = {"-n", "--num-copies"},
-      required = true,
-      defaultValue = "10000",
-      description = "Number of copies to make.")
-  private int numCopies;
+    @Min(value = 1, message = "At least one copy is to be made.")
+    @Option(names = { "-n", "--num-copies" }, required = true, defaultValue = "10000", description = "Number of copies to make.")
+    private int numCopies;
 
-  @Option(
-      names = {"-k", "--from"},
-      description = "Content key to copy",
-      required = true)
-  private List<String> fromKey;
+    @Option(names = { "-k", "--from" }, description = "Content key to copy", required = true)
+    private List<String> fromKey;
 
-  @Option(
-      names = {"-t", "--to"},
-      description =
-          "Content key pattern for the copies. Each element of the pattern may contain one instance of '%d',"
-              + " which will be replaced with the copy counter.",
-      required = true)
-  private List<String> keyPattern;
+    @Option(names = { "-t", "--to" }, description = "Content key pattern for the copies. Each element of the pattern may contain one instance of '%d'," + " which will be replaced with the copy counter.", required = true)
+    private List<String> keyPattern;
 
-  @Override
-  public void execute() throws BaseNessieClientServerException {
-    try (NessieApiV2 api = createNessieApiInstance()) {
-      Reference branch;
-      if (ref == null) {
-        branch = api.getDefaultBranch();
-      } else {
-        branch = api.getReference().refName(ref).get();
-      }
-
-      ContentKey key = ContentKey.of(fromKey);
-      Content content = api.getContent().reference(branch).getSingle(key).getContent();
-
-      for (int i = 0; i < numCopies; i++) {
-        List<String> to = new ArrayList<>(keyPattern.size());
-        for (String pattern : keyPattern) {
-          to.add(String.format(pattern, i));
-        }
-
-        ContentKey copyKey = ContentKey.of(to);
-        branch =
-            api.commitMultipleOperations()
-                .branchName(branch.getName())
-                .hash(branch.getHash())
-                .commitMeta(commitMetaFromMessage("Copy " + i))
-                .operation(Put.of(copyKey, content.withId(null)))
-                .commit();
-
-        spec.commandLine()
-            .getOut()
-            .printf("Created %s at %s%n", copyKey.toCanonicalString(), branch.getHash());
-      }
+    @Override
+    public void execute() throws BaseNessieClientServerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

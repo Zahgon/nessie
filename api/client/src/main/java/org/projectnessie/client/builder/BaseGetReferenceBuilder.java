@@ -20,18 +20,17 @@ import org.projectnessie.model.FetchOption;
 
 public abstract class BaseGetReferenceBuilder implements GetReferenceBuilder {
 
-  protected String refName;
-  protected FetchOption fetchOption;
+    protected String refName;
 
-  @Override
-  public GetReferenceBuilder refName(String refName) {
-    this.refName = refName;
-    return this;
-  }
+    protected FetchOption fetchOption;
 
-  @Override
-  public GetReferenceBuilder fetch(FetchOption fetchOption) {
-    this.fetchOption = fetchOption;
-    return this;
-  }
+    @Override
+    public GetReferenceBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetReferenceBuilder fetch(FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

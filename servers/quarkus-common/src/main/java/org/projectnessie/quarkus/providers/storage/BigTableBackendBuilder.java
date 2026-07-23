@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.BIGTABLE;
-
 import com.google.api.gax.core.CredentialsProvider;
 import com.google.api.gax.rpc.PermissionDeniedException;
 import com.google.cloud.bigtable.admin.v2.BigtableTableAdminClient;
@@ -38,103 +37,20 @@ import org.slf4j.LoggerFactory;
 @StoreType(BIGTABLE)
 @Dependent
 public class BigTableBackendBuilder implements BackendBuilder {
-  private static final Logger LOGGER = LoggerFactory.getLogger(BigTableBackendBuilder.class);
 
-  @Inject QuarkusBigTableConfig bigTableConfig;
+    private static final Logger LOGGER = LoggerFactory.getLogger(BigTableBackendBuilder.class);
 
-  @Inject Instance<CredentialsProvider> credentialsProviderInstance;
+    @Inject
+    QuarkusBigTableConfig bigTableConfig;
 
-  @Inject Instance<GcpConfigHolder> gcpConfigHolderInstance;
+    @Inject
+    Instance<CredentialsProvider> credentialsProviderInstance;
 
-  @Override
-  public Backend buildBackend() {
-    CredentialsProvider credentialsProvider = null;
-    Exception googleCredentialsException = null;
-    // The disableCredentialsLookupForTests() is only used for tests and only to prevent the
-    // OpenTelemetry/global-tracer static-field initialization race described in #9866
-    if (!bigTableConfig.disableCredentialsLookupForTests()) {
-      try {
-        credentialsProvider = credentialsProviderInstance.get();
-      } catch (Exception e) {
-        googleCredentialsException = e;
-      }
+    @Inject
+    Instance<GcpConfigHolder> gcpConfigHolderInstance;
+
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    GcpConfigHolder gcpConfigHolder = gcpConfigHolderInstance.get();
-
-    GcpBootstrapConfiguration gcpConfiguration = gcpConfigHolder.getBootstrapConfig();
-
-    String projectId =
-        gcpConfiguration
-            .projectId()
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Required Google gRPC configuration quarkus.google.cloud.project-id is missing"));
-
-    if (bigTableConfig.emulatorHost().isEmpty()) {
-      if (credentialsProvider == null) {
-        if (googleCredentialsException != null) {
-          throw new RuntimeException(
-              "No Google CredentialsProvider available", googleCredentialsException);
-        } else {
-          throw new RuntimeException("No Google CredentialsProvider available");
-        }
-      }
-      LOGGER.info(
-          "Connecting to Google BigTable using project ID {}, instance ID {}, profile {}, via endpoint {}",
-          projectId,
-          bigTableConfig.instanceId(),
-          bigTableConfig.appProfileId().orElse("(default)"),
-          bigTableConfig.endpoint().orElse("(default)"));
-    } else {
-      LOGGER.info(
-          "Connecting to Google BigTable emulator {}:{} using project ID {}, instance ID {}, profile {}",
-          bigTableConfig.emulatorHost().get(),
-          bigTableConfig.emulatorPort(),
-          projectId,
-          bigTableConfig.instanceId(),
-          bigTableConfig.appProfileId().orElse("(default)"));
-    }
-
-    try {
-
-      BigtableDataClient dataClient =
-          BigTableClientsFactory.createDataClient(projectId, bigTableConfig, credentialsProvider);
-
-      BigtableTableAdminClient tableAdminClient = null;
-      if (bigTableConfig.noTableAdminClient()) {
-        LOGGER.info("Google BigTable table admin client creation disabled.");
-      } else {
-        tableAdminClient =
-            BigTableClientsFactory.createTableAdminClient(
-                projectId, bigTableConfig, credentialsProvider);
-
-        // Check whether the admin client actually works (Google cloud API access could be
-        // disabled). If not, we cannot even check whether tables need to be created, if necessary.
-        try {
-          tableAdminClient.listTables();
-        } catch (PermissionDeniedException e) {
-          LOGGER.warn(
-              "Google BigTable table admin client cannot list tables due to {}.", e.toString());
-          try {
-            tableAdminClient.close();
-          } finally {
-            tableAdminClient = null;
-          }
-        }
-      }
-
-      BigTableBackendFactory factory = new BigTableBackendFactory();
-      BigTableBackendConfig c =
-          BigTableBackendConfig.builder()
-              .dataClient(dataClient)
-              .tableAdminClient(tableAdminClient)
-              .tablePrefix(bigTableConfig.tablePrefix())
-              .totalApiTimeout(bigTableConfig.totalTimeout())
-              .build();
-      return factory.buildBackend(c);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
-    }
-  }
 }

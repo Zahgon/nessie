@@ -16,7 +16,6 @@
 package org.projectnessie.events.ri.messaging.kafka;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import io.smallrye.reactive.messaging.kafka.api.OutgoingKafkaRecordMetadata;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -40,70 +39,30 @@ import org.slf4j.LoggerFactory;
  *
  * @param <T> The Kafka record value type emitted by this subscriber.
  */
-public abstract class AbstractKafkaEventSubscriber<T> extends AbstractMessagingEventSubscriber<T>
-    implements EventSubscriber {
+public abstract class AbstractKafkaEventSubscriber<T> extends AbstractMessagingEventSubscriber<T> implements EventSubscriber {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(AbstractKafkaEventSubscriber.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractKafkaEventSubscriber.class);
 
-  public AbstractKafkaEventSubscriber(Emitter<T> emitter, EventSubscriberConfig config) {
-    super(emitter, config);
-  }
-
-  @Override
-  protected Message<T> createMessage(Event upstreamEvent, T messagePayload) {
-    RecordHeaders headers = new RecordHeaders();
-    createHeaders(upstreamEvent, (name, value) -> headers.add(name, value.getBytes(UTF_8)));
-    OutgoingKafkaRecordMetadata<String> metadata =
-        OutgoingKafkaRecordMetadata.<String>builder()
-            .withKey(recordKey(upstreamEvent))
-            .withHeaders(headers)
-            .build();
-    return Message.of(messagePayload, Metadata.of(metadata));
-  }
-
-  @Override
-  protected CompletionStage<Void> onWriteAck(Metadata metadata) {
-    // Do NOT enable this log statement in production!
-    if (LOGGER.isDebugEnabled()) {
-      OutgoingKafkaRecordMetadata<?> kafkaMetadata =
-          metadata.get(OutgoingKafkaRecordMetadata.class).orElseThrow();
-      Object key = kafkaMetadata.getKey();
-      Header eventIdHeader = kafkaMetadata.getHeaders().lastHeader(MessageHeaders.EVENT_ID.key());
-      String eventId = new String(eventIdHeader.value(), UTF_8);
-      LOGGER.debug("Event written to Kafka: key={}, id={}", key, eventId);
+    public AbstractKafkaEventSubscriber(Emitter<T> emitter, EventSubscriberConfig config) {
+        super(emitter, config);
     }
-    return CompletableFuture.completedFuture(null); // immediate ack
-  }
 
-  @Override
-  protected CompletionStage<Void> onWriteNack(Throwable error, Metadata metadata) {
-    OutgoingKafkaRecordMetadata<?> kafkaMetadata =
-        metadata.get(OutgoingKafkaRecordMetadata.class).orElseThrow();
-    Object key = kafkaMetadata.getKey();
-    Header eventIdHeader = kafkaMetadata.getHeaders().lastHeader(MessageHeaders.EVENT_ID.key());
-    String eventId = new String(eventIdHeader.value(), UTF_8);
-    LOGGER.error("Failed to write event to Kafka: key={}, id={}", key, eventId, error);
-    return CompletableFuture.completedFuture(null); // immediate ack
-  }
-
-  /**
-   * Create a key for the downstream event. This is a combination of the repository ID and the
-   * reference name. This allows the topic to be partitioned by repository ID and reference name,
-   * which should help with downstream consumers that want to process events for a given reference
-   * in order.
-   *
-   * <p>Note: strict ordering of events is not guaranteed. If necessary, consider using Kafka
-   * Streams.
-   */
-  public static String recordKey(Event event) {
-    String repositoryId = event.getRepositoryId();
-    String reference;
-    if (event instanceof ReferenceEvent re) {
-      reference = re.getReference().getName();
-    } else {
-      assert event instanceof MultiReferenceEvent;
-      reference = ((MultiReferenceEvent) event).getTargetReference().getName();
+    @Override
+    protected Message<T> createMessage(Event upstreamEvent, T messagePayload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return repositoryId + ":" + reference;
-  }
+
+    @Override
+    protected CompletionStage<Void> onWriteAck(Metadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected CompletionStage<Void> onWriteNack(Throwable error, Metadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String recordKey(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

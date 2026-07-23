@@ -16,7 +16,6 @@
 package org.apache.spark.sql.execution.datasources.v2;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.net.URLDecoder;
@@ -37,202 +36,71 @@ import org.projectnessie.client.config.NessieClientConfigSource;
 
 public final class CatalogUtils {
 
-  private CatalogUtils() {}
-
-  public static CatalogBridge buildBridge(CatalogPlugin currentCatalog, String catalog) {
-
-    @SuppressWarnings("resource")
-    SparkSession sparkSession = SparkSession.active();
-    SparkContext sparkContext = sparkSession.sparkContext();
-
-    if (!(currentCatalog instanceof HasIcebergCatalog)) {
-      currentCatalog = sparkSession.sessionState().catalogManager().catalog(catalog);
-    }
-    if (!(currentCatalog instanceof HasIcebergCatalog)) {
-      throw new IllegalArgumentException(
-          "The command works only when the catalog is a NessieCatalog or a RESTCatalog using the Nessie Catalog Server, "
-              + "but "
-              + catalog
-              + " does not expose an Iceberg catalog. "
-              + "Either set the catalog via USE <catalog_name> or provide the catalog during execution: <command> IN <catalog_name>.");
+    private CatalogUtils() {
     }
 
-    Catalog icebergCatalog = ((HasIcebergCatalog) currentCatalog).icebergCatalog();
-    icebergCatalog = unwrapCachingCatalog(icebergCatalog);
-
-    return switch (icebergCatalog.getClass().getSimpleName()) {
-      case "NessieCatalog" -> new NessieCatalogBridge(sparkContext, currentCatalog, catalog);
-      case "RESTCatalog" ->
-          new RestCatalogBridge(sparkContext, currentCatalog, catalog, icebergCatalog);
-      default ->
-          throw new IllegalArgumentException(
-              "The command works only when the catalog is a NessieCatalog or a RESTCatalog using the Nessie Catalog Server, "
-                  + "but "
-                  + catalog
-                  + " is a "
-                  + icebergCatalog.getClass().getName()
-                  + ". "
-                  + "Either set the catalog via USE <catalog_name> or provide the catalog during execution: <command> IN <catalog_name>.");
-    };
-  }
-
-  static NessieApiV1 buildApi(NessieClientConfigSource nessieClientConfigMapper) {
-    NessieClientBuilder nessieClientBuilder =
-        NessieClientBuilder.createClientBuilderFromSystemSettings(nessieClientConfigMapper);
-    String clientApiVer = nessieClientConfigMapper.getValue("nessie.client-api-version");
-    if (clientApiVer == null) {
-      clientApiVer = "1";
+    public static CatalogBridge buildBridge(CatalogPlugin currentCatalog, String catalog) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return switch (clientApiVer) {
-      case "1" -> nessieClientBuilder.build(NessieApiV1.class);
-      case "2" -> nessieClientBuilder.build(NessieApiV2.class);
-      default ->
-          throw new IllegalArgumentException(
-              String.format(
-                  "Unsupported client-api-version value: %s. Can only be 1 or 2", clientApiVer));
-    };
-  }
 
-  static String refFromRestPrefix(String prefix) {
-    prefix = decodePrefix(prefix);
-    int idx = prefix.indexOf("|");
-    return idx == -1 ? prefix : prefix.substring(0, idx);
-  }
-
-  static Optional<String> warehouseFromRestPrefix(String prefix) {
-    prefix = decodePrefix(prefix);
-    int idx = prefix.indexOf("|");
-    return idx == -1 ? Optional.empty() : Optional.of(prefix.substring(idx + 1));
-  }
-
-  static ParsedReference referenceFromRestPrefix(String prefix) {
-    prefix = decodePrefix(prefix);
-    String ref = refFromRestPrefix(prefix);
-    int i = ref.indexOf("@");
-    return i == -1
-        ? ParsedReference.parsedReference(ref, null, null)
-        : ParsedReference.parsedReference(ref.substring(0, i), ref.substring(i + 1), null);
-  }
-
-  private static String decodePrefix(String prefix) {
-    prefix = URLDecoder.decode(prefix, UTF_8);
-    return prefix;
-  }
-
-  static Map<String, String> propertiesFromCatalog(Catalog icebergCatalog) {
-    try {
-      // This is funny: all Iceberg catalogs have a function `Map<String, String> properties()`.
-      // In `BaseMetastoreCatalog` it is protected, in `RESTCatalog`, which does not extend
-      // `BaseMetastoreCatalog`, it is public.
-      Method catalogProperties = icebergCatalog.getClass().getDeclaredMethod("properties");
-      catalogProperties.setAccessible(true);
-
-      // Call the `properties()` function to get the catalog's configuration.
-      Object props = catalogProperties.invoke(icebergCatalog);
-
-      @SuppressWarnings({"UnnecessaryLocalVariable", "unchecked"})
-      Map<String, String> properties = (Map<String, String>) props;
-      return properties;
-    } catch (Exception e) {
-      throw new IllegalStateException(
-          "Iceberg catalog implementation "
-              + icebergCatalog.getClass().getName()
-              + " does not expose its properties");
+    static NessieApiV1 buildApi(NessieClientConfigSource nessieClientConfigMapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static Catalog unwrapCachingCatalog(Catalog icebergCatalog) {
-    try {
-      // If the Iceberg catalog is a `CachingCatalog`, get the "base" catalog from it.
-      if (icebergCatalog instanceof CachingCatalog) {
-        Field cachingCatalogCatalog = icebergCatalog.getClass().getDeclaredField("catalog");
-        cachingCatalogCatalog.setAccessible(true);
-        icebergCatalog = (Catalog) cachingCatalogCatalog.get(icebergCatalog);
-      }
-
-      return icebergCatalog;
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    static String refFromRestPrefix(String prefix) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /** Allow resolving a property via the environment. */
-  static String resolveViaEnvironment(
-      Map<String, String> properties, String property, String defaultValue) {
-    String value = properties.get(property);
-    if (value == null) {
-      return defaultValue;
+    static Optional<String> warehouseFromRestPrefix(String prefix) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (value.startsWith("env:")) {
-      String env = System.getenv(value.substring("env:".length()));
-      if (env == null) {
-        return defaultValue;
-      }
-      return env;
-    } else {
-      return value;
+
+    static ParsedReference referenceFromRestPrefix(String prefix) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static String resolveOAuthScope(Map<String, String> catalogProperties) {
-    String nessieScope =
-        resolveViaEnvironment(
-            catalogProperties, NessieConfigConstants.CONF_NESSIE_OAUTH2_CLIENT_SCOPES, null);
-    if (nessieScope != null) {
-      return nessieScope;
-    } else {
-      return resolveViaEnvironment(catalogProperties, "scope", "catalog");
+    private static String decodePrefix(String prefix) {
+        prefix = URLDecoder.decode(prefix, UTF_8);
+        return prefix;
     }
-  }
 
-  static Credential resolveCredential(Map<String, String> catalogProperties) {
-    String nessieClientId =
-        resolveViaEnvironment(
-            catalogProperties, NessieConfigConstants.CONF_NESSIE_OAUTH2_CLIENT_ID, null);
-    String nessieClientSecret =
-        resolveViaEnvironment(
-            catalogProperties, NessieConfigConstants.CONF_NESSIE_OAUTH2_CLIENT_SECRET, null);
-
-    Credential credentialFromIceberg =
-        parseIcebergCredential(resolveViaEnvironment(catalogProperties, "credential", null));
-
-    return new Credential(
-        nessieClientId != null ? nessieClientId : credentialFromIceberg.clientId,
-        nessieClientSecret != null ? nessieClientSecret : credentialFromIceberg.secret);
-  }
-
-  static Credential parseIcebergCredential(String credential) {
-    // See o.a.i.rest.auth.OAuth2Util.parseCredential
-    if (credential == null) {
-      return new Credential(null, null);
+    static Map<String, String> propertiesFromCatalog(Catalog icebergCatalog) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    int colon = credential.indexOf(':');
-    if (colon == -1) {
-      return new Credential(null, credential);
-    } else {
-      return new Credential(credential.substring(0, colon), credential.substring(colon + 1));
-    }
-  }
 
-  static void reinitializeCatalog(Catalog catalog, Map<String, String> properties) {
-    if (catalog instanceof AutoCloseable autoCloseable) {
-      try {
-        autoCloseable.close();
-      } catch (Exception e) {
-        throw new RuntimeException(e);
-      }
+    static Catalog unwrapCachingCatalog(Catalog icebergCatalog) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String name = catalog.name();
-    catalog.initialize(name, properties);
-  }
 
-  static final class Credential {
-    final String clientId;
-    final String secret;
-
-    Credential(String clientId, String secret) {
-      this.clientId = clientId;
-      this.secret = secret;
+    static String resolveViaEnvironment(Map<String, String> properties, String property, String defaultValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    static String resolveOAuthScope(Map<String, String> catalogProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Credential resolveCredential(Map<String, String> catalogProperties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Credential parseIcebergCredential(String credential) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static void reinitializeCatalog(Catalog catalog, Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static final class Credential {
+
+        final String clientId;
+
+        final String secret;
+
+        Credential(String clientId, String secret) {
+            this.clientId = clientId;
+            this.secret = secret;
+        }
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.tools.admin.cli;
 
 import static org.projectnessie.versioned.storage.common.logic.Logics.repositoryLogic;
-
 import jakarta.annotation.Nonnull;
 import java.io.PrintWriter;
 import java.net.MalformedURLException;
@@ -41,291 +40,125 @@ import org.projectnessie.versioned.transfer.serialize.TransferTypes.ExportMeta;
 import picocli.CommandLine;
 import picocli.CommandLine.PicocliException;
 
-@CommandLine.Command(
-    name = "export",
-    mixinStandardHelpOptions = true,
-    description = "Exports a Nessie repository to the local file system.")
+@CommandLine.Command(name = "export", mixinStandardHelpOptions = true, description = "Exports a Nessie repository to the local file system.")
 public class ExportRepository extends BaseCommand {
 
-  static final String PATH = "--path";
-  static final String OUTPUT_FORMAT = "--output-format";
-  static final String MAX_FILE_SIZE = "--max-file-size";
-  static final String EXPECTED_COMMIT_COUNT = "--expected-commit-count";
-  static final String OUTPUT_BUFFER_SIZE = "--output-buffer-size";
-  static final String SINGLE_BRANCH = "--single-branch-current-content";
-  static final String CONTENT_BATCH_SIZE = "--content-batch-size";
-  static final String COMMIT_BATCH_SIZE = "--commit-batch-size";
-  static final String EXPORT_VERSION = "--export-version";
-  static final String GENERIC_OBJECT_RESOLVERS = "--object-resolvers";
+    static final String PATH = "--path";
 
-  enum Format {
-    ZIP,
-    DIRECTORY
-  }
+    static final String OUTPUT_FORMAT = "--output-format";
 
-  @CommandLine.Option(
-      names = {"-p", PATH},
-      required = true,
-      paramLabel = "<export-to>",
-      description = "The ZIP file or directory to create with the export contents.")
-  private Path path;
+    static final String MAX_FILE_SIZE = "--max-file-size";
 
-  @CommandLine.Option(
-      names = {"-F", OUTPUT_FORMAT},
-      paramLabel = "<output-format>",
-      description = {
-        "Explicitly define the output format to use to the export.",
-        "If not specified, the implementation chooses the ZIP export, if "
-            + PATH
-            + " ends in .zip, otherwise will use the directory output format.",
-        "Possible values: ${COMPLETION-CANDIDATES}"
-      })
-  private Format outputFormat;
+    static final String EXPECTED_COMMIT_COUNT = "--expected-commit-count";
 
-  @CommandLine.Option(
-      names = MAX_FILE_SIZE,
-      description = "Maximum size of a file in bytes inside the export.")
-  private Long maxFileSize;
+    static final String OUTPUT_BUFFER_SIZE = "--output-buffer-size";
 
-  @CommandLine.Option(
-      names = {"-C", EXPECTED_COMMIT_COUNT},
-      description =
-          "Expected number of commits in the repository, defaults to "
-              + ExportImportConstants.DEFAULT_EXPECTED_COMMIT_COUNT
-              + ".")
-  private Integer expectedCommitCount;
+    static final String SINGLE_BRANCH = "--single-branch-current-content";
 
-  @CommandLine.Option(
-      names = OUTPUT_BUFFER_SIZE,
-      description =
-          "Output buffer size, defaults to " + ExportImportConstants.DEFAULT_BUFFER_SIZE + ".")
-  private Integer outputBufferSize;
+    static final String CONTENT_BATCH_SIZE = "--content-batch-size";
 
-  @CommandLine.Option(
-      names = {"--full-scan"},
-      description = {
-        "Export all commits, including those that are no longer reachable any named reference."
-            + "Using this option is _not_ recommended."
-      })
-  private boolean fullScan;
+    static final String COMMIT_BATCH_SIZE = "--commit-batch-size";
 
-  @CommandLine.Option(
-      names = {SINGLE_BRANCH},
-      paramLabel = "<branch-name>",
-      description = {"Export only the most recent contents from the specified branch."})
-  private String contentsFromBranch;
+    static final String EXPORT_VERSION = "--export-version";
 
-  @CommandLine.Option(
-      names = {CONTENT_BATCH_SIZE},
-      paramLabel = "<number>",
-      description = {
-        "Group the specified number of content objects into each commit at export time. "
-            + "This option is ignored unless "
-            + SINGLE_BRANCH
-            + " is set. The default value is 100."
-      })
-  private Integer contentsBatchSize;
+    static final String GENERIC_OBJECT_RESOLVERS = "--object-resolvers";
 
-  @CommandLine.Option(
-      names = COMMIT_BATCH_SIZE,
-      description =
-          "Batch size when reading commits and their associated contents, defaults to "
-              + ExportImportConstants.DEFAULT_COMMIT_BATCH_SIZE
-              + ".")
-  private Integer commitBatchSize;
+    enum Format {
 
-  @CommandLine.Option(
-      names = EXPORT_VERSION,
-      defaultValue = "" + ExportImportConstants.DEFAULT_EXPORT_VERSION,
-      description =
-          "The export version, defaults to " + ExportImportConstants.DEFAULT_EXPORT_VERSION + ".")
-  private int exportVersion;
-
-  @CommandLine.Option(
-      names = GENERIC_OBJECT_RESOLVERS,
-      description = {
-        "Additional jars that provide `TransferRelatedObjects` implementations.",
-        "Jars can be provided as file paths or as URLs."
-      })
-  private List<String> genericObjectResolvers = new ArrayList<>();
-
-  @Override
-  public Integer call() throws Exception {
-    if (!repositoryLogic(persist).repositoryExists()) {
-      spec.commandLine().getErr().println("Nessie repository does not exist");
-      return EXIT_CODE_REPO_DOES_NOT_EXIST;
+        ZIP, DIRECTORY
     }
 
-    return export(
-        b -> {
-          b.persist(persist);
-          b.versionStore(new VersionStoreImpl(persist));
-        });
-  }
+    @CommandLine.Option(names = { "-p", PATH }, required = true, paramLabel = "<export-to>", description = "The ZIP file or directory to create with the export contents.")
+    private Path path;
 
-  Integer export(Consumer<NessieExporter.Builder> builderConsumer) throws Exception {
-    warnOnInMemory();
+    @CommandLine.Option(names = { "-F", OUTPUT_FORMAT }, paramLabel = "<output-format>", description = { "Explicitly define the output format to use to the export.", "If not specified, the implementation chooses the ZIP export, if " + PATH + " ends in .zip, otherwise will use the directory output format.", "Possible values: ${COMPLETION-CANDIDATES}" })
+    private Format outputFormat;
 
-    spec.commandLine()
-        .getOut()
-        .printf(
-            "Exporting from a %s version store using export version %s...%n",
-            versionStoreConfig.getVersionStoreType(), exportVersion);
+    @CommandLine.Option(names = MAX_FILE_SIZE, description = "Maximum size of a file in bytes inside the export.")
+    private Long maxFileSize;
 
-    try (ExportFileSupplier exportFileSupplier = createExportFileSupplier()) {
-      NessieExporter.Builder builder =
-          NessieExporter.builder()
-              .exportFileSupplier(exportFileSupplier)
-              .fullScan(fullScan)
-              .contentsFromBranch(contentsFromBranch)
-              .exportVersion(exportVersion);
-      builderConsumer.accept(builder);
-      if (maxFileSize != null) {
-        builder.maxFileSize(maxFileSize);
-      }
-      if (expectedCommitCount != null) {
-        builder.expectedCommitCount(expectedCommitCount);
-      }
-      if (outputBufferSize != null) {
-        builder.outputBufferSize(outputBufferSize);
-      }
-      if (contentsBatchSize != null) {
-        builder.contentsBatchSize(contentsBatchSize);
-      }
-      if (commitBatchSize != null) {
-        builder.commitBatchSize(commitBatchSize);
-      }
+    @CommandLine.Option(names = { "-C", EXPECTED_COMMIT_COUNT }, description = "Expected number of commits in the repository, defaults to " + ExportImportConstants.DEFAULT_EXPECTED_COMMIT_COUNT + ".")
+    private Integer expectedCommitCount;
 
-      for (String resolver : genericObjectResolvers) {
-        URL url;
-        try {
-          url = URI.create(resolver).toURL();
-        } catch (MalformedURLException e) {
-          url = Paths.get(resolver).toUri().toURL();
-        }
-        builder.addGenericObjectResolvers(url);
-      }
+    @CommandLine.Option(names = OUTPUT_BUFFER_SIZE, description = "Output buffer size, defaults to " + ExportImportConstants.DEFAULT_BUFFER_SIZE + ".")
+    private Integer outputBufferSize;
 
-      PrintWriter out = spec.commandLine().getOut();
+    @CommandLine.Option(names = { "--full-scan" }, description = { "Export all commits, including those that are no longer reachable any named reference." + "Using this option is _not_ recommended." })
+    private boolean fullScan;
 
-      builder.progressListener(new ExportProgressListener(out)).build().exportNessieRepository();
+    @CommandLine.Option(names = { SINGLE_BRANCH }, paramLabel = "<branch-name>", description = { "Export only the most recent contents from the specified branch." })
+    private String contentsFromBranch;
 
-      return 0;
-    }
-  }
+    @CommandLine.Option(names = { CONTENT_BATCH_SIZE }, paramLabel = "<number>", description = { "Group the specified number of content objects into each commit at export time. " + "This option is ignored unless " + SINGLE_BRANCH + " is set. The default value is 100." })
+    private Integer contentsBatchSize;
 
-  private ExportFileSupplier createExportFileSupplier() {
-    return switch (exportFormat()) {
-      case ZIP -> {
-        if (Files.isRegularFile(path)) {
-          throw new PicocliException(
-              String.format(
-                  "Export file %s already exists, please delete it first, if you want to overwrite it.",
-                  path));
-        }
-        yield ZipArchiveExporter.builder().outputFile(path).build();
-      }
-      case DIRECTORY -> {
-        if (Files.isRegularFile(path)) {
-          throw new PicocliException(
-              String.format("%s refers to a file, but export type is %s.", path, Format.DIRECTORY));
-        }
-        yield FileExporter.builder().targetDirectory(path).build();
-      }
-      default -> throw new IllegalStateException(exportFormat().toString());
-    };
-  }
+    @CommandLine.Option(names = COMMIT_BATCH_SIZE, description = "Batch size when reading commits and their associated contents, defaults to " + ExportImportConstants.DEFAULT_COMMIT_BATCH_SIZE + ".")
+    private Integer commitBatchSize;
 
-  private Format exportFormat() {
-    if (outputFormat != null) {
-      return outputFormat;
-    }
+    @CommandLine.Option(names = EXPORT_VERSION, defaultValue = "" + ExportImportConstants.DEFAULT_EXPORT_VERSION, description = "The export version, defaults to " + ExportImportConstants.DEFAULT_EXPORT_VERSION + ".")
+    private int exportVersion;
 
-    String fileName = path.getFileName().toString().toLowerCase(Locale.ROOT);
-    return fileName.endsWith(".zip") ? Format.ZIP : Format.DIRECTORY;
-  }
-
-  /** Mostly paints dots - but also some numbers about the progress. */
-  private static final class ExportProgressListener implements ProgressListener {
-    private final PrintWriter out;
-    private int count;
-    private boolean dot;
-    private ExportMeta exportMeta;
-
-    private ExportProgressListener(PrintWriter out) {
-      this.out = out;
-    }
+    @CommandLine.Option(names = GENERIC_OBJECT_RESOLVERS, description = { "Additional jars that provide `TransferRelatedObjects` implementations.", "Jars can be provided as file paths or as URLs." })
+    private List<String> genericObjectResolvers = new ArrayList<>();
 
     @Override
-    public void progress(@Nonnull ProgressEvent progress, ExportMeta meta) {
-      switch (progress) {
-        case FINISHED ->
-            out.printf(
-                "Exported Nessie repository, %d commits into %d files, %d named references into %d files, %d generic objects into %d files.%n",
-                exportMeta.getCommitCount(),
-                exportMeta.getCommitsFilesCount(),
-                exportMeta.getNamedReferencesCount(),
-                exportMeta.getNamedReferencesFilesCount(),
-                exportMeta.getGenericObjCount(),
-                exportMeta.getGenericObjFilesCount());
-        case END_META -> this.exportMeta = meta;
-        case START_COMMITS -> {
-          out.println("Exporting commits...");
-          count = 0;
-          dot = false;
-        }
-        case END_COMMITS -> {
-          if (dot) {
-            out.println();
-          }
-          out.printf("%d commits exported.%n%n", count);
-        }
-        case START_GENERIC -> {
-          out.println("Exporting generic objects...");
-          count = 0;
-          dot = false;
-        }
-        case END_GENERIC -> {
-          if (dot) {
-            out.println();
-          }
-          out.printf("%d generic objects exported.%n%n", count);
-        }
-        case START_NAMED_REFERENCES -> {
-          out.println("Exporting named references...");
-          count = 0;
-          dot = false;
-        }
-        // GENERIC_WRITTEN isn't actually "produced", but adding the value here for posterity.
-        case COMMIT_WRITTEN, GENERIC_WRITTEN, NAMED_REFERENCE_WRITTEN -> {
-          count++;
-          if ((count % 10) == 0) {
-            out.print('.');
-            dot = true;
-          }
-          if ((count % 500) == 0) {
-            out.printf(" %d%n", count);
-            dot = false;
-          }
-        }
-        case END_NAMED_REFERENCES -> {
-          if (dot) {
-            out.println();
-          }
-          out.printf("%d named references exported.%n%n", count);
-        }
-        case START_FINALIZE -> {
-          out.printf("Finalizing export...%n");
-          dot = false;
-        }
-        case END_FINALIZE -> {
-          if (dot) {
-            out.println();
-          }
-          out.printf("Export finalization finished.%n%n");
-        }
-        default -> {}
-      }
+    public Integer call() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    Integer export(Consumer<NessieExporter.Builder> builderConsumer) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private ExportFileSupplier createExportFileSupplier() {
+        return switch(exportFormat()) {
+            case ZIP ->
+                {
+                    if (Files.isRegularFile(path)) {
+                        throw new PicocliException(String.format("Export file %s already exists, please delete it first, if you want to overwrite it.", path));
+                    }
+                    yield ZipArchiveExporter.builder().outputFile(path).build();
+                }
+            case DIRECTORY ->
+                {
+                    if (Files.isRegularFile(path)) {
+                        throw new PicocliException(String.format("%s refers to a file, but export type is %s.", path, Format.DIRECTORY));
+                    }
+                    yield FileExporter.builder().targetDirectory(path).build();
+                }
+            default ->
+                throw new IllegalStateException(exportFormat().toString());
+        };
+    }
+
+    private Format exportFormat() {
+        if (outputFormat != null) {
+            return outputFormat;
+        }
+        String fileName = path.getFileName().toString().toLowerCase(Locale.ROOT);
+        return fileName.endsWith(".zip") ? Format.ZIP : Format.DIRECTORY;
+    }
+
+    /**
+     * Mostly paints dots - but also some numbers about the progress.
+     */
+    private static final class ExportProgressListener implements ProgressListener {
+
+        private final PrintWriter out;
+
+        private int count;
+
+        private boolean dot;
+
+        private ExportMeta exportMeta;
+
+        private ExportProgressListener(PrintWriter out) {
+            this.out = out;
+        }
+
+        @Override
+        public void progress(@Nonnull ProgressEvent progress, ExportMeta meta) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

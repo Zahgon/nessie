@@ -21,60 +21,60 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface IcebergPartitionFieldSummary {
-  static Builder builder() {
-    return ImmutableIcebergPartitionFieldSummary.builder();
-  }
 
-  static IcebergPartitionFieldSummary icebergPartitionFieldSummary(
-      boolean containsNull, byte[] lowerBound, byte[] upperBound, Boolean containsNan) {
-    return ImmutableIcebergPartitionFieldSummary.of(
-        containsNull, lowerBound, upperBound, containsNan);
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  boolean containsNull();
+    static IcebergPartitionFieldSummary icebergPartitionFieldSummary(boolean containsNull, byte[] lowerBound, byte[] upperBound, Boolean containsNan) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
-  //  Default is 'truncate(16)', see
-  //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
-  // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
-  // TODO Use Agrona-Collections
-  @Nullable
-  @jakarta.annotation.Nullable
-  byte[] lowerBound();
+    boolean containsNull();
 
-  // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
-  //  Default is 'truncate(16)', see
-  //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
-  // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
-  // TODO Iceberg does not add some suffix like Delta does ("tie breaker") for the max value, but
-  //  uses Parquet's functionality, see
-  //  org.apache.parquet.internal.column.columnindex.BinaryTruncator.truncateMax?
-  // TODO Use Agrona-Collections
-  @Nullable
-  @jakarta.annotation.Nullable
-  byte[] upperBound();
+    // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
+    //  Default is 'truncate(16)', see
+    //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
+    // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
+    // TODO Use Agrona-Collections
+    @Nullable
+    @jakarta.annotation.Nullable
+    byte[] lowerBound();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Boolean containsNan();
+    // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
+    //  Default is 'truncate(16)', see
+    //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
+    // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
+    // TODO Iceberg does not add some suffix like Delta does ("tie breaker") for the max value, but
+    //  uses Parquet's functionality, see
+    //  org.apache.parquet.internal.column.columnindex.BinaryTruncator.truncateMax?
+    // TODO Use Agrona-Collections
+    @Nullable
+    @jakarta.annotation.Nullable
+    byte[] upperBound();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Boolean containsNan();
 
-    @CanIgnoreReturnValue
-    Builder containsNull(boolean containsNull);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder lowerBound(byte[] lowerBound);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder upperBound(byte[] upperBound);
+        @CanIgnoreReturnValue
+        Builder containsNull(boolean containsNull);
 
-    @CanIgnoreReturnValue
-    Builder containsNan(Boolean containsNan);
+        @CanIgnoreReturnValue
+        Builder lowerBound(byte[] lowerBound);
 
-    IcebergPartitionFieldSummary build();
-  }
+        @CanIgnoreReturnValue
+        Builder upperBound(byte[] upperBound);
+
+        @CanIgnoreReturnValue
+        Builder containsNan(Boolean containsNan);
+
+        IcebergPartitionFieldSummary build();
+    }
 }

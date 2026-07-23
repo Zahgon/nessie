@@ -20,7 +20,7 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface RocksDBBackendConfig extends RocksDBBackendBaseConfig {
 
-  static ImmutableRocksDBBackendConfig.Builder builder() {
-    return ImmutableRocksDBBackendConfig.builder();
-  }
+    static ImmutableRocksDBBackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -28,50 +28,42 @@ import java.util.function.Supplier;
  * of checks is different from the already validated one. The order of checks matters.
  */
 public final class RetriableAccessChecker {
-  private final Supplier<BatchAccessChecker> validator;
-  private final ApiContext apiContext;
-  private List<Check> validatedChecks;
-  private Map<Check, String> result;
 
-  public RetriableAccessChecker(Supplier<BatchAccessChecker> validator, ApiContext apiContext) {
-    Preconditions.checkNotNull(validator);
-    this.validator = validator;
-    this.apiContext = apiContext;
-  }
+    private final Supplier<BatchAccessChecker> validator;
 
-  public BatchAccessChecker newAttempt() {
-    return new Attempt(apiContext);
-  }
-
-  private class Attempt extends AbstractBatchAccessChecker {
     private final ApiContext apiContext;
 
-    Attempt(ApiContext apiContext) {
-      super(apiContext);
-      this.apiContext = apiContext;
+    private List<Check> validatedChecks;
+
+    private Map<Check, String> result;
+
+    public RetriableAccessChecker(Supplier<BatchAccessChecker> validator, ApiContext apiContext) {
+        Preconditions.checkNotNull(validator);
+        this.validator = validator;
+        this.apiContext = apiContext;
     }
 
-    @Override
-    public ApiContext getApiContext() {
-      return apiContext;
+    public BatchAccessChecker newAttempt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public Map<Check, String> check() {
-      // Shallow collection copy to ensure that we use what was current at the time of check
-      // in the equals call below (in case checks are added to this instance later, for whatever
-      // reason). Note that elements are immutable.
-      List<Check> currentChecks = new ArrayList<>(getChecks());
+    private class Attempt extends AbstractBatchAccessChecker {
 
-      if (validatedChecks != null && result != null && validatedChecks.equals(currentChecks)) {
-        return result;
-      }
+        private final ApiContext apiContext;
 
-      BatchAccessChecker checker = validator.get();
-      currentChecks.forEach(checker::can);
-      result = checker.check();
-      validatedChecks = currentChecks;
-      return result;
+        Attempt(ApiContext apiContext) {
+            super(apiContext);
+            this.apiContext = apiContext;
+        }
+
+        @Override
+        public ApiContext getApiContext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Map<Check, String> check() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

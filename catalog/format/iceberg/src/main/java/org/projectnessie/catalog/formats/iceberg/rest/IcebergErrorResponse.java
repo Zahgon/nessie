@@ -29,29 +29,29 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergErrorResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergErrorResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergErrorResponse {
 
-  IcebergError error();
+    IcebergError error();
 
-  static Builder builder() {
-    return ImmutableIcebergErrorResponse.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergErrorResponse icebergErrorResponse(IcebergError error) {
-    return ImmutableIcebergErrorResponse.of(error);
-  }
+    static IcebergErrorResponse icebergErrorResponse(IcebergError error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergErrorResponse instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder error(IcebergError error);
+        @CanIgnoreReturnValue
+        Builder from(IcebergErrorResponse instance);
 
-    IcebergErrorResponse build();
-  }
+        @CanIgnoreReturnValue
+        Builder error(IcebergError error);
+
+        IcebergErrorResponse build();
+    }
 }

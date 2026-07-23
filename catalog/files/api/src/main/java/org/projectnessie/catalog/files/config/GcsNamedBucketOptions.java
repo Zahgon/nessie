@@ -28,15 +28,10 @@ import org.immutables.value.Value;
 @SuppressWarnings("immutables:subtype")
 public interface GcsNamedBucketOptions extends GcsBucketOptions, PerBucket {
 
-  @Value.NonAttribute
-  @JsonIgnore
-  @Override
-  default GcsNamedBucketOptions deepClone() {
-    return ImmutableGcsNamedBucketOptions.builder()
-        .from(GcsBucketOptions.super.deepClone())
-        .name(name())
-        .authority(authority())
-        .pathPrefix(pathPrefix())
-        .build();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    @Override
+    default GcsNamedBucketOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.metrics;
 
 import static org.projectnessie.catalog.formats.iceberg.metrics.IcebergMetricsReport.COMMIT_REPORT_NAME;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
@@ -33,27 +32,28 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergCommitReport.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergCommitReport.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergCommitReport extends IcebergMetricsReport {
-  String tableName();
 
-  long snapshotId();
+    String tableName();
 
-  long sequenceNumber();
+    long snapshotId();
 
-  String operation();
+    long sequenceNumber();
 
-  IcebergCommitMetricsResult metrics();
+    String operation();
 
-  Map<String, String> metadata();
+    IcebergCommitMetricsResult metrics();
 
-  static Builder builder() {
-    return ImmutableIcebergCommitReport.builder();
-  }
+    Map<String, String> metadata();
 
-  interface Builder {
-    IcebergCommitReport build();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    interface Builder {
+
+        IcebergCommitReport build();
+    }
 }

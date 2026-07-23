@@ -17,7 +17,6 @@ package org.projectnessie.catalog.files.s3;
 
 import static java.util.concurrent.CompletableFuture.completedFuture;
 import static org.projectnessie.catalog.files.s3.CacheMetrics.statsCounter;
-
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.common.annotations.VisibleForTesting;
@@ -35,56 +34,47 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.sts.StsClient;
 import software.amazon.awssdk.services.sts.StsClientBuilder;
 
-/** Maintains a pool of STS clients. */
+/**
+ * Maintains a pool of STS clients.
+ */
 public class StsClientsPool {
-  public static final String CACHE_NAME = "sts-clients";
 
-  private final Cache<StsClientKey, StsClient> clients;
-  private final Function<StsClientKey, StsClient> clientBuilder;
+    public static final String CACHE_NAME = "sts-clients";
 
-  public StsClientsPool(
-      S3StsCache effectiveSts, SdkHttpClient sdkHttpClient, MeterRegistry meterRegistry) {
-    this(
-        effectiveSts.effectiveClientsCacheMaxSize(),
-        key -> defaultStsClient(key, sdkHttpClient),
-        Optional.ofNullable(meterRegistry));
-  }
+    private final Cache<StsClientKey, StsClient> clients;
 
-  @VisibleForTesting
-  StsClientsPool(
-      int maxSize,
-      Function<StsClientKey, StsClient> clientBuilder,
-      Optional<MeterRegistry> meterRegistry) {
-    this.clientBuilder = clientBuilder;
-    this.clients =
-        Caffeine.newBuilder()
-            .maximumSize(maxSize)
-            .recordStats(() -> statsCounter(meterRegistry, CACHE_NAME, maxSize))
-            .build();
-  }
+    private final Function<StsClientKey, StsClient> clientBuilder;
 
-  public StsClient stsClientForBucket(S3BucketOptions options) {
-    String region =
-        options.region().orElseThrow(() -> new IllegalArgumentException("Missing S3 region"));
-    return clients.get(ImmutableStsClientKey.of(options.stsEndpoint(), region), clientBuilder);
-  }
-
-  private static StsClient defaultStsClient(StsClientKey parameters, SdkHttpClient sdkClient) {
-    StsClientBuilder builder = StsClient.builder();
-    builder.httpClient(sdkClient);
-    if (parameters.endpoint().isPresent()) {
-      CompletableFuture<Endpoint> endpointFuture =
-          completedFuture(Endpoint.builder().url(parameters.endpoint().get()).build());
-      builder.endpointProvider(params -> endpointFuture);
+    public StsClientsPool(S3StsCache effectiveSts, SdkHttpClient sdkHttpClient, MeterRegistry meterRegistry) {
+        this(effectiveSts.effectiveClientsCacheMaxSize(), key -> defaultStsClient(key, sdkHttpClient), Optional.ofNullable(meterRegistry));
     }
-    builder.region(Region.of(parameters.region()));
-    return builder.build();
-  }
 
-  @NessieImmutable
-  interface StsClientKey {
-    Optional<URI> endpoint();
+    @VisibleForTesting
+    StsClientsPool(int maxSize, Function<StsClientKey, StsClient> clientBuilder, Optional<MeterRegistry> meterRegistry) {
+        this.clientBuilder = clientBuilder;
+        this.clients = Caffeine.newBuilder().maximumSize(maxSize).recordStats(() -> statsCounter(meterRegistry, CACHE_NAME, maxSize)).build();
+    }
 
-    String region();
-  }
+    public StsClient stsClientForBucket(S3BucketOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static StsClient defaultStsClient(StsClientKey parameters, SdkHttpClient sdkClient) {
+        StsClientBuilder builder = StsClient.builder();
+        builder.httpClient(sdkClient);
+        if (parameters.endpoint().isPresent()) {
+            CompletableFuture<Endpoint> endpointFuture = completedFuture(Endpoint.builder().url(parameters.endpoint().get()).build());
+            builder.endpointProvider(params -> endpointFuture);
+        }
+        builder.region(Region.of(parameters.region()));
+        return builder.build();
+    }
+
+    @NessieImmutable
+    interface StsClientKey {
+
+        Optional<URI> endpoint();
+
+        String region();
+    }
 }

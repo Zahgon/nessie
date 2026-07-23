@@ -17,7 +17,6 @@ package org.projectnessie.tools.compatibility.internal;
 
 import static org.projectnessie.tools.compatibility.internal.DependencyResolver.resolve;
 import static org.projectnessie.tools.compatibility.internal.DependencyResolver.toClassLoader;
-
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -30,36 +29,11 @@ import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.projectnessie.tools.compatibility.api.Version;
 
 final class OldNessie {
-  private OldNessie() {}
 
-  /**
-   * Resolve a Nessie artifact, its dependencies and returns a {@link java.lang.ClassLoader} for it.
-   * This function handles the special cases for Nessie 0.40.0..0.41.0 which have a few issues in
-   * the published poms.
-   */
-  static ClassLoader oldNessieClassLoader(Version version, List<String> artifactIds)
-      throws DependencyResolutionException {
+    private OldNessie() {
+    }
 
-    Function<String, Dependency> nessieDep =
-        artifactId ->
-            new Dependency(
-                new DefaultArtifact(
-                    "org.projectnessie.nessie", artifactId, "jar", version.toString()),
-                "compile");
-
-    String mainArtifactId = artifactIds.get(0);
-
-    Dependency mainDependency = nessieDep.apply(mainArtifactId);
-
-    Consumer<CollectRequest> collect =
-        r -> {
-          r.setRoot(mainDependency);
-          for (int i = 1; i < artifactIds.size(); i++) {
-            r.addDependency(nessieDep.apply(artifactIds.get(i)));
-          }
-        };
-
-    Stream<Artifact> resolvedArtifacts = resolve(collect);
-    return toClassLoader(version.toString(), resolvedArtifacts, null);
-  }
+    static ClassLoader oldNessieClassLoader(Version version, List<String> artifactIds) throws DependencyResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

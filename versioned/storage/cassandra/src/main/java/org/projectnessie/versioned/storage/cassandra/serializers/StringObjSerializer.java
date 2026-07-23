@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cassandra.serializers;
 
 import static org.projectnessie.versioned.storage.common.objtypes.StringObj.stringData;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -31,57 +30,32 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class StringObjSerializer extends ObjSerializer<StringObj> {
 
-  private static final CqlColumn COL_STRING_CONTENT_TYPE =
-      new CqlColumn("s_content_type", CqlColumnType.NAME);
-  private static final CqlColumn COL_STRING_COMPRESSION =
-      new CqlColumn("s_compression", CqlColumnType.NAME);
-  private static final CqlColumn COL_STRING_FILENAME =
-      new CqlColumn("s_filename", CqlColumnType.NAME);
-  private static final CqlColumn COL_STRING_PREDECESSORS =
-      new CqlColumn("s_predecessors", CqlColumnType.OBJ_ID_LIST);
-  private static final CqlColumn COL_STRING_TEXT = new CqlColumn("s_text", CqlColumnType.VARBINARY);
+    private static final CqlColumn COL_STRING_CONTENT_TYPE = new CqlColumn("s_content_type", CqlColumnType.NAME);
 
-  private static final Set<CqlColumn> COLS =
-      ImmutableSet.of(
-          COL_STRING_CONTENT_TYPE,
-          COL_STRING_COMPRESSION,
-          COL_STRING_FILENAME,
-          COL_STRING_PREDECESSORS,
-          COL_STRING_TEXT);
+    private static final CqlColumn COL_STRING_COMPRESSION = new CqlColumn("s_compression", CqlColumnType.NAME);
 
-  public static final ObjSerializer<StringObj> INSTANCE = new StringObjSerializer();
+    private static final CqlColumn COL_STRING_FILENAME = new CqlColumn("s_filename", CqlColumnType.NAME);
 
-  private StringObjSerializer() {
-    super(COLS);
-  }
+    private static final CqlColumn COL_STRING_PREDECESSORS = new CqlColumn("s_predecessors", CqlColumnType.OBJ_ID_LIST);
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      StringObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize) {
-    stmt.setString(COL_STRING_CONTENT_TYPE.name(), obj.contentType());
-    stmt.setString(COL_STRING_COMPRESSION.name(), obj.compression().name());
-    stmt.setString(COL_STRING_FILENAME.name(), obj.filename());
-    stmt.setList(
-        COL_STRING_PREDECESSORS.name(),
-        CassandraSerde.serializeObjIds(obj.predecessors()),
-        String.class);
-    stmt.setByteBuffer(COL_STRING_TEXT.name(), obj.text().asReadOnlyByteBuffer());
-  }
+    private static final CqlColumn COL_STRING_TEXT = new CqlColumn("s_text", CqlColumnType.VARBINARY);
 
-  @Override
-  public StringObj deserialize(
-      Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    return stringData(
-        id,
-        referenced,
-        row.getString(COL_STRING_CONTENT_TYPE.name()),
-        Compression.valueOf(row.getString(COL_STRING_COMPRESSION.name())),
-        row.getString(COL_STRING_FILENAME.name()),
-        CassandraSerde.deserializeObjIds(row, COL_STRING_PREDECESSORS.name()),
-        CassandraSerde.deserializeBytes(row, COL_STRING_TEXT.name()));
-  }
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_STRING_CONTENT_TYPE, COL_STRING_COMPRESSION, COL_STRING_FILENAME, COL_STRING_PREDECESSORS, COL_STRING_TEXT);
+
+    public static final ObjSerializer<StringObj> INSTANCE = new StringObjSerializer();
+
+    private StringObjSerializer() {
+        super(COLS);
+    }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(StringObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StringObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

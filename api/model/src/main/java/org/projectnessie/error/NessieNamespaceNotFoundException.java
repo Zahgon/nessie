@@ -15,34 +15,35 @@
  */
 package org.projectnessie.error;
 
-/** This exception is thrown when a requested Namespace is not present in the store. */
+/**
+ * This exception is thrown when a requested Namespace is not present in the store.
+ */
 public class NessieNamespaceNotFoundException extends NessieNotFoundException {
-  private final ContentKeyErrorDetails contentKeyErrorDetails;
 
-  public NessieNamespaceNotFoundException(
-      ContentKeyErrorDetails contentKeyErrorDetails, String message) {
-    super(message);
-    this.contentKeyErrorDetails = contentKeyErrorDetails;
-  }
+    private final ContentKeyErrorDetails contentKeyErrorDetails;
 
-  public NessieNamespaceNotFoundException(
-      ContentKeyErrorDetails contentKeyErrorDetails, String message, Throwable cause) {
-    super(message, cause);
-    this.contentKeyErrorDetails = contentKeyErrorDetails;
-  }
+    public NessieNamespaceNotFoundException(ContentKeyErrorDetails contentKeyErrorDetails, String message) {
+        super(message);
+        this.contentKeyErrorDetails = contentKeyErrorDetails;
+    }
 
-  public NessieNamespaceNotFoundException(NessieError error) {
-    super(error);
-    this.contentKeyErrorDetails = error.getErrorDetailsAsOrNull(ContentKeyErrorDetails.class);
-  }
+    public NessieNamespaceNotFoundException(ContentKeyErrorDetails contentKeyErrorDetails, String message, Throwable cause) {
+        super(message, cause);
+        this.contentKeyErrorDetails = contentKeyErrorDetails;
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.NAMESPACE_NOT_FOUND;
-  }
+    public NessieNamespaceNotFoundException(NessieError error) {
+        super(error);
+        this.contentKeyErrorDetails = error.getErrorDetailsAsOrNull(ContentKeyErrorDetails.class);
+    }
 
-  @Override
-  public ContentKeyErrorDetails getErrorDetails() {
-    return contentKeyErrorDetails;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentKeyErrorDetails getErrorDetails() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

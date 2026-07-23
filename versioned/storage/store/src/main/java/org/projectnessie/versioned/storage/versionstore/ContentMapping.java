@@ -25,7 +25,6 @@ import static org.projectnessie.versioned.storage.versionstore.TypeMapping.keyTo
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objIdToHash;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.storeKeyToKey;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.toCommitMeta;
-
 import jakarta.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,156 +55,72 @@ import org.projectnessie.versioned.store.DefaultStoreWorker;
 
 public final class ContentMapping {
 
-  static final StoreWorker STORE_WORKER = DefaultStoreWorker.instance();
-  private final Persist persist;
+    static final StoreWorker STORE_WORKER = DefaultStoreWorker.instance();
 
-  public ContentMapping(Persist persist) {
-    this.persist = persist;
-  }
+    private final Persist persist;
 
-  @Nonnull
-  public Content fetchContent(@Nonnull ObjId objId) throws ObjNotFoundException {
-    ContentValueObj contentValue = persist.fetchTypedObj(objId, VALUE, ContentValueObj.class);
-    return valueToContent(contentValue);
-  }
-
-  @Nonnull
-  public Map<ContentKey, Content> fetchContents(
-      @Nonnull StoreIndex<CommitOp> index, @Nonnull Collection<ContentKey> keys)
-      throws ObjNotFoundException {
-
-    // Eagerly bulk-(pre)fetch the requested keys
-    index.loadIfNecessary(
-        keys.stream().map(TypeMapping::keyToStoreKey).collect(Collectors.toSet()));
-
-    Map<ObjId, ContentKey> idsToKeys = newHashMapWithExpectedSize(keys.size());
-    for (ContentKey key : keys) {
-      ObjId valueObjId = valueObjIdByKey(key, index);
-      if (valueObjId != null && idsToKeys.putIfAbsent(valueObjId, key) != null) {
-        // There is a *very* low chance (only for old, migrated repositories) that the exact same
-        // content object is used for multiple content-keys. If that situation happens, restart with
-        // a special, slower and more expensive implementation.
-        // It could have only happened before the enforcement of new content-IDs for Put-operations
-        // was in place _and_ if the content-ID was explicitly specified by a client.
-        return fetchContentsDuplicateObjIds(index, keys);
-      }
+    public ContentMapping(Persist persist) {
+        this.persist = persist;
     }
 
-    ObjId[] ids = idsToKeys.keySet().toArray(new ObjId[0]);
-    Obj[] objs = persist.fetchObjs(ids);
-    Map<ContentKey, Content> r = newHashMapWithExpectedSize(ids.length);
-    for (int i = 0; i < ids.length; i++) {
-      Obj obj = objs[i];
-      if (obj instanceof ContentValueObj contentValue) {
-        ContentKey contentKey = idsToKeys.get(obj.id());
-        Content content = valueToContent(contentValue);
-        r.put(contentKey, content);
-      }
-    }
-    return r;
-  }
-
-  private Map<ContentKey, Content> fetchContentsDuplicateObjIds(
-      StoreIndex<CommitOp> index, Collection<ContentKey> keys) throws ObjNotFoundException {
-    Map<ObjId, List<ContentKey>> idsToKeys = newHashMapWithExpectedSize(keys.size());
-    for (ContentKey key : keys) {
-      ObjId valueObjId = valueObjIdByKey(key, index);
-      if (valueObjId != null) {
-        idsToKeys.computeIfAbsent(valueObjId, x -> new ArrayList<>()).add(key);
-      }
+    @Nonnull
+    public Content fetchContent(@Nonnull ObjId objId) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ObjId[] ids = idsToKeys.keySet().toArray(new ObjId[0]);
-    Obj[] objs = persist.fetchObjs(ids);
-    Map<ContentKey, Content> r = newHashMapWithExpectedSize(ids.length);
-    for (int i = 0; i < ids.length; i++) {
-      Obj obj = objs[i];
-      if (obj instanceof ContentValueObj contentValue) {
-        Content content = valueToContent(contentValue);
-        for (ContentKey key : idsToKeys.get(obj.id())) {
-          r.put(key, content);
+    @Nonnull
+    public Map<ContentKey, Content> fetchContents(@Nonnull StoreIndex<CommitOp> index, @Nonnull Collection<ContentKey> keys) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Map<ContentKey, Content> fetchContentsDuplicateObjIds(StoreIndex<CommitOp> index, Collection<ContentKey> keys) throws ObjNotFoundException {
+        Map<ObjId, List<ContentKey>> idsToKeys = newHashMapWithExpectedSize(keys.size());
+        for (ContentKey key : keys) {
+            ObjId valueObjId = valueObjIdByKey(key, index);
+            if (valueObjId != null) {
+                idsToKeys.computeIfAbsent(valueObjId, x -> new ArrayList<>()).add(key);
+            }
         }
-      }
-    }
-    return r;
-  }
-
-  private static ObjId valueObjIdByKey(ContentKey key, StoreIndex<CommitOp> index) {
-    StoreKey storeKey = keyToStoreKey(key);
-    StoreIndexElement<CommitOp> indexElement = index.get(storeKey);
-    if (indexElement == null || !indexElement.content().action().exists()) {
-      return null;
-    }
-
-    return requireNonNull(indexElement.content().value(), "Required value pointer is null");
-  }
-
-  private static Content valueToContent(ContentValueObj contentValue) {
-    return STORE_WORKER.valueFromStore((byte) contentValue.payload(), contentValue.data());
-  }
-
-  @Nonnull
-  public ContentValueObj buildContent(@Nonnull Content putValue, int payload) {
-    checkArgument(payload > 0 && payload <= 127, "payload must be > 0 and <= 127");
-    String contentId = putValue.getId();
-    checkArgument(contentId != null, "Content to store must have a non-null content ID");
-
-    ByteString contentPut = STORE_WORKER.toStoreOnReferenceState(putValue);
-
-    return contentValue(contentId, payload, contentPut);
-  }
-
-  @Nonnull
-  public Commit commitObjToCommit(boolean fetchAdditionalInfo, @Nonnull CommitObj commitObj)
-      throws ObjNotFoundException {
-    return commitObjToCommit(fetchAdditionalInfo, commitObj, commitObj.id());
-  }
-
-  @Nonnull
-  public Commit commitObjToCommit(
-      boolean fetchAdditionalInfo, @Nonnull CommitObj commitObj, @Nonnull ObjId commitId)
-      throws ObjNotFoundException {
-    ImmutableCommit.Builder commit =
-        Commit.builder()
-            .hash(objIdToHash(commitId))
-            .parentHash(objIdToHash(commitObj.directParent()));
-
-    CommitMeta commitMeta = toCommitMeta(commitObj);
-
-    if (fetchAdditionalInfo) {
-      IndexesLogic indexesLogic = indexesLogic(persist);
-      List<ObjId> ids = new ArrayList<>();
-      List<ContentKey> keys = new ArrayList<>();
-      for (StoreIndexElement<CommitOp> op : indexesLogic.commitOperations(commitObj)) {
-        ContentKey key = storeKeyToKey(op.key());
-        // Note: key==null, if not the "main universe" or not a "content" discriminator
-        if (key != null) {
-          CommitOp c = op.content();
-          if (c.action().exists()) {
-            ObjId objId = requireNonNull(c.value(), "Required value pointer is null");
-            ids.add(objId);
-            keys.add(key);
-          } else {
-            commit.addOperations(Delete.of(key));
-          }
+        ObjId[] ids = idsToKeys.keySet().toArray(new ObjId[0]);
+        Obj[] objs = persist.fetchObjs(ids);
+        Map<ContentKey, Content> r = newHashMapWithExpectedSize(ids.length);
+        for (int i = 0; i < ids.length; i++) {
+            Obj obj = objs[i];
+            if (obj instanceof ContentValueObj contentValue) {
+                Content content = valueToContent(contentValue);
+                for (ContentKey key : idsToKeys.get(obj.id())) {
+                    r.put(key, content);
+                }
+            }
         }
-      }
-      if (!ids.isEmpty()) {
-        Obj[] objs = persist.fetchObjs(ids.toArray(new ObjId[0]));
-        for (int i = 0; i < objs.length; i++) {
-          Obj obj = objs[i];
-          ContentKey key = keys.get(i);
-          assert obj instanceof ContentValueObj;
-          ContentValueObj contentValue = (ContentValueObj) obj;
-          commit.addOperations(
-              Put.of(
-                  key,
-                  DefaultStoreWorker.instance()
-                      .valueFromStore(contentValue.payload(), contentValue.data())));
-        }
-      }
+        return r;
     }
 
-    return commit.commitMeta(commitMeta).build();
-  }
+    private static ObjId valueObjIdByKey(ContentKey key, StoreIndex<CommitOp> index) {
+        StoreKey storeKey = keyToStoreKey(key);
+        StoreIndexElement<CommitOp> indexElement = index.get(storeKey);
+        if (indexElement == null || !indexElement.content().action().exists()) {
+            return null;
+        }
+        return requireNonNull(indexElement.content().value(), "Required value pointer is null");
+    }
+
+    private static Content valueToContent(ContentValueObj contentValue) {
+        return STORE_WORKER.valueFromStore((byte) contentValue.payload(), contentValue.data());
+    }
+
+    @Nonnull
+    public ContentValueObj buildContent(@Nonnull Content putValue, int payload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public Commit commitObjToCommit(boolean fetchAdditionalInfo, @Nonnull CommitObj commitObj) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public Commit commitObjToCommit(boolean fetchAdditionalInfo, @Nonnull CommitObj commitObj, @Nonnull ObjId commitId) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

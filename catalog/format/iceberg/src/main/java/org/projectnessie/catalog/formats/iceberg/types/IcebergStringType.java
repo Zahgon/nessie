@@ -16,29 +16,29 @@
 package org.projectnessie.catalog.formats.iceberg.types;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import org.apache.avro.Schema;
 
 public final class IcebergStringType extends IcebergPrimitiveType {
-  private static final Schema STRING_SCHEMA = Schema.create(Schema.Type.STRING);
 
-  @Override
-  public String type() {
-    return TYPE_STRING;
-  }
+    private static final Schema STRING_SCHEMA = Schema.create(Schema.Type.STRING);
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return STRING_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return ((String) value).getBytes(UTF_8);
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return new String(value, UTF_8);
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.catalog.secrets.gcs;
 
 import static com.google.api.gax.rpc.StatusCode.Code.NOT_FOUND;
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
-
 import com.google.api.core.ApiFuture;
 import com.google.api.gax.rpc.ApiException;
 import com.google.api.gax.rpc.StatusCode;
@@ -30,50 +29,33 @@ import java.util.concurrent.TimeoutException;
 import org.projectnessie.catalog.secrets.AbstractStringBasedSecretsManager;
 
 public class GcsSecretsManager extends AbstractStringBasedSecretsManager {
-  private final String prefix;
-  private final SecretManagerServiceClient client;
-  private final long getSecretTimeout;
 
-  public GcsSecretsManager(
-      SecretManagerServiceClient client, String prefix, Duration getSecretTimeout) {
-    this.client = client;
-    this.prefix = prefix;
-    this.getSecretTimeout = getSecretTimeout.toMillis();
-  }
+    private final String prefix;
 
-  @Override
-  protected String resolveSecretString(String name) {
-    String secretId = nameToSecretId(name);
+    private final SecretManagerServiceClient client;
 
-    ApiFuture<AccessSecretVersionResponse> responseCallable =
-        client.accessSecretVersionCallable().futureCall(request(secretId));
-    try {
-      AccessSecretVersionResponse response = responseCallable.get(getSecretTimeout, MILLISECONDS);
-      return response.hasPayload() ? secret(response) : null;
-    } catch (ExecutionException e) {
-      Throwable c = e.getCause();
-      if (c instanceof ApiException apiException) {
-        StatusCode status = apiException.getStatusCode();
-        if (status.getCode() == NOT_FOUND) {
-          return null;
-        }
-      }
-      // Let all other API exceptions bubble up.
-      throw new RuntimeException(c);
-    } catch (InterruptedException | TimeoutException e) {
-      throw new RuntimeException(e);
+    private final long getSecretTimeout;
+
+    public GcsSecretsManager(SecretManagerServiceClient client, String prefix, Duration getSecretTimeout) {
+        this.client = client;
+        this.prefix = prefix;
+        this.getSecretTimeout = getSecretTimeout.toMillis();
     }
-  }
 
-  private String secret(AccessSecretVersionResponse response) {
-    return response.getPayload().getData().toStringUtf8();
-  }
+    @Override
+    protected String resolveSecretString(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private AccessSecretVersionRequest request(String name) {
-    return AccessSecretVersionRequest.newBuilder().setName(name).build();
-  }
+    private String secret(AccessSecretVersionResponse response) {
+        return response.getPayload().getData().toStringUtf8();
+    }
 
-  private String nameToSecretId(String name) {
-    return prefix + name;
-  }
+    private AccessSecretVersionRequest request(String name) {
+        return AccessSecretVersionRequest.newBuilder().setName(name).build();
+    }
+
+    private String nameToSecretId(String name) {
+        return prefix + name;
+    }
 }

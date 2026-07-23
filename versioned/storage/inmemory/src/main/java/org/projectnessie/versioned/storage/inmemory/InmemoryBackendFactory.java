@@ -20,23 +20,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class InmemoryBackendFactory implements BackendFactory<InmemoryBackendConfig> {
 
-  public static final String NAME = "In-Memory";
+    public static final String NAME = "In-Memory";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public InmemoryBackendConfig newConfigInstance() {
-    return InmemoryBackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public InmemoryBackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public InmemoryBackend buildBackend(@Nonnull InmemoryBackendConfig config) {
-    return new InmemoryBackend();
-  }
+    @Override
+    @Nonnull
+    public InmemoryBackend buildBackend(@Nonnull InmemoryBackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

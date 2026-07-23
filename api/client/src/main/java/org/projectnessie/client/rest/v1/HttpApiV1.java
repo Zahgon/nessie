@@ -44,132 +44,130 @@ import org.projectnessie.model.NessieConfiguration;
 
 public final class HttpApiV1 implements NessieApiV1 {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  public HttpApiV1(NessieApiClient client) {
-    this.client = client;
-  }
+    public HttpApiV1(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public void close() {
-    client.close();
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <C> Optional<C> unwrapClient(Class<C> clientType) {
-    return clientType.isAssignableFrom(HttpClient.class)
-        ? client.httpClient().map(clientType::cast)
-        : Optional.empty();
-  }
+    @Override
+    public <C> Optional<C> unwrapClient(Class<C> clientType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public NessieConfiguration getConfig() {
-    return client.getConfigApi().getConfig();
-  }
+    @Override
+    public NessieConfiguration getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Branch getDefaultBranch() throws NessieNotFoundException {
-    return client.getTreeApi().getDefaultBranch();
-  }
+    @Override
+    public Branch getDefaultBranch() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetContentBuilder getContent() {
-    return new HttpGetContent(client);
-  }
+    @Override
+    public GetContentBuilder getContent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetAllReferencesBuilder getAllReferences() {
-    return new HttpGetAllReferences(client);
-  }
+    @Override
+    public GetAllReferencesBuilder getAllReferences() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetReferenceBuilder getReference() {
-    return new HttpGetReference(client);
-  }
+    @Override
+    public GetReferenceBuilder getReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CreateReferenceBuilder createReference() {
-    return new HttpCreateReference(client);
-  }
+    @Override
+    public CreateReferenceBuilder createReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetEntriesBuilder getEntries() {
-    return new HttpGetEntries(client);
-  }
+    @Override
+    public GetEntriesBuilder getEntries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetCommitLogBuilder getCommitLog() {
-    return new HttpGetCommitLog(client);
-  }
+    @Override
+    public GetCommitLogBuilder getCommitLog() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public AssignTagBuilder assignTag() {
-    return new HttpAssignTag(client);
-  }
+    @Override
+    public AssignTagBuilder assignTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DeleteTagBuilder deleteTag() {
-    return new HttpDeleteTag(client);
-  }
+    @Override
+    public DeleteTagBuilder deleteTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public AssignBranchBuilder assignBranch() {
-    return new HttpAssignBranch(client);
-  }
+    @Override
+    public AssignBranchBuilder assignBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DeleteBranchBuilder deleteBranch() {
-    return new HttpDeleteBranch(client);
-  }
+    @Override
+    public DeleteBranchBuilder deleteBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public TransplantCommitsBuilder transplantCommitsIntoBranch() {
-    return new HttpTransplantCommits(client);
-  }
+    @Override
+    public TransplantCommitsBuilder transplantCommitsIntoBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public MergeReferenceBuilder mergeRefIntoBranch() {
-    return new HttpMergeReference(client);
-  }
+    @Override
+    public MergeReferenceBuilder mergeRefIntoBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CommitMultipleOperationsBuilder commitMultipleOperations() {
-    return new HttpCommitMultipleOperations(client);
-  }
+    @Override
+    public CommitMultipleOperationsBuilder commitMultipleOperations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder getDiff() {
-    return new HttpGetDiff(client);
-  }
+    @Override
+    public GetDiffBuilder getDiff() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public GetRefLogBuilder getRefLog() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    @Deprecated
+    public GetRefLogBuilder getRefLog() {
+        throw new UnsupportedOperationException();
+    }
 
-  @Override
-  public GetNamespaceBuilder getNamespace() {
-    return new HttpGetNamespace(client);
-  }
+    @Override
+    public GetNamespaceBuilder getNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetMultipleNamespacesBuilder getMultipleNamespaces() {
-    return new HttpGetMultipleNamespaces(client);
-  }
+    @Override
+    public GetMultipleNamespacesBuilder getMultipleNamespaces() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CreateNamespaceBuilder createNamespace() {
-    return new HttpCreateNamespace(client);
-  }
+    @Override
+    public CreateNamespaceBuilder createNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DeleteNamespaceBuilder deleteNamespace() {
-    return new HttpDeleteNamespace(client);
-  }
+    @Override
+    public DeleteNamespaceBuilder deleteNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateNamespaceBuilder updateProperties() {
-    return new HttpUpdateNamespace(client);
-  }
+    @Override
+    public UpdateNamespaceBuilder updateProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

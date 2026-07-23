@@ -22,20 +22,15 @@ import java.util.Optional;
 import org.projectnessie.catalog.secrets.AbstractMapBasedSecretsManager;
 
 public class SmallryeConfigSecretsManager extends AbstractMapBasedSecretsManager {
-  private final SmallRyeConfig config;
 
-  public SmallryeConfigSecretsManager(SmallRyeConfig config) {
-    this.config = config;
-  }
+    private final SmallRyeConfig config;
 
-  @Override
-  protected Map<String, String> resolveSecret(@Nonnull String name) {
-    Optional<String> singleValue = config.getOptionalValue(name, String.class);
-    if (singleValue.isPresent()) {
-      return parseOrSingle(singleValue.get());
+    public SmallryeConfigSecretsManager(SmallRyeConfig config) {
+        this.config = config;
     }
 
-    Optional<Map<String, String>> map = config.getOptionalValues(name, String.class, String.class);
-    return map.orElse(null);
-  }
+    @Override
+    protected Map<String, String> resolveSecret(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

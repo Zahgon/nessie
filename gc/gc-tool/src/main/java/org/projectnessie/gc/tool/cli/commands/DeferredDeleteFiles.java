@@ -32,109 +32,58 @@ import picocli.CommandLine;
 import picocli.CommandLine.ExecutionException;
 import picocli.CommandLine.Help.Ansi;
 
-@CommandLine.Command(
-    name = "deferred-deletes",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description =
-        "Delete files collected as deferred deletes, "
-            + "must not be used with the in-memory contents-storage.")
+@CommandLine.Command(name = "deferred-deletes", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "Delete files collected as deferred deletes, " + "must not be used with the in-memory contents-storage.")
 public class DeferredDeleteFiles extends BaseLiveSetCommand {
 
-  @CommandLine.Mixin IcebergOptions icebergOptions;
-
-  @Override
-  protected Integer call(
-      LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
-    if (liveContentSet.status() != LiveContentSet.Status.EXPIRY_SUCCESS) {
-      throw new ExecutionException(
-          commandSpec.commandLine(),
-          "Expected live-set to have status EXPIRY_SUCCESS, but status is "
-              + liveContentSet.status());
-    }
-
-    out.println("About to execute deferred-file-deletions of live content set:");
-    listLiveContentSets(commandSpec, Stream.of(liveContentSet));
-
-    out.println();
-
-    DeleteSummary total;
-    try (IcebergFiles icebergFiles = createIcebergFiles(icebergOptions);
-        BatchDelete batchDelete =
-            new BatchDelete(
-                100,
-                icebergFiles,
-                (path, summary) ->
-                    out.println(
-                        Ansi.AUTO.text(
-                            "@|italic,yellow "
-                                + String.format(
-                                    "Deleted %d files from %s.", summary.deleted(), path)
-                                + "|@")))) {
-      try (Stream<FileReference> deferredDeletions = liveContentSet.fetchFileDeletions()) {
-        deferredDeletions.forEach(batchDelete::add);
-      } finally {
-        batchDelete.flush();
-      }
-
-      total = batchDelete.getSummary();
-    }
-
-    out.println();
-    out.println(
-        Ansi.AUTO.text(
-            "@|bold,green "
-                + String.format(
-                    "Deferred deletion finished: %d files deleted, %d delete failures.%n",
-                    total.deleted(), total.failures())
-                + "|@"));
-
-    return total.failures() == 0L ? 0 : 1;
-  }
-
-  static final class BatchDelete implements AutoCloseable {
-    private final int bufferSize;
-    private final FileDeleter deleter;
-    private final List<FileReference> buffer;
-    private final BiConsumer<StorageUri, DeleteSummary> progress;
-    private StorageUri currentBase = StorageUri.of("nope://nope");
-    private DeleteSummary summary = DeleteSummary.EMPTY;
-
-    BatchDelete(
-        int bufferSize, FileDeleter deleter, BiConsumer<StorageUri, DeleteSummary> progress) {
-      this.bufferSize = bufferSize;
-      this.deleter = deleter;
-      this.progress = progress;
-      buffer = new ArrayList<>(bufferSize);
-    }
-
-    void add(FileReference f) {
-      if (!f.base().equals(currentBase)) {
-        flush();
-        currentBase = f.base();
-      }
-      buffer.add(f);
-      if (buffer.size() == bufferSize) {
-        flush();
-      }
-    }
-
-    private void flush() {
-      if (!buffer.isEmpty()) {
-        DeleteSummary delete = deleter.deleteMultiple(currentBase, buffer.stream());
-        progress.accept(currentBase, delete);
-        summary = summary.add(delete);
-        buffer.clear();
-      }
-    }
-
-    DeleteSummary getSummary() {
-      return summary;
-    }
+    @CommandLine.Mixin
+    IcebergOptions icebergOptions;
 
     @Override
-    public void close() {
-      flush();
+    protected Integer call(LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    static final class BatchDelete implements AutoCloseable {
+
+        private final int bufferSize;
+
+        private final FileDeleter deleter;
+
+        private final List<FileReference> buffer;
+
+        private final BiConsumer<StorageUri, DeleteSummary> progress;
+
+        private StorageUri currentBase = StorageUri.of("nope://nope");
+
+        private DeleteSummary summary = DeleteSummary.EMPTY;
+
+        BatchDelete(int bufferSize, FileDeleter deleter, BiConsumer<StorageUri, DeleteSummary> progress) {
+            this.bufferSize = bufferSize;
+            this.deleter = deleter;
+            this.progress = progress;
+            buffer = new ArrayList<>(bufferSize);
+        }
+
+        void add(FileReference f) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private void flush() {
+            if (!buffer.isEmpty()) {
+                DeleteSummary delete = deleter.deleteMultiple(currentBase, buffer.stream());
+                progress.accept(currentBase, delete);
+                summary = summary.add(delete);
+                buffer.clear();
+            }
+        }
+
+        DeleteSummary getSummary() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

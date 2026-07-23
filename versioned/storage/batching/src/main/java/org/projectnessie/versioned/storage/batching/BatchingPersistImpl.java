@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.batching;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -42,420 +41,280 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 import org.projectnessie.versioned.storage.common.persist.ValidatingPersist;
 
 final class BatchingPersistImpl implements BatchingPersist, ValidatingPersist {
-  private final WriteBatching batching;
 
-  private final Map<ObjId, Obj> pendingUpserts = new HashMap<>();
-  private final Map<ObjId, Obj> pendingStores = new HashMap<>();
+    private final WriteBatching batching;
 
-  private final ReentrantReadWriteLock lock;
+    private final Map<ObjId, Obj> pendingUpserts = new HashMap<>();
 
-  BatchingPersistImpl(WriteBatching batching) {
-    checkArgument(batching.optimistic(), "Non-optimistic mode is not supported");
-    this.batching = batching;
-    this.lock = new ReentrantReadWriteLock();
-  }
+    private final Map<ObjId, Obj> pendingStores = new HashMap<>();
 
-  @VisibleForTesting
-  Map<ObjId, Obj> pendingUpserts() {
-    return pendingUpserts;
-  }
+    private final ReentrantReadWriteLock lock;
 
-  @VisibleForTesting
-  Map<ObjId, Obj> pendingStores() {
-    return pendingStores;
-  }
+    BatchingPersistImpl(WriteBatching batching) {
+        checkArgument(batching.optimistic(), "Non-optimistic mode is not supported");
+        this.batching = batching;
+        this.lock = new ReentrantReadWriteLock();
+    }
 
-  @Override
-  public void flush() {
-    if (batching.batchSize() > 0) {
-      writeLock();
-      try {
-        if (!pendingStores.isEmpty()) {
-          delegate().storeObjs(pendingStores.values().toArray(new Obj[0]));
-          pendingStores.clear();
+    @VisibleForTesting
+    Map<ObjId, Obj> pendingUpserts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    Map<ObjId, Obj> pendingStores() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void flush() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Persist delegate() {
+        return batching.persist();
+    }
+
+    private void readLock() {
+        lock.readLock().lock();
+    }
+
+    private void readUnlock() {
+        lock.readLock().unlock();
+    }
+
+    private void writeUnlock() {
+        lock.writeLock().unlock();
+    }
+
+    private void writeLock() {
+        lock.writeLock().lock();
+    }
+
+    private void maybeFlush() {
+        if (batching.batchSize() > 0) {
+            if (pendingStores.size() > batching.batchSize() || pendingUpserts.size() > batching.batchSize()) {
+                flush();
+            }
         }
-        if (!pendingUpserts.isEmpty()) {
-          delegate().upsertObjs(pendingUpserts.values().toArray(new Obj[0]));
-          pendingUpserts.clear();
+    }
+
+    @Override
+    public boolean storeObj(@Nonnull @javax.annotation.Nonnull Obj obj, boolean ignoreSoftSizeRestrictions) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObj(@Nonnull @javax.annotation.Nonnull Obj obj) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public boolean[] storeObjs(@Nonnull @javax.annotation.Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObjs(@Nonnull @javax.annotation.Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Obj pendingObj(ObjId id) {
+        Obj r = pendingUpserts.get(id);
+        if (r == null) {
+            r = pendingStores.get(id);
         }
-      } catch (ObjTooLargeException e) {
-        throw new RuntimeException(e);
-      } finally {
-        writeUnlock();
-      }
+        return r;
     }
-  }
 
-  private Persist delegate() {
-    return batching.persist();
-  }
-
-  private void readLock() {
-    lock.readLock().lock();
-  }
-
-  private void readUnlock() {
-    lock.readLock().unlock();
-  }
-
-  private void writeUnlock() {
-    lock.writeLock().unlock();
-  }
-
-  private void writeLock() {
-    lock.writeLock().lock();
-  }
-
-  private void maybeFlush() {
-    if (batching.batchSize() > 0) {
-      if (pendingStores.size() > batching.batchSize()
-          || pendingUpserts.size() > batching.batchSize()) {
-        flush();
-      }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public <T extends Obj> T fetchTypedObj(@Nonnull @javax.annotation.Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public boolean storeObj(
-      @Nonnull @javax.annotation.Nonnull Obj obj, boolean ignoreSoftSizeRestrictions)
-      throws ObjTooLargeException {
-    if (!ignoreSoftSizeRestrictions) {
-      verifySoftRestrictions(obj);
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public ObjType fetchObjType(@Nonnull @javax.annotation.Nonnull ObjId id) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    writeLock();
-    try {
-      pendingStores.putIfAbsent(obj.id(), obj);
-      maybeFlush();
-    } finally {
-      writeUnlock();
-    }
-    return true;
-  }
 
-  @Override
-  public void upsertObj(@Nonnull @javax.annotation.Nonnull Obj obj) throws ObjTooLargeException {
-    verifySoftRestrictions(obj);
-    writeLock();
-    try {
-      pendingUpserts.put(obj.id(), obj);
-      maybeFlush();
-    } finally {
-      writeUnlock();
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public <T extends Obj> T[] fetchTypedObjs(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public boolean[] storeObjs(@Nonnull @javax.annotation.Nonnull Obj[] objs)
-      throws ObjTooLargeException {
-    writeLock();
-    try {
-      for (Obj obj : objs) {
-        if (obj != null) {
-          storeObj(obj);
+    private <T extends Obj> ObjId[] fetchObjsPre(ObjId[] ids, T[] r, ObjId[] backendIds) {
+        readLock();
+        try {
+            for (int i = 0; i < ids.length; i++) {
+                ObjId id = ids[i];
+                if (id == null) {
+                    continue;
+                }
+                Obj o = pendingObj(id);
+                if (o != null) {
+                    @SuppressWarnings("unchecked")
+                    T typed = (T) o;
+                    r[i] = typed;
+                } else {
+                    if (backendIds == null) {
+                        backendIds = new ObjId[ids.length];
+                    }
+                    backendIds[i] = id;
+                }
+            }
+        } finally {
+            readUnlock();
         }
-      }
-    } finally {
-      writeUnlock();
+        return backendIds;
     }
-    boolean[] r = new boolean[objs.length];
-    Arrays.fill(r, true);
-    return r;
-  }
 
-  @Override
-  public void upsertObjs(@Nonnull @javax.annotation.Nonnull Obj[] objs)
-      throws ObjTooLargeException {
-    writeLock();
-    try {
-      for (Obj obj : objs) {
-        if (obj != null) {
-          upsertObj(obj);
+    private static <T extends Obj> T[] fetchObjsPost(T[] backendResult, T[] r) {
+        for (int i = 0; i < backendResult.length; i++) {
+            T o = backendResult[i];
+            if (o != null) {
+                r[i] = o;
+            }
         }
-      }
-    } finally {
-      writeUnlock();
-    }
-  }
-
-  private Obj pendingObj(ObjId id) {
-    Obj r = pendingUpserts.get(id);
-    if (r == null) {
-      r = pendingStores.get(id);
-    }
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public <T extends Obj> T fetchTypedObj(
-      @Nonnull @javax.annotation.Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass)
-      throws ObjNotFoundException {
-    readLock();
-    try {
-      Obj r = pendingObj(id);
-      if (r != null) {
-        if (type != null && !r.type().equals(type)) {
-          throw new ObjNotFoundException(id);
-        }
-        @SuppressWarnings("unchecked")
-        T o = (T) r;
-        return o;
-      }
-    } finally {
-      readUnlock();
-    }
-    return delegate().fetchTypedObj(id, type, typeClass);
-  }
-
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public ObjType fetchObjType(@Nonnull @javax.annotation.Nonnull ObjId id)
-      throws ObjNotFoundException {
-    readLock();
-    try {
-      Obj r = pendingObj(id);
-      if (r != null) {
-        return r.type();
-      }
-    } finally {
-      readUnlock();
-    }
-    return delegate().fetchObjType(id);
-  }
-
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public <T extends Obj> T[] fetchTypedObjs(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
-
-    ObjId[] backendIds = null;
-    @SuppressWarnings("unchecked")
-    T[] r = (T[]) Array.newInstance(typeClass, ids.length);
-
-    backendIds = fetchObjsPre(ids, r, backendIds);
-
-    if (backendIds == null) {
-      return r;
+        return r;
     }
 
-    T[] backendResult = delegate().fetchTypedObjs(backendIds, type, typeClass);
-    return fetchObjsPost(backendResult, r);
-  }
-
-  private <T extends Obj> ObjId[] fetchObjsPre(ObjId[] ids, T[] r, ObjId[] backendIds) {
-    readLock();
-    try {
-      for (int i = 0; i < ids.length; i++) {
-        ObjId id = ids[i];
-        if (id == null) {
-          continue;
-        }
-        Obj o = pendingObj(id);
-        if (o != null) {
-          @SuppressWarnings("unchecked")
-          T typed = (T) o;
-          r[i] = typed;
-        } else {
-          if (backendIds == null) {
-            backendIds = new ObjId[ids.length];
-          }
-          backendIds[i] = id;
-        }
-      }
-    } finally {
-      readUnlock();
-    }
-    return backendIds;
-  }
-
-  private static <T extends Obj> T[] fetchObjsPost(T[] backendResult, T[] r) {
-    for (int i = 0; i < backendResult.length; i++) {
-      T o = backendResult[i];
-      if (o != null) {
-        r[i] = o;
-      }
-    }
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public <T extends Obj> T[] fetchTypedObjsIfExist(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
-
-    ObjId[] backendIds = null;
-    @SuppressWarnings("unchecked")
-    T[] r = (T[]) Array.newInstance(typeClass, ids.length);
-
-    backendIds = fetchObjsPre(ids, r, backendIds);
-
-    if (backendIds == null) {
-      return r;
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public <T extends Obj> T[] fetchTypedObjsIfExist(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    T[] backendResult = delegate().fetchTypedObjsIfExist(backendIds, type, typeClass);
-    return fetchObjsPost(backendResult, r);
-  }
-
-  @Override
-  public void deleteObj(@Nonnull @javax.annotation.Nonnull ObjId id) {
-    writeLock();
-    try {
-      delegate().deleteObj(id);
-      pendingStores.remove(id);
-      pendingUpserts.remove(id);
-    } finally {
-      writeUnlock();
+    @Override
+    public void deleteObj(@Nonnull @javax.annotation.Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void deleteObjs(@Nonnull @javax.annotation.Nonnull ObjId[] ids) {
-    writeLock();
-    try {
-      for (ObjId id : ids) {
-        if (id != null) {
-          deleteObj(id);
-        }
-      }
-    } finally {
-      writeUnlock();
+    @Override
+    public void deleteObjs(@Nonnull @javax.annotation.Nonnull ObjId[] ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public boolean deleteWithReferenced(@Nonnull Obj obj) {
-    throw new UnsupportedOperationException();
-  }
-
-  @Override
-  public boolean deleteConditional(@Nonnull UpdateableObj obj) {
-    throw new UnsupportedOperationException();
-  }
-
-  @Override
-  public boolean updateConditional(
-      @Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) {
-    throw new UnsupportedOperationException();
-  }
-
-  @Override
-  public void erase() {
-    writeLock();
-    try {
-      pendingStores.clear();
-      pendingUpserts.clear();
-      delegate().erase();
-    } finally {
-      writeUnlock();
+    @Override
+    public boolean deleteWithReferenced(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public int hardObjectSizeLimit() {
-    return delegate().hardObjectSizeLimit();
-  }
+    @Override
+    public boolean deleteConditional(@Nonnull UpdateableObj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int effectiveIndexSegmentSizeLimit() {
-    return delegate().effectiveIndexSegmentSizeLimit();
-  }
+    @Override
+    public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int effectiveIncrementalIndexSizeLimit() {
-    return delegate().effectiveIncrementalIndexSizeLimit();
-  }
+    @Override
+    public void erase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public String name() {
-    return delegate().name();
-  }
+    @Override
+    public int hardObjectSizeLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public StoreConfig config() {
-    return delegate().config();
-  }
+    @Override
+    public int effectiveIndexSegmentSizeLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public Reference addReference(@Nonnull @javax.annotation.Nonnull Reference reference)
-      throws RefAlreadyExistsException {
-    return delegate().addReference(reference);
-  }
+    @Override
+    public int effectiveIncrementalIndexSizeLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public Reference markReferenceAsDeleted(@Nonnull @javax.annotation.Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    return delegate().markReferenceAsDeleted(reference);
-  }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void purgeReference(@Nonnull @javax.annotation.Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    delegate().purgeReference(reference);
-  }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public StoreConfig config() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public Reference updateReferencePointer(
-      @Nonnull @javax.annotation.Nonnull Reference reference,
-      @Nonnull @javax.annotation.Nonnull ObjId newPointer)
-      throws RefNotFoundException, RefConditionFailedException {
-    return delegate().updateReferencePointer(reference, newPointer);
-  }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public Reference addReference(@Nonnull @javax.annotation.Nonnull Reference reference) throws RefAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nullable
-  @javax.annotation.Nullable
-  public Reference fetchReference(@Nonnull @javax.annotation.Nonnull String name) {
-    return delegate().fetchReference(name);
-  }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public Reference markReferenceAsDeleted(@Nonnull @javax.annotation.Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nullable
-  @javax.annotation.Nullable
-  public Reference fetchReferenceForUpdate(@Nonnull @javax.annotation.Nonnull String name) {
-    return delegate().fetchReferenceForUpdate(name);
-  }
+    @Override
+    public void purgeReference(@Nonnull @javax.annotation.Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public Reference[] fetchReferences(@Nonnull @javax.annotation.Nonnull String[] names) {
-    return delegate().fetchReferences(names);
-  }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public Reference updateReferencePointer(@Nonnull @javax.annotation.Nonnull Reference reference, @Nonnull @javax.annotation.Nonnull ObjId newPointer) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public Reference[] fetchReferencesForUpdate(@Nonnull @javax.annotation.Nonnull String[] names) {
-    return delegate().fetchReferencesForUpdate(names);
-  }
+    @Override
+    @Nullable
+    @javax.annotation.Nullable
+    public Reference fetchReference(@Nonnull @javax.annotation.Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  @javax.annotation.Nonnull
-  public CloseableIterator<Obj> scanAllObjects(
-      @Nonnull @javax.annotation.Nonnull Set<ObjType> returnedObjTypes) {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    @Nullable
+    @javax.annotation.Nullable
+    public Reference fetchReferenceForUpdate(@Nonnull @javax.annotation.Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean isCaching() {
-    return delegate().isCaching();
-  }
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public Reference[] fetchReferences(@Nonnull @javax.annotation.Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public Reference[] fetchReferencesForUpdate(@Nonnull @javax.annotation.Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    @javax.annotation.Nonnull
+    public CloseableIterator<Obj> scanAllObjects(@Nonnull @javax.annotation.Nonnull Set<ObjType> returnedObjTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean isCaching() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

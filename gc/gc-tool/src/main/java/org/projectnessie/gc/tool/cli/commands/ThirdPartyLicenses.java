@@ -17,7 +17,6 @@ package org.projectnessie.gc.tool.cli.commands;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static java.util.Objects.requireNonNull;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
@@ -26,43 +25,14 @@ import java.util.concurrent.Callable;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
 
-@CommandLine.Command(
-    name = "show-licenses",
-    mixinStandardHelpOptions = true,
-    description = "Show 3rd party license information.")
+@CommandLine.Command(name = "show-licenses", mixinStandardHelpOptions = true, description = "Show 3rd party license information.")
 public class ThirdPartyLicenses implements Callable<Integer> {
 
-  @CommandLine.Spec CommandSpec commandSpec;
+    @CommandLine.Spec
+    CommandSpec commandSpec;
 
-  @Override
-  public Integer call() {
-    PrintWriter out = commandSpec.commandLine().getOut();
-
-    out.println();
-    out.println("Nessie LICENSE");
-    out.println("==============");
-    out.println();
-
-    URL url =
-        ThirdPartyLicenses.class.getClassLoader().getResource("META-INF/resources/LICENSE.txt");
-    try (InputStream in = requireNonNull(url).openConnection().getInputStream()) {
-      out.print(new String(in.readAllBytes(), UTF_8));
-    } catch (IOException e) {
-      throw new RuntimeException("Failed to load resource " + url, e);
+    @Override
+    public Integer call() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    out.println();
-    out.println("Nessie NOTICE");
-    out.println("=============");
-    out.println();
-
-    url = ThirdPartyLicenses.class.getClassLoader().getResource("META-INF/resources/NOTICE.txt");
-    try (InputStream in = requireNonNull(url).openConnection().getInputStream()) {
-      out.print(new String(in.readAllBytes(), UTF_8));
-    } catch (IOException e) {
-      throw new RuntimeException("Failed to load resource " + url, e);
-    }
-
-    return 0;
-  }
 }

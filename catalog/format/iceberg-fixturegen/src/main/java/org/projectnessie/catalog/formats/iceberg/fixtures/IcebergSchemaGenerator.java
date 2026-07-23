@@ -19,7 +19,6 @@ import static org.projectnessie.catalog.formats.iceberg.meta.IcebergNestedField.
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergPartitionField.partitionField;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergPartitionSpec.MIN_PARTITION_ID;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergTableProperties.WRITE_METRICS_MAX_INFERRED_COLUMNS;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -46,182 +45,138 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
  * (fixed-length: bigint, variable-length: text).
  */
 public final class IcebergSchemaGenerator {
-  private final IcebergSchema icebergSchema;
-  private final IcebergPartitionSpec icebergPartitionSpec;
-  private final Map<Integer, NessieField> fieldMap;
-  private final Map<Integer, NessiePartitionField> partitionFieldsMap;
-  private final NessieSchema nessieSchema;
-  private final NessiePartitionDefinition nessiePartitionDefinition;
-  private final Map<Integer, Supplier<Object>> partitionGenerators;
-  private final Map<Integer, Supplier<Object>> columnGenerators;
-  private final Map<Integer, IcebergType> icebergTypes;
-  private final Schema avroPartitionSchema;
 
-  private IcebergSchemaGenerator(IcebergGeneratorSpec spec) {
-    this.icebergSchema = spec.schema.build();
-    this.icebergPartitionSpec = spec.part.build();
-    this.icebergTypes =
-        icebergSchema.fields().stream()
-            .collect(Collectors.toMap(IcebergNestedField::id, IcebergNestedField::type));
-    this.fieldMap = new HashMap<>();
-    this.partitionFieldsMap = new HashMap<>();
-    this.nessieSchema = NessieModelIceberg.icebergSchemaToNessieSchema(icebergSchema, fieldMap);
-    this.nessiePartitionDefinition =
-        NessieModelIceberg.icebergPartitionSpecToNessie(
-            icebergPartitionSpec, partitionFieldsMap, fieldMap);
-    this.partitionGenerators = new LinkedHashMap<>(spec.partitionGenerators);
-    this.columnGenerators = new LinkedHashMap<>(spec.columnGenerators);
-    this.avroPartitionSchema = icebergPartitionSpec.avroSchema(icebergSchema, "r102");
-  }
+    private final IcebergSchema icebergSchema;
 
-  public void generateColumns(
-      BiConsumer<Integer, byte[]> lower, BiConsumer<Integer, byte[]> upper) {
-    int col = 0;
-    for (Map.Entry<Integer, Supplier<Object>> e : columnGenerators.entrySet()) {
-      if (col++ >= WRITE_METRICS_MAX_INFERRED_COLUMNS) {
-        break;
-      }
+    private final IcebergPartitionSpec icebergPartitionSpec;
 
-      Integer fieldId = e.getKey();
-      Supplier<Object> gen = e.getValue();
-      IcebergType type = icebergTypes.get(fieldId);
+    private final Map<Integer, NessieField> fieldMap;
 
-      Object value1 = gen.get();
-      Object value2 = gen.get();
-      byte[] ser1 = type.serializeSingleValue(value1);
-      byte[] ser2 = type.serializeSingleValue(value2);
-      boolean oneIsLower = type.compare(value1, value2) <= 0;
-      lower.accept(fieldId, oneIsLower ? ser1 : ser2);
-      upper.accept(fieldId, oneIsLower ? ser2 : ser1);
-    }
-  }
+    private final Map<Integer, NessiePartitionField> partitionFieldsMap;
 
-  public IcebergSchema getIcebergSchema() {
-    return icebergSchema;
-  }
+    private final NessieSchema nessieSchema;
 
-  public IcebergPartitionSpec getIcebergPartitionSpec() {
-    return icebergPartitionSpec;
-  }
+    private final NessiePartitionDefinition nessiePartitionDefinition;
 
-  public Schema getAvroPartitionSchema() {
-    return avroPartitionSchema;
-  }
+    private final Map<Integer, Supplier<Object>> partitionGenerators;
 
-  public Map<Integer, NessieField> getFieldMap() {
-    return fieldMap;
-  }
+    private final Map<Integer, Supplier<Object>> columnGenerators;
 
-  public NessieSchema getNessieSchema() {
-    return nessieSchema;
-  }
+    private final Map<Integer, IcebergType> icebergTypes;
 
-  public NessiePartitionDefinition getNessiePartitionDefinition() {
-    return nessiePartitionDefinition;
-  }
+    private final Schema avroPartitionSchema;
 
-  public static IcebergGeneratorSpec spec() {
-    return new IcebergGeneratorSpec();
-  }
-
-  public GenericData.Record generatePartitionRecord() {
-    GenericData.Record record = new GenericData.Record(avroPartitionSchema);
-    int i = 0;
-    for (Supplier<Object> gen : partitionGenerators.values()) {
-      // Can skip the serialize-deserialize round-trip, because there'll be only
-      // java.lang.Long/String types.
-      Object value = gen.get();
-      record.put(i++, value);
+    private IcebergSchemaGenerator(IcebergGeneratorSpec spec) {
+        this.icebergSchema = spec.schema.build();
+        this.icebergPartitionSpec = spec.part.build();
+        this.icebergTypes = icebergSchema.fields().stream().collect(Collectors.toMap(IcebergNestedField::id, IcebergNestedField::type));
+        this.fieldMap = new HashMap<>();
+        this.partitionFieldsMap = new HashMap<>();
+        this.nessieSchema = NessieModelIceberg.icebergSchemaToNessieSchema(icebergSchema, fieldMap);
+        this.nessiePartitionDefinition = NessieModelIceberg.icebergPartitionSpecToNessie(icebergPartitionSpec, partitionFieldsMap, fieldMap);
+        this.partitionGenerators = new LinkedHashMap<>(spec.partitionGenerators);
+        this.columnGenerators = new LinkedHashMap<>(spec.columnGenerators);
+        this.avroPartitionSchema = icebergPartitionSpec.avroSchema(icebergSchema, "r102");
     }
 
-    return record;
-  }
-
-  public static final class IcebergGeneratorSpec {
-
-    private final IcebergSchema.Builder schema = IcebergSchema.builder().schemaId(42);
-    private final IcebergPartitionSpec.Builder part = IcebergPartitionSpec.builder().specId(43);
-
-    private int fieldId = 1;
-    private int colNum = 1;
-    private int partNum = 1;
-
-    private final Map<Integer, Supplier<Object>> partitionGenerators = new LinkedHashMap<>();
-    private final Map<Integer, Supplier<Object>> columnGenerators = new LinkedHashMap<>();
-
-    @CanIgnoreReturnValue
-    public IcebergGeneratorSpec numColumns(int numColumns) {
-      for (int i = 0; i < numColumns; i++, colNum++, fieldId++) {
-        IcebergNestedField field =
-            nestedField(fieldId, "col_" + colNum, true, IcebergType.longType(), null);
-        schema.addFields(field);
-        columnGenerators.put(fieldId, () -> ThreadLocalRandom.current().nextLong(0, 1_000_000));
-      }
-      return this;
+    public void generateColumns(BiConsumer<Integer, byte[]> lower, BiConsumer<Integer, byte[]> upper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @CanIgnoreReturnValue
-    public IcebergGeneratorSpec numTextColumns(int amount, int minLength, int maxLength) {
-      for (int i = 0; i < amount; i++, colNum++, fieldId++) {
-        IcebergNestedField field =
-            nestedField(fieldId, "col_" + colNum, true, IcebergType.stringType(), null);
-        schema.addFields(field);
-        columnGenerators.put(fieldId, () -> generateString(minLength, maxLength));
-      }
-      return this;
+    public IcebergSchema getIcebergSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @CanIgnoreReturnValue
-    public IcebergGeneratorSpec numPartitionColumns(int numPartitionColumns) {
-      for (int i = 0; i < numPartitionColumns; i++, partNum++, fieldId++) {
-        IcebergNestedField field =
-            nestedField(fieldId, "part_" + partNum, true, IcebergType.longType(), null);
-        schema.addFields(field);
-        part.addFields(
-            partitionField("p_" + partNum, "identity", fieldId, fieldId + MIN_PARTITION_ID));
-        partitionGenerators.put(fieldId, () -> ThreadLocalRandom.current().nextLong(0, 1_000_000));
-      }
-      return this;
+    public IcebergPartitionSpec getIcebergPartitionSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @CanIgnoreReturnValue
-    public IcebergGeneratorSpec numTextPartitionColumns(int amount, int minLength, int maxLength) {
-      for (int i = 0; i < amount; i++, partNum++, fieldId++) {
-        IcebergNestedField field =
-            nestedField(fieldId, "part_" + partNum, true, IcebergType.stringType(), null);
-        schema.addFields(field);
-        part.addFields(
-            partitionField("p_" + partNum, "identity", fieldId, fieldId + MIN_PARTITION_ID));
-        partitionGenerators.put(fieldId, () -> generateString(minLength, maxLength));
-      }
-      return this;
+    public Schema getAvroPartitionSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private String generateString(int minLength, int maxLength) {
-      ThreadLocalRandom rand = ThreadLocalRandom.current();
-      int len = rand.nextInt(minLength, maxLength);
-      StringBuilder sb = new StringBuilder(len);
-      for (int i = 0; i < len; i++) {
-        sb.append((char) (32 + ThreadLocalRandom.current().nextInt(95)));
-      }
-      return sb.toString();
+    public Map<Integer, NessieField> getFieldMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public IcebergSchemaGenerator generate() {
-      return new IcebergSchemaGenerator(this);
+    public NessieSchema getNessieSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @NessieImmutable
-    abstract static class IcebergGenTextCols {
-      abstract int amount();
-
-      abstract int minLength();
-
-      abstract int maxLength();
-
-      static IcebergGenTextCols textCols(int amount, int minLength, int maxLength) {
-        return ImmutableIcebergGenTextCols.of(amount, minLength, maxLength);
-      }
+    public NessiePartitionDefinition getNessiePartitionDefinition() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public static IcebergGeneratorSpec spec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public GenericData.Record generatePartitionRecord() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static final class IcebergGeneratorSpec {
+
+        private final IcebergSchema.Builder schema = IcebergSchema.builder().schemaId(42);
+
+        private final IcebergPartitionSpec.Builder part = IcebergPartitionSpec.builder().specId(43);
+
+        private int fieldId = 1;
+
+        private int colNum = 1;
+
+        private int partNum = 1;
+
+        private final Map<Integer, Supplier<Object>> partitionGenerators = new LinkedHashMap<>();
+
+        private final Map<Integer, Supplier<Object>> columnGenerators = new LinkedHashMap<>();
+
+        @CanIgnoreReturnValue
+        public IcebergGeneratorSpec numColumns(int numColumns) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @CanIgnoreReturnValue
+        public IcebergGeneratorSpec numTextColumns(int amount, int minLength, int maxLength) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @CanIgnoreReturnValue
+        public IcebergGeneratorSpec numPartitionColumns(int numPartitionColumns) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @CanIgnoreReturnValue
+        public IcebergGeneratorSpec numTextPartitionColumns(int amount, int minLength, int maxLength) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private String generateString(int minLength, int maxLength) {
+            ThreadLocalRandom rand = ThreadLocalRandom.current();
+            int len = rand.nextInt(minLength, maxLength);
+            StringBuilder sb = new StringBuilder(len);
+            for (int i = 0; i < len; i++) {
+                sb.append((char) (32 + ThreadLocalRandom.current().nextInt(95)));
+            }
+            return sb.toString();
+        }
+
+        public IcebergSchemaGenerator generate() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @NessieImmutable
+        abstract static class IcebergGenTextCols {
+
+            abstract int amount();
+
+            abstract int minLength();
+
+            abstract int maxLength();
+
+            static IcebergGenTextCols textCols(int amount, int minLength, int maxLength) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+    }
 }

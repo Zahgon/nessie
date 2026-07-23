@@ -29,124 +29,113 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
 import org.immutables.value.Value;
 
-@Schema(
-    type = SchemaType.OBJECT,
-    title = "Per Content Key conflict details",
-    properties = {
-      @SchemaProperty(name = "conflictType", description = "Conflict type (enum)."),
-      @SchemaProperty(name = "key", description = "The conflicting Content Key."),
-      @SchemaProperty(name = "message", description = "Conflict details.")
-    })
+@Schema(type = SchemaType.OBJECT, title = "Per Content Key conflict details", properties = { @SchemaProperty(name = "conflictType", description = "Conflict type (enum)."), @SchemaProperty(name = "key", description = "The conflicting Content Key."), @SchemaProperty(name = "message", description = "Conflict details.") })
 @Value.Immutable
 @JsonSerialize(as = ImmutableConflict.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableConflict.class)
 @JsonDeserialize(as = ImmutableConflict.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableConflict.class)
-@JsonIgnoreProperties(
-    // need to ignore unknown properties as this type can be used in `ReferenceConflicts`
-    ignoreUnknown = true)
+@JsonIgnoreProperties(// need to ignore unknown properties as this type can be used in `ReferenceConflicts`
+ignoreUnknown = true)
 public interface Conflict {
-  @Value.Parameter(order = 1)
-  @JsonDeserialize(using = ConflictType.Deserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(using = ConflictType.Deserializer3.class)
-  ConflictType conflictType();
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  @jakarta.annotation.Nullable
-  ContentKey key();
+    @Value.Parameter(order = 1)
+    @JsonDeserialize(using = ConflictType.Deserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = ConflictType.Deserializer3.class)
+    ConflictType conflictType();
 
-  @Value.Parameter(order = 3)
-  String message();
+    @Value.Parameter(order = 2)
+    @Nullable
+    @jakarta.annotation.Nullable
+    ContentKey key();
 
-  static Conflict conflict(
-      ConflictType conflictType,
-      @Nullable @jakarta.annotation.Nullable ContentKey key,
-      String message) {
-    return ImmutableConflict.of(conflictType, key, message);
-  }
+    @Value.Parameter(order = 3)
+    String message();
 
-  enum ConflictType {
-    /**
-     * Unknown, for situations when the server returned a conflict type that is unknown to the
-     * client.
-     */
-    UNKNOWN,
+    static Conflict conflict(ConflictType conflictType, @Nullable @jakarta.annotation.Nullable ContentKey key, String message) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /** The key exists, but is expected to not exist. */
-    KEY_EXISTS,
+    enum ConflictType {
 
-    /** The key does not exist, but is expected to exist. */
-    KEY_DOES_NOT_EXIST,
+        /**
+         * Unknown, for situations when the server returned a conflict type that is unknown to the
+         * client.
+         */
+        UNKNOWN,
+        /**
+         * The key exists, but is expected to not exist.
+         */
+        KEY_EXISTS,
+        /**
+         * The key does not exist, but is expected to exist.
+         */
+        KEY_DOES_NOT_EXIST,
+        /**
+         * Payload of existing and expected differ.
+         */
+        PAYLOAD_DIFFERS,
+        /**
+         * Content IDs of existing and expected content differs.
+         */
+        CONTENT_ID_DIFFERS,
+        /**
+         * Values of existing and expected content differs.
+         */
+        VALUE_DIFFERS,
+        /**
+         * The mandatory parent namespace does not exist.
+         */
+        NAMESPACE_ABSENT,
+        /**
+         * The key expected to be a namespace is not a namespace.
+         */
+        NOT_A_NAMESPACE,
+        /**
+         * A namespace must be empty before it can be deleted.
+         */
+        NAMESPACE_NOT_EMPTY,
+        /**
+         * Reference is not at the expected hash, reported for reference assignment and deletion.
+         */
+        UNEXPECTED_HASH,
+        /**
+         * Generic key conflict, reported for merges and transplants.
+         */
+        KEY_CONFLICT,
+        /**
+         * Values of existing and expected documentation differs.
+         */
+        DOCUMENTATION_DIFFERS;
 
-    /** Payload of existing and expected differ. */
-    PAYLOAD_DIFFERS,
-
-    /** Content IDs of existing and expected content differs. */
-    CONTENT_ID_DIFFERS,
-
-    /** Values of existing and expected content differs. */
-    VALUE_DIFFERS,
-
-    /** The mandatory parent namespace does not exist. */
-    NAMESPACE_ABSENT,
-
-    /** The key expected to be a namespace is not a namespace. */
-    NOT_A_NAMESPACE,
-
-    /** A namespace must be empty before it can be deleted. */
-    NAMESPACE_NOT_EMPTY,
-
-    /** Reference is not at the expected hash, reported for reference assignment and deletion. */
-    UNEXPECTED_HASH,
-
-    /** Generic key conflict, reported for merges and transplants. */
-    KEY_CONFLICT,
-
-    /** Values of existing and expected documentation differs. */
-    DOCUMENTATION_DIFFERS;
-
-    public static ConflictType parse(String conflictType) {
-      try {
-        if (conflictType != null) {
-          return ConflictType.valueOf(conflictType.toUpperCase(Locale.ROOT));
+        public static ConflictType parse(String conflictType) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        return null;
-      } catch (IllegalArgumentException e) {
-        return UNKNOWN;
-      }
+
+        public static final class Deserializer extends JsonDeserializer<ConflictType> {
+
+            @Override
+            public ConflictType getNullValue(DeserializationContext ctxt) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public ConflictType deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
+
+        public static final class Deserializer3 extends tools.jackson.databind.ValueDeserializer<ConflictType> {
+
+            @Override
+            public ConflictType getNullValue(tools.jackson.databind.DeserializationContext ctxt) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public ConflictType deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+        }
     }
-
-    public static final class Deserializer extends JsonDeserializer<ConflictType> {
-
-      @Override
-      public ConflictType getNullValue(DeserializationContext ctxt) {
-        return UNKNOWN;
-      }
-
-      @Override
-      public ConflictType deserialize(JsonParser p, DeserializationContext ctxt)
-          throws IOException {
-        String name = p.readValueAs(String.class);
-        return ConflictType.parse(name);
-      }
-    }
-
-    public static final class Deserializer3
-        extends tools.jackson.databind.ValueDeserializer<ConflictType> {
-
-      @Override
-      public ConflictType getNullValue(tools.jackson.databind.DeserializationContext ctxt) {
-        return UNKNOWN;
-      }
-
-      @Override
-      public ConflictType deserialize(
-          tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-          throws tools.jackson.core.JacksonException {
-        String name = p.readValueAs(String.class);
-        return ConflictType.parse(name);
-      }
-    }
-  }
 }

@@ -20,12 +20,12 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface ReferenceDeletedResult extends Result {
 
-  @Override
-  default ResultType getResultType() {
-    return ResultType.REFERENCE_DELETED;
-  }
+    @Override
+    default ResultType getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  NamedRef getNamedRef();
+    NamedRef getNamedRef();
 
-  Hash getHash();
+    Hash getHash();
 }

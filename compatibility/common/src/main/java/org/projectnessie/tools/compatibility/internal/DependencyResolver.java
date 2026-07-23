@@ -48,122 +48,64 @@ import org.slf4j.LoggerFactory;
  * defaults to {@code ~/.m2/repository}.
  */
 final class DependencyResolver {
-  private static final Logger LOGGER = LoggerFactory.getLogger(DependencyResolver.class);
 
-  private DependencyResolver() {}
+    private static final Logger LOGGER = LoggerFactory.getLogger(DependencyResolver.class);
 
-  static ClassLoader toClassLoader(
-      String info, Stream<Artifact> artifacts, ClassLoader parentClassLoader) {
-    if (parentClassLoader == null) {
-      parentClassLoader = ClassLoader.getSystemClassLoader().getParent();
-    }
-    return asIndependentClassLoader(info, toUrls(artifacts), parentClassLoader);
-  }
-
-  static Stream<URL> toUrls(Stream<Artifact> artifacts) {
-    return artifacts
-        .map(Artifact::getFile)
-        .map(File::toURI)
-        .map(
-            u -> {
-              try {
-                return u.toURL();
-              } catch (MalformedURLException e) {
-                throw new RuntimeException(e);
-              }
-            });
-  }
-
-  static ClassLoader asIndependentClassLoader(
-      String info, Stream<URL> classpath, ClassLoader parentClassLoader) {
-    return new VersionClassLoader(info, classpath.toArray(URL[]::new), parentClassLoader);
-  }
-
-  static final class VersionClassLoader extends URLClassLoader {
-
-    private final String info;
-
-    VersionClassLoader(String info, URL[] urls, ClassLoader parent) {
-      super(urls, parent);
-      this.info = info;
+    private DependencyResolver() {
     }
 
-    @Override
-    public String toString() {
-      return String.format("VersionClassLoader for %s (%s)", info, super.toString());
-    }
-  }
-
-  public static Stream<Artifact> resolve(Consumer<CollectRequest> collect)
-      throws DependencyResolutionException {
-
-    RepositorySystem repositorySystem = new RepositorySystemSupplier().get();
-    RepositorySystemSession repositorySystemSession = newSession(repositorySystem);
-
-    String mavenCentralUrl =
-        System.getProperty("mavenCentralUrl", "https://repo1.maven.org/maven2/");
-    List<RemoteRepository> repositories =
-        Collections.singletonList(
-            new RemoteRepository.Builder("maven-central", "default", mavenCentralUrl).build());
-
-    // Note: 'collectDependencies' takes a couple 100ms :(
-    CollectRequest collectRequest = new CollectRequest().setRepositories(repositories);
-    collect.accept(collectRequest);
-    collectRequest.setRequestContext("project");
-
-    DependencyRequest dependencyRequest = new DependencyRequest(collectRequest, null);
-    DependencyResult dependencyResult =
-        repositorySystem.resolveDependencies(repositorySystemSession, dependencyRequest);
-
-    List<Exception> exceptions = dependencyResult.getCollectExceptions();
-    if (!exceptions.isEmpty()) {
-      RuntimeException e = new RuntimeException("Failed to resolve " + collectRequest);
-      exceptions.forEach(e::addSuppressed);
-      throw e;
+    static ClassLoader toClassLoader(String info, Stream<Artifact> artifacts, ClassLoader parentClassLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    LOGGER.debug(
-        "Resolved artifact '{}' to {} artifact results",
-        collectRequest.getRoot().getArtifact(),
-        dependencyResult.getArtifactResults().size());
-
-    return dependencyResult.getArtifactResults().stream().map(ArtifactResult::getArtifact);
-  }
-
-  private static RepositorySystemSession newSession(RepositorySystem system) {
-    DefaultRepositorySystemSession session = MavenRepositorySystemUtils.newSession();
-
-    String localRepository = System.getProperty("localRepository");
-    if (localRepository == null) {
-      localRepository = String.format("%s/.m2/repository", System.getProperty("user.home"));
+    static Stream<URL> toUrls(Stream<Artifact> artifacts) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    LocalRepository localRepo = new LocalRepository(localRepository);
-    session.setLocalRepositoryManager(system.newLocalRepositoryManager(session, localRepo));
+    static ClassLoader asIndependentClassLoader(String info, Stream<URL> classpath, ClassLoader parentClassLoader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Let Maven "bark" for all kinds of dependency issues - otherwise dependency errors are
-    // silently dropped on the floor resulting in wrong dependency resolutions.
-    session.setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(0));
-    session.setResolutionErrorPolicy(new SimpleResolutionErrorPolicy(0));
+    static final class VersionClassLoader extends URLClassLoader {
 
-    // Add properties that Maven profile activation or pom's need.
-    // java.version --> Maven profile activation based on Java version
-    // java.version --> pom's resolving a tools.jar :facepalm:
-    System.getProperties()
-        .forEach(
-            (k, v) -> {
-              String key = k.toString();
-              if (key.startsWith("java.")
-                  || key.startsWith("file.")
-                  || key.startsWith("os.")
-                  || key.endsWith(".separator")
-                  || key.endsWith(".encoding")
-                  || key.startsWith("sun.")
-                  || key.startsWith("user.")) {
+        private final String info;
+
+        VersionClassLoader(String info, URL[] urls, ClassLoader parent) {
+            super(urls, parent);
+            this.info = info;
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    public static Stream<Artifact> resolve(Consumer<CollectRequest> collect) throws DependencyResolutionException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static RepositorySystemSession newSession(RepositorySystem system) {
+        DefaultRepositorySystemSession session = MavenRepositorySystemUtils.newSession();
+        String localRepository = System.getProperty("localRepository");
+        if (localRepository == null) {
+            localRepository = String.format("%s/.m2/repository", System.getProperty("user.home"));
+        }
+        LocalRepository localRepo = new LocalRepository(localRepository);
+        session.setLocalRepositoryManager(system.newLocalRepositoryManager(session, localRepo));
+        // Let Maven "bark" for all kinds of dependency issues - otherwise dependency errors are
+        // silently dropped on the floor resulting in wrong dependency resolutions.
+        session.setArtifactDescriptorPolicy(new SimpleArtifactDescriptorPolicy(0));
+        session.setResolutionErrorPolicy(new SimpleResolutionErrorPolicy(0));
+        // Add properties that Maven profile activation or pom's need.
+        // java.version --> Maven profile activation based on Java version
+        // java.version --> pom's resolving a tools.jar :facepalm:
+        System.getProperties().forEach((k, v) -> {
+            String key = k.toString();
+            if (key.startsWith("java.") || key.startsWith("file.") || key.startsWith("os.") || key.endsWith(".separator") || key.endsWith(".encoding") || key.startsWith("sun.") || key.startsWith("user.")) {
                 session.setSystemProperty(key, v.toString());
-              }
-            });
-
-    return session;
-  }
+            }
+        });
+        return session;
+    }
 }

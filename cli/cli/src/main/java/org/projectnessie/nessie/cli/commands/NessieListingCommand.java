@@ -31,46 +31,10 @@ import org.projectnessie.nessie.cli.cmdspec.CommandSpec;
 
 public abstract class NessieListingCommand<SPEC extends CommandSpec> extends NessieCommand<SPEC> {
 
-  @Override
-  public void execute(@Nonnull BaseNessieCli cli, SPEC spec) throws Exception {
-    Terminal terminal = cli.terminal();
-    PrintStream ps = new PrintStream(terminal.output());
-
-    // Capture Ctrl-C - no-op within 'less', because otherwise ctrl-C kills the whole process :(
-    Terminal.SignalHandler prevHandler = terminal.handle(Terminal.Signal.INT, sig -> {});
-    try {
-
-      Stream<String> listing = executeListing(cli, spec);
-
-      if (cli.dumbTerminal()) {
-        @SuppressWarnings("resource")
-        PrintWriter writer = cli.writer();
-        listing.forEach(writer::println);
-      } else {
-        InputStream in = new LinesInputStream(listing);
-
-        Less less =
-            new Less(
-                terminal,
-                Paths.get("."),
-                Options.compile(Less.usage()).parse(List.of("--quit-if-one-screen")));
-
-        less.run(new Source.InputStreamSource(in, false, spec.commandType().statementName()));
-      }
-
-    } catch (RuntimeException e) {
-      throw e;
-    } catch (Exception e) {
-      throw new RuntimeException(e);
-    } finally {
-      if (prevHandler != null) {
-        terminal.handle(Terminal.Signal.INT, prevHandler);
-      }
-
-      ps.flush();
+    @Override
+    public void execute(@Nonnull BaseNessieCli cli, SPEC spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  protected abstract Stream<String> executeListing(BaseNessieCli nessieCli, SPEC commandSpec)
-      throws Exception;
+    protected abstract Stream<String> executeListing(BaseNessieCli nessieCli, SPEC commandSpec) throws Exception;
 }

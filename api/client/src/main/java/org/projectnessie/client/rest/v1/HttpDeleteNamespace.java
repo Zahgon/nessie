@@ -26,30 +26,24 @@ import org.projectnessie.model.CommitMeta;
 
 final class HttpDeleteNamespace extends BaseDeleteNamespaceBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpDeleteNamespace(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpDeleteNamespace(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public void delete()
-      throws NessieReferenceNotFoundException,
-          NessieNamespaceNotEmptyException,
-          NessieNamespaceNotFoundException {
-    NamespaceParamsBuilder builder =
-        NamespaceParams.builder().namespace(namespace).hashOnRef(hashOnRef).refName(refName);
-    client.getNamespaceApi().deleteNamespace(builder.build());
-  }
+    @Override
+    public void delete() throws NessieReferenceNotFoundException, NessieNamespaceNotEmptyException, NessieNamespaceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DeleteNamespaceResult deleteWithResponse() {
-    throw new UnsupportedOperationException(
-        "Extended commit response data is not available in API v1");
-  }
+    @Override
+    public DeleteNamespaceResult deleteWithResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpDeleteNamespace commitMeta(CommitMeta commitMeta) {
-    throw new UnsupportedOperationException("Commit attributes are not available in API v1");
-  }
+    @Override
+    public HttpDeleteNamespace commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

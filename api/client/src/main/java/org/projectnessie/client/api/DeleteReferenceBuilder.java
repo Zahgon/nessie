@@ -26,29 +26,28 @@ import org.projectnessie.model.Tag;
  *
  * @since {@link NessieApiV2}
  */
-public interface DeleteReferenceBuilder<T>
-    extends ChangeReferenceBuilder<DeleteReferenceBuilder<Reference>> {
+public interface DeleteReferenceBuilder<T> extends ChangeReferenceBuilder<DeleteReferenceBuilder<Reference>> {
 
-  @SuppressWarnings("unchecked")
-  default DeleteReferenceBuilder<Branch> asBranch() {
-    refType(Reference.ReferenceType.BRANCH);
-    return (DeleteReferenceBuilder<Branch>) this;
-  }
+    @SuppressWarnings("unchecked")
+    default DeleteReferenceBuilder<Branch> asBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  default DeleteReferenceBuilder<Tag> asTag() {
-    refType(Reference.ReferenceType.TAG);
-    return (DeleteReferenceBuilder<Tag>) this;
-  }
+    @SuppressWarnings("unchecked")
+    default DeleteReferenceBuilder<Tag> asTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  @Override
-  default <R extends Reference> DeleteReferenceBuilder<R> reference(R reference) {
-    return (DeleteReferenceBuilder<R>) ChangeReferenceBuilder.super.reference(reference);
-  }
+    @SuppressWarnings("unchecked")
+    @Override
+    default <R extends Reference> DeleteReferenceBuilder<R> reference(R reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  void delete() throws NessieConflictException, NessieNotFoundException;
+    void delete() throws NessieConflictException, NessieNotFoundException;
 
-  /** Deletes the reference and returns its information as it was just before deletion. */
-  T getAndDelete() throws NessieNotFoundException, NessieConflictException;
+    /**
+     * Deletes the reference and returns its information as it was just before deletion.
+     */
+    T getAndDelete() throws NessieNotFoundException, NessieConflictException;
 }

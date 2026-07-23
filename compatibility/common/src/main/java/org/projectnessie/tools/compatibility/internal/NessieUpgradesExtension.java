@@ -21,7 +21,6 @@ import static org.projectnessie.tools.compatibility.internal.AnnotatedFields.pop
 import static org.projectnessie.tools.compatibility.internal.GlobalForClass.globalForClass;
 import static org.projectnessie.tools.compatibility.internal.NessieServer.nessieServer;
 import static org.projectnessie.tools.compatibility.internal.NessieServer.nessieServerExisting;
-
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
@@ -44,79 +43,33 @@ import org.projectnessie.tools.compatibility.api.Version;
  */
 public class NessieUpgradesExtension extends AbstractMultiVersionExtension {
 
-  @Override
-  public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
-    if (OS.MAC.isCurrentOs()) {
-      return disabled("Disabled on macOS due to SIGSEGV issues with RocksDB");
-    }
-    return super.evaluateExecutionCondition(context);
-  }
-
-  @Override
-  public void beforeAll(ExtensionContext context) {
-    Version version = populateNessieVersionAnnotatedFields(context, null);
-    if (version == null) {
-      return;
+    @Override
+    public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ServerKey serverKey = buildServerKey(version, context);
-
-    NessieServer nessieServer =
-        nessieServer(context, serverKey, initializeRepositorySupplier(context, serverKey), c -> {});
-
-    populateFields(context, null, version, ctx -> nessieServer);
-  }
-
-  @Override
-  public void beforeEach(ExtensionContext context) {
-    Object testInstance = context.getRequiredTestInstance();
-    Version version = populateNessieVersionAnnotatedFields(context, testInstance);
-    if (version == null) {
-      return;
+    @Override
+    public void beforeAll(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ServerKey serverKey = buildServerKey(version, context);
+    @Override
+    public void beforeEach(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    NessieServer nessieServer = nessieServerExisting(context, serverKey);
+    private ServerKey buildServerKey(Version version, ExtensionContext context) {
+        Path tempDir = globalForClass(context).getOrCompute("temporary-directory", x -> new TemporaryDirectory(), TemporaryDirectory.class).getPath();
+        // Eagerly create the Nessie server instance
+        Map<String, String> configuration = Collections.singletonMap("nessie.store.database.path", tempDir.resolve("persist").toString());
+        return ServerKey.forContext(context, version, "RocksDB", configuration);
+    }
 
-    populateFields(context, testInstance, version, ctx -> nessieServer);
-  }
+    private BooleanSupplier initializeRepositorySupplier(ExtensionContext context, ServerKey serverKey) {
+        return () -> globalForClass(context).getOrCompute("initialize-repository-" + serverKey.getStorageName(), k -> new AtomicBoolean(true), AtomicBoolean.class).getAndSet(false);
+    }
 
-  private ServerKey buildServerKey(Version version, ExtensionContext context) {
-    Path tempDir =
-        globalForClass(context)
-            .getOrCompute(
-                "temporary-directory", x -> new TemporaryDirectory(), TemporaryDirectory.class)
-            .getPath();
-
-    // Eagerly create the Nessie server instance
-    Map<String, String> configuration =
-        Collections.singletonMap(
-            "nessie.store.database.path", tempDir.resolve("persist").toString());
-
-    return ServerKey.forContext(context, version, "RocksDB", configuration);
-  }
-
-  private BooleanSupplier initializeRepositorySupplier(
-      ExtensionContext context, ServerKey serverKey) {
-    return () ->
-        globalForClass(context)
-            .getOrCompute(
-                "initialize-repository-" + serverKey.getStorageName(),
-                k -> new AtomicBoolean(true),
-                AtomicBoolean.class)
-            .getAndSet(false);
-  }
-
-  private void populateFields(
-      ExtensionContext context,
-      Object instance,
-      Version version,
-      Function<ExtensionContext, NessieServer> nessieServerSupplier) {
-    populateNessieApiFields(
-        context,
-        instance,
-        TargetVersion.TESTED,
-        field -> apiInstanceForField(context, field, version, nessieServerSupplier));
-  }
+    private void populateFields(ExtensionContext context, Object instance, Version version, Function<ExtensionContext, NessieServer> nessieServerSupplier) {
+        populateNessieApiFields(context, instance, TargetVersion.TESTED, field -> apiInstanceForField(context, field, version, nessieServerSupplier));
+    }
 }

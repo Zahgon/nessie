@@ -19,7 +19,6 @@ import static java.util.Objects.requireNonNull;
 import static org.projectnessie.versioned.VersionStore.KeyRestrictions.NO_KEY_RESTRICTIONS;
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.COMMIT;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.hashToObjId;
-
 import com.google.common.hash.Hasher;
 import com.google.common.hash.Hashing;
 import java.util.ArrayList;
@@ -61,144 +60,49 @@ import tools.jackson.core.JacksonException;
  * on one particular branch.
  */
 final class ExportContents extends ExportCommon {
-  private final VersionStore store;
 
-  private ByteString lastCommitId = ObjId.EMPTY_OBJ_ID.asBytes();
+    private final VersionStore store;
 
-  ExportContents(
-      ExportFileSupplier exportFiles, NessieExporter exporter, ExportVersion exportVersion) {
-    super(exportFiles, exporter, exportVersion);
-    store = exporter.versionStore();
-  }
+    private ByteString lastCommitId = ObjId.EMPTY_OBJ_ID.asBytes();
 
-  @Override
-  void prepare(ExportContext exportContext) {
-    // nop
-  }
-
-  private <T> List<T> take(int n, Iterator<T> it) {
-    List<T> result = new ArrayList<>(n);
-    while (n-- > 0 && it.hasNext()) {
-      result.add(it.next());
-    }
-    return result;
-  }
-
-  @SuppressWarnings("UnstableApiUsage")
-  @Override
-  HeadsAndForks exportCommits(ExportContext exportContext) {
-    ReferenceInfo<CommitMeta> ref;
-    try {
-      ref = store.getNamedRef(exporter.contentsFromBranch(), GetNamedRefsParams.DEFAULT);
-    } catch (ReferenceNotFoundException e) {
-      throw new RuntimeException(e);
+    ExportContents(ExportFileSupplier exportFiles, NessieExporter exporter, ExportVersion exportVersion) {
+        super(exportFiles, exporter, exportVersion);
+        store = exporter.versionStore();
     }
 
-    try {
-      CommitObj commit =
-          exporter.persist().fetchTypedObj(hashToObjId(ref.getHash()), COMMIT, CommitObj.class);
-      handleGenericObjs(transferRelatedObjects.commitRelatedObjects(commit));
-    } catch (ObjNotFoundException e) {
-      // ignore
+    @Override
+    void prepare(ExportContext exportContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    long startMicros = TimeUnit.MILLISECONDS.toMicros(currentTimestampMillis());
-
-    long seq = 0;
-    try (PaginationIterator<KeyEntry> entries =
-        store.getKeys(ref.getNamedRef(), null, false, NO_KEY_RESTRICTIONS)) {
-      while (true) {
-        List<KeyEntry> batch = take(exporter.contentsBatchSize(), entries);
-        if (batch.isEmpty()) {
-          break;
+    private <T> List<T> take(int n, Iterator<T> it) {
+        List<T> result = new ArrayList<>(n);
+        while (n-- > 0 && it.hasNext()) {
+            result.add(it.next());
         }
+        return result;
+    }
 
-        ByteString meta =
-            CommitMetaSerializer.METADATA_SERIALIZER.toBytes(
-                CommitMeta.fromMessage(
-                    String.format(
-                        "Single branch export from '%s', part %d",
-                        ref.getNamedRef().getName(), seq + 1)));
-        long micros = TimeUnit.MILLISECONDS.toMicros(currentTimestampMillis());
+    @SuppressWarnings("UnstableApiUsage")
+    @Override
+    HeadsAndForks exportCommits(ExportContext exportContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        Hasher hasher = Hashing.sha256().newHasher();
-        hasher.putBytes(meta.asReadOnlyByteBuffer());
-        hasher.putBytes(lastCommitId.asReadOnlyByteBuffer());
-        hasher.putLong(seq);
-        hasher.putLong(micros);
+    @Override
+    void exportReferences(ExportContext exportContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        Commit.Builder commitBuilder =
-            Commit.newBuilder()
-                .setMetadata(meta)
-                .setCommitSequence(seq++)
-                .setCreatedTimeMicros(micros)
-                .setParentCommitId(lastCommitId);
+    private Operation.Builder putOperationFromCommit(ContentKey key, Content value) {
+        return Operation.newBuilder().setOperationType(OperationType.Put).addContentKey(TypeMapping.keyToStoreKey(key).rawString()).setContentId(value.getId()).setPayload(DefaultStoreWorker.payloadForContent(value)).setValue(contentToValue(value));
+    }
 
-        Map<ContentKey, ContentResult> values =
-            store.getValues(
-                ref.getHash(),
-                batch.stream().map(e -> e.getKey().contentKey()).collect(Collectors.toList()),
-                false);
-        for (Map.Entry<ContentKey, ContentResult> entry : values.entrySet()) {
-          ContentKey key = entry.getKey();
-          Content content = entry.getValue().content();
-          Operation op = putOperationFromCommit(key, requireNonNull(content, "content")).build();
-          hasher.putBytes(op.toByteArray());
-          commitBuilder.addOperations(op);
-
-          handleGenericObjs(transferRelatedObjects.contentRelatedObjects(content));
+    private ByteString contentToValue(Content content) {
+        try {
+            return ByteString.copyFromUtf8(exporter.objectMapper().writeValueAsString(content));
+        } catch (JacksonException e) {
+            throw new RuntimeException(e);
         }
-
-        ByteString commitId = ByteString.copyFrom(hasher.hash().asBytes());
-        commitBuilder.setCommitId(commitId);
-
-        lastCommitId = commitId;
-        exportContext.writeCommit(commitBuilder.build());
-        exporter.progressListener().progress(ProgressEvent.COMMIT_WRITTEN);
-      }
-    } catch (ReferenceNotFoundException e) {
-      throw new RuntimeException(e);
     }
-
-    return HeadsAndForks.newBuilder()
-        .setScanStartedAtInMicros(startMicros)
-        .addHeads(lastCommitId)
-        .build();
-  }
-
-  @Override
-  void exportReferences(ExportContext exportContext) {
-    Reference reference =
-        exporter.persist().fetchReference(RefMapping.asBranchName(exporter.contentsFromBranch()));
-    handleGenericObjs(transferRelatedObjects.referenceRelatedObjects(reference));
-
-    ObjId extendedInfoObj = reference.extendedInfoObj();
-    TransferTypes.Ref.Builder refBuilder =
-        TransferTypes.Ref.newBuilder().setName(reference.name()).setPointer(lastCommitId);
-    if (extendedInfoObj != null) {
-      refBuilder.setExtendedInfoObj(extendedInfoObj.asBytes());
-    }
-    refBuilder.setCreatedAtMicros(exporter.persist().config().currentTimeMicros());
-
-    exportContext.writeRef(refBuilder.build());
-
-    exporter.progressListener().progress(ProgressEvent.NAMED_REFERENCE_WRITTEN);
-  }
-
-  private Operation.Builder putOperationFromCommit(ContentKey key, Content value) {
-    return Operation.newBuilder()
-        .setOperationType(OperationType.Put)
-        .addContentKey(TypeMapping.keyToStoreKey(key).rawString())
-        .setContentId(value.getId())
-        .setPayload(DefaultStoreWorker.payloadForContent(value))
-        .setValue(contentToValue(value));
-  }
-
-  private ByteString contentToValue(Content content) {
-    try {
-      return ByteString.copyFromUtf8(exporter.objectMapper().writeValueAsString(content));
-    } catch (JacksonException e) {
-      throw new RuntimeException(e);
-    }
-  }
 }

@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.dynamodb.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexSegmentsObj.indexSegments;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.fromStripesAttrList;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.stripesAttrList;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -30,32 +29,27 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class IndexSegmentsObjSerializer implements ObjSerializer<IndexSegmentsObj> {
 
-  public static final IndexSegmentsObjSerializer INSTANCE = new IndexSegmentsObjSerializer();
+    public static final IndexSegmentsObjSerializer INSTANCE = new IndexSegmentsObjSerializer();
 
-  private static final String COL_SEGMENTS = "I";
-  private static final String COL_SEGMENTS_STRIPES = "s";
+    private static final String COL_SEGMENTS = "I";
 
-  private IndexSegmentsObjSerializer() {}
+    private static final String COL_SEGMENTS_STRIPES = "s";
 
-  @Override
-  public String attributeName() {
-    return COL_SEGMENTS;
-  }
+    private IndexSegmentsObjSerializer() {
+    }
 
-  @Override
-  public void toMap(
-      IndexSegmentsObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    i.put(COL_SEGMENTS_STRIPES, stripesAttrList(obj.stripes()));
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public IndexSegmentsObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    List<IndexStripe> stripes = new ArrayList<>();
-    fromStripesAttrList(i.get(COL_SEGMENTS_STRIPES), stripes::add);
-    return indexSegments(id, referenced, stripes);
-  }
+    @Override
+    public void toMap(IndexSegmentsObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexSegmentsObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

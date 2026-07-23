@@ -19,7 +19,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import org.immutables.value.Value;
 
-/** Event that is emitted after a reference is deleted. */
+/**
+ * Event that is emitted after a reference is deleted.
+ */
 @Value.Immutable
 @JsonSerialize(as = ImmutableReferenceDeletedEvent.class)
 @JsonDeserialize(as = ImmutableReferenceDeletedEvent.class)
@@ -27,9 +29,9 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceDeletedEvent.class)
 public interface ReferenceDeletedEvent extends ReferenceEvent, WithHashBeforeEvent {
 
-  @Value.Default
-  @Override
-  default EventType getType() {
-    return EventType.REFERENCE_DELETED;
-  }
+    @Value.Default
+    @Override
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

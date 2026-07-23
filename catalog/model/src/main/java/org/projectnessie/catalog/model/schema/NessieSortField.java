@@ -31,55 +31,50 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieSortField.class)
 public interface NessieSortField extends Hashable {
 
-  UUID sourceFieldId();
+    UUID sourceFieldId();
 
-  NessieTypeSpec type();
+    NessieTypeSpec type();
 
-  @JsonSerialize(using = NessieFieldTransformSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(using = NessieFieldTransformSerializer3.class)
-  @JsonDeserialize(using = NessieFieldTransformDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(
-      using = NessieFieldTransformDeserializer3.class)
-  NessieFieldTransform transformSpec();
+    @JsonSerialize(using = NessieFieldTransformSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = NessieFieldTransformSerializer3.class)
+    @JsonDeserialize(using = NessieFieldTransformDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = NessieFieldTransformDeserializer3.class)
+    NessieFieldTransform transformSpec();
 
-  NessieNullOrder nullOrder();
+    NessieNullOrder nullOrder();
 
-  NessieSortDirection direction();
+    NessieSortDirection direction();
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher
-        .hash(sourceFieldId())
-        .hash(type())
-        .hash(transformSpec())
-        .hash(nullOrder().name())
-        .hash(direction().name());
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableNessieSortField.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(NessieSortField instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder sourceFieldId(UUID sourceFieldId);
+        @CanIgnoreReturnValue
+        Builder from(NessieSortField instance);
 
-    @CanIgnoreReturnValue
-    Builder type(NessieTypeSpec type);
+        @CanIgnoreReturnValue
+        Builder sourceFieldId(UUID sourceFieldId);
 
-    @CanIgnoreReturnValue
-    Builder transformSpec(NessieFieldTransform transformSpec);
+        @CanIgnoreReturnValue
+        Builder type(NessieTypeSpec type);
 
-    @CanIgnoreReturnValue
-    Builder nullOrder(NessieNullOrder nullOrder);
+        @CanIgnoreReturnValue
+        Builder transformSpec(NessieFieldTransform transformSpec);
 
-    @CanIgnoreReturnValue
-    Builder direction(NessieSortDirection direction);
+        @CanIgnoreReturnValue
+        Builder nullOrder(NessieNullOrder nullOrder);
 
-    NessieSortField build();
-  }
+        @CanIgnoreReturnValue
+        Builder direction(NessieSortDirection direction);
+
+        NessieSortField build();
+    }
 }

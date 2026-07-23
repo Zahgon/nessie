@@ -31,12 +31,14 @@ import org.projectnessie.model.CommitMeta;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableCommitEvent.class)
 public interface CommitEvent extends ReferenceEvent, WithHashBeforeEvent, WithHashAfterEvent {
 
-  @Override
-  @Value.Default
-  default EventType getType() {
-    return EventType.COMMIT;
-  }
+    @Override
+    @Value.Default
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The commit metadata. */
-  CommitMeta getCommitMeta();
+    /**
+     * The commit metadata.
+     */
+    CommitMeta getCommitMeta();
 }

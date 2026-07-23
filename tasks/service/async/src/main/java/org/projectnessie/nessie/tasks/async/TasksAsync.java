@@ -21,34 +21,28 @@ import java.util.concurrent.CompletionStage;
 import java.util.function.Supplier;
 
 public interface TasksAsync {
-  Clock clock();
 
-  default CompletionStage<Void> call(Runnable runnable) {
-    return supply(
-        () -> {
-          runnable.run();
-          return null;
-        });
-  }
+    Clock clock();
 
-  <R> CompletionStage<R> supply(Supplier<R> runnable);
+    default CompletionStage<Void> call(Runnable runnable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Schedule a {@link Runnable} to run at the given timestamp.
-   *
-   * <p>The scheduled task can always be cancelled as long as it is not running via <code>
-   * {@link CompletionStage#toCompletableFuture() CompletionStage.toCompletableFuture()}.{@link java.util.concurrent.CompletableFuture#cancel(boolean) cancel(false)};
-   * </code>.
-   *
-   * <p>Whether an already running task can be interrupted is not guaranteed and depends on the
-   * implementation. It is highly recommended to not assume that a running task can be interrupted.
-   */
-  CompletionStage<Void> schedule(Runnable runnable, Instant scheduleNotBefore);
+    <R> CompletionStage<R> supply(Supplier<R> runnable);
 
-  default long calculateDelay(Clock clock, long minimumDelayMillis, Instant scheduleNotBefore) {
-    long retryEarliestEpochMillis = scheduleNotBefore.toEpochMilli();
-    long delayMillis = retryEarliestEpochMillis - clock.millis();
+    /**
+     * Schedule a {@link Runnable} to run at the given timestamp.
+     *
+     * <p>The scheduled task can always be cancelled as long as it is not running via <code>
+     * {@link CompletionStage#toCompletableFuture() CompletionStage.toCompletableFuture()}.{@link java.util.concurrent.CompletableFuture#cancel(boolean) cancel(false)};
+     * </code>.
+     *
+     * <p>Whether an already running task can be interrupted is not guaranteed and depends on the
+     * implementation. It is highly recommended to not assume that a running task can be interrupted.
+     */
+    CompletionStage<Void> schedule(Runnable runnable, Instant scheduleNotBefore);
 
-    return Math.max(delayMillis, minimumDelayMillis);
-  }
+    default long calculateDelay(Clock clock, long minimumDelayMillis, Instant scheduleNotBefore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

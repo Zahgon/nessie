@@ -24,37 +24,25 @@ import org.projectnessie.gc.tool.cli.options.MarkOptions;
 import org.projectnessie.gc.tool.cli.options.SweepOptions;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-    name = "gc",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description = {
-      "Run identify-live-content and expire-files + delete-orphan-files.",
-      "This is the same as running a 'mark-live' + a 'sweep' command, but this variant works with the in-memory contents storage."
-    })
+@CommandLine.Command(name = "gc", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = { "Run identify-live-content and expire-files + delete-orphan-files.", "This is the same as running a 'mark-live' + a 'sweep' command, but this variant works with the in-memory contents storage." })
 public class MarkAndSweep extends BaseRepositoryCommand {
 
-  @CommandLine.Mixin MarkOptions markOptions;
+    @CommandLine.Mixin
+    MarkOptions markOptions;
 
-  @CommandLine.Mixin SweepOptions sweepOptions;
+    @CommandLine.Mixin
+    SweepOptions sweepOptions;
 
-  @CommandLine.Mixin IcebergOptions icebergOptions;
+    @CommandLine.Mixin
+    IcebergOptions icebergOptions;
 
-  @Override
-  protected void preValidate() {
-    if (sweepOptions.isDeferDeletes()) {
-      liveContentSetsStorageOptions.assertNotInMemory(commandSpec, "--defer-deletes");
+    @Override
+    protected void preValidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  protected Integer call(
-      Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
-
-    LiveContentSet liveContentSet =
-        identify(closeables, liveContentSetsRepository, markOptions, commandSpec);
-
-    return expire(
-        liveContentSetsRepository, liveContentSet, sweepOptions, icebergOptions, commandSpec);
-  }
+    @Override
+    protected Integer call(Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

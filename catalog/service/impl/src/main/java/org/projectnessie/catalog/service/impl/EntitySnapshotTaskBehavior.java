@@ -20,7 +20,6 @@ import static java.time.temporal.ChronoUnit.SECONDS;
 import static org.projectnessie.nessie.tasks.api.TaskState.failureState;
 import static org.projectnessie.nessie.tasks.api.TaskState.retryableErrorState;
 import static org.projectnessie.nessie.tasks.api.TaskState.runningState;
-
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -30,61 +29,48 @@ import org.projectnessie.nessie.tasks.api.TaskBehavior;
 import org.projectnessie.nessie.tasks.api.TaskState;
 import org.projectnessie.versioned.storage.common.persist.ObjType;
 
-final class EntitySnapshotTaskBehavior
-    implements TaskBehavior<EntitySnapshotObj, EntitySnapshotObj.Builder> {
-  private final BackendExceptionMapper exceptionMapper;
-  private final Duration retryAfterThrottled;
+final class EntitySnapshotTaskBehavior implements TaskBehavior<EntitySnapshotObj, EntitySnapshotObj.Builder> {
 
-  EntitySnapshotTaskBehavior(BackendExceptionMapper exceptionMapper, Duration retryAfterThrottled) {
-    this.exceptionMapper = exceptionMapper;
-    this.retryAfterThrottled = retryAfterThrottled;
-  }
+    private final BackendExceptionMapper exceptionMapper;
 
-  @Override
-  public Throwable stateAsException(EntitySnapshotObj obj) {
-    throw PreviousTaskException.fromTaskState(obj.taskState());
-  }
+    private final Duration retryAfterThrottled;
 
-  @Override
-  public Instant performRunningStateUpdateAt(Clock clock, EntitySnapshotObj running) {
-    return clock.instant().plus(2, SECONDS);
-  }
+    EntitySnapshotTaskBehavior(BackendExceptionMapper exceptionMapper, Duration retryAfterThrottled) {
+        this.exceptionMapper = exceptionMapper;
+        this.retryAfterThrottled = retryAfterThrottled;
+    }
 
-  @Override
-  public TaskState runningTaskState(Clock clock, EntitySnapshotObj running) {
-    Instant now = clock.instant();
-    Instant retryNotBefore = now.plus(2, SECONDS);
-    Instant lostNotBefore = now.plus(1, MINUTES);
-    return runningState(retryNotBefore, lostNotBefore);
-  }
+    @Override
+    public Throwable stateAsException(EntitySnapshotObj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public EntitySnapshotObj.Builder newObjBuilder() {
-    return EntitySnapshotObj.builder();
-  }
+    @Override
+    public Instant performRunningStateUpdateAt(Clock clock, EntitySnapshotObj running) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ObjType objType() {
-    return EntitySnapshotObj.OBJ_TYPE;
-  }
+    @Override
+    public TaskState runningTaskState(Clock clock, EntitySnapshotObj running) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private Instant retryAfter(Clock clock) {
-    return clock.instant().plus(retryAfterThrottled);
-  }
+    @Override
+    public EntitySnapshotObj.Builder newObjBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public TaskState asErrorTaskState(Clock clock, EntitySnapshotObj base, Throwable t) {
-    return exceptionMapper
-        .analyze(t)
-        .map(
-            status -> {
-              if (status.statusCode().isRetryable()) {
-                return retryableErrorState(
-                    retryAfter(clock), t.toString(), status.statusCode().name());
-              } else {
-                return failureState(t.toString(), status.statusCode().name());
-              }
-            })
-        .orElseGet(() -> failureState(t.toString(), null));
-  }
+    @Override
+    public ObjType objType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Instant retryAfter(Clock clock) {
+        return clock.instant().plus(retryAfterThrottled);
+    }
+
+    @Override
+    public TaskState asErrorTaskState(Clock clock, EntitySnapshotObj base, Throwable t) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

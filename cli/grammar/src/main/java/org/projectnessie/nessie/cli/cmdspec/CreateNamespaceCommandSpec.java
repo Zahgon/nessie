@@ -22,27 +22,28 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface CreateNamespaceCommandSpec extends RefCommandSpec, CatalogAware {
-  @Override
-  default CommandType commandType() {
-    return CommandType.CREATE_NAMESPACE;
-  }
 
-  @Nullable
-  @Override
-  String getInCatalog();
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return RefCommandSpec.super.sourceNode();
-  }
+    @Nullable
+    @Override
+    String getInCatalog();
 
-  String getNamespace();
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  String getRef();
+    String getNamespace();
 
-  Map<String, String> setProperties();
+    @Nullable
+    @Override
+    String getRef();
+
+    Map<String, String> setProperties();
 }

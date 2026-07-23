@@ -25,35 +25,24 @@ import org.projectnessie.model.Namespace;
 
 final class HttpCreateNamespace extends BaseCreateNamespaceBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpCreateNamespace(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpCreateNamespace(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Namespace create()
-      throws NessieNamespaceAlreadyExistsException, NessieReferenceNotFoundException {
-    NamespaceParams params =
-        NamespaceParams.builder()
-            .namespace(namespace)
-            .refName(refName)
-            .hashOnRef(hashOnRef)
-            .build();
-    return client
-        .getNamespaceApi()
-        .createNamespace(
-            params, Namespace.builder().from(namespace).properties(properties).build());
-  }
+    @Override
+    public Namespace create() throws NessieNamespaceAlreadyExistsException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CreateNamespaceResult createWithResponse() {
-    throw new UnsupportedOperationException(
-        "Extended commit response data is not available in API v1");
-  }
+    @Override
+    public CreateNamespaceResult createWithResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpCreateNamespace commitMeta(CommitMeta commitMeta) {
-    throw new UnsupportedOperationException("Commit attributes are not available in API v1");
-  }
+    @Override
+    public HttpCreateNamespace commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

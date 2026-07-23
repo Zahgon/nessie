@@ -16,7 +16,6 @@
 package org.projectnessie.server.catalog;
 
 import static com.google.common.base.Throwables.getStackTraceAsString;
-
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.Map;
@@ -37,41 +36,25 @@ import org.slf4j.LoggerFactory;
 @Readiness
 @ApplicationScoped
 public class ObjectStoresHealthCheck implements HealthCheck {
-  private static final Logger LOGGER = LoggerFactory.getLogger(ObjectStoresHealthCheck.class);
 
-  public static final String NAME = "Warehouses Object Stores";
+    private static final Logger LOGGER = LoggerFactory.getLogger(ObjectStoresHealthCheck.class);
 
-  @Inject ServiceConfig serviceConfig;
-  @Inject LakehouseConfig lakehouseConfig;
-  @Inject ObjectIO objectIO;
-  @Inject ServerConfig serverConfig;
+    public static final String NAME = "Warehouses Object Stores";
 
-  @Override
-  public HealthCheckResponse call() {
-    HealthCheckResponseBuilder healthCheckResponse = HealthCheckResponse.builder().name(NAME);
-    boolean up = true;
-    if (serviceConfig.objectStoresHealthCheck()) {
-      for (Map.Entry<String, WarehouseConfig> warehouse :
-          lakehouseConfig.catalog().warehouses().entrySet()) {
-        String name = warehouse.getKey();
-        WarehouseConfig warehouseConfig = warehouse.getValue();
+    @Inject
+    ServiceConfig serviceConfig;
 
-        String warehouseLocation = warehouseConfig.location();
-        try {
-          objectIO.ping(StorageUri.of(warehouseLocation));
-          healthCheckResponse.withData("warehouse." + name + ".status", "UP");
-        } catch (Exception ex) {
-          String errorId = UUID.randomUUID().toString();
-          LOGGER.error("Failed to ping warehouse '{}', error ID {}", name, errorId, ex);
-          healthCheckResponse.withData("warehouse." + name + ".status", "DOWN");
-          healthCheckResponse.withData("warehouse." + name + ".error-id", errorId);
-          healthCheckResponse.withData(
-              "warehouse." + name + ".error",
-              serverConfig.sendStacktraceToClient() ? getStackTraceAsString(ex) : ex.toString());
-          up = false;
-        }
-      }
+    @Inject
+    LakehouseConfig lakehouseConfig;
+
+    @Inject
+    ObjectIO objectIO;
+
+    @Inject
+    ServerConfig serverConfig;
+
+    @Override
+    public HealthCheckResponse call() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return healthCheckResponse.status(up).build();
-  }
 }

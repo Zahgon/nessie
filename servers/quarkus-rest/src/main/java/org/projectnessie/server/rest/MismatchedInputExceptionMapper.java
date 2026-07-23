@@ -31,13 +31,9 @@ import org.projectnessie.services.rest.exceptions.BaseExceptionMapper;
 @Provider
 @ApplicationScoped
 public class MismatchedInputExceptionMapper extends BaseExceptionMapper<MismatchedInputException> {
-  @Override
-  public Response toResponse(MismatchedInputException exception) {
-    return buildExceptionResponse(
-        ErrorCode.BAD_REQUEST,
-        exception.getMessage(),
-        exception,
-        false, // no need to send the stack trace for a validation-error
-        b -> {});
-  }
+
+    @Override
+    public Response toResponse(MismatchedInputException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

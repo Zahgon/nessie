@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.impl;
 
 import static java.time.temporal.ChronoUnit.DAYS;
 import static java.util.UUID.randomUUID;
-
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -44,128 +43,96 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 @SuppressWarnings("CdiInjectionPointsInspection")
 @RequestScoped
 public class SignerKeysServiceImpl implements SignerKeysService {
-  public static final long SPIN_LOOP_MIN_SLEEP_MILLIS = 20;
-  public static final long SPIN_LOOP_MAX_SLEEP_MILLIS = 200;
-  public static final Duration NEW_KEY_ROTATE_AFTER = Duration.of(3, DAYS);
-  public static final Duration NEW_KEY_EXPIRE_AFTER = Duration.of(5, DAYS);
 
-  @Inject Persist persist;
+    public static final long SPIN_LOOP_MIN_SLEEP_MILLIS = 20;
 
-  @VisibleForTesting Clock clock = Clock.systemUTC();
+    public static final long SPIN_LOOP_MAX_SLEEP_MILLIS = 200;
 
-  /**
-   * Called for every access to this request-scoped service implementation. Fetches the {@link
-   * SignerKeysObj} or creates a new one with a signer key.
-   */
-  private SignerKeysObj loadOrCreate() {
-    SignerKeysObj signerKeys;
+    public static final Duration NEW_KEY_ROTATE_AFTER = Duration.of(3, DAYS);
 
-    while (true) {
-      try {
-        signerKeys =
-            persist.fetchTypedObj(
-                SignerKeysObj.OBJ_ID, SignerKeysObj.OBJ_TYPE, SignerKeysObj.class);
-        break;
-      } catch (ObjNotFoundException notFound) {
-        signerKeys = addNewKey(null);
-        try {
-          if (storeInitial(signerKeys)) {
-            break;
-          }
-        } catch (Exception e) {
-          throw new RuntimeException(e);
+    public static final Duration NEW_KEY_EXPIRE_AFTER = Duration.of(5, DAYS);
+
+    @Inject
+    Persist persist;
+
+    @VisibleForTesting
+    Clock clock = Clock.systemUTC();
+
+    /**
+     * Called for every access to this request-scoped service implementation. Fetches the {@link
+     * SignerKeysObj} or creates a new one with a signer key.
+     */
+    private SignerKeysObj loadOrCreate() {
+        SignerKeysObj signerKeys;
+        while (true) {
+            try {
+                signerKeys = persist.fetchTypedObj(SignerKeysObj.OBJ_ID, SignerKeysObj.OBJ_TYPE, SignerKeysObj.class);
+                break;
+            } catch (ObjNotFoundException notFound) {
+                signerKeys = addNewKey(null);
+                try {
+                    if (storeInitial(signerKeys)) {
+                        break;
+                    }
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+            }
         }
-      }
+        return signerKeys;
     }
 
-    return signerKeys;
-  }
-
-  /**
-   * Updates {@code current} by adding a new {@link SignerKey} to the end of the {@linkplain
-   * SignerKeysObj#signerKeys() signer-keys list} and setting a new {@linkplain
-   * UpdateableObj#versionToken() version token}.
-   */
-  private SignerKeysObj addNewKey(SignerKeysObj current) {
-    Instant now = clock.instant();
-    Instant rotation = now.plus(NEW_KEY_ROTATE_AFTER);
-    Instant expires = now.plus(NEW_KEY_EXPIRE_AFTER);
-
-    byte[] secretBytes = new byte[32]; // 256 bits for SHA256
-    // Use `/dev/urandom`, which does not block.
-    // SecureRandom.getInstanceStrong() would use `/dev/random`, which can block, with is especially
-    // an issue in containerized environments.
-    new SecureRandom().nextBytes(secretBytes);
-
-    ImmutableSignerKeysObj.Builder keys = ImmutableSignerKeysObj.builder();
-    if (current != null) {
-      keys.from(current);
-    }
-
-    keys.versionToken(randomUUID().toString()).signerKeys(List.of());
-
-    if (current != null) {
-      for (SignerKey signerKey : current.signerKeys()) {
-        if (signerKey.expirationTime().compareTo(now) > 0) {
-          keys.addSignerKey(signerKey);
+    /**
+     * Updates {@code current} by adding a new {@link SignerKey} to the end of the {@linkplain
+     * SignerKeysObj#signerKeys() signer-keys list} and setting a new {@linkplain
+     * UpdateableObj#versionToken() version token}.
+     */
+    private SignerKeysObj addNewKey(SignerKeysObj current) {
+        Instant now = clock.instant();
+        Instant rotation = now.plus(NEW_KEY_ROTATE_AFTER);
+        Instant expires = now.plus(NEW_KEY_EXPIRE_AFTER);
+        // 256 bits for SHA256
+        byte[] secretBytes = new byte[32];
+        // Use `/dev/urandom`, which does not block.
+        // SecureRandom.getInstanceStrong() would use `/dev/random`, which can block, with is especially
+        // an issue in containerized environments.
+        new SecureRandom().nextBytes(secretBytes);
+        ImmutableSignerKeysObj.Builder keys = ImmutableSignerKeysObj.builder();
+        if (current != null) {
+            keys.from(current);
         }
-      }
-    }
-
-    return keys.addSignerKey(
-            SignerKey.builder()
-                .name(randomUUID().toString())
-                .secretKey(secretBytes)
-                .creationTime(now)
-                .rotationTime(rotation)
-                .expirationTime(expires)
-                .build())
-        .build();
-  }
-
-  @Override
-  public SignerKey getSignerKey(String signerKey) {
-    SignerKeysObj keys = loadOrCreate();
-    return keys.getSignerKey(signerKey);
-  }
-
-  @Override
-  public SignerKey currentSignerKey() {
-    Instant now = clock.instant();
-
-    while (true) {
-      SignerKeysObj keys = loadOrCreate();
-
-      SignerKey current = keys.signerKeys().get(keys.signerKeys().size() - 1);
-      if (current.rotationTime().compareTo(now) <= 0) {
-        SignerKeysObj updated = addNewKey(keys);
-        try {
-          if (!updateKeys(keys, updated)) {
-            persistSpinLoop();
-          }
-        } catch (Exception e) {
-          throw new RuntimeException(e);
+        keys.versionToken(randomUUID().toString()).signerKeys(List.of());
+        if (current != null) {
+            for (SignerKey signerKey : current.signerKeys()) {
+                if (signerKey.expirationTime().compareTo(now) > 0) {
+                    keys.addSignerKey(signerKey);
+                }
+            }
         }
-        continue;
-      }
-
-      return current;
+        return keys.addSignerKey(SignerKey.builder().name(randomUUID().toString()).secretKey(secretBytes).creationTime(now).rotationTime(rotation).expirationTime(expires).build()).build();
     }
-  }
 
-  @VisibleForTesting
-  boolean storeInitial(SignerKeysObj signerKeys) throws ObjTooLargeException {
-    return persist.storeObj(signerKeys);
-  }
+    @Override
+    public SignerKey getSignerKey(String signerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @VisibleForTesting
-  boolean updateKeys(SignerKeysObj keys, SignerKeysObj updated) throws ObjTooLargeException {
-    return persist.updateConditional(keys, updated);
-  }
+    @Override
+    public SignerKey currentSignerKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static void persistSpinLoop() throws InterruptedException {
-    Thread.sleep(
-        ThreadLocalRandom.current()
-            .nextLong(SPIN_LOOP_MIN_SLEEP_MILLIS, SPIN_LOOP_MAX_SLEEP_MILLIS));
-  }
+    @VisibleForTesting
+    boolean storeInitial(SignerKeysObj signerKeys) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    boolean updateKeys(SignerKeysObj keys, SignerKeysObj updated) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static void persistSpinLoop() throws InterruptedException {
+        Thread.sleep(ThreadLocalRandom.current().nextLong(SPIN_LOOP_MIN_SLEEP_MILLIS, SPIN_LOOP_MAX_SLEEP_MILLIS));
+    }
 }

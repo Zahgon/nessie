@@ -31,23 +31,23 @@ import org.immutables.value.Value;
 @JsonTypeName("DELTA_LAKE_TABLE")
 public abstract class DeltaLakeTable extends Content {
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  public abstract List<String> getMetadataLocationHistory();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    public abstract List<String> getMetadataLocationHistory();
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  public abstract List<String> getCheckpointLocationHistory();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    public abstract List<String> getCheckpointLocationHistory();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  public abstract String getLastCheckpoint();
+    @Nullable
+    @jakarta.annotation.Nullable
+    public abstract String getLastCheckpoint();
 
-  @Override
-  public Type getType() {
-    return Type.DELTA_LAKE_TABLE;
-  }
+    @Override
+    public Type getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public abstract DeltaLakeTable withId(String id);
+    @Override
+    public abstract DeltaLakeTable withId(String id);
 }

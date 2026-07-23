@@ -23,70 +23,68 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 import org.projectnessie.versioned.storage.common.persist.Reference;
 
 final class ObjCacheImpl implements ObjCache {
-  private final CacheBackend backend;
-  private final String repositoryId;
 
-  ObjCacheImpl(CacheBackend backend, StoreConfig config) {
-    this.backend = backend;
-    this.repositoryId = config.repositoryId();
-  }
+    private final CacheBackend backend;
 
-  @Override
-  public Obj get(@Nonnull ObjId id) {
-    return backend.get(repositoryId, id);
-  }
+    private final String repositoryId;
 
-  @Override
-  public void put(@Nonnull Obj obj) {
-    backend.put(repositoryId, obj);
-  }
-
-  @Override
-  public void putLocal(@Nonnull Obj obj) {
-    backend.putLocal(repositoryId, obj);
-  }
-
-  @Override
-  public void putReferenceNegative(ObjId id, ObjType type) {
-    if (type != null) {
-      backend.putNegative(repositoryId, id, type);
-    } else {
-      backend.remove(repositoryId, id);
+    ObjCacheImpl(CacheBackend backend, StoreConfig config) {
+        this.backend = backend;
+        this.repositoryId = config.repositoryId();
     }
-  }
 
-  @Override
-  public void remove(@Nonnull ObjId id) {
-    backend.remove(repositoryId, id);
-  }
+    @Override
+    public Obj get(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void clear() {
-    backend.clear(repositoryId);
-  }
+    @Override
+    public void put(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void removeReference(@Nonnull String name) {
-    backend.removeReference(repositoryId, name);
-  }
+    @Override
+    public void putLocal(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putReference(@Nonnull Reference r) {
-    backend.putReference(repositoryId, r);
-  }
+    @Override
+    public void putReferenceNegative(ObjId id, ObjType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putReferenceLocal(@Nonnull Reference r) {
-    backend.putReferenceLocal(repositoryId, r);
-  }
+    @Override
+    public void remove(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Reference getReference(@Nonnull String name) {
-    return backend.getReference(repositoryId, name);
-  }
+    @Override
+    public void clear() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void putReferenceNegative(@Nonnull String name) {
-    backend.putReferenceNegative(repositoryId, name);
-  }
+    @Override
+    public void removeReference(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void putReference(@Nonnull Reference r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void putReferenceLocal(@Nonnull Reference r) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Reference getReference(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void putReferenceNegative(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@ import static java.lang.String.format;
 import static java.util.Objects.requireNonNull;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_BOLD;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_FAINT;
-
 import jakarta.annotation.Nonnull;
 import java.io.PrintWriter;
 import java.util.List;
@@ -35,54 +34,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class UseReferenceCommand extends NessieCommand<UseReferenceCommandSpec> {
-  public UseReferenceCommand() {}
 
-  @Override
-  public void execute(@Nonnull BaseNessieCli cli, UseReferenceCommandSpec spec) throws Exception {
-    @SuppressWarnings("resource")
-    NessieApiV2 api = cli.mandatoryNessieApi();
-
-    GetEntriesBuilder getAny =
-        api.getEntries().key(ContentKey.of("non", "existing")).maxRecords(1).refName(spec.getRef());
-    if (spec.getRefTimestampOrHash() != null) {
-      getAny.hashOnRef(spec.getRefTimestampOrHash());
-    }
-    EntriesResponse response = getAny.get();
-    Reference ref = requireNonNull(response.getEffectiveReference());
-
-    String refType = spec.getRefType();
-    if (refType != null && !"REFERENCE".equals(refType)) {
-      if (Reference.ReferenceType.valueOf(refType) != ref.getType()) {
-        throw new IllegalArgumentException(
-            format("'%s' is not a %s but a %s.", spec.getRef(), refType, ref.getType()));
-      }
+    public UseReferenceCommand() {
     }
 
-    cli.setCurrentReference(ref);
+    @Override
+    public void execute(@Nonnull BaseNessieCli cli, UseReferenceCommandSpec spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Using ")
-            .append(ref.getName(), STYLE_BOLD)
-            .append(" at ")
-            .append(ref.getHash(), STYLE_FAINT));
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.USE + " " + Token.TokenType.REFERENCE;
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String description() {
-    return "Make the given reference the current reference.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.USE), List.of(Token.TokenType.USE, Token.TokenType.REFERENCE));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

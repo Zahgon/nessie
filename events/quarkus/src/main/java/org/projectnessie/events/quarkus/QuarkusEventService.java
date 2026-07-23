@@ -44,85 +44,63 @@ import org.projectnessie.events.spi.EventSubscription;
 @ApplicationScoped
 public class QuarkusEventService extends EventService {
 
-  /**
-   * The local event bus address used to exchange messages of type {@link VersionStoreEvent} between
-   * {@link org.projectnessie.events.quarkus.collector.QuarkusResultCollector} and {@link
-   * QuarkusEventService}.
-   */
-  public static final String NESSIE_EVENTS_SERVICE_ADDR = "nessie.events.service";
+    /**
+     * The local event bus address used to exchange messages of type {@link VersionStoreEvent} between
+     * {@link org.projectnessie.events.quarkus.collector.QuarkusResultCollector} and {@link
+     * QuarkusEventService}.
+     */
+    public static final String NESSIE_EVENTS_SERVICE_ADDR = "nessie.events.service";
 
-  /**
-   * The prefix for all local event bus addresses used to exchange messages of type {@link Event}
-   * between {@link QuarkusEventService} and {@link EventSubscriber}s.
-   *
-   * <p>Addresses are of the form {@code nessie.events.<event-type>}, where {@code <event-type>} is
-   * the {@link EventType} name, e.g. {@code nessie.events.COMMIT}.
-   */
-  public static final String NESSIE_EVENTS_SUBSCRIBERS_ADDR_PREFIX = "nessie.events.subscribers.";
+    /**
+     * The prefix for all local event bus addresses used to exchange messages of type {@link Event}
+     * between {@link QuarkusEventService} and {@link EventSubscriber}s.
+     *
+     * <p>Addresses are of the form {@code nessie.events.<event-type>}, where {@code <event-type>} is
+     * the {@link EventType} name, e.g. {@code nessie.events.COMMIT}.
+     */
+    public static final String NESSIE_EVENTS_SUBSCRIBERS_ADDR_PREFIX = "nessie.events.subscribers.";
 
-  private final EventBus bus;
-  private final EventDeliveryFactory deliveryFactory;
-  private final DeliveryOptions deliveryOptions;
+    private final EventBus bus;
 
-  // Mandatory for CDI.
-  @SuppressWarnings("unused")
-  public QuarkusEventService() {
-    this(null, null, null, null, null, null);
-  }
+    private final EventDeliveryFactory deliveryFactory;
 
-  @Inject
-  public QuarkusEventService(
-      EventConfig config,
-      EventFactory factory,
-      EventSubscribers subscribers,
-      EventBus bus,
-      EventDeliveryFactory deliveryFactory,
-      @Named(EventBusConfigurer.EVENTS_DELIVERY_OPTIONS_BEAN_NAME)
-          DeliveryOptions deliveryOptions) {
-    super(config, factory, subscribers);
-    this.bus = bus;
-    this.deliveryFactory = deliveryFactory;
-    this.deliveryOptions = deliveryOptions;
-  }
+    private final DeliveryOptions deliveryOptions;
 
-  public void onStartup(@Observes StartupEvent event) {
-    start();
-    for (Map.Entry<EventSubscription, EventSubscriber> entry :
-        subscribers.getSubscriptions().entrySet()) {
-      EventSubscription subscription = entry.getKey();
-      EventSubscriber subscriber = entry.getValue();
-      Handler<Message<Event>> handler = e -> deliverEvent(e.body(), subscriber, subscription);
-      for (EventType eventType : EventType.values()) {
-        if (subscriber.accepts(eventType)) {
-          String address = NESSIE_EVENTS_SUBSCRIBERS_ADDR_PREFIX + eventType;
-          MessageConsumer<Event> consumer = bus.localConsumer(address);
-          consumer.handler(handler);
-        }
-      }
+    // Mandatory for CDI.
+    @SuppressWarnings("unused")
+    public QuarkusEventService() {
+        this(null, null, null, null, null, null);
     }
-  }
 
-  public void onShutdown(@Observes ShutdownEvent event) {
-    close();
-  }
+    @Inject
+    public QuarkusEventService(EventConfig config, EventFactory factory, EventSubscribers subscribers, EventBus bus, EventDeliveryFactory deliveryFactory, @Named(EventBusConfigurer.EVENTS_DELIVERY_OPTIONS_BEAN_NAME) DeliveryOptions deliveryOptions) {
+        super(config, factory, subscribers);
+        this.bus = bus;
+        this.deliveryFactory = deliveryFactory;
+        this.deliveryOptions = deliveryOptions;
+    }
 
-  @ConsumeEvent(NESSIE_EVENTS_SERVICE_ADDR)
-  @Override
-  public void onVersionStoreEvent(VersionStoreEvent event) {
-    super.onVersionStoreEvent(event);
-  }
+    public void onStartup(@Observes StartupEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void fireEvent(Event event) {
-    // Publish the event to all interested subscribers that are listening to this address.
-    String address = NESSIE_EVENTS_SUBSCRIBERS_ADDR_PREFIX + event.getType();
-    bus.publish(address, event, deliveryOptions);
-  }
+    public void onShutdown(@Observes ShutdownEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void deliverEvent(
-      Event event, EventSubscriber subscriber, EventSubscription subscription) {
-    EventDelivery delivery = deliveryFactory.create(event, subscriber, subscription);
-    delivery.start();
-  }
+    @ConsumeEvent(NESSIE_EVENTS_SERVICE_ADDR)
+    @Override
+    public void onVersionStoreEvent(VersionStoreEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void fireEvent(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void deliverEvent(Event event, EventSubscriber subscriber, EventSubscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

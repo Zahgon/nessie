@@ -16,7 +16,6 @@
 package org.projectnessie.gc.identify;
 
 import static org.projectnessie.gc.identify.CutoffPolicy.NO_TIMESTAMP;
-
 import jakarta.annotation.Nonnull;
 import java.time.Instant;
 import java.util.HashMap;
@@ -43,24 +42,10 @@ import org.agrona.collections.ObjectHashSet;
  */
 public final class DefaultVisitedDeduplicator implements VisitedDeduplicator {
 
-  private final Map<Instant, Set<String>> alreadyVisited = new HashMap<>();
+    private final Map<Instant, Set<String>> alreadyVisited = new HashMap<>();
 
-  @Override
-  public synchronized boolean alreadyVisited(
-      @Nonnull Instant cutoffTimestamp, @Nonnull String commitId) {
-    if (cutoffTimestamp.equals(NO_TIMESTAMP)) {
-      return false;
+    @Override
+    public synchronized boolean alreadyVisited(@Nonnull Instant cutoffTimestamp, @Nonnull String commitId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    for (Entry<Instant, Set<String>> instantSetEntry : alreadyVisited.entrySet()) {
-      if (!instantSetEntry.getKey().isAfter(cutoffTimestamp)
-          && instantSetEntry.getValue().contains(commitId)) {
-        return true;
-      }
-    }
-
-    Set<String> commits =
-        alreadyVisited.computeIfAbsent(cutoffTimestamp, x -> new ObjectHashSet<>());
-    return !commits.add(commitId);
-  }
 }

@@ -31,73 +31,89 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableAdlsFileSystemOptions.class)
 public interface AdlsFileSystemOptions extends BucketOptions {
 
-  Duration DELEGATION_KEY_DEFAULT_EXPIRY = Duration.ofDays(7).minus(1, ChronoUnit.SECONDS);
-  Duration DELEGATION_SAS_DEFAULT_EXPIRY = Duration.ofHours(3);
+    Duration DELEGATION_KEY_DEFAULT_EXPIRY = Duration.ofDays(7).minus(1, ChronoUnit.SECONDS);
 
-  /** The authentication type to use. */
-  Optional<AzureAuthType> authType();
+    Duration DELEGATION_SAS_DEFAULT_EXPIRY = Duration.ofHours(3);
 
-  /**
-   * Name of the basic-credentials secret containing the fully-qualified account name, e.g. {@code
-   * "myaccount.dfs.core.windows.net"} and account key, configured using the {@code name} and {@code
-   * secret} fields. If not specified, it will be queried via the configured credentials provider.
-   */
-  Optional<URI> account();
+    /**
+     * The authentication type to use.
+     */
+    Optional<AzureAuthType> authType();
 
-  /** Name of the key-secret containing the SAS token to access the ADLS file system. */
-  Optional<URI> sasToken();
+    /**
+     * Name of the basic-credentials secret containing the fully-qualified account name, e.g. {@code
+     * "myaccount.dfs.core.windows.net"} and account key, configured using the {@code name} and {@code
+     * secret} fields. If not specified, it will be queried via the configured credentials provider.
+     */
+    Optional<URI> account();
 
-  Optional<AdlsUserDelegation> userDelegation();
+    /**
+     * Name of the key-secret containing the SAS token to access the ADLS file system.
+     */
+    Optional<URI> sasToken();
 
-  @Value.NonAttribute
-  @JsonIgnore
-  default AdlsUserDelegation effectiveUserDelegation() {
-    return userDelegation().orElse(ImmutableAdlsUserDelegation.builder().build());
-  }
+    Optional<AdlsUserDelegation> userDelegation();
 
-  /**
-   * Define a custom HTTP endpoint. In case clients need to use a different URI, use the {@code
-   * .external-endpoint} setting.
-   */
-  Optional<String> endpoint();
+    @Value.NonAttribute
+    @JsonIgnore
+    default AdlsUserDelegation effectiveUserDelegation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Define a custom HTTP endpoint, this value is used by clients. */
-  Optional<String> externalEndpoint();
+    /**
+     * Define a custom HTTP endpoint. In case clients need to use a different URI, use the {@code
+     * .external-endpoint} setting.
+     */
+    Optional<String> endpoint();
 
-  /** Configure the retry strategy. */
-  Optional<AdlsRetryStrategy> retryPolicy();
+    /**
+     * Define a custom HTTP endpoint, this value is used by clients.
+     */
+    Optional<String> externalEndpoint();
 
-  /** Mandatory, if any {@code retry-policy} is configured. */
-  Optional<Integer> maxRetries();
+    /**
+     * Configure the retry strategy.
+     */
+    Optional<AdlsRetryStrategy> retryPolicy();
 
-  /** Mandatory, if any {@code retry-policy} is configured. */
-  Optional<Duration> tryTimeout();
+    /**
+     * Mandatory, if any {@code retry-policy} is configured.
+     */
+    Optional<Integer> maxRetries();
 
-  /** Mandatory, if any {@code retry-policy} is configured. */
-  Optional<Duration> retryDelay();
+    /**
+     * Mandatory, if any {@code retry-policy} is configured.
+     */
+    Optional<Duration> tryTimeout();
 
-  /** Mandatory, if {@code EXPONENTIAL_BACKOFF} is configured. */
-  Optional<Duration> maxRetryDelay();
+    /**
+     * Mandatory, if any {@code retry-policy} is configured.
+     */
+    Optional<Duration> retryDelay();
 
-  enum AdlsRetryStrategy {
-    /** Same as not configuring a retry strategy. */
-    NONE,
-    EXPONENTIAL_BACKOFF,
-    FIXED_DELAY,
-  }
+    /**
+     * Mandatory, if {@code EXPONENTIAL_BACKOFF} is configured.
+     */
+    Optional<Duration> maxRetryDelay();
 
-  enum AzureAuthType {
-    NONE,
-    STORAGE_SHARED_KEY,
-    SAS_TOKEN,
-    APPLICATION_DEFAULT
-  }
+    enum AdlsRetryStrategy {
 
-  @Value.NonAttribute
-  @JsonIgnore
-  default AdlsFileSystemOptions deepClone() {
-    ImmutableAdlsFileSystemOptions.Builder b = ImmutableAdlsFileSystemOptions.builder().from(this);
-    userDelegation().ifPresent(v -> b.userDelegation(ImmutableAdlsUserDelegation.copyOf(v)));
-    return b.build();
-  }
+        /**
+         * Same as not configuring a retry strategy.
+         */
+        NONE,
+        EXPONENTIAL_BACKOFF,
+        FIXED_DELAY
+    }
+
+    enum AzureAuthType {
+
+        NONE, STORAGE_SHARED_KEY, SAS_TOKEN, APPLICATION_DEFAULT
+    }
+
+    @Value.NonAttribute
+    @JsonIgnore
+    default AdlsFileSystemOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

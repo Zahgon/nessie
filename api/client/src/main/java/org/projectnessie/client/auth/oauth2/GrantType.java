@@ -19,82 +19,93 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.Locale;
 
 public enum GrantType {
-  CLIENT_CREDENTIALS(Constants.CLIENT_CREDENTIALS) {
-    @Override
-    Flow newFlow(OAuth2ClientConfig config) {
-      return new ClientCredentialsFlow(config);
+
+    CLIENT_CREDENTIALS(Constants.CLIENT_CREDENTIALS) {
+
+        @Override
+        Flow newFlow(OAuth2ClientConfig config) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  },
-  PASSWORD(Constants.PASSWORD) {
-    @Override
-    Flow newFlow(OAuth2ClientConfig config) {
-      return new PasswordFlow(config);
+    ,
+    PASSWORD(Constants.PASSWORD) {
+
+        @Override
+        Flow newFlow(OAuth2ClientConfig config) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  },
-  AUTHORIZATION_CODE(Constants.AUTHORIZATION_CODE) {
-    @Override
-    Flow newFlow(OAuth2ClientConfig config) {
-      return new AuthorizationCodeFlow(config);
+    ,
+    AUTHORIZATION_CODE(Constants.AUTHORIZATION_CODE) {
+
+        @Override
+        Flow newFlow(OAuth2ClientConfig config) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  },
-  DEVICE_CODE(Constants.DEVICE_CODE) {
-    @Override
-    Flow newFlow(OAuth2ClientConfig config) {
-      return new DeviceCodeFlow(config);
+    ,
+    DEVICE_CODE(Constants.DEVICE_CODE) {
+
+        @Override
+        Flow newFlow(OAuth2ClientConfig config) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  },
-  REFRESH_TOKEN(Constants.REFRESH_TOKEN) {
-    @Override
-    Flow newFlow(OAuth2ClientConfig config) {
-      return new RefreshTokensFlow(config);
+    ,
+    REFRESH_TOKEN(Constants.REFRESH_TOKEN) {
+
+        @Override
+        Flow newFlow(OAuth2ClientConfig config) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  },
-  TOKEN_EXCHANGE(Constants.TOKEN_EXCHANGE) {
-    @Override
-    Flow newFlow(OAuth2ClientConfig config) {
-      return new TokenExchangeFlow(config);
+    ,
+    TOKEN_EXCHANGE(Constants.TOKEN_EXCHANGE) {
+
+        @Override
+        Flow newFlow(OAuth2ClientConfig config) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  },
-  ;
+    ;
 
-  private final String canonicalName;
+    private final String canonicalName;
 
-  GrantType(String canonicalName) {
-    this.canonicalName = canonicalName;
-  }
-
-  @JsonValue
-  public String canonicalName() {
-    return canonicalName;
-  }
-
-  public static GrantType fromConfigName(String name) {
-    for (GrantType grantType : values()) {
-      if (grantType.name().equals(name.toUpperCase(Locale.ROOT))
-          || grantType.canonicalName.equals(name)) {
-        return grantType;
-      }
+    GrantType(String canonicalName) {
+        this.canonicalName = canonicalName;
     }
-    throw new IllegalArgumentException("Unknown grant type: " + name);
-  }
 
-  abstract Flow newFlow(OAuth2ClientConfig config);
+    @JsonValue
+    public String canonicalName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean requiresUserInteraction() {
-    return this == AUTHORIZATION_CODE || this == DEVICE_CODE;
-  }
+    public static GrantType fromConfigName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public boolean isInitial() {
-    return this != REFRESH_TOKEN;
-  }
+    abstract Flow newFlow(OAuth2ClientConfig config);
 
-  public static class Constants {
+    public boolean requiresUserInteraction() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    public static final String CLIENT_CREDENTIALS = "client_credentials";
-    public static final String PASSWORD = "password";
-    public static final String AUTHORIZATION_CODE = "authorization_code";
-    public static final String DEVICE_CODE = "urn:ietf:params:oauth:grant-type:device_code";
-    public static final String REFRESH_TOKEN = "refresh_token";
-    public static final String TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange";
-  }
+    public boolean isInitial() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static class Constants {
+
+        public static final String CLIENT_CREDENTIALS = "client_credentials";
+
+        public static final String PASSWORD = "password";
+
+        public static final String AUTHORIZATION_CODE = "authorization_code";
+
+        public static final String DEVICE_CODE = "urn:ietf:params:oauth:grant-type:device_code";
+
+        public static final String REFRESH_TOKEN = "refresh_token";
+
+        public static final String TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange";
+    }
 }

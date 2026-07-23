@@ -26,21 +26,15 @@ import java.io.IOException;
 
 public final class NessieIdSerializer extends JsonSerializer<NessieId> {
 
-  public static final SimpleType BYTE_ARRAY_TYPE = SimpleType.constructUnsafe(byte[].class);
+    public static final SimpleType BYTE_ARRAY_TYPE = SimpleType.constructUnsafe(byte[].class);
 
-  @Override
-  public void serialize(NessieId value, JsonGenerator gen, SerializerProvider serializers)
-      throws IOException {
-    // TODO serialize as string in JSON, but as bytes for other (binary) formats
-    //  can use serializers.getAttribute()
-    gen.writeBinary(value.idAsBytes());
-  }
+    @Override
+    public void serialize(NessieId value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void acceptJsonFormatVisitor(JsonFormatVisitorWrapper visitor, JavaType type)
-      throws JsonMappingException {
-    // TODO serialize as string in JSON, but as bytes for other (binary) formats
-    //  can use serializers.getAttribute()
-    visitor.expectStringFormat(BYTE_ARRAY_TYPE);
-  }
+    @Override
+    public void acceptJsonFormatVisitor(JsonFormatVisitorWrapper visitor, JavaType type) throws JsonMappingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

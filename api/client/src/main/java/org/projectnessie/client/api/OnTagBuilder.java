@@ -20,33 +20,16 @@ import javax.validation.constraints.Pattern;
 import org.projectnessie.model.Tag;
 import org.projectnessie.model.Validation;
 
-/** Base interface for requests against a tag. */
+/**
+ * Base interface for requests against a tag.
+ */
 public interface OnTagBuilder<R extends OnTagBuilder<R>> {
-  R tagName(
-      @NotNull
-          @jakarta.validation.constraints.NotNull
-          @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
-          @jakarta.validation.constraints.Pattern(
-              regexp = Validation.REF_NAME_REGEX,
-              message = Validation.REF_NAME_MESSAGE)
-          String tagName);
 
-  R hash(
-      @NotNull
-          @jakarta.validation.constraints.NotNull
-          @Pattern(
-              regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-              message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-          @jakarta.validation.constraints.Pattern(
-              regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-              message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-          String hash);
+    R tagName(@NotNull @jakarta.validation.constraints.NotNull @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE) @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE) String tagName);
 
-  /**
-   * Convenience for {@link #tagName(String) tagName(tag.getName())}{@code .}{@link #hash(String)
-   * hash(tag.getHash())}.
-   */
-  default R tag(Tag tag) {
-    return tagName(tag.getName()).hash(tag.getHash());
-  }
+    R hash(@NotNull @jakarta.validation.constraints.NotNull @Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE) @jakarta.validation.constraints.Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE) String hash);
+
+    default R tag(Tag tag) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

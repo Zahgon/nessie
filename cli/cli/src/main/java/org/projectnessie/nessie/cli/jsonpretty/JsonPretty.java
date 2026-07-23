@@ -18,7 +18,6 @@ package org.projectnessie.nessie.cli.jsonpretty;
 import static org.jline.utils.AttributedStyle.CYAN;
 import static org.jline.utils.AttributedStyle.GREEN;
 import static org.jline.utils.AttributedStyle.YELLOW;
-
 import java.io.PrintWriter;
 import org.jline.terminal.Terminal;
 import org.jline.utils.AttributedString;
@@ -29,92 +28,51 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Minimalistic JSON pretty-print and highlighting. */
+/**
+ * Minimalistic JSON pretty-print and highlighting.
+ */
 public class JsonPretty {
-  private final Terminal terminal;
-  private final PrintWriter writer;
 
-  private static final AttributedStyle STYLE_BOOL =
-      AttributedStyle.DEFAULT.bold().foreground(YELLOW);
-  private static final AttributedStyle STYLE_NULL =
-      AttributedStyle.DEFAULT.bold().foreground(YELLOW);
-  private static final AttributedStyle STYLE_STRING =
-      AttributedStyle.DEFAULT.bold().foreground(GREEN);
-  private static final AttributedStyle STYLE_NUMBER = AttributedStyle.DEFAULT.foreground(CYAN);
-  private static final AttributedStyle STYLE_SEPARATOR = AttributedStyle.DEFAULT;
-  private static final AttributedStyle STYLE_BRACKET_BRACE = AttributedStyle.DEFAULT;
+    private final Terminal terminal;
 
-  private static final ObjectMapper MAPPER = JsonMapper.builder().build();
+    private final PrintWriter writer;
 
-  public JsonPretty(Terminal terminal, PrintWriter writer) {
-    this.terminal = terminal;
-    this.writer = writer;
-  }
+    private static final AttributedStyle STYLE_BOOL = AttributedStyle.DEFAULT.bold().foreground(YELLOW);
 
-  public void prettyPrintObject(Object object) {
-    String str = null;
-    try {
-      str = MAPPER.writeValueAsString(object);
-    } catch (JacksonException e) {
-      throw new RuntimeException(e);
+    private static final AttributedStyle STYLE_NULL = AttributedStyle.DEFAULT.bold().foreground(YELLOW);
+
+    private static final AttributedStyle STYLE_STRING = AttributedStyle.DEFAULT.bold().foreground(GREEN);
+
+    private static final AttributedStyle STYLE_NUMBER = AttributedStyle.DEFAULT.foreground(CYAN);
+
+    private static final AttributedStyle STYLE_SEPARATOR = AttributedStyle.DEFAULT;
+
+    private static final AttributedStyle STYLE_BRACKET_BRACE = AttributedStyle.DEFAULT;
+
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
+
+    public JsonPretty(Terminal terminal, PrintWriter writer) {
+        this.terminal = terminal;
+        this.writer = writer;
     }
-    prettyPrint(str);
-  }
 
-  public void prettyPrint(String jsonString) {
-    int indent = 0;
-    JsonCLexer lexer = new JsonCLexer(jsonString);
-    for (Token t = null; ; ) {
-      t = lexer.getNextToken(t);
-      switch (t.getType()) {
-        case EOF -> {
-          newLine(indent);
-          return;
-        }
-        case DUMMY, INVALID -> {}
-        //
-        case OPEN_BRACKET, OPEN_BRACE -> {
-          print(t, STYLE_BRACKET_BRACE);
-          indent++;
-          newLine(indent);
-        }
-        case CLOSE_BRACKET, CLOSE_BRACE -> {
-          indent--;
-          newLine(indent);
-          print(t, STYLE_BRACKET_BRACE);
-        }
-        case COMMA -> {
-          print(t, STYLE_SEPARATOR);
-          newLine(indent);
-        }
-        case COLON -> {
-          print(t, STYLE_SEPARATOR);
-          printSpace();
-        }
-        case NULL -> print(t, STYLE_NULL);
-        case TRUE, FALSE -> print(t, STYLE_BOOL);
-        case NUMBER -> print(t, STYLE_NUMBER);
-        case STRING_LITERAL -> print(t, STYLE_STRING);
-
-        //
-        case SINGLE_LINE_COMMENT, MULTI_LINE_COMMENT, WHITESPACE -> {
-          /* ignore */
-        }
-        default -> print(t, AttributedStyle.DEFAULT);
-      }
+    public void prettyPrintObject(Object object) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public void printSpace() {
-    writer.print(' ');
-  }
+    public void prettyPrint(String jsonString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void newLine(int indent) {
-    writer.println();
-    writer.print("  ".repeat(indent));
-  }
+    public void printSpace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void print(Token token, AttributedStyle style) {
-    writer.print(new AttributedString(token.getSource(), style).toAnsi(terminal));
-  }
+    public void newLine(int indent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void print(Token token, AttributedStyle style) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

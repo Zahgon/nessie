@@ -25,28 +25,23 @@ import tools.jackson.databind.ValueDeserializer;
 import tools.jackson.databind.ValueSerializer;
 
 public final class JacksonSerializers {
-  private JacksonSerializers() {}
 
-  public static final class InstantAsLongDeserializer extends ValueDeserializer<Instant> {
-    @Override
-    public Instant deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
-      if (p.currentToken().isNumeric()) {
-        long millis = p.getValueAsLong();
-        return Instant.ofEpochMilli(millis);
-      }
-      return null;
+    private JacksonSerializers() {
     }
-  }
 
-  public static final class InstantAsLongSerializer extends ValueSerializer<Instant> {
-    @Override
-    public void serialize(Instant value, JsonGenerator gen, SerializationContext serializers)
-        throws JacksonException {
-      if (value == null) {
-        gen.writeNull();
-      } else {
-        gen.writeNumber(value.toEpochMilli());
-      }
+    public static final class InstantAsLongDeserializer extends ValueDeserializer<Instant> {
+
+        @Override
+        public Instant deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    public static final class InstantAsLongSerializer extends ValueSerializer<Instant> {
+
+        @Override
+        public void serialize(Instant value, JsonGenerator gen, SerializationContext serializers) throws JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

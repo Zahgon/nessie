@@ -17,7 +17,6 @@ package org.projectnessie.catalog.model.snapshot;
 
 import static java.util.function.Function.identity;
 import static org.projectnessie.catalog.model.schema.NessieSchema.NO_SCHEMA_ID;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -44,144 +43,131 @@ import org.projectnessie.model.CommitMeta;
  * is the state of an entity on a particular Nessie commit.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = NessieTableSnapshot.class, name = "TABLE"),
-  @JsonSubTypes.Type(value = NessieViewSnapshot.class, name = "VIEW")
-})
+@JsonSubTypes({ @JsonSubTypes.Type(value = NessieTableSnapshot.class, name = "TABLE"), @JsonSubTypes.Type(value = NessieViewSnapshot.class, name = "VIEW") })
 public interface NessieEntitySnapshot<E extends NessieEntity> {
 
-  NessieEntitySnapshot<E> withId(NessieId id);
+    NessieEntitySnapshot<E> withId(NessieId id);
 
-  @JsonTypeId
-  String type();
+    @JsonTypeId
+    String type();
 
-  NessieId id();
+    NessieId id();
 
-  Map<String, String> properties();
+    Map<String, String> properties();
 
-  E entity();
+    E entity();
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  NessieId currentSchemaId();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    NessieId currentSchemaId();
 
-  List<NessieSchema> schemas();
+    List<NessieSchema> schemas();
 
-  @Value.Lazy
-  default Map<Integer, NessieSchema> schemaByIcebergId() {
-    return schemas().stream()
-        .filter(s -> s.icebergId() != NO_SCHEMA_ID)
-        .collect(Collectors.toMap(NessieSchema::icebergId, identity()));
-  }
-
-  default Optional<NessieSchema> schemaByIcebergId(int schemaId) {
-    return schemas().stream().filter(s -> s.icebergId() == schemaId).findFirst();
-  }
-
-  @Value.Lazy
-  @JsonIgnore
-  default Optional<NessieSchema> currentSchemaObject() {
-    for (NessieSchema schema : schemas()) {
-      if (schema.id().equals(currentSchemaId())) {
-        return Optional.of(schema);
-      }
+    @Value.Lazy
+    default Map<Integer, NessieSchema> schemaByIcebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Optional.empty();
-  }
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer icebergFormatVersion();
+    default Optional<NessieSchema> schemaByIcebergId(int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * The Iceberg entity base location, usually something like {@code
-   * s3://bucket1/warehouse/ns/table_<uuid>}.
-   */
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String icebergLocation();
+    @Value.Lazy
+    @JsonIgnore
+    default Optional<NessieSchema> currentSchemaObject() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  // Can be null, if for example no Iceberg snapshot exists in a table-metadata
-  @JsonSerialize(using = CommitMeta.InstantSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(
-      using = CommitMeta.Jackson3InstantSerializer.class)
-  @JsonDeserialize(using = CommitMeta.InstantDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(
-      using = CommitMeta.Jackson3InstantDeserializer.class)
-  Instant snapshotCreatedTimestamp();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer icebergFormatVersion();
 
-  @JsonSerialize(using = CommitMeta.InstantSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(
-      using = CommitMeta.Jackson3InstantSerializer.class)
-  @JsonDeserialize(using = CommitMeta.InstantDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(
-      using = CommitMeta.Jackson3InstantDeserializer.class)
-  // FIXME is this nullable? The builder method says yes, but the interface says no.
-  Instant lastUpdatedTimestamp();
+    /**
+     * The Iceberg entity base location, usually something like {@code
+     * s3://bucket1/warehouse/ns/table_<uuid>}.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String icebergLocation();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Set<String> additionalKnownLocations();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    // Can be null, if for example no Iceberg snapshot exists in a table-metadata
+    @JsonSerialize(using = CommitMeta.InstantSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = CommitMeta.Jackson3InstantSerializer.class)
+    @JsonDeserialize(using = CommitMeta.InstantDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = CommitMeta.Jackson3InstantDeserializer.class)
+    Instant snapshotCreatedTimestamp();
 
-  @SuppressWarnings("unused")
-  interface Builder<B extends Builder<B>> {
-    @CanIgnoreReturnValue
-    B id(NessieId id);
+    @JsonSerialize(using = CommitMeta.InstantSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = CommitMeta.Jackson3InstantSerializer.class)
+    @JsonDeserialize(using = CommitMeta.InstantDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = CommitMeta.Jackson3InstantDeserializer.class)
+    // FIXME is this nullable? The builder method says yes, but the interface says no.
+    Instant lastUpdatedTimestamp();
 
-    @CanIgnoreReturnValue
-    B putProperty(String key, String value);
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Set<String> additionalKnownLocations();
 
-    @CanIgnoreReturnValue
-    B putProperty(Map.Entry<String, ? extends String> entry);
+    @SuppressWarnings("unused")
+    interface Builder<B extends Builder<B>> {
 
-    @CanIgnoreReturnValue
-    B properties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        B id(NessieId id);
 
-    @CanIgnoreReturnValue
-    B putAllProperties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        B putProperty(String key, String value);
 
-    @CanIgnoreReturnValue
-    B currentSchemaId(@Nullable NessieId currentSchemaId);
+        @CanIgnoreReturnValue
+        B putProperty(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    B addSchema(NessieSchema element);
+        @CanIgnoreReturnValue
+        B properties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    B addSchemas(NessieSchema... elements);
+        @CanIgnoreReturnValue
+        B putAllProperties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    B schemas(Iterable<? extends NessieSchema> elements);
+        @CanIgnoreReturnValue
+        B currentSchemaId(@Nullable NessieId currentSchemaId);
 
-    @CanIgnoreReturnValue
-    B addAllSchemas(Iterable<? extends NessieSchema> elements);
+        @CanIgnoreReturnValue
+        B addSchema(NessieSchema element);
 
-    @CanIgnoreReturnValue
-    B icebergFormatVersion(@Nullable Integer icebergFormatVersion);
+        @CanIgnoreReturnValue
+        B addSchemas(NessieSchema... elements);
 
-    @CanIgnoreReturnValue
-    B snapshotCreatedTimestamp(@Nullable Instant snapshotCreatedTimestamp);
+        @CanIgnoreReturnValue
+        B schemas(Iterable<? extends NessieSchema> elements);
 
-    @CanIgnoreReturnValue
-    B lastUpdatedTimestamp(@Nullable Instant lastUpdatedTimestamp);
+        @CanIgnoreReturnValue
+        B addAllSchemas(Iterable<? extends NessieSchema> elements);
 
-    @CanIgnoreReturnValue
-    B icebergLocation(String icebergLocation);
+        @CanIgnoreReturnValue
+        B icebergFormatVersion(@Nullable Integer icebergFormatVersion);
 
-    @CanIgnoreReturnValue
-    B addAdditionalKnownLocation(String element);
+        @CanIgnoreReturnValue
+        B snapshotCreatedTimestamp(@Nullable Instant snapshotCreatedTimestamp);
 
-    @CanIgnoreReturnValue
-    B addAdditionalKnownLocations(String... elements);
+        @CanIgnoreReturnValue
+        B lastUpdatedTimestamp(@Nullable Instant lastUpdatedTimestamp);
 
-    @CanIgnoreReturnValue
-    B additionalKnownLocations(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        B icebergLocation(String icebergLocation);
 
-    @CanIgnoreReturnValue
-    B addAllAdditionalKnownLocations(Iterable<String> elements);
-  }
+        @CanIgnoreReturnValue
+        B addAdditionalKnownLocation(String element);
+
+        @CanIgnoreReturnValue
+        B addAdditionalKnownLocations(String... elements);
+
+        @CanIgnoreReturnValue
+        B additionalKnownLocations(Iterable<String> elements);
+
+        @CanIgnoreReturnValue
+        B addAllAdditionalKnownLocations(Iterable<String> elements);
+    }
 }

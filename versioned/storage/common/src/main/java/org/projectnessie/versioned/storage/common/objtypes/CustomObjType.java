@@ -21,103 +21,78 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public abstract class CustomObjType<T extends Obj> implements ObjType {
 
-  private final String name;
-  private final String shortName;
-  private final Class<T> targetClass;
+    private final String name;
 
-  private CustomObjType(String name, String shortName, Class<T> targetClass) {
-    this.name = name;
-    this.shortName = shortName;
-    this.targetClass = targetClass;
-  }
+    private final String shortName;
 
-  @Override
-  public String name() {
-    return name;
-  }
+    private final Class<T> targetClass;
 
-  @Override
-  public String shortName() {
-    return shortName;
-  }
+    private CustomObjType(String name, String shortName, Class<T> targetClass) {
+        this.name = name;
+        this.shortName = shortName;
+        this.targetClass = targetClass;
+    }
 
-  @Override
-  public Class<T> targetClass() {
-    return targetClass;
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static <T extends Obj> ObjType customObjType(
-      String name, String shortName, Class<T> targetClass) {
-    return new CustomObjType<>(name, shortName, targetClass) {};
-  }
+    @Override
+    public String shortName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static <T extends Obj> ObjType uncachedObjType(
-      String name, String shortName, Class<T> targetClass) {
-    return new CustomObjType<>(name, shortName, targetClass) {
-      @Override
-      public long cachedObjectExpiresAtMicros(Obj obj, LongSupplier clock) {
-        return 0L;
-      }
-    };
-  }
+    @Override
+    public Class<T> targetClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @FunctionalInterface
-  public interface CacheExpireCalculation<T extends Obj> {
-    /**
-     * See {@link ObjType#cachedObjectExpiresAtMicros(Obj, LongSupplier)} for the meaning of the
-     * possible return values.
-     */
-    long calculateExpiresAt(T obj, long currentTimeMicros);
-  }
+    public static <T extends Obj> ObjType customObjType(String name, String shortName, Class<T> targetClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @FunctionalInterface
-  public interface CacheNegativeCalculation {
-    /**
-     * See {@link ObjType#negativeCacheExpiresAtMicros(LongSupplier)} } for the meaning of the
-     * possible return values.
-     */
-    long negativeCacheExpiresAtMicros(long currentTimeMicros);
-  }
+    public static <T extends Obj> ObjType uncachedObjType(String name, String shortName, Class<T> targetClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static <T extends Obj> ObjType dynamicCaching(
-      String name,
-      String shortName,
-      Class<T> targetClass,
-      CacheExpireCalculation<T> cacheExpireCalculation,
-      CacheNegativeCalculation cacheNegativeCalculation) {
-    return new CustomObjType<>(name, shortName, targetClass) {
-      @Override
-      public long cachedObjectExpiresAtMicros(Obj obj, LongSupplier clock) {
-        @SuppressWarnings("unchecked")
-        T casted = (T) obj;
-        return cacheExpireCalculation.calculateExpiresAt(casted, clock.getAsLong());
-      }
+    @FunctionalInterface
+    public interface CacheExpireCalculation<T extends Obj> {
 
-      @Override
-      public long negativeCacheExpiresAtMicros(LongSupplier clock) {
-        return cacheNegativeCalculation.negativeCacheExpiresAtMicros(clock.getAsLong());
-      }
-    };
-  }
+        /**
+         * See {@link ObjType#cachedObjectExpiresAtMicros(Obj, LongSupplier)} for the meaning of the
+         * possible return values.
+         */
+        long calculateExpiresAt(T obj, long currentTimeMicros);
+    }
 
-  @Override
-  @SuppressWarnings("EqualsGetClass")
-  public boolean equals(Object o) {
-    if (this == o) return true;
-    if (o == null || getClass() != o.getClass()) return false;
+    @FunctionalInterface
+    public interface CacheNegativeCalculation {
 
-    CustomObjType<?> that = (CustomObjType<?>) o;
+        /**
+         * See {@link ObjType#negativeCacheExpiresAtMicros(LongSupplier)} } for the meaning of the
+         * possible return values.
+         */
+        long negativeCacheExpiresAtMicros(long currentTimeMicros);
+    }
 
-    return name.equals(that.name);
-  }
+    public static <T extends Obj> ObjType dynamicCaching(String name, String shortName, Class<T> targetClass, CacheExpireCalculation<T> cacheExpireCalculation, CacheNegativeCalculation cacheNegativeCalculation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int hashCode() {
-    return name.hashCode();
-  }
+    @Override
+    @SuppressWarnings("EqualsGetClass")
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return name;
-  }
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

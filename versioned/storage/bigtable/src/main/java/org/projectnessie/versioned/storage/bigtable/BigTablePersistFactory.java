@@ -21,15 +21,16 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 final class BigTablePersistFactory implements PersistFactory {
-  private final BigTableBackend backend;
 
-  BigTablePersistFactory(BigTableBackend backend) {
-    this.backend = backend;
-  }
+    private final BigTableBackend backend;
 
-  @Override
-  @Nonnull
-  public Persist newPersist(@Nonnull StoreConfig config) {
-    return new BigTablePersist(backend, config);
-  }
+    BigTablePersistFactory(BigTableBackend backend) {
+        this.backend = backend;
+    }
+
+    @Override
+    @Nonnull
+    public Persist newPersist(@Nonnull StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

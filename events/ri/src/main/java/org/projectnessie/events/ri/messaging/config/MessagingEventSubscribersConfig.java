@@ -24,40 +24,46 @@ import java.util.Set;
 import org.eclipse.microprofile.config.spi.Converter;
 import org.projectnessie.events.api.EventType;
 
-/** Configuration for event subscribers. */
+/**
+ * Configuration for event subscribers.
+ */
 @ConfigMapping(prefix = "subscribers-config")
 public interface MessagingEventSubscribersConfig {
 
-  @WithParentName
-  Map<String, EventSubscriberConfig> subscribers();
+    @WithParentName
+    Map<String, EventSubscriberConfig> subscribers();
 
-  interface EventSubscriberConfig {
+    interface EventSubscriberConfig {
 
-    EventSubscriberConfig EMPTY =
-        new EventSubscriberConfig() {
-          @Override
-          public Optional<Set<String>> repositoryIds() {
-            return Optional.empty();
-          }
+        EventSubscriberConfig EMPTY = new EventSubscriberConfig() {
 
-          @Override
-          public Optional<Set<EventType>> eventTypes() {
-            return Optional.empty();
-          }
+            @Override
+            public Optional<Set<String>> repositoryIds() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
+
+            @Override
+            public Optional<Set<EventType>> eventTypes() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
         };
 
-    /** The repository IDs to watch. If empty, all repositories are watched. */
-    Optional<Set<@WithConverter(RepoIdConverter.class) String>> repositoryIds();
+        /**
+         * The repository IDs to watch. If empty, all repositories are watched.
+         */
+        Optional<Set<@WithConverter(RepoIdConverter.class) String>> repositoryIds();
 
-    /** The event types to watch. If empty, all event types are watched. */
-    Optional<Set<EventType>> eventTypes();
-  }
-
-  class RepoIdConverter implements Converter<String> {
-
-    @Override
-    public String convert(String s) {
-      return s == null ? null : s.trim();
+        /**
+         * The event types to watch. If empty, all event types are watched.
+         */
+        Optional<Set<EventType>> eventTypes();
     }
-  }
+
+    class RepoIdConverter implements Converter<String> {
+
+        @Override
+        public String convert(String s) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

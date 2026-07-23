@@ -20,54 +20,49 @@ import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_LI
 import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_OBJ_ID;
 import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_POINTER;
 import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_PRIMITIVE_LONG_ARRAY;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 final class RecentObjIdFilterImpl implements RecentObjIdFilter {
-  private static final Object PRESENT = new Object();
 
-  private final LinkedHashMap<ObjId, Object> recentObjIds;
-  private final long estimatedHeapPressure;
+    private static final Object PRESENT = new Object();
 
-  public RecentObjIdFilterImpl(int recentObjIdsFilterSize) {
-    int capacity = (int) Math.ceil(recentObjIdsFilterSize / 0.75d);
-    this.estimatedHeapPressure = calculateEstimatedHeapPressure(recentObjIdsFilterSize, capacity);
+    private final LinkedHashMap<ObjId, Object> recentObjIds;
 
-    this.recentObjIds =
-        new LinkedHashMap<>(capacity) {
-          @Override
-          protected boolean removeEldestEntry(Map.Entry<ObjId, Object> eldest) {
-            return size() >= recentObjIdsFilterSize;
-          }
+    private final long estimatedHeapPressure;
+
+    public RecentObjIdFilterImpl(int recentObjIdsFilterSize) {
+        int capacity = (int) Math.ceil(recentObjIdsFilterSize / 0.75d);
+        this.estimatedHeapPressure = calculateEstimatedHeapPressure(recentObjIdsFilterSize, capacity);
+        this.recentObjIds = new LinkedHashMap<>(capacity) {
+
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<ObjId, Object> eldest) {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
         };
-  }
+    }
 
-  @Override
-  public boolean contains(ObjId id) {
-    return recentObjIds.containsKey(id);
-  }
+    @Override
+    public boolean contains(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean add(ObjId id) {
-    return recentObjIds.put(id, PRESENT) == null;
-  }
+    @Override
+    public boolean add(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public long estimatedHeapPressure() {
-    return estimatedHeapPressure;
-  }
+    @Override
+    public long estimatedHeapPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private long calculateEstimatedHeapPressure(int size, int capacity) {
-    int tableSize = -1 >>> Integer.numberOfLeadingZeros(capacity - 1);
-
-    return HEAP_SIZE_LINKED_HASH_MAP
-        +
-        // LHM entries
-        (HEAP_SIZE_LINKED_HASH_MAP_ENTRY + HEAP_SIZE_OBJ_ID) * size
-        // LHM table/node-array
-        + HEAP_SIZE_PRIMITIVE_LONG_ARRAY
-        + HEAP_SIZE_POINTER * tableSize;
-  }
+    private long calculateEstimatedHeapPressure(int size, int capacity) {
+        int tableSize = -1 >>> Integer.numberOfLeadingZeros(capacity - 1);
+        return HEAP_SIZE_LINKED_HASH_MAP + // LHM entries
+        (HEAP_SIZE_LINKED_HASH_MAP_ENTRY + HEAP_SIZE_OBJ_ID) * size + // LHM table/node-array
+        HEAP_SIZE_PRIMITIVE_LONG_ARRAY + HEAP_SIZE_POINTER * tableSize;
+    }
 }

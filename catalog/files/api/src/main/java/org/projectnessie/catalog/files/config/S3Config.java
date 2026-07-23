@@ -37,25 +37,29 @@ import org.projectnessie.nessie.docgen.annotations.ConfigDocs.ConfigItem;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableS3Config.class)
 public interface S3Config {
 
-  Optional<S3Http> http();
+    Optional<S3Http> http();
 
-  /**
-   * Instruct the S3 HTTP client to accept all SSL certificates, if set to {@code true}. Enabling
-   * this option is dangerous, it is strongly recommended to leave this option unset or {@code
-   * false}.
-   */
-  @ConfigItem(section = "transport")
-  Optional<Boolean> trustAllCertificates();
+    /**
+     * Instruct the S3 HTTP client to accept all SSL certificates, if set to {@code true}. Enabling
+     * this option is dangerous, it is strongly recommended to leave this option unset or {@code
+     * false}.
+     */
+    @ConfigItem(section = "transport")
+    Optional<Boolean> trustAllCertificates();
 
-  /** Optional: configure the {@code trust-store} for custom SSL trust store. */
-  @ConfigItem(section = "transport")
-  Optional<SecretStore> trustStore();
+    /**
+     * Optional: configure the {@code trust-store} for custom SSL trust store.
+     */
+    @ConfigItem(section = "transport")
+    Optional<SecretStore> trustStore();
 
-  /** Optional: configure a {@code key-store} for custom SSL keys. */
-  @ConfigItem(section = "transport")
-  Optional<SecretStore> keyStore();
+    /**
+     * Optional: configure a {@code key-store} for custom SSL keys.
+     */
+    @ConfigItem(section = "transport")
+    Optional<SecretStore> keyStore();
 
-  static ImmutableS3Config.Builder builder() {
-    return ImmutableS3Config.builder();
-  }
+    static ImmutableS3Config.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

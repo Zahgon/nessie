@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.tasks.async.pool;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.util.concurrent.CancellationException;
@@ -29,54 +28,32 @@ import java.util.function.Supplier;
 import org.projectnessie.nessie.tasks.async.TasksAsync;
 
 public class JavaPoolTasksAsync implements TasksAsync {
-  private final ScheduledExecutorService executorService;
-  private final Clock clock;
-  private final long minimumDelayMillis;
 
-  public JavaPoolTasksAsync(
-      ScheduledExecutorService executorService, Clock clock, long minimumDelayMillis) {
-    this.executorService = executorService;
-    this.clock = clock;
-    this.minimumDelayMillis = minimumDelayMillis;
-  }
+    private final ScheduledExecutorService executorService;
 
-  @Override
-  public <R> CompletionStage<R> supply(Supplier<R> supplier) {
-    return CompletableFuture.supplyAsync(supplier, executorService);
-  }
+    private final Clock clock;
 
-  @Override
-  @SuppressWarnings("FutureReturnValueIgnored")
-  public CompletionStage<Void> schedule(Runnable runnable, Instant scheduleNotBefore) {
-    long realDelay = calculateDelay(clock, minimumDelayMillis, scheduleNotBefore);
+    private final long minimumDelayMillis;
 
-    CompletableFuture<Void> completable = new CompletableFuture<>();
+    public JavaPoolTasksAsync(ScheduledExecutorService executorService, Clock clock, long minimumDelayMillis) {
+        this.executorService = executorService;
+        this.clock = clock;
+        this.minimumDelayMillis = minimumDelayMillis;
+    }
 
-    ScheduledFuture<?> future =
-        executorService.schedule(
-            () -> {
-              try {
-                runnable.run();
-                completable.complete(null);
-              } catch (Throwable t) {
-                completable.completeExceptionally(new CompletionException(t));
-              }
-            },
-            realDelay,
-            MILLISECONDS);
+    @Override
+    public <R> CompletionStage<R> supply(Supplier<R> supplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    completable.whenComplete(
-        (v, t) -> {
-          if (t instanceof CancellationException) {
-            future.cancel(true); // allow interruption of blocking tasks
-          }
-        });
+    @Override
+    @SuppressWarnings("FutureReturnValueIgnored")
+    public CompletionStage<Void> schedule(Runnable runnable, Instant scheduleNotBefore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return completable;
-  }
-
-  @Override
-  public Clock clock() {
-    return clock;
-  }
+    @Override
+    public Clock clock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

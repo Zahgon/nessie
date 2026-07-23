@@ -28,53 +28,24 @@ import jdk.javadoc.doclet.DocletEnvironment;
 import org.projectnessie.nessie.docgen.annotations.ConfigDocs.ConfigPageGroup;
 
 public class PropertiesConfigs {
-  private final DocletEnvironment env;
-  private final Map<String, PropertiesConfigPageGroup> pages = new HashMap<>();
 
-  public PropertiesConfigs(DocletEnvironment env) {
-    this.env = env;
-  }
+    private final DocletEnvironment env;
 
-  public PropertiesConfigPageGroup page(String name) {
-    return pages.computeIfAbsent(name, PropertiesConfigPageGroup::new);
-  }
+    private final Map<String, PropertiesConfigPageGroup> pages = new HashMap<>();
 
-  public Iterable<PropertiesConfigPageGroup> pages() {
-    return pages.values();
-  }
+    public PropertiesConfigs(DocletEnvironment env) {
+        this.env = env;
+    }
 
-  public ElementVisitor<Void, Void> visitor() {
-    return new AbstractElementVisitor8<>() {
-      @Override
-      public Void visitPackage(PackageElement e, Void ignore) {
-        return null;
-      }
+    public PropertiesConfigPageGroup page(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public Void visitType(TypeElement e, Void ignore) {
-        ConfigPageGroup configPageGroup = e.getAnnotation(ConfigPageGroup.class);
-        if (configPageGroup != null) {
-          PropertiesConfigPageGroup page = page(configPageGroup.name());
+    public Iterable<PropertiesConfigPageGroup> pages() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          e.getEnclosedElements().forEach(element -> element.accept(page.visitor(), env));
-        }
-        return null;
-      }
-
-      @Override
-      public Void visitVariable(VariableElement e, Void ignore) {
-        return null;
-      }
-
-      @Override
-      public Void visitExecutable(ExecutableElement e, Void ignore) {
-        return null;
-      }
-
-      @Override
-      public Void visitTypeParameter(TypeParameterElement e, Void ignore) {
-        return null;
-      }
-    };
-  }
+    public ElementVisitor<Void, Void> visitor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

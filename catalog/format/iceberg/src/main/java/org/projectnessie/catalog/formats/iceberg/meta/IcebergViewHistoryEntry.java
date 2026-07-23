@@ -28,15 +28,15 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergViewHistoryEntry.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergViewHistoryEntry.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergViewHistoryEntry {
-  long timestampMs();
 
-  long versionId();
+    long timestampMs();
 
-  static IcebergViewHistoryEntry icebergViewHistoryEntry(long timestampMs, long versionId) {
-    return ImmutableIcebergViewHistoryEntry.of(timestampMs, versionId);
-  }
+    long versionId();
+
+    static IcebergViewHistoryEntry icebergViewHistoryEntry(long timestampMs, long versionId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

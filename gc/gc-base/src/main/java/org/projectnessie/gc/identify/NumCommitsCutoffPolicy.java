@@ -21,35 +21,29 @@ import java.util.Objects;
 
 final class NumCommitsCutoffPolicy implements CutoffPolicy {
 
-  private final int commits;
+    private final int commits;
 
-  NumCommitsCutoffPolicy(int commits) {
-    this.commits = commits;
-  }
-
-  @Override
-  public boolean isCutoff(@Nonnull Instant commitTime, int numCommits) {
-    return numCommits > commits;
-  }
-
-  @Override
-  public String toString() {
-    return "cutoff after " + commits + " commits";
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    NumCommitsCutoffPolicy(int commits) {
+        this.commits = commits;
     }
-    if (!(o instanceof NumCommitsCutoffPolicy that)) {
-      return false;
-    }
-    return commits == that.commits;
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(commits);
-  }
+    @Override
+    public boolean isCutoff(@Nonnull Instant commitTime, int numCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

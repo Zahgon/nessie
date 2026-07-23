@@ -25,55 +25,51 @@ import org.apache.avro.file.SeekableFileInput;
 import org.apache.avro.file.SeekableInput;
 
 public final class SeekableStreamInput implements SeekableInput {
-  private final Path tempFile;
-  private final SeekableFileInput seekableFileInput;
-  private boolean closed;
 
-  @FunctionalInterface
-  public interface SourceProvider {
-    InputStream open(URI uri) throws IOException;
-  }
+    private final Path tempFile;
 
-  public SeekableStreamInput(URI uri, SourceProvider source) throws IOException {
-    this.tempFile = Files.createTempFile("manifest-list-temp-", ".avro");
-    // TODO Need some tooling to create an Avro `SeekableInput` from an `InputStream` without
-    //  copying it to a temporary file. Something like org.apache.iceberg.aws.s3.S3InputStream ?
-    try (InputStream inputStream = source.open(uri)) {
-      Files.copy(inputStream, tempFile, StandardCopyOption.REPLACE_EXISTING);
+    private final SeekableFileInput seekableFileInput;
+
+    private boolean closed;
+
+    @FunctionalInterface
+    public interface SourceProvider {
+
+        InputStream open(URI uri) throws IOException;
     }
-    this.seekableFileInput = new SeekableFileInput(tempFile.toFile());
-  }
 
-  @Override
-  public void seek(long p) throws IOException {
-    seekableFileInput.seek(p);
-  }
-
-  @Override
-  public long tell() throws IOException {
-    return seekableFileInput.tell();
-  }
-
-  @Override
-  public long length() throws IOException {
-    return seekableFileInput.length();
-  }
-
-  @Override
-  public int read(byte[] b, int off, int len) throws IOException {
-    return seekableFileInput.read(b, off, len);
-  }
-
-  @Override
-  public void close() throws IOException {
-    if (closed) {
-      return;
+    public SeekableStreamInput(URI uri, SourceProvider source) throws IOException {
+        this.tempFile = Files.createTempFile("manifest-list-temp-", ".avro");
+        // TODO Need some tooling to create an Avro `SeekableInput` from an `InputStream` without
+        //  copying it to a temporary file. Something like org.apache.iceberg.aws.s3.S3InputStream ?
+        try (InputStream inputStream = source.open(uri)) {
+            Files.copy(inputStream, tempFile, StandardCopyOption.REPLACE_EXISTING);
+        }
+        this.seekableFileInput = new SeekableFileInput(tempFile.toFile());
     }
-    try {
-      seekableFileInput.close();
-    } finally {
-      closed = true;
-      Files.deleteIfExists(tempFile);
+
+    @Override
+    public void seek(long p) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public long tell() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public long length() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int read(byte[] b, int off, int len) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -31,99 +31,83 @@ import org.projectnessie.events.spi.EventSubscriber;
  */
 abstract class RetriableEventDelivery implements EventDelivery {
 
-  /**
-   * Starts the delivery.
-   *
-   * @implSpec Implementers must call {@link #startAttempt(int, Duration, Throwable)}.
-   */
-  @Override
-  public abstract void start();
+    /**
+     * Starts the delivery.
+     *
+     * @implSpec Implementers must call {@link #startAttempt(int, Duration, Throwable)}.
+     */
+    @Override
+    public abstract void start();
 
-  /**
-   * Starts a new delivery attempt.
-   *
-   * @param currentAttempt The current delivery attempt, starting at 1.
-   * @param nextDelay The delay to wait before the next attempt, if this attempt fails.
-   * @param previousError The error from the previous attempt, or {@code null} if this is the first
-   *     attempt.
-   * @implSpec Implementers must call {@link #tryDeliver(int)}, then either {@link
-   *     #deliverySuccessful(int)} or, if the attempt failed, {@link #attemptFailed(int, Duration,
-   *     Throwable)}.
-   */
-  abstract void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError);
+    /**
+     * Starts a new delivery attempt.
+     *
+     * @param currentAttempt The current delivery attempt, starting at 1.
+     * @param nextDelay The delay to wait before the next attempt, if this attempt fails.
+     * @param previousError The error from the previous attempt, or {@code null} if this is the first
+     *     attempt.
+     * @implSpec Implementers must call {@link #tryDeliver(int)}, then either {@link
+     *     #deliverySuccessful(int)} or, if the attempt failed, {@link #attemptFailed(int, Duration,
+     *     Throwable)}.
+     */
+    abstract void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError);
 
-  /**
-   * Tries to deliver the event to the subscriber.
-   *
-   * @implSpec Implementers should call {@link EventSubscriber#onEvent(Event)}.
-   * @param currentAttempt The current delivery attempt, starting at 1.
-   */
-  abstract void tryDeliver(int currentAttempt);
+    /**
+     * Tries to deliver the event to the subscriber.
+     *
+     * @implSpec Implementers should call {@link EventSubscriber#onEvent(Event)}.
+     * @param currentAttempt The current delivery attempt, starting at 1.
+     */
+    abstract void tryDeliver(int currentAttempt);
 
-  /**
-   * Called when the event was successfully delivered. Called at most once per event delivery.
-   *
-   * @param lastAttempt The last delivery attempt, starting at 1.
-   */
-  void deliverySuccessful(int lastAttempt) {
-    // no-op
-  }
+    void deliverySuccessful(int lastAttempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Called when the delivery failed after the maximum number of retries. Called at most once per
-   * event delivery.
-   *
-   * @param lastAttempt The last delivery attempt, starting at 1.
-   * @param error The error that caused the delivery to fail.
-   */
-  void deliveryFailed(int lastAttempt, Throwable error) {
-    // no-op
-  }
+    void deliveryFailed(int lastAttempt, Throwable error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Called when the event delivery was rejected by the subscriber's event filter. Called at most
-   * once per event delivery.
-   */
-  void deliveryRejected() {
-    // no-op
-  }
+    void deliveryRejected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Called when an attempt to deliver the event failed.
-   *
-   * @param lastAttempt The last delivery attempt, starting at 1.
-   * @param nextDelay The delay to wait before the next attempt.
-   * @param error The error that caused the attempt to fail.
-   * @implSpec If the maximum number of retries has been reached, implementers should call {@link
-   *     #deliveryFailed(int, Throwable)}. Otherwise, they should call {@link #scheduleRetry(int,
-   *     Duration, Throwable)}.
-   */
-  abstract void attemptFailed(int lastAttempt, Duration nextDelay, Throwable error);
+    /**
+     * Called when an attempt to deliver the event failed.
+     *
+     * @param lastAttempt The last delivery attempt, starting at 1.
+     * @param nextDelay The delay to wait before the next attempt.
+     * @param error The error that caused the attempt to fail.
+     * @implSpec If the maximum number of retries has been reached, implementers should call {@link
+     *     #deliveryFailed(int, Throwable)}. Otherwise, they should call {@link #scheduleRetry(int,
+     *     Duration, Throwable)}.
+     */
+    abstract void attemptFailed(int lastAttempt, Duration nextDelay, Throwable error);
 
-  /**
-   * Schedules a retry of the event delivery.
-   *
-   * @param lastAttempt The last delivery attempt, starting at 1.
-   * @param nextDelay The delay to wait before retrying.
-   * @param lastError The error that caused the attempt to fail.
-   */
-  abstract void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError);
+    /**
+     * Schedules a retry of the event delivery.
+     *
+     * @param lastAttempt The last delivery attempt, starting at 1.
+     * @param nextDelay The delay to wait before retrying.
+     * @param lastError The error that caused the attempt to fail.
+     */
+    abstract void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError);
 
-  /**
-   * Returns the {@link RetriableEventDelivery} instance to use as a receiver. Enables proper
-   * dispatching of delegate method calls.
-   *
-   * @implSpec Implementations should never use {@code this} to call instance methods of this class,
-   *     but always the instance returned by this method.
-   */
-  abstract RetriableEventDelivery getSelf();
+    /**
+     * Returns the {@link RetriableEventDelivery} instance to use as a receiver. Enables proper
+     * dispatching of delegate method calls.
+     *
+     * @implSpec Implementations should never use {@code this} to call instance methods of this class,
+     *     but always the instance returned by this method.
+     */
+    abstract RetriableEventDelivery getSelf();
 
-  /**
-   * Sets the {@link RetriableEventDelivery} instance to use as a receiver. Enables proper
-   * dispatching of delegate method calls.
-   *
-   * @implSpec Implementations based on {@link DelegatingEventDelivery} MUST call {@code
-   *     delegate.setSelf(this)} inside their constructors.
-   */
-  abstract void setSelf(RetriableEventDelivery self);
+    /**
+     * Sets the {@link RetriableEventDelivery} instance to use as a receiver. Enables proper
+     * dispatching of delegate method calls.
+     *
+     * @implSpec Implementations based on {@link DelegatingEventDelivery} MUST call {@code
+     *     delegate.setSelf(this)} inside their constructors.
+     */
+    abstract void setSelf(RetriableEventDelivery self);
 }

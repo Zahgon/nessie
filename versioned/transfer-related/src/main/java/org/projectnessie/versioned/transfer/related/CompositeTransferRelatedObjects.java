@@ -30,66 +30,56 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public final class CompositeTransferRelatedObjects implements TransferRelatedObjects {
 
-  private final List<TransferRelatedObjects> transferRelatedObjectsImpls;
-  private final Predicate<ObjId> filter;
+    private final List<TransferRelatedObjects> transferRelatedObjectsImpls;
 
-  public static TransferRelatedObjects createCompositeTransferRelatedObjects() {
-    return createCompositeTransferRelatedObjects(List.of(), x -> true);
-  }
+    private final Predicate<ObjId> filter;
 
-  public static TransferRelatedObjects createCompositeTransferRelatedObjects(List<URL> jarUrls) {
-    return createCompositeTransferRelatedObjects(jarUrls, x -> true);
-  }
-
-  public static TransferRelatedObjects createCompositeTransferRelatedObjects(
-      List<URL> jarUrls, Predicate<ObjId> filter) {
-    return new CompositeTransferRelatedObjects(jarUrls, filter);
-  }
-
-  private CompositeTransferRelatedObjects(List<URL> jarUrls, Predicate<ObjId> filter) {
-    // Exporter runs as a Quarkus CLI application, so "just adding additional jars via `java
-    // -classpath`" doesn't work here. The artifacts that implement TransferRelatedObjects are
-    // rather lightweight and only depend on code that's present in Nessie's server-admin-tool (in
-    // the thread's context class loader).
-    ClassLoader cl = Thread.currentThread().getContextClassLoader();
-    if (!jarUrls.isEmpty()) {
-      cl = new URLClassLoader(jarUrls.toArray(new URL[0]), cl);
+    public static TransferRelatedObjects createCompositeTransferRelatedObjects() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.transferRelatedObjectsImpls =
-        ServiceLoader.load(TransferRelatedObjects.class, cl).stream()
-            .map(ServiceLoader.Provider::get)
-            .collect(Collectors.toList());
-    this.filter = filter;
-  }
 
-  private Set<ObjId> filter(Stream<ObjId> src) {
-    return src.filter(filter).collect(Collectors.toSet());
-  }
+    public static TransferRelatedObjects createCompositeTransferRelatedObjects(List<URL> jarUrls) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Set<ObjId> repositoryRelatedObjects() {
-    return filter(
-        transferRelatedObjectsImpls.stream().flatMap(i -> i.repositoryRelatedObjects().stream()));
-  }
+    public static TransferRelatedObjects createCompositeTransferRelatedObjects(List<URL> jarUrls, Predicate<ObjId> filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Set<ObjId> commitRelatedObjects(CommitObj commitObj) {
-    return filter(
-        transferRelatedObjectsImpls.stream()
-            .flatMap(i -> i.commitRelatedObjects(commitObj).stream()));
-  }
+    private CompositeTransferRelatedObjects(List<URL> jarUrls, Predicate<ObjId> filter) {
+        // Exporter runs as a Quarkus CLI application, so "just adding additional jars via `java
+        // -classpath`" doesn't work here. The artifacts that implement TransferRelatedObjects are
+        // rather lightweight and only depend on code that's present in Nessie's server-admin-tool (in
+        // the thread's context class loader).
+        ClassLoader cl = Thread.currentThread().getContextClassLoader();
+        if (!jarUrls.isEmpty()) {
+            cl = new URLClassLoader(jarUrls.toArray(new URL[0]), cl);
+        }
+        this.transferRelatedObjectsImpls = ServiceLoader.load(TransferRelatedObjects.class, cl).stream().map(ServiceLoader.Provider::get).collect(Collectors.toList());
+        this.filter = filter;
+    }
 
-  @Override
-  public Set<ObjId> contentRelatedObjects(Content content) {
-    return filter(
-        transferRelatedObjectsImpls.stream()
-            .flatMap(i -> i.contentRelatedObjects(content).stream()));
-  }
+    private Set<ObjId> filter(Stream<ObjId> src) {
+        return src.filter(filter).collect(Collectors.toSet());
+    }
 
-  @Override
-  public Set<ObjId> referenceRelatedObjects(Reference reference) {
-    return filter(
-        transferRelatedObjectsImpls.stream()
-            .flatMap(i -> i.referenceRelatedObjects(reference).stream()));
-  }
+    @Override
+    public Set<ObjId> repositoryRelatedObjects() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<ObjId> commitRelatedObjects(CommitObj commitObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<ObjId> contentRelatedObjects(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<ObjId> referenceRelatedObjects(Reference reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

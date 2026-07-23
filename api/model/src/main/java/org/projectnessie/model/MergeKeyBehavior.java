@@ -32,109 +32,97 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableMergeKeyBehavior.class)
 public interface MergeKeyBehavior {
 
-  ContentKey getKey();
+    ContentKey getKey();
 
-  MergeBehavior getMergeBehavior();
+    MergeBehavior getMergeBehavior();
 
-  /**
-   * If present, the current content on the target branch will be compared against this value.
-   *
-   * <p>This parameter is not supported when multiple commits will be generated, which means only
-   * merge operations.
-   *
-   * <p>Supplying a {@linkplain #getResolvedContent() resolved content} requires setting this
-   * attribute. The merge operation will result in a "conflict", if current value on the target
-   * branch is different from this value.
-   */
-  @JsonInclude(Include.NON_NULL)
-  @JsonView(Views.V2.class)
-  @Nullable
-  @jakarta.annotation.Nullable
-  @tools.jackson.databind.annotation.JsonTypeIdResolver(
-      org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-  Content getExpectedTargetContent();
+    /**
+     * If present, the current content on the target branch will be compared against this value.
+     *
+     * <p>This parameter is not supported when multiple commits will be generated, which means only
+     * merge operations.
+     *
+     * <p>Supplying a {@linkplain #getResolvedContent() resolved content} requires setting this
+     * attribute. The merge operation will result in a "conflict", if current value on the target
+     * branch is different from this value.
+     */
+    @JsonInclude(Include.NON_NULL)
+    @JsonView(Views.V2.class)
+    @Nullable
+    @jakarta.annotation.Nullable
+    @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+    Content getExpectedTargetContent();
 
-  /**
-   * Clients can provide a "resolved" content object, which will then automatically be persisted via
-   * the merge operation instead of detecting and potentially raising a merge-conflict, assuming the
-   * content-type is the same.
-   *
-   * <p>This parameter is not supported when multiple commits will be generated, which means only
-   * merge operations.
-   *
-   * <p>It is mandatory to supply the {@linkplain #getExpectedTargetContent() expected content
-   * value}.
-   */
-  @JsonInclude(Include.NON_NULL)
-  @JsonView(Views.V2.class)
-  @Nullable
-  @jakarta.annotation.Nullable
-  @tools.jackson.databind.annotation.JsonTypeIdResolver(
-      org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-  Content getResolvedContent();
+    /**
+     * Clients can provide a "resolved" content object, which will then automatically be persisted via
+     * the merge operation instead of detecting and potentially raising a merge-conflict, assuming the
+     * content-type is the same.
+     *
+     * <p>This parameter is not supported when multiple commits will be generated, which means only
+     * merge operations.
+     *
+     * <p>It is mandatory to supply the {@linkplain #getExpectedTargetContent() expected content
+     * value}.
+     */
+    @JsonInclude(Include.NON_NULL)
+    @JsonView(Views.V2.class)
+    @Nullable
+    @jakarta.annotation.Nullable
+    @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+    Content getResolvedContent();
 
-  /**
-   * If present, the current documentation on the target branch will be compared against this value.
-   *
-   * <p>This parameter is not supported when multiple commits will be generated, which means only
-   * merge operations.
-   *
-   * <p>Supplying a {@linkplain #getResolvedDocumentation() resolved documentation} requires setting
-   * this attribute. The merge operation will result in a "conflict", if current value on the target
-   * branch is different from this value.
-   */
-  @JsonInclude(Include.NON_NULL)
-  @JsonView(Views.V2.class)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Documentation getExpectedTargetDocumentation();
+    /**
+     * If present, the current documentation on the target branch will be compared against this value.
+     *
+     * <p>This parameter is not supported when multiple commits will be generated, which means only
+     * merge operations.
+     *
+     * <p>Supplying a {@linkplain #getResolvedDocumentation() resolved documentation} requires setting
+     * this attribute. The merge operation will result in a "conflict", if current value on the target
+     * branch is different from this value.
+     */
+    @JsonInclude(Include.NON_NULL)
+    @JsonView(Views.V2.class)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Documentation getExpectedTargetDocumentation();
 
-  /**
-   * Clients can provide a "resolved" documentation object, which will then automatically be
-   * persisted via the merge operation instead of detecting and potentially raising a
-   * merge-conflict, assuming the content-type is the same.
-   *
-   * <p>This parameter is not supported when multiple commits will be generated, which means only
-   * merge operations.
-   *
-   * <p>It is mandatory to supply the {@linkplain #getExpectedTargetDocumentation() expected
-   * documentation value}.
-   */
-  @JsonInclude(Include.NON_NULL)
-  @JsonView(Views.V2.class)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Documentation getResolvedDocumentation();
+    /**
+     * Clients can provide a "resolved" documentation object, which will then automatically be
+     * persisted via the merge operation instead of detecting and potentially raising a
+     * merge-conflict, assuming the content-type is the same.
+     *
+     * <p>This parameter is not supported when multiple commits will be generated, which means only
+     * merge operations.
+     *
+     * <p>It is mandatory to supply the {@linkplain #getExpectedTargetDocumentation() expected
+     * documentation value}.
+     */
+    @JsonInclude(Include.NON_NULL)
+    @JsonView(Views.V2.class)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Documentation getResolvedDocumentation();
 
-  /**
-   * Additional information about the operation and/or content object. If and how a Nessie server
-   * uses and handles the information depends on the server version and type of metadata (called
-   * variant).
-   */
-  @JsonInclude(Include.NON_EMPTY)
-  @JsonView(Views.V2.class)
-  @tools.jackson.databind.annotation.JsonTypeIdResolver(
-      org.projectnessie.model.metadata.Jackson3ContentMetadataVariantResolver.class)
-  List<ContentMetadata> getMetadata();
+    /**
+     * Additional information about the operation and/or content object. If and how a Nessie server
+     * uses and handles the information depends on the server version and type of metadata (called
+     * variant).
+     */
+    @JsonInclude(Include.NON_EMPTY)
+    @JsonView(Views.V2.class)
+    @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.metadata.Jackson3ContentMetadataVariantResolver.class)
+    List<ContentMetadata> getMetadata();
 
-  static ImmutableMergeKeyBehavior.Builder builder() {
-    return ImmutableMergeKeyBehavior.builder();
-  }
+    static ImmutableMergeKeyBehavior.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static MergeKeyBehavior of(ContentKey key, MergeBehavior mergeBehavior) {
-    return builder().key(key).mergeBehavior(mergeBehavior).build();
-  }
+    static MergeKeyBehavior of(ContentKey key, MergeBehavior mergeBehavior) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static MergeKeyBehavior of(
-      ContentKey key,
-      MergeBehavior mergeBehavior,
-      Content expectedTargetContent,
-      Content resolvedContent) {
-    return builder()
-        .key(key)
-        .mergeBehavior(mergeBehavior)
-        .expectedTargetContent(expectedTargetContent)
-        .resolvedContent(resolvedContent)
-        .build();
-  }
+    static MergeKeyBehavior of(ContentKey key, MergeBehavior mergeBehavior, Content expectedTargetContent, Content resolvedContent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

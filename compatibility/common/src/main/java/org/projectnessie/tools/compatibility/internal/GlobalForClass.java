@@ -17,7 +17,6 @@ package org.projectnessie.tools.compatibility.internal;
 
 import static org.projectnessie.tools.compatibility.internal.Util.classContext;
 import static org.projectnessie.tools.compatibility.internal.Util.extensionStore;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
@@ -30,23 +29,17 @@ import org.junit.platform.engine.UniqueId;
  */
 final class GlobalForClass {
 
-  private final Map<String, Object> properties = new HashMap<>();
+    private final Map<String, Object> properties = new HashMap<>();
 
-  private GlobalForClass() {}
+    private GlobalForClass() {
+    }
 
-  static GlobalForClass globalForClass(ExtensionContext context) {
-    ExtensionContext root = context.getRoot();
-    String forClass =
-        UniqueId.parse(classContext(context).getUniqueId()).getLastSegment().getValue();
+    static GlobalForClass globalForClass(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    String key = String.format("%s <-- %s", forClass, GlobalForClass.class.getName());
-
-    return extensionStore(root)
-        .computeIfAbsent(key, x -> new GlobalForClass(), GlobalForClass.class);
-  }
-
-  @SuppressWarnings({"unchecked", "unused"})
-  <T> T getOrCompute(String key, Function<String, T> compute, Class<T> type) {
-    return (T) properties.computeIfAbsent(key, compute);
-  }
+    @SuppressWarnings({ "unchecked", "unused" })
+    <T> T getOrCompute(String key, Function<String, T> compute, Class<T> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

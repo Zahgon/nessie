@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.files.config;
 
 import static org.projectnessie.catalog.files.config.OptionsUtil.resolveSpecializedBucket;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -35,58 +34,32 @@ import org.projectnessie.storage.uri.StorageUri;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableS3Options.class)
 public interface S3Options {
 
-  /**
-   * Default bucket configuration, default/fallback values for all buckets are taken from this one.
-   */
-  @ConfigItem(section = "default-options")
-  Optional<S3BucketOptions> defaultOptions();
+    /**
+     * Default bucket configuration, default/fallback values for all buckets are taken from this one.
+     */
+    @ConfigItem(section = "default-options")
+    Optional<S3BucketOptions> defaultOptions();
 
-  /**
-   * Per-bucket configurations. The effective value for a bucket is taken from the per-bucket
-   * setting. If no per-bucket setting is present, uses the defaults from the top-level S3 settings
-   * in {@code default-options}.
-   */
-  @ConfigItem(section = "buckets")
-  @ConfigPropertyName("key")
-  Map<String, S3NamedBucketOptions> buckets();
+    /**
+     * Per-bucket configurations. The effective value for a bucket is taken from the per-bucket
+     * setting. If no per-bucket setting is present, uses the defaults from the top-level S3 settings
+     * in {@code default-options}.
+     */
+    @ConfigItem(section = "buckets")
+    @ConfigPropertyName("key")
+    Map<String, S3NamedBucketOptions> buckets();
 
-  default S3NamedBucketOptions resolveOptionsForUri(StorageUri uri) {
-    Optional<S3NamedBucketOptions> specific = resolveSpecializedBucket(uri, buckets());
+    default S3NamedBucketOptions resolveOptionsForUri(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    ImmutableS3NamedBucketOptions.Builder builder = ImmutableS3NamedBucketOptions.builder();
-    defaultOptions().ifPresent(builder::from);
-    specific.ifPresent(builder::from);
-    ImmutableS3ServerIam.Builder serverIam = ImmutableS3ServerIam.builder();
-    ImmutableS3ClientIam.Builder clientIam = ImmutableS3ClientIam.builder();
-    defaultOptions()
-        .ifPresent(
-            d -> {
-              d.serverIam().ifPresent(serverIam::from);
-              d.clientIam().ifPresent(clientIam::from);
-            });
-    specific.ifPresent(
-        d -> {
-          d.serverIam().ifPresent(serverIam::from);
-          d.clientIam().ifPresent(clientIam::from);
-        });
-    builder.serverIam(serverIam.build());
-    builder.clientIam(clientIam.build());
+    default S3Options validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return builder.build();
-  }
-
-  default S3Options validate() {
-    defaultOptions().ifPresent(options -> options.validate("<default>"));
-    buckets().forEach((key, opts) -> opts.validate(opts.name().orElse(key)));
-    return this;
-  }
-
-  @Value.NonAttribute
-  @JsonIgnore
-  default S3Options deepClone() {
-    ImmutableS3Options.Builder b = ImmutableS3Options.builder().from(this).buckets(Map.of());
-    defaultOptions().ifPresent(v -> b.defaultOptions(v.deepClone()));
-    buckets().forEach((n, v) -> b.putBucket(n, v.deepClone()));
-    return b.build();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    default S3Options deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

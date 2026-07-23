@@ -16,7 +16,6 @@
 package org.projectnessie.api.v2.params;
 
 import static org.projectnessie.api.v2.doc.ApiDoc.REF_GET_PARAMETER_DESCRIPTION;
-
 import javax.annotation.Nullable;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -30,66 +29,59 @@ import org.projectnessie.model.Validation;
 
 public class GetReferenceParams {
 
-  @Parameter(
-      description = REF_GET_PARAMETER_DESCRIPTION,
-      examples = {@ExampleObject(ref = "ref"), @ExampleObject(ref = "refDefault")})
-  @PathParam("ref")
-  @jakarta.ws.rs.PathParam("ref")
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_PATH_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  private String ref;
+    @Parameter(description = REF_GET_PARAMETER_DESCRIPTION, examples = { @ExampleObject(ref = "ref"), @ExampleObject(ref = "refDefault") })
+    @PathParam("ref")
+    @jakarta.ws.rs.PathParam("ref")
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_MESSAGE)
+    private String ref;
 
-  @Parameter(
-      description =
-          """
-          Specify how much information to be returned. Will fetch additional metadata for references if set to 'ALL'.
+    @Parameter(description = """
+        Specify how much information to be returned. Will fetch additional metadata for references if set to 'ALL'.
+        
+        A returned Branch instance will have the following information:
+        
+        - numCommitsAhead (number of commits ahead of the default branch)
+        
+        - numCommitsBehind (number of commits behind the default branch)
+        
+        - commitMetaOfHEAD (the commit metadata of the HEAD commit)
+        
+        - commonAncestorHash (the hash of the common ancestor in relation to the default branch).
+        
+        - numTotalCommits (the total number of commits in this reference).
+        
+        A returned Tag instance will only contain the 'commitMetaOfHEAD' and 'numTotalCommits' fields.
+        
+        Note that computing & fetching additional metadata might be computationally expensive on the server-side, so this flag should be used with care.""")
+    @QueryParam("fetch")
+    @jakarta.ws.rs.QueryParam("fetch")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private FetchOption fetchOption;
 
-          A returned Branch instance will have the following information:
+    public GetReferenceParams() {
+    }
 
-          - numCommitsAhead (number of commits ahead of the default branch)
+    @Constructor
+    GetReferenceParams(@NotNull @jakarta.validation.constraints.NotNull String ref, @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        this.ref = ref;
+        this.fetchOption = fetchOption;
+    }
 
-          - numCommitsBehind (number of commits behind the default branch)
+    @Nullable
+    @jakarta.annotation.Nullable
+    public FetchOption fetchOption() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          - commitMetaOfHEAD (the commit metadata of the HEAD commit)
+    public String getRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          - commonAncestorHash (the hash of the common ancestor in relation to the default branch).
-
-          - numTotalCommits (the total number of commits in this reference).
-
-          A returned Tag instance will only contain the 'commitMetaOfHEAD' and 'numTotalCommits' fields.
-
-          Note that computing & fetching additional metadata might be computationally expensive on the server-side, so this flag should be used with care.""")
-  @QueryParam("fetch")
-  @jakarta.ws.rs.QueryParam("fetch")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private FetchOption fetchOption;
-
-  public GetReferenceParams() {}
-
-  @Constructor
-  GetReferenceParams(
-      @NotNull @jakarta.validation.constraints.NotNull String ref,
-      @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    this.ref = ref;
-    this.fetchOption = fetchOption;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public FetchOption fetchOption() {
-    return fetchOption;
-  }
-
-  public String getRef() {
-    return ref;
-  }
-
-  public static GetReferenceParamsBuilder builder() {
-    return new GetReferenceParamsBuilder();
-  }
+    public static GetReferenceParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

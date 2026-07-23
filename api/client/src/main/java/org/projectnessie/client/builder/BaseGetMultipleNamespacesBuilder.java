@@ -21,26 +21,24 @@ import org.projectnessie.model.Namespace;
 
 public abstract class BaseGetMultipleNamespacesBuilder implements GetMultipleNamespacesBuilder {
 
-  protected Namespace namespace;
-  protected String refName;
-  protected String hashOnRef;
+    protected Namespace namespace;
 
-  @Override
-  public GetMultipleNamespacesBuilder namespace(Namespace namespace) {
-    this.namespace = namespace;
-    return this;
-  }
+    protected String refName;
 
-  @Override
-  public GetMultipleNamespacesBuilder refName(String refName) {
-    this.refName = refName;
-    return this;
-  }
+    protected String hashOnRef;
 
-  @Override
-  public GetMultipleNamespacesBuilder hashOnRef(
-      @Nullable @jakarta.annotation.Nullable String hashOnRef) {
-    this.hashOnRef = hashOnRef;
-    return this;
-  }
+    @Override
+    public GetMultipleNamespacesBuilder namespace(Namespace namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetMultipleNamespacesBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetMultipleNamespacesBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

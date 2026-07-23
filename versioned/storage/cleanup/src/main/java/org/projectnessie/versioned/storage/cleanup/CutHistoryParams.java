@@ -26,16 +26,15 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 @NessieImmutable
 public interface CutHistoryParams {
 
-  ObjId cutPoint();
+    ObjId cutPoint();
 
-  Persist persist();
+    Persist persist();
 
-  int scanObjRatePerSecond();
+    int scanObjRatePerSecond();
 
-  boolean dryRun();
+    boolean dryRun();
 
-  static CutHistoryParams cutHistoryParams(
-      Persist persist, ObjId newRootCommit, int scanObjsRatePerSecond, boolean dryRun) {
-    return ImmutableCutHistoryParams.of(newRootCommit, persist, scanObjsRatePerSecond, dryRun);
-  }
+    static CutHistoryParams cutHistoryParams(Persist persist, ObjId newRootCommit, int scanObjsRatePerSecond, boolean dryRun) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

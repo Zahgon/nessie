@@ -22,31 +22,27 @@ import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Branch;
 import org.projectnessie.model.Reference;
 
-final class HttpAssignBranch extends BaseAssignReferenceBuilder<AssignBranchBuilder>
-    implements AssignBranchBuilder {
+final class HttpAssignBranch extends BaseAssignReferenceBuilder<AssignBranchBuilder> implements AssignBranchBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpAssignBranch(NessieApiClient client) {
-    this.client = client;
-    refType(Reference.ReferenceType.BRANCH);
-  }
+    HttpAssignBranch(NessieApiClient client) {
+        this.client = client;
+        refType(Reference.ReferenceType.BRANCH);
+    }
 
-  @Override
-  public AssignBranchBuilder branchName(String branchName) {
-    return refName(branchName);
-  }
+    @Override
+    public AssignBranchBuilder branchName(String branchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void assign() throws NessieNotFoundException, NessieConflictException {
-    client
-        .getTreeApi()
-        .assignReference(Reference.ReferenceType.BRANCH, refName, expectedHash, assignTo);
-  }
+    @Override
+    public void assign() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Branch assignAndGet() {
-    throw new UnsupportedOperationException(
-        "The assignAndGet operation is not supported for branches in API v1");
-  }
+    @Override
+    public Branch assignAndGet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

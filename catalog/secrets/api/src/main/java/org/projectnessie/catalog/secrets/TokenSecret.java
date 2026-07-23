@@ -22,84 +22,39 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 
-/** Represents a "token" with an optional expiration. */
+/**
+ * Represents a "token" with an optional expiration.
+ */
 public interface TokenSecret extends Secret {
 
-  /**
-   * Name of the map-key used in the argument to {@link #tokenSecret(Map)} for the value for {@link
-   * #token()}.
-   */
-  String JSON_TOKEN = "token";
+    /**
+     * Name of the map-key used in the argument to {@link #tokenSecret(Map)} for the value for {@link
+     * #token()}.
+     */
+    String JSON_TOKEN = "token";
 
-  /**
-   * Name of the map-key used in the argument to {@link #tokenSecret(Map)} for the value for {@link
-   * #expiresAt()} parsed using {@link Instant#parse(CharSequence)}.
-   */
-  String JSON_EXPIRES_AT = "expiresAt";
+    /**
+     * Name of the map-key used in the argument to {@link #tokenSecret(Map)} for the value for {@link
+     * #expiresAt()} parsed using {@link Instant#parse(CharSequence)}.
+     */
+    String JSON_EXPIRES_AT = "expiresAt";
 
-  @Nonnull
-  String token();
+    @Nonnull
+    String token();
 
-  @Nonnull
-  Optional<Instant> expiresAt();
+    @Nonnull
+    Optional<Instant> expiresAt();
 
-  @Override
-  default Map<String, String> asMap() {
-    if (expiresAt().isEmpty()) {
-      return Map.of(JSON_TOKEN, token());
+    @Override
+    default Map<String, String> asMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Map.of(
-        JSON_TOKEN,
-        token(),
-        JSON_EXPIRES_AT,
-        expiresAt().get().atOffset(ZoneOffset.UTC).toString());
-  }
 
-  static TokenSecret tokenSecret(@Nonnull String token, @Nullable Instant expiresAt) {
-    return new TokenSecret() {
-      @Override
-      @Nonnull
-      public String token() {
-        return token;
-      }
-
-      @Override
-      @Nonnull
-      public Optional<Instant> expiresAt() {
-        return Optional.ofNullable(expiresAt);
-      }
-
-      @Override
-      public String toString() {
-        return "<token-credentials>";
-      }
-    };
-  }
-
-  /**
-   * Builds a {@linkplain TokenSecret token} from its map representation.
-   *
-   * <p>{@link #token()} is retrieved from the key {@code key}, or if not present from the key
-   * {@code value}. {@linkplain #expiresAt()} is retrieved from the key {@code expiresAt} using
-   * {@link Instant#parse(CharSequence)} to convert it from the string representation.
-   */
-  static TokenSecret tokenSecret(@Nonnull Map<String, String> value) {
-    String name = value.get(JSON_TOKEN);
-    if (name == null) {
-      name = value.get("value");
+    static TokenSecret tokenSecret(@Nonnull String token, @Nullable Instant expiresAt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (name == null) {
-      return null;
+
+    static TokenSecret tokenSecret(@Nonnull Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String e = value.get(JSON_EXPIRES_AT);
-    Instant expiresAt = null;
-    if (e != null) {
-      try {
-        expiresAt = Instant.parse(e);
-      } catch (Exception ignore) {
-        // ignore
-      }
-    }
-    return tokenSecret(name, expiresAt);
-  }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.model.schema;
 
 import static org.projectnessie.catalog.model.id.NessieIdHasher.nessieIdHasher;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -37,53 +36,41 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieSchema.class)
 public interface NessieSchema {
 
-  int NO_SCHEMA_ID = -1;
+    int NO_SCHEMA_ID = -1;
 
-  NessieId id();
+    NessieId id();
 
-  NessieStruct struct();
+    NessieStruct struct();
 
-  @Value.Default
-  default int icebergId() {
-    return NO_SCHEMA_ID;
-  }
+    @Value.Default
+    default int icebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<UUID> identifierFields();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<UUID> identifierFields();
 
-  static NessieSchema nessieSchema(
-      NessieStruct struct, int icebergSchemaId, List<UUID> identifierFieldIds) {
-    return nessieSchema(
-        nessieIdHasher("NessieSchema")
-            .hash(struct)
-            .hash(icebergSchemaId)
-            .hashUuidCollection(identifierFieldIds)
-            .generate(),
-        struct,
-        icebergSchemaId,
-        identifierFieldIds);
-  }
+    static NessieSchema nessieSchema(NessieStruct struct, int icebergSchemaId, List<UUID> identifierFieldIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessieSchema nessieSchema(
-      NessieId schemaId, NessieStruct struct, int icebergSchemaId, List<UUID> identifierFieldIds) {
-    return ImmutableNessieSchema.of(schemaId, struct, icebergSchemaId, identifierFieldIds);
-  }
+    static NessieSchema nessieSchema(NessieId schemaId, NessieStruct struct, int icebergSchemaId, List<UUID> identifierFieldIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Lazy
-  @JsonIgnore
-  default Map<String, NessieField> fieldsByName() {
-    return struct().fields().stream()
-        .collect(Collectors.toMap(NessieField::name, Function.identity()));
-  }
+    @Value.Lazy
+    @JsonIgnore
+    default Map<String, NessieField> fieldsByName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Lazy
-  @JsonIgnore
-  default Map<UUID, NessieField> fieldsById() {
-    return struct().fields().stream()
-        .collect(Collectors.toMap(NessieField::id, Function.identity()));
-  }
+    @Value.Lazy
+    @JsonIgnore
+    default Map<UUID, NessieField> fieldsById() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default NessieField fieldById(UUID fieldId) {
-    return fieldsById().get(fieldId);
-  }
+    default NessieField fieldById(UUID fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.MONGODB;
-
 import com.mongodb.client.MongoClient;
 import jakarta.enterprise.context.Dependent;
 import jakarta.enterprise.inject.Instance;
@@ -32,19 +31,15 @@ import org.projectnessie.versioned.storage.mongodb.MongoDBBackendFactory;
 @Dependent
 public class MongoDBBackendBuilder implements BackendBuilder {
 
-  @Inject
-  @ConfigProperty(name = "quarkus.mongodb.database")
-  String databaseName;
+    @Inject
+    @ConfigProperty(name = "quarkus.mongodb.database")
+    String databaseName;
 
-  @Inject Instance<MongoClient> mongoClientInstance;
+    @Inject
+    Instance<MongoClient> mongoClientInstance;
 
-  @Override
-  public Backend buildBackend() {
-    MongoClient client = mongoClientInstance.get();
-
-    MongoDBBackendFactory factory = new MongoDBBackendFactory();
-    MongoDBBackendConfig c =
-        MongoDBBackendConfig.builder().databaseName(databaseName).client(client).build();
-    return factory.buildBackend(c);
-  }
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

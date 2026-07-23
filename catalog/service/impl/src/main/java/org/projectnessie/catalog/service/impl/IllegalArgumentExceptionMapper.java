@@ -20,16 +20,14 @@ import org.projectnessie.catalog.files.api.BackendErrorStatus;
 import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 
 public class IllegalArgumentExceptionMapper implements BackendExceptionMapper.Analyzer {
-  public static final IllegalArgumentExceptionMapper INSTANCE =
-      new IllegalArgumentExceptionMapper();
 
-  private IllegalArgumentExceptionMapper() {}
+    public static final IllegalArgumentExceptionMapper INSTANCE = new IllegalArgumentExceptionMapper();
 
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof IllegalArgumentException) {
-      return BackendErrorStatus.of(BackendErrorCode.BAD_REQUEST, th);
+    private IllegalArgumentExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

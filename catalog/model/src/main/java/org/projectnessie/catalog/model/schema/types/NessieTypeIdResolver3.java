@@ -18,52 +18,45 @@ package org.projectnessie.catalog.model.schema.types;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.util.Locale;
 
-/** Jackson 3 helper class to resolve a {@link NessieType} in a {@link NessieTypeSpec}. */
+/**
+ * Jackson 3 helper class to resolve a {@link NessieType} in a {@link NessieTypeSpec}.
+ */
 public class NessieTypeIdResolver3 extends tools.jackson.databind.jsontype.impl.TypeIdResolverBase {
-  private tools.jackson.databind.JavaType baseType;
 
-  public NessieTypeIdResolver3() {}
+    private tools.jackson.databind.JavaType baseType;
 
-  @Override
-  public void init(tools.jackson.databind.JavaType bt) {
-    baseType = bt;
-  }
-
-  @Override
-  public String idFromValue(tools.jackson.databind.DatabindContext context, Object value) {
-    return getId(value);
-  }
-
-  @Override
-  public String idFromValueAndType(
-      tools.jackson.databind.DatabindContext context, Object value, Class<?> suggestedType) {
-    return getId(value);
-  }
-
-  @Override
-  public JsonTypeInfo.Id getMechanism() {
-    return JsonTypeInfo.Id.CUSTOM;
-  }
-
-  private String getId(Object value) {
-    if (value instanceof NessieTypeSpec nessieTypeSpec) {
-      return nessieTypeSpec.type().lowerCaseName();
-    }
-    return null;
-  }
-
-  @Override
-  public tools.jackson.databind.JavaType typeFromId(
-      tools.jackson.databind.DatabindContext context, String id) {
-    NessieType subType = NessieType.valueOf(id.toUpperCase(Locale.ROOT));
-    Class<? extends NessieTypeSpec> asType = subType.typeSpec();
-    if (baseType.getRawClass().isAssignableFrom(asType)) {
-      return context.constructSpecializedType(baseType, asType);
+    public NessieTypeIdResolver3() {
     }
 
-    @SuppressWarnings("unchecked")
-    Class<? extends NessieTypeSpec> concrete =
-        (Class<? extends NessieTypeSpec>) baseType.getRawClass();
-    return context.constructSpecializedType(baseType, concrete);
-  }
+    @Override
+    public void init(tools.jackson.databind.JavaType bt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String idFromValue(tools.jackson.databind.DatabindContext context, Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String idFromValueAndType(tools.jackson.databind.DatabindContext context, Object value, Class<?> suggestedType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JsonTypeInfo.Id getMechanism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String getId(Object value) {
+        if (value instanceof NessieTypeSpec nessieTypeSpec) {
+            return nessieTypeSpec.type().lowerCaseName();
+        }
+        return null;
+    }
+
+    @Override
+    public tools.jackson.databind.JavaType typeFromId(tools.jackson.databind.DatabindContext context, String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

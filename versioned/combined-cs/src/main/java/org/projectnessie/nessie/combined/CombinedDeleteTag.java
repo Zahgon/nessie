@@ -20,16 +20,15 @@ import org.projectnessie.client.api.DeleteTagBuilder;
 import org.projectnessie.model.Reference;
 import org.projectnessie.model.Tag;
 
-final class CombinedDeleteTag extends BaseCombinedDeleteReference<Tag, DeleteTagBuilder>
-    implements DeleteTagBuilder {
+final class CombinedDeleteTag extends BaseCombinedDeleteReference<Tag, DeleteTagBuilder> implements DeleteTagBuilder {
 
-  CombinedDeleteTag(TreeApi treeApi) {
-    super(treeApi);
-    refType(Reference.ReferenceType.TAG);
-  }
+    CombinedDeleteTag(TreeApi treeApi) {
+        super(treeApi);
+        refType(Reference.ReferenceType.TAG);
+    }
 
-  @Override
-  public DeleteTagBuilder tagName(String tagName) {
-    return refName(tagName);
-  }
+    @Override
+    public DeleteTagBuilder tagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

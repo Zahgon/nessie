@@ -22,19 +22,10 @@ import org.projectnessie.catalog.files.config.AdlsConfig;
 
 public final class AdlsClients {
 
-  private AdlsClients() {}
+    private AdlsClients() {
+    }
 
-  public static HttpClient buildSharedHttpClient(AdlsConfig adlsConfig) {
-    ConfigurationBuilder httpConfig = new ConfigurationBuilder();
-    adlsConfig.configuration().forEach(httpConfig::putProperty);
-
-    HttpClientOptions httpOptions = new HttpClientOptions().setConfiguration(httpConfig.build());
-    adlsConfig.connectTimeout().ifPresent(httpOptions::setConnectTimeout);
-    adlsConfig.writeTimeout().ifPresent(httpOptions::setWriteTimeout);
-    adlsConfig.readTimeout().ifPresent(httpOptions::setReadTimeout);
-    adlsConfig.maxHttpConnections().ifPresent(httpOptions::setMaximumConnectionPoolSize);
-    adlsConfig.connectionIdleTimeout().ifPresent(httpOptions::setConnectionIdleTimeout);
-
-    return HttpClient.createDefault(httpOptions);
-  }
+    public static HttpClient buildSharedHttpClient(AdlsConfig adlsConfig) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

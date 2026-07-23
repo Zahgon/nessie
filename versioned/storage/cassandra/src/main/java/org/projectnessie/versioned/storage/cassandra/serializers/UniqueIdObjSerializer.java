@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cassandra.serializers;
 
 import static org.projectnessie.versioned.storage.common.objtypes.UniqueIdObj.uniqueId;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -30,36 +29,26 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class UniqueIdObjSerializer extends ObjSerializer<UniqueIdObj> {
 
-  private static final CqlColumn COL_UNIQUE_SPACE = new CqlColumn("u_space", CqlColumnType.VARCHAR);
-  private static final CqlColumn COL_UNIQUE_VALUE =
-      new CqlColumn("u_value", CqlColumnType.VARBINARY);
+    private static final CqlColumn COL_UNIQUE_SPACE = new CqlColumn("u_space", CqlColumnType.VARCHAR);
 
-  private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_UNIQUE_SPACE, COL_UNIQUE_VALUE);
+    private static final CqlColumn COL_UNIQUE_VALUE = new CqlColumn("u_value", CqlColumnType.VARBINARY);
 
-  public static final ObjSerializer<UniqueIdObj> INSTANCE = new UniqueIdObjSerializer();
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_UNIQUE_SPACE, COL_UNIQUE_VALUE);
 
-  private UniqueIdObjSerializer() {
-    super(COLS);
-  }
+    public static final ObjSerializer<UniqueIdObj> INSTANCE = new UniqueIdObjSerializer();
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      UniqueIdObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize) {
-    stmt.setString(COL_UNIQUE_SPACE.name(), obj.space());
-    stmt.setByteBuffer(COL_UNIQUE_VALUE.name(), obj.value().asReadOnlyByteBuffer());
-  }
+    private UniqueIdObjSerializer() {
+        super(COLS);
+    }
 
-  @Override
-  public UniqueIdObj deserialize(
-      Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    return uniqueId(
-        id,
-        referenced,
-        row.getString(COL_UNIQUE_SPACE.name()),
-        CassandraSerde.deserializeBytes(row, COL_UNIQUE_VALUE.name()));
-  }
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(UniqueIdObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UniqueIdObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

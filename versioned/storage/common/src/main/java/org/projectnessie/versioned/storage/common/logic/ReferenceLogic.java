@@ -37,108 +37,84 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
  */
 public interface ReferenceLogic {
 
-  /**
-   * Find multiple references by names, references that do not exist are returned as {@code null}
-   * values in the returned list.
-   */
-  @Nonnull
-  List<Reference> getReferences(@Nonnull List<String> references);
+    /**
+     * Find multiple references by names, references that do not exist are returned as {@code null}
+     * values in the returned list.
+     */
+    @Nonnull
+    List<Reference> getReferences(@Nonnull List<String> references);
 
-  @Nonnull
-  List<Reference> getReferencesForUpdate(@Nonnull List<String> references);
+    @Nonnull
+    List<Reference> getReferencesForUpdate(@Nonnull List<String> references);
 
-  @Nonnull
-  default Reference getReference(@Nonnull String name) throws RefNotFoundException {
-    List<Reference> refs = getReferences(Collections.singletonList(name));
-    Reference ref = refs.get(0);
-    if (ref == null) {
-      throw new RefNotFoundException(name);
+    @Nonnull
+    default Reference getReference(@Nonnull String name) throws RefNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ref;
-  }
 
-  @Nonnull
-  default Reference getReferenceForUpdate(@Nonnull String name) throws RefNotFoundException {
-    List<Reference> refs = getReferencesForUpdate(Collections.singletonList(name));
-    Reference ref = refs.get(0);
-    if (ref == null) {
-      throw new RefNotFoundException(name);
+    @Nonnull
+    default Reference getReferenceForUpdate(@Nonnull String name) throws RefNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ref;
-  }
 
-  /**
-   * Performs the query against existing references according to the given {@link ReferencesQuery},
-   * which should really depend on the serialized result of the query result in a "public API".
-   */
-  @Nonnull
-  PagedResult<Reference, String> queryReferences(@Nonnull ReferencesQuery referencesQuery);
+    /**
+     * Performs the query against existing references according to the given {@link ReferencesQuery},
+     * which should really depend on the serialized result of the query result in a "public API".
+     */
+    @Nonnull
+    PagedResult<Reference, String> queryReferences(@Nonnull ReferencesQuery referencesQuery);
 
-  /**
-   * Creates a new reference with the given name and pointer.
-   *
-   * @param name name of the reference to create
-   * @param pointer pointer of the reference to create
-   * @return the created reference
-   */
-  @Nonnull
-  Reference createReference(
-      @Nonnull String name, @Nonnull ObjId pointer, @Nullable ObjId extendedInfoObj)
-      throws RefAlreadyExistsException, RetryTimeoutException;
+    /**
+     * Creates a new reference with the given name and pointer.
+     *
+     * @param name name of the reference to create
+     * @param pointer pointer of the reference to create
+     * @return the created reference
+     */
+    @Nonnull
+    Reference createReference(@Nonnull String name, @Nonnull ObjId pointer, @Nullable ObjId extendedInfoObj) throws RefAlreadyExistsException, RetryTimeoutException;
 
-  /**
-   * Like {@link #createReference(String, ObjId, ObjId)} allowing to specify the reference creation
-   * timestamp, used in the special scenario when importing a reference.
-   */
-  @Nonnull
-  Reference createReferenceForImport(
-      @Nonnull String name,
-      @Nonnull ObjId pointer,
-      @Nullable ObjId extendedInfoObj,
-      long createdAtMicros)
-      throws RefAlreadyExistsException, RetryTimeoutException;
+    /**
+     * Like {@link #createReference(String, ObjId, ObjId)} allowing to specify the reference creation
+     * timestamp, used in the special scenario when importing a reference.
+     */
+    @Nonnull
+    Reference createReferenceForImport(@Nonnull String name, @Nonnull ObjId pointer, @Nullable ObjId extendedInfoObj, long createdAtMicros) throws RefAlreadyExistsException, RetryTimeoutException;
 
-  /**
-   * Deletes a reference.
-   *
-   * @param name name of the reference to be deleted
-   * @param expectedPointer expected pointer of the reference to be deleted
-   */
-  void deleteReference(@Nonnull String name, @Nonnull ObjId expectedPointer)
-      throws RefNotFoundException, RefConditionFailedException, RetryTimeoutException;
+    /**
+     * Deletes a reference.
+     *
+     * @param name name of the reference to be deleted
+     * @param expectedPointer expected pointer of the reference to be deleted
+     */
+    void deleteReference(@Nonnull String name, @Nonnull ObjId expectedPointer) throws RefNotFoundException, RefConditionFailedException, RetryTimeoutException;
 
-  /**
-   * Atomically updates the given reference's {@link Reference#pointer()} to the new value, if and
-   * only if the current persisted reference is not marked as {@link Reference#deleted()} and {@link
-   * Reference#pointer()} of the given and persisted values are equal.
-   *
-   * @return the updated {@link Reference}, if the reference exists, is not marked as {@link
-   *     Reference#deleted() deleted} and the {@link Reference#pointer()} update succeeded. Returns
-   *     {@code null} otherwise.
-   */
-  @Nonnull
-  Reference assignReference(@Nonnull Reference current, @Nonnull ObjId newPointer)
-      throws RefNotFoundException, RefConditionFailedException;
+    /**
+     * Atomically updates the given reference's {@link Reference#pointer()} to the new value, if and
+     * only if the current persisted reference is not marked as {@link Reference#deleted()} and {@link
+     * Reference#pointer()} of the given and persisted values are equal.
+     *
+     * @return the updated {@link Reference}, if the reference exists, is not marked as {@link
+     *     Reference#deleted() deleted} and the {@link Reference#pointer()} update succeeded. Returns
+     *     {@code null} otherwise.
+     */
+    @Nonnull
+    Reference assignReference(@Nonnull Reference current, @Nonnull ObjId newPointer) throws RefNotFoundException, RefConditionFailedException;
 
-  /**
-   * Rewrites the commit log of the given reference up to including the first commit for which the
-   * given predicate returns {@code true}.
-   *
-   * <p>Read the commit log of {@code current} until {@code cutoffPredicate} returns {@code true}.
-   * All commits that have been read so far, including the one for which the predicate returned
-   * {@code true}, will be included. The reference will be updated with the "tip/HEAD" of the newest
-   * written commit. If the predicate never returned {@code true}, no new commits will be written
-   * and the reference will not be updated.
-   *
-   * @param current the commit log of this reference is going to be rewritten
-   * @param cutoffPredicate predicate receiving the number of the commit (starting at {@code 1}) and
-   *     the {@link CommitObj}
-   * @return the updated reference or just {@code current}, if no new commits were written
-   */
-  Reference rewriteCommitLog(
-      @Nonnull Reference current, BiPredicate<Integer, CommitObj> cutoffPredicate)
-      throws RefNotFoundException,
-          RefConditionFailedException,
-          CommitConflictException,
-          ObjNotFoundException;
+    /**
+     * Rewrites the commit log of the given reference up to including the first commit for which the
+     * given predicate returns {@code true}.
+     *
+     * <p>Read the commit log of {@code current} until {@code cutoffPredicate} returns {@code true}.
+     * All commits that have been read so far, including the one for which the predicate returned
+     * {@code true}, will be included. The reference will be updated with the "tip/HEAD" of the newest
+     * written commit. If the predicate never returned {@code true}, no new commits will be written
+     * and the reference will not be updated.
+     *
+     * @param current the commit log of this reference is going to be rewritten
+     * @param cutoffPredicate predicate receiving the number of the commit (starting at {@code 1}) and
+     *     the {@link CommitObj}
+     * @return the updated reference or just {@code current}, if no new commits were written
+     */
+    Reference rewriteCommitLog(@Nonnull Reference current, BiPredicate<Integer, CommitObj> cutoffPredicate) throws RefNotFoundException, RefConditionFailedException, CommitConflictException, ObjNotFoundException;
 }

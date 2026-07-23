@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.JDBC;
-
 import io.quarkus.arc.All;
 import io.quarkus.arc.InstanceHandle;
 import io.quarkus.datasource.common.runtime.DatabaseKind;
@@ -40,93 +39,68 @@ import org.slf4j.LoggerFactory;
 @Dependent
 public class JdbcBackendBuilder implements BackendBuilder {
 
-  /**
-   * The name of the default datasource. Corresponds to the default map key in {@link
-   * DataSourcesBuildTimeConfig#dataSources()}.
-   */
-  public static final String DEFAULT_DATA_SOURCE_NAME = "<default>";
+    /**
+     * The name of the default datasource. Corresponds to the default map key in {@link
+     * DataSourcesBuildTimeConfig#dataSources()}.
+     */
+    public static final String DEFAULT_DATA_SOURCE_NAME = "<default>";
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(JdbcBackendBuilder.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(JdbcBackendBuilder.class);
 
-  @Inject DataSourcesBuildTimeConfig dataSourcesConfig;
+    @Inject
+    DataSourcesBuildTimeConfig dataSourcesConfig;
 
-  @Inject
-  @All
-  @SuppressWarnings("CdiInjectionPointsInspection")
-  List<InstanceHandle<DataSource>> dataSources;
+    @Inject
+    @All
+    @SuppressWarnings("CdiInjectionPointsInspection")
+    List<InstanceHandle<DataSource>> dataSources;
 
-  @Inject QuarkusJdbcConfig config;
+    @Inject
+    QuarkusJdbcConfig config;
 
-  @PostConstruct
-  public void checkDataSourcesConfiguration() {
-    dataSourcesConfig.dataSources().forEach(this::checkDatabaseKind);
-  }
-
-  @Override
-  public Backend buildBackend() {
-    DataSource dataSource = selectDataSource();
-    JdbcBackendConfig c =
-        JdbcBackendConfig.builder()
-            .datasourceName(config.datasourceName())
-            .fetchSize(config.fetchSize())
-            .dataSource(dataSource)
-            .build();
-    return new JdbcBackendFactory().buildBackend(c);
-  }
-
-  public static String unquoteDataSourceName(String dataSourceName) {
-    if (dataSourceName.startsWith("\"") && dataSourceName.endsWith("\"")) {
-      dataSourceName = dataSourceName.substring(1, dataSourceName.length() - 1);
+    @PostConstruct
+    public void checkDataSourcesConfiguration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return dataSourceName;
-  }
 
-  private void checkDatabaseKind(String dataSourceName, DataSourceBuildTimeConfig config) {
-    if (config.dbKind().isEmpty()) {
-      throw new IllegalArgumentException(
-          "Database kind not configured for datasource " + dataSourceName);
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String databaseKind = config.dbKind().get();
-    if (!DatabaseKind.isPostgreSQL(databaseKind)
-        && !DatabaseKind.isH2(databaseKind)
-        && !DatabaseKind.isMariaDB(databaseKind)) {
-      throw new IllegalArgumentException(
-          "Database kind for datasource "
-              + dataSourceName
-              + " is configured to '"
-              + databaseKind
-              + "', which Nessie does not support yet; "
-              + "currently PostgreSQL, H2, MariaDB (and MySQL via MariaDB driver) are supported. "
-              + "Feel free to raise a pull request to support your database of choice.");
-    }
-  }
 
-  private DataSource selectDataSource() {
-    String dataSourceName =
-        config
-            .datasourceName()
-            .map(JdbcBackendBuilder::unquoteDataSourceName)
-            .orElse(DEFAULT_DATA_SOURCE_NAME);
-    DataSource dataSource = findDataSourceByName(dataSourceName);
-    if (dataSourceName.equals(DEFAULT_DATA_SOURCE_NAME)) {
-      LOGGER.warn(
-          "Using legacy datasource configuration under quarkus.datasource.*: "
-              + "please migrate to quarkus.datasource.postgresql.* and "
-              + "set nessie.version.store.persist.jdbc.datasource=postgresql");
-    } else {
-      LOGGER.info("Selected datasource: {}", dataSourceName);
+    public static String unquoteDataSourceName(String dataSourceName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return dataSource;
-  }
 
-  private DataSource findDataSourceByName(String dataSourceName) {
-    for (InstanceHandle<DataSource> handle : dataSources) {
-      String name = handle.getBean().getName();
-      name = name == null ? DEFAULT_DATA_SOURCE_NAME : unquoteDataSourceName(name);
-      if (name.equals(dataSourceName)) {
-        return handle.get();
-      }
+    private void checkDatabaseKind(String dataSourceName, DataSourceBuildTimeConfig config) {
+        if (config.dbKind().isEmpty()) {
+            throw new IllegalArgumentException("Database kind not configured for datasource " + dataSourceName);
+        }
+        String databaseKind = config.dbKind().get();
+        if (!DatabaseKind.isPostgreSQL(databaseKind) && !DatabaseKind.isH2(databaseKind) && !DatabaseKind.isMariaDB(databaseKind)) {
+            throw new IllegalArgumentException("Database kind for datasource " + dataSourceName + " is configured to '" + databaseKind + "', which Nessie does not support yet; " + "currently PostgreSQL, H2, MariaDB (and MySQL via MariaDB driver) are supported. " + "Feel free to raise a pull request to support your database of choice.");
+        }
     }
-    throw new IllegalStateException("No datasource configured with name: " + dataSourceName);
-  }
+
+    private DataSource selectDataSource() {
+        String dataSourceName = config.datasourceName().map(JdbcBackendBuilder::unquoteDataSourceName).orElse(DEFAULT_DATA_SOURCE_NAME);
+        DataSource dataSource = findDataSourceByName(dataSourceName);
+        if (dataSourceName.equals(DEFAULT_DATA_SOURCE_NAME)) {
+            LOGGER.warn("Using legacy datasource configuration under quarkus.datasource.*: " + "please migrate to quarkus.datasource.postgresql.* and " + "set nessie.version.store.persist.jdbc.datasource=postgresql");
+        } else {
+            LOGGER.info("Selected datasource: {}", dataSourceName);
+        }
+        return dataSource;
+    }
+
+    private DataSource findDataSourceByName(String dataSourceName) {
+        for (InstanceHandle<DataSource> handle : dataSources) {
+            String name = handle.getBean().getName();
+            name = name == null ? DEFAULT_DATA_SOURCE_NAME : unquoteDataSourceName(name);
+            if (name.equals(dataSourceName)) {
+                return handle.get();
+            }
+        }
+        throw new IllegalStateException("No datasource configured with name: " + dataSourceName);
+    }
 }

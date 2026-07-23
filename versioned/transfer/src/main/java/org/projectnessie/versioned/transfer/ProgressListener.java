@@ -21,13 +21,14 @@ import org.projectnessie.versioned.transfer.serialize.TransferTypes.ExportMeta;
 
 @FunctionalInterface
 public interface ProgressListener {
-  default void progress(@Nonnull ProgressEvent type) {
-    progress(type, null);
-  }
 
-  /**
-   * Reports a progress event. The {@code exportMeta} parameter is only valid for {@link
-   * ProgressEvent#END_META}.
-   */
-  void progress(@Nonnull ProgressEvent type, @Nullable ExportMeta exportMeta);
+    default void progress(@Nonnull ProgressEvent type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Reports a progress event. The {@code exportMeta} parameter is only valid for {@link
+     * ProgressEvent#END_META}.
+     */
+    void progress(@Nonnull ProgressEvent type, @Nullable ExportMeta exportMeta);
 }

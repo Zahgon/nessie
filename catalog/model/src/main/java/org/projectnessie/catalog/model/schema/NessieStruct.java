@@ -31,36 +31,37 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableNessieStruct.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieStruct.class)
 public interface NessieStruct extends Hashable {
-  static NessieStruct nessieStruct(List<NessieField> fields, String icebergRecordName) {
-    return ImmutableNessieStruct.of(fields, icebergRecordName);
-  }
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessieField> fields();
+    static NessieStruct nessieStruct(List<NessieField> fields, String icebergRecordName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String icebergRecordName();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessieField> fields();
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    fields().forEach(f -> idHasher.hash(f.id()));
-    idHasher.hash(icebergRecordName());
-  }
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String icebergRecordName();
 
-  static Builder builder() {
-    return ImmutableNessieStruct.builder();
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder addField(NessieField field);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder icebergRecordName(String icebergRecordName);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    NessieStruct build();
-  }
+        @CanIgnoreReturnValue
+        Builder addField(NessieField field);
+
+        @CanIgnoreReturnValue
+        Builder icebergRecordName(String icebergRecordName);
+
+        NessieStruct build();
+    }
 }

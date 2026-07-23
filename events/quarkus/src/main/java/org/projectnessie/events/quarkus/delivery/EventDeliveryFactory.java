@@ -30,58 +30,43 @@ import org.projectnessie.events.spi.EventSubscription;
 @Dependent
 public class EventDeliveryFactory {
 
-  private final QuarkusEventConfig config;
-  private final Vertx vertx;
-  private final Tracer tracer;
-  private final MeterRegistry registry;
-  private final io.micrometer.core.instrument.Clock clock;
+    private final QuarkusEventConfig config;
 
-  @Inject
-  public EventDeliveryFactory(
-      QuarkusEventConfig config,
-      @SuppressWarnings("CdiInjectionPointsInspection") Vertx vertx,
-      @Any Instance<Tracer> tracers,
-      @Any Instance<MeterRegistry> registries) {
-    this.config = config;
-    this.vertx = vertx;
-    this.tracer = extractInstance(tracers);
-    this.registry = extractInstance(registries);
-    this.clock = registry == null ? null : new MicrometerClockAdapter(config.getClock());
-  }
+    private final Vertx vertx;
 
-  private static <T> T extractInstance(Instance<T> instances) {
-    return instances != null && instances.isResolvable() ? instances.get() : null;
-  }
+    private final Tracer tracer;
 
-  public EventDelivery create(
-      Event event, EventSubscriber subscriber, EventSubscription subscription) {
-    RetriableEventDelivery delivery =
-        subscriber.isBlocking()
-            ? new BlockingEventDelivery(event, subscriber, config.getRetryConfig(), vertx)
-            : new StandardEventDelivery(event, subscriber, config.getRetryConfig(), vertx);
-    if (LoggingEventDelivery.isLoggingEnabled()) {
-      delivery = new LoggingEventDelivery(delivery, event, subscription);
-    }
-    if (registry != null) {
-      delivery = new MetricsEventDelivery(delivery, event, registry, clock);
-    }
-    if (tracer != null) {
-      delivery = new TracingEventDelivery(delivery, event, subscription, config, tracer);
-    }
-    return delivery;
-  }
+    private final MeterRegistry registry;
 
-  private record MicrometerClockAdapter(java.time.Clock clock)
-      implements io.micrometer.core.instrument.Clock {
+    private final io.micrometer.core.instrument.Clock clock;
 
-    @Override
-    public long wallTime() {
-      return clock.millis();
+    @Inject
+    public EventDeliveryFactory(QuarkusEventConfig config, @SuppressWarnings("CdiInjectionPointsInspection") Vertx vertx, @Any Instance<Tracer> tracers, @Any Instance<MeterRegistry> registries) {
+        this.config = config;
+        this.vertx = vertx;
+        this.tracer = extractInstance(tracers);
+        this.registry = extractInstance(registries);
+        this.clock = registry == null ? null : new MicrometerClockAdapter(config.getClock());
     }
 
-    @Override
-    public long monotonicTime() {
-      return System.nanoTime();
+    private static <T> T extractInstance(Instance<T> instances) {
+        return instances != null && instances.isResolvable() ? instances.get() : null;
     }
-  }
+
+    public EventDelivery create(Event event, EventSubscriber subscriber, EventSubscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private record MicrometerClockAdapter(java.time.Clock clock) implements io.micrometer.core.instrument.Clock {
+
+        @Override
+        public long wallTime() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public long monotonicTime() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

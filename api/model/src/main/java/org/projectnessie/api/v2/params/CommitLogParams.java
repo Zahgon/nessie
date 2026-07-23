@@ -17,7 +17,6 @@ package org.projectnessie.api.v2.params;
 
 import static org.projectnessie.model.Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE;
 import static org.projectnessie.model.Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX;
-
 import javax.annotation.Nullable;
 import javax.validation.constraints.Pattern;
 import javax.ws.rs.QueryParam;
@@ -35,102 +34,79 @@ import org.projectnessie.model.FetchOption;
  */
 public class CommitLogParams extends AbstractParams<CommitLogParams> {
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Pattern(
-      regexp = HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  @Parameter(
-      description =
-          "Hash on the given ref to identify the commit where the operation of fetching the log "
-              + "should stop, i.e. the 'far' end of the commit log, returned late in the result.",
-      examples = {@ExampleObject(ref = "nullHash"), @ExampleObject(ref = "hash")})
-  @QueryParam("limit-hash")
-  @jakarta.ws.rs.QueryParam("limit-hash")
-  private String startHash;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Pattern(regexp = HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    @Parameter(description = "Hash on the given ref to identify the commit where the operation of fetching the log " + "should stop, i.e. the 'far' end of the commit log, returned late in the result.", examples = { @ExampleObject(ref = "nullHash"), @ExampleObject(ref = "hash") })
+    @QueryParam("limit-hash")
+    @jakarta.ws.rs.QueryParam("limit-hash")
+    private String startHash;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Parameter(
-      description =
-          """
-          A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Parameter(description = """
+        A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.
+        
+        Usable variables within the expression are:
+        
+        - 'commit' with fields 'author' (string), 'committer' (string), 'commitTime' (timestamp), 'hash' (string), ',message' (string), 'properties' (map)
+        
+        - 'operations' (list), each operation has the fields 'type' (string, either 'PUT' or 'DELETE'), 'key' (string, namespace + table name), 'keyElements' (list of strings), 'namespace' (string), 'namespaceElements' (list of strings) and 'name' (string, the "simple" table name)
+        
+        Note that the expression can only test against 'operations', if 'fetch' is set to 'ALL'.
+        
+        Hint: when filtering commits, you can determine whether commits are "missing" (filtered) by checking whether 'LogEntry.parentCommitHash' is different from the hash of the previous commit in the log response.""", examples = { @ExampleObject(ref = "expr_by_commit_author"), @ExampleObject(ref = "expr_by_commit_committer"), @ExampleObject(ref = "expr_by_commitTime"), @ExampleObject(ref = "expr_by_commit_operations_table_name"), @ExampleObject(ref = "expr_by_commit_operations_type") })
+    @QueryParam("filter")
+    @jakarta.ws.rs.QueryParam("filter")
+    private String filter;
 
-          Usable variables within the expression are:
+    @Parameter(description = "Specify how much information to be returned. Will fetch additional metadata such as parent commit hash and operations in a commit, for each commit if set to 'ALL'.")
+    @QueryParam("fetch")
+    @jakarta.ws.rs.QueryParam("fetch")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private FetchOption fetchOption;
 
-          - 'commit' with fields 'author' (string), 'committer' (string), 'commitTime' (timestamp), 'hash' (string), ',message' (string), 'properties' (map)
+    public CommitLogParams() {
+    }
 
-          - 'operations' (list), each operation has the fields 'type' (string, either 'PUT' or 'DELETE'), 'key' (string, namespace + table name), 'keyElements' (list of strings), 'namespace' (string), 'namespaceElements' (list of strings) and 'name' (string, the "simple" table name)
+    @Constructor
+    CommitLogParams(@Nullable @jakarta.annotation.Nullable String startHash, @Nullable @jakarta.annotation.Nullable Integer maxRecords, @Nullable @jakarta.annotation.Nullable String pageToken, @Nullable @jakarta.annotation.Nullable String filter, @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        super(maxRecords, pageToken);
+        this.startHash = startHash;
+        this.filter = filter;
+        this.fetchOption = fetchOption;
+    }
 
-          Note that the expression can only test against 'operations', if 'fetch' is set to 'ALL'.
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String startHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          Hint: when filtering commits, you can determine whether commits are "missing" (filtered) by checking whether 'LogEntry.parentCommitHash' is different from the hash of the previous commit in the log response.""",
-      examples = {
-        @ExampleObject(ref = "expr_by_commit_author"),
-        @ExampleObject(ref = "expr_by_commit_committer"),
-        @ExampleObject(ref = "expr_by_commitTime"),
-        @ExampleObject(ref = "expr_by_commit_operations_table_name"),
-        @ExampleObject(ref = "expr_by_commit_operations_type")
-      })
-  @QueryParam("filter")
-  @jakarta.ws.rs.QueryParam("filter")
-  private String filter;
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String filter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Parameter(
-      description =
-          "Specify how much information to be returned. Will fetch additional metadata such as parent commit hash and operations in a commit, for each commit if set to 'ALL'.")
-  @QueryParam("fetch")
-  @jakarta.ws.rs.QueryParam("fetch")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private FetchOption fetchOption;
+    @Nullable
+    @jakarta.annotation.Nullable
+    public FetchOption fetchOption() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public CommitLogParams() {}
+    public static CommitLogParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Constructor
-  CommitLogParams(
-      @Nullable @jakarta.annotation.Nullable String startHash,
-      @Nullable @jakarta.annotation.Nullable Integer maxRecords,
-      @Nullable @jakarta.annotation.Nullable String pageToken,
-      @Nullable @jakarta.annotation.Nullable String filter,
-      @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    super(maxRecords, pageToken);
-    this.startHash = startHash;
-    this.filter = filter;
-    this.fetchOption = fetchOption;
-  }
+    public static CommitLogParams empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String startHash() {
-    return startHash;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String filter() {
-    return filter;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public FetchOption fetchOption() {
-    return fetchOption;
-  }
-
-  public static CommitLogParamsBuilder builder() {
-    return new CommitLogParamsBuilder();
-  }
-
-  public static CommitLogParams empty() {
-    return builder().build();
-  }
-
-  @Override
-  public CommitLogParams forNextPage(String pageToken) {
-    return new CommitLogParams(startHash, maxRecords(), pageToken, filter, fetchOption);
-  }
+    @Override
+    public CommitLogParams forNextPage(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

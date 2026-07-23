@@ -21,7 +21,6 @@ import static org.projectnessie.services.cel.CELUtil.CONTENT_KEY_TYPES;
 import static org.projectnessie.services.cel.CELUtil.SCRIPT_HOST;
 import static org.projectnessie.services.cel.CELUtil.VAR_KEY;
 import static org.projectnessie.services.cel.CELUtil.forCel;
-
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import jakarta.annotation.Nullable;
@@ -44,92 +43,60 @@ import org.projectnessie.versioned.MetadataRewriter;
 import org.projectnessie.versioned.VersionStore;
 
 public abstract class BaseApiImpl {
-  private final ServerConfig config;
-  private final VersionStore store;
-  private final Authorizer authorizer;
-  private final AccessContext accessContext;
-  private final ApiContext apiContext;
-  private HashResolver hashResolver;
 
-  protected BaseApiImpl(
-      ServerConfig config,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext,
-      ApiContext apiContext) {
-    this.config = config;
-    this.store = store;
-    this.authorizer = authorizer;
-    this.accessContext = accessContext;
-    this.apiContext = apiContext;
-  }
+    private final ServerConfig config;
 
-  /**
-   * Produces the filter predicate for content-key filtering.
-   *
-   * @param filter The content-key filter expression, if not empty
-   */
-  static Predicate<ContentKey> filterOnContentKey(String filter) {
-    if (Strings.isNullOrEmpty(filter)) {
-      return x -> true;
+    private final VersionStore store;
+
+    private final Authorizer authorizer;
+
+    private final AccessContext accessContext;
+
+    private final ApiContext apiContext;
+
+    private HashResolver hashResolver;
+
+    protected BaseApiImpl(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext, ApiContext apiContext) {
+        this.config = config;
+        this.store = store;
+        this.authorizer = authorizer;
+        this.accessContext = accessContext;
+        this.apiContext = apiContext;
     }
 
-    final Script script;
-    try {
-      script =
-          SCRIPT_HOST
-              .buildScript(filter)
-              .withContainer(CONTAINER)
-              .withDeclarations(CONTENT_KEY_DECLARATIONS)
-              .withTypes(CONTENT_KEY_TYPES)
-              .build();
-    } catch (ScriptException e) {
-      throw new IllegalArgumentException(e);
+    static Predicate<ContentKey> filterOnContentKey(String filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return key -> {
-      try {
-        return script.execute(Boolean.class, ImmutableMap.of(VAR_KEY, forCel(key)));
-      } catch (ScriptException e) {
-        throw new RuntimeException(e);
-      }
-    };
-  }
 
-  protected ServerConfig getServerConfig() {
-    return config;
-  }
-
-  protected VersionStore getStore() {
-    return store;
-  }
-
-  protected Principal getPrincipal() {
-    return accessContext.user();
-  }
-
-  protected Authorizer getAuthorizer() {
-    return authorizer;
-  }
-
-  protected ApiContext getApiContext() {
-    return apiContext;
-  }
-
-  protected HashResolver getHashResolver() {
-    if (hashResolver == null) {
-      this.hashResolver = new HashResolver(config, store);
+    protected ServerConfig getServerConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return hashResolver;
-  }
 
-  protected BatchAccessChecker startAccessCheck() {
-    return getAuthorizer().startAccessCheck(accessContext, apiContext);
-  }
+    protected VersionStore getStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected MetadataRewriter<CommitMeta> commitMetaUpdate(
-      @Nullable CommitMeta commitMeta, IntFunction<String> squashMessage) {
-    Principal principal = getPrincipal();
-    String committer = principal == null ? "" : principal.getName();
-    return new DefaultMetadataRewriter(committer, Instant.now(), commitMeta, squashMessage);
-  }
+    protected Principal getPrincipal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected Authorizer getAuthorizer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected ApiContext getApiContext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected HashResolver getHashResolver() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected BatchAccessChecker startAccessCheck() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected MetadataRewriter<CommitMeta> commitMetaUpdate(@Nullable CommitMeta commitMeta, IntFunction<String> squashMessage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

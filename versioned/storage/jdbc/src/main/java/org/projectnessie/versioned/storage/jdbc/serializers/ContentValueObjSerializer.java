@@ -19,7 +19,6 @@ import static java.util.Objects.requireNonNull;
 import static org.projectnessie.versioned.storage.common.objtypes.ContentValueObj.contentValue;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeBytes;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
-
 import com.google.common.collect.ImmutableMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -34,48 +33,31 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class ContentValueObjSerializer implements ObjSerializer<ContentValueObj> {
 
-  public static final ObjSerializer<ContentValueObj> INSTANCE = new ContentValueObjSerializer();
+    public static final ObjSerializer<ContentValueObj> INSTANCE = new ContentValueObjSerializer();
 
-  private static final String COL_VALUE_CONTENT_ID = "v_content_id";
-  private static final String COL_VALUE_PAYLOAD = "v_payload";
-  private static final String COL_VALUE_DATA = "v_data";
+    private static final String COL_VALUE_CONTENT_ID = "v_content_id";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(
-          COL_VALUE_CONTENT_ID, JdbcColumnType.NAME,
-          COL_VALUE_PAYLOAD, JdbcColumnType.BIGINT,
-          COL_VALUE_DATA, JdbcColumnType.VARBINARY);
+    private static final String COL_VALUE_PAYLOAD = "v_payload";
 
-  private ContentValueObjSerializer() {}
+    private static final String COL_VALUE_DATA = "v_data";
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_VALUE_CONTENT_ID, JdbcColumnType.NAME, COL_VALUE_PAYLOAD, JdbcColumnType.BIGINT, COL_VALUE_DATA, JdbcColumnType.VARBINARY);
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      ContentValueObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    ps.setString(nameToIdx.apply(COL_VALUE_CONTENT_ID), obj.contentId());
-    ps.setInt(nameToIdx.apply(COL_VALUE_PAYLOAD), obj.payload());
-    serializeBytes(ps, nameToIdx.apply(COL_VALUE_DATA), obj.data(), databaseSpecific);
-  }
+    private ContentValueObjSerializer() {
+    }
 
-  @Override
-  public ContentValueObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    return contentValue(
-        id,
-        referenced,
-        rs.getString(COL_VALUE_CONTENT_ID),
-        rs.getInt(COL_VALUE_PAYLOAD),
-        requireNonNull(deserializeBytes(rs, COL_VALUE_DATA)));
-  }
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void serialize(PreparedStatement ps, ContentValueObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentValueObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

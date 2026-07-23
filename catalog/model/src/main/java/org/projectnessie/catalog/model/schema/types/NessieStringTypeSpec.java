@@ -27,18 +27,18 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieStringTypeSpec.class)
 public interface NessieStringTypeSpec extends NessieTypeSpec {
 
-  @Override
-  default NessieType type() {
-    return NessieType.STRING;
-  }
+    @Override
+    default NessieType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher.hash(type().lowerCaseName());
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default StringBuilder asString(StringBuilder targetBuffer) {
-    return targetBuffer.append("string");
-  }
+    @Override
+    default StringBuilder asString(StringBuilder targetBuffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

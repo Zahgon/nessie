@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.common.logic;
 import static org.projectnessie.versioned.storage.common.logic.ConsistencyLogic.CommitStatus.commitStatus;
 import static org.projectnessie.versioned.storage.common.logic.Logics.indexesLogic;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.EMPTY_OBJ_ID;
-
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -34,68 +33,20 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 import org.projectnessie.versioned.storage.common.persist.Reference;
 
 final class ConsistencyLogicImpl implements ConsistencyLogic {
-  private final Persist persist;
 
-  ConsistencyLogicImpl(Persist persist) {
-    this.persist = persist;
-  }
+    private final Persist persist;
 
-  @Override
-  public <R> R checkReference(Reference reference, CommitStatusCallback<R> callback) {
-    R r = checkCommit(reference.pointer(), callback);
-
-    for (Reference.PreviousPointer previousPointer : reference.previousPointers()) {
-      checkCommit(previousPointer.pointer(), callback);
+    ConsistencyLogicImpl(Persist persist) {
+        this.persist = persist;
     }
 
-    return r;
-  }
-
-  @Override
-  public <R> R checkCommit(ObjId commitId, CommitStatusCallback<R> callback) {
-    if (EMPTY_OBJ_ID.equals(commitId)) {
-      return callback.commitCallback(commitStatus(commitId, null, true, true));
+    @Override
+    public <R> R checkReference(Reference reference, CommitStatusCallback<R> callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Set<ObjId> test = new HashSet<>();
-    CommitObj commitObj = null;
-    try {
-      commitObj = persist.fetchTypedObj(commitId, StandardObjType.COMMIT, CommitObj.class);
-
-      if (commitObj.referenceIndex() != null) {
-        test.add(commitObj.referenceIndex());
-      }
-      for (IndexStripe stripe : commitObj.referenceIndexStripes()) {
-        test.add(stripe.segment());
-      }
-
-      persist.fetchObjs(test.toArray(new ObjId[0]));
-      test.clear();
-    } catch (ObjNotFoundException notFound) {
-      return callback.commitCallback(commitStatus(commitId, commitObj, false, false));
+    @Override
+    public <R> R checkCommit(ObjId commitId, CommitStatusCallback<R> callback) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    try {
-      StoreIndex<CommitOp> index =
-          indexesLogic(persist).buildCompleteIndex(commitObj, Optional.empty());
-      for (StoreIndexElement<CommitOp> el : index) {
-        CommitOp op = el.content();
-        if (op.action().exists()) {
-          test.add(op.value());
-          if (test.size() == 50) {
-            persist.fetchObjs(test.toArray(new ObjId[0]));
-            test.clear();
-          }
-        }
-      }
-
-      if (!test.isEmpty()) {
-        persist.fetchObjs(test.toArray(new ObjId[0]));
-      }
-
-      return callback.commitCallback(commitStatus(commitId, commitObj, true, true));
-    } catch (ObjNotFoundException notFound) {
-      return callback.commitCallback(commitStatus(commitId, commitObj, true, false));
-    }
-  }
 }

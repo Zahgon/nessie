@@ -21,28 +21,22 @@ import software.amazon.awssdk.services.secretsmanager.model.GetSecretValueReques
 import software.amazon.awssdk.services.secretsmanager.model.ResourceNotFoundException;
 
 public class AwsSecretsManager extends AbstractStringBasedSecretsManager {
-  private final SecretsManagerClient secretsManagerClient;
-  private final String prefix;
 
-  public AwsSecretsManager(SecretsManagerClient secretsManagerClient, String prefix) {
-    this.secretsManagerClient = secretsManagerClient;
-    this.prefix = prefix;
-  }
+    private final SecretsManagerClient secretsManagerClient;
 
-  @Override
-  protected String resolveSecretString(String name) {
-    String secretId = nameToSecretId(name);
+    private final String prefix;
 
-    try {
-      return secretsManagerClient
-          .getSecretValue(GetSecretValueRequest.builder().secretId(secretId).build())
-          .secretString();
-    } catch (ResourceNotFoundException nf) {
-      return null;
+    public AwsSecretsManager(SecretsManagerClient secretsManagerClient, String prefix) {
+        this.secretsManagerClient = secretsManagerClient;
+        this.prefix = prefix;
     }
-  }
 
-  private String nameToSecretId(String name) {
-    return prefix + name;
-  }
+    @Override
+    protected String resolveSecretString(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String nameToSecretId(String name) {
+        return prefix + name;
+    }
 }

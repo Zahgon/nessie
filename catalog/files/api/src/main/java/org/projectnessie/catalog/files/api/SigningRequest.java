@@ -29,25 +29,20 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableSigningRequest.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableSigningRequest.class)
 public interface SigningRequest {
-  URI uri();
 
-  String method();
+    URI uri();
 
-  String region();
+    String method();
 
-  Optional<String> bucket();
+    String region();
 
-  Optional<String> body();
+    Optional<String> bucket();
 
-  Map<String, List<String>> headers();
+    Optional<String> body();
 
-  static SigningRequest signingRequest(
-      URI uri,
-      String method,
-      String region,
-      Optional<String> bucket,
-      Optional<String> body,
-      Map<String, List<String>> headers) {
-    return ImmutableSigningRequest.of(uri, method, region, bucket, body, headers);
-  }
+    Map<String, List<String>> headers();
+
+    static SigningRequest signingRequest(URI uri, String method, String region, Optional<String> bucket, Optional<String> body, Map<String, List<String>> headers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

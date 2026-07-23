@@ -21,35 +21,29 @@ import java.util.Objects;
 
 final class TimestampCutoffPolicy implements CutoffPolicy {
 
-  private final Instant cutoffTimestamp;
+    private final Instant cutoffTimestamp;
 
-  TimestampCutoffPolicy(Instant cutoffTimestamp) {
-    this.cutoffTimestamp = cutoffTimestamp;
-  }
-
-  @Override
-  public boolean isCutoff(@Nonnull Instant commitTime, int numCommits) {
-    return commitTime.compareTo(cutoffTimestamp) < 0L;
-  }
-
-  @Override
-  public String toString() {
-    return "cutoff at timestamp " + cutoffTimestamp;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    TimestampCutoffPolicy(Instant cutoffTimestamp) {
+        this.cutoffTimestamp = cutoffTimestamp;
     }
-    if (!(o instanceof TimestampCutoffPolicy that)) {
-      return false;
-    }
-    return cutoffTimestamp.equals(that.cutoffTimestamp);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(cutoffTimestamp);
-  }
+    @Override
+    public boolean isCutoff(@Nonnull Instant commitTime, int numCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

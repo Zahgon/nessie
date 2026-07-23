@@ -35,26 +35,22 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableLakehouseConfig.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableLakehouseConfig.class)
 public interface LakehouseConfig {
-  // "nessie.catalog"
-  CatalogConfig catalog();
 
-  // "nessie.catalog.service.s3"
-  S3Options s3();
+    // "nessie.catalog"
+    CatalogConfig catalog();
 
-  // "nessie.catalog.service.gcs"
-  GcsOptions gcs();
+    // "nessie.catalog.service.s3"
+    S3Options s3();
 
-  // "nessie.catalog.service.adls"
-  AdlsOptions adls();
+    // "nessie.catalog.service.gcs"
+    GcsOptions gcs();
 
-  @Value.NonAttribute
-  @JsonIgnore
-  default LakehouseConfig deepClone() {
-    return ImmutableLakehouseConfig.builder()
-        .catalog(catalog().deepClone())
-        .s3(s3().deepClone())
-        .gcs(gcs().deepClone())
-        .adls(adls().deepClone())
-        .build();
-  }
+    // "nessie.catalog.service.adls"
+    AdlsOptions adls();
+
+    @Value.NonAttribute
+    @JsonIgnore
+    default LakehouseConfig deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

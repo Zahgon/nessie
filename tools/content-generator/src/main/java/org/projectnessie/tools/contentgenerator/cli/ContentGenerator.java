@@ -18,7 +18,6 @@ package org.projectnessie.tools.contentgenerator.cli;
 import static org.projectnessie.client.NessieClientBuilder.createClientBuilderFromSystemSettings;
 import static org.projectnessie.client.NessieConfigConstants.CONF_NESSIE_CLIENT_NAME;
 import static org.projectnessie.client.config.NessieClientConfigSources.mapConfigSource;
-
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,58 +25,23 @@ import org.projectnessie.client.NessieClientBuilder;
 import org.projectnessie.client.api.NessieApiV2;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-    name = "nessie-content-generator",
-    mixinStandardHelpOptions = true,
-    versionProvider = NessieVersionProvider.class,
-    subcommands = {
-      GenerateContent.class,
-      ReadEntries.class,
-      ReadCommits.class,
-      ReadReferences.class,
-      ReadContent.class,
-      RefreshContent.class,
-      DeleteContent.class,
-      CopyContent.class,
-      CreateMissingNamespaces.class,
-      CommandLine.HelpCommand.class
-    })
+@CommandLine.Command(name = "nessie-content-generator", mixinStandardHelpOptions = true, versionProvider = NessieVersionProvider.class, subcommands = { GenerateContent.class, ReadEntries.class, ReadCommits.class, ReadReferences.class, ReadContent.class, RefreshContent.class, DeleteContent.class, CopyContent.class, CreateMissingNamespaces.class, CommandLine.HelpCommand.class })
 public abstract class ContentGenerator<API extends NessieApiV2> {
 
-  @CommandLine.Option(
-      names = {"-u", "--uri"},
-      scope = CommandLine.ScopeType.INHERIT,
-      description = "Nessie API endpoint URI, defaults to http://localhost:19120/api/v2.")
-  private URI uri = URI.create("http://localhost:19120/api/v2");
+    @CommandLine.Option(names = { "-u", "--uri" }, scope = CommandLine.ScopeType.INHERIT, description = "Nessie API endpoint URI, defaults to http://localhost:19120/api/v2.")
+    private URI uri = URI.create("http://localhost:19120/api/v2");
 
-  @CommandLine.Option(
-      names = "--nessie-client",
-      description = "Name of the Nessie client to use, defaults to HTTP suitable for REST.")
-  private String nessieClientName;
+    @CommandLine.Option(names = "--nessie-client", description = "Name of the Nessie client to use, defaults to HTTP suitable for REST.")
+    private String nessieClientName;
 
-  @CommandLine.Option(
-      names = {"-o", "--nessie-option"},
-      description = "Parameters to configure the NessieClientBuilder.",
-      split = ",",
-      arity = "0..*")
-  private Map<String, String> nessieOptions = new HashMap<>();
+    @CommandLine.Option(names = { "-o", "--nessie-option" }, description = "Parameters to configure the NessieClientBuilder.", split = ",", arity = "0..*")
+    private Map<String, String> nessieOptions = new HashMap<>();
 
-  public API createNessieApiInstance() {
-    @SuppressWarnings("unchecked")
-    API api = (API) createNessieClientBuilder().build(NessieApiV2.class);
-    return api;
-  }
-
-  public NessieClientBuilder createNessieClientBuilder() {
-    Map<String, String> mainConfig = new HashMap<>(nessieOptions);
-    if (nessieClientName != null) {
-      mainConfig.put(CONF_NESSIE_CLIENT_NAME, nessieClientName);
+    public API createNessieApiInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    NessieClientBuilder clientBuilder =
-        createClientBuilderFromSystemSettings(mapConfigSource(mainConfig));
-    if (uri != null) {
-      clientBuilder.withUri(uri);
+
+    public NessieClientBuilder createNessieClientBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return clientBuilder;
-  }
 }

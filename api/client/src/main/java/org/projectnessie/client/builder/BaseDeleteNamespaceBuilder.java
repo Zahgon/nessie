@@ -22,32 +22,31 @@ import org.projectnessie.model.Namespace;
 
 public abstract class BaseDeleteNamespaceBuilder implements DeleteNamespaceBuilder {
 
-  protected Namespace namespace;
-  protected String refName;
-  protected String hashOnRef;
-  protected CommitMeta commitMeta;
+    protected Namespace namespace;
 
-  @Override
-  public DeleteNamespaceBuilder commitMeta(CommitMeta commitMeta) {
-    this.commitMeta = commitMeta;
-    return this;
-  }
+    protected String refName;
 
-  @Override
-  public DeleteNamespaceBuilder namespace(Namespace namespace) {
-    this.namespace = namespace;
-    return this;
-  }
+    protected String hashOnRef;
 
-  @Override
-  public DeleteNamespaceBuilder refName(String refName) {
-    this.refName = refName;
-    return this;
-  }
+    protected CommitMeta commitMeta;
 
-  @Override
-  public DeleteNamespaceBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
-    this.hashOnRef = hashOnRef;
-    return this;
-  }
+    @Override
+    public DeleteNamespaceBuilder commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DeleteNamespaceBuilder namespace(Namespace namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DeleteNamespaceBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DeleteNamespaceBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

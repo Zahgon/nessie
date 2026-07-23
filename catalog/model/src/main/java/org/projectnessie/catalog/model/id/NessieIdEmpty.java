@@ -18,55 +18,54 @@ package org.projectnessie.catalog.model.id;
 import java.nio.ByteBuffer;
 
 final class NessieIdEmpty implements NessieId {
-  static final NessieIdEmpty INSTANCE = new NessieIdEmpty();
 
-  private NessieIdEmpty() {}
+    static final NessieIdEmpty INSTANCE = new NessieIdEmpty();
 
-  @Override
-  public int size() {
-    return 0;
-  }
-
-  @Override
-  public byte byteAt(int index) {
-    throw new IllegalArgumentException();
-  }
-
-  @Override
-  public long longAt(int index) {
-    throw new IllegalArgumentException();
-  }
-
-  @Override
-  public ByteBuffer id() {
-    return ByteBuffer.allocate(0);
-  }
-
-  @Override
-  public String idAsString() {
-    return "";
-  }
-
-  @Override
-  public byte[] idAsBytes() {
-    return new byte[0];
-  }
-
-  @Override
-  public boolean equals(Object obj) {
-    if (!(obj instanceof NessieId nessieId)) {
-      return false;
+    private NessieIdEmpty() {
     }
-    return nessieId.size() == 0;
-  }
 
-  @Override
-  public int hashCode() {
-    return 0;
-  }
+    @Override
+    public int size() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return "";
-  }
+    @Override
+    public byte byteAt(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public long longAt(int index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ByteBuffer id() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String idAsString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public byte[] idAsBytes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

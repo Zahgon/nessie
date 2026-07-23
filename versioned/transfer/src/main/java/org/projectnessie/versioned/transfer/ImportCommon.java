@@ -22,60 +22,31 @@ import org.projectnessie.versioned.transfer.serialize.TransferTypes.HeadsAndFork
 
 abstract class ImportCommon {
 
-  final ImportFileSupplier importFiles;
-  final ExportMeta exportMeta;
-  final NessieImporter importer;
+    final ImportFileSupplier importFiles;
 
-  ImportCommon(ExportMeta exportMeta, NessieImporter importer) {
-    this.importFiles = importer.importFileSupplier();
-    this.exportMeta = exportMeta;
-    this.importer = importer;
-  }
+    final ExportMeta exportMeta;
 
-  ImportResult importRepo() throws IOException {
-    HeadsAndForks headsAndForks = importer.loadHeadsAndForks();
+    final NessieImporter importer;
 
-    importer.progressListener().progress(ProgressEvent.START_PREPARE);
-    prepareRepository();
-    importer.progressListener().progress(ProgressEvent.END_PREPARE);
+    ImportCommon(ExportMeta exportMeta, NessieImporter importer) {
+        this.importFiles = importer.importFileSupplier();
+        this.exportMeta = exportMeta;
+        this.importer = importer;
+    }
 
-    importer.progressListener().progress(ProgressEvent.START_GENERIC);
-    long genericCount = importGeneric();
-    importer.progressListener().progress(ProgressEvent.END_GENERIC);
+    ImportResult importRepo() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    importer.progressListener().progress(ProgressEvent.START_COMMITS);
-    long commitCount = importCommits();
-    importer.progressListener().progress(ProgressEvent.END_COMMITS);
+    abstract void prepareRepository() throws IOException;
 
-    importer.progressListener().progress(ProgressEvent.START_NAMED_REFERENCES);
-    long namedReferenceCount = importNamedReferences();
-    importer.progressListener().progress(ProgressEvent.END_NAMED_REFERENCES);
+    abstract long importNamedReferences() throws IOException;
 
-    importer.progressListener().progress(ProgressEvent.START_FINALIZE);
-    importFinalize(headsAndForks);
-    importer.progressListener().progress(ProgressEvent.END_FINALIZE);
+    abstract long importCommits() throws IOException;
 
-    markRepositoryImported();
-    importer.progressListener().progress(ProgressEvent.FINISHED);
+    abstract long importGeneric() throws IOException;
 
-    return ImmutableImportResult.builder()
-        .exportMeta(exportMeta)
-        .headsAndForks(headsAndForks)
-        .importedCommitCount(commitCount)
-        .importedGenericCount(genericCount)
-        .importedReferenceCount(namedReferenceCount)
-        .build();
-  }
+    abstract void importFinalize(HeadsAndForks headsAndForks);
 
-  abstract void prepareRepository() throws IOException;
-
-  abstract long importNamedReferences() throws IOException;
-
-  abstract long importCommits() throws IOException;
-
-  abstract long importGeneric() throws IOException;
-
-  abstract void importFinalize(HeadsAndForks headsAndForks);
-
-  abstract void markRepositoryImported();
+    abstract void markRepositoryImported();
 }

@@ -16,32 +16,32 @@
 package org.projectnessie.nessie.cli.cmdspec;
 
 public enum CommandType {
-  CONNECT("ConnectStatement"),
-  CREATE_REFERENCE("CreateReferenceStatement"),
-  CREATE_NAMESPACE("CreateNamespaceStatement"),
-  DROP_REFERENCE("DropReferenceStatement"),
-  DROP_CONTENT("DropContentStatement"),
-  ASSIGN_REFERENCE("AssignReferenceStatement"),
-  ALTER_NAMESPACE("AlterNamespaceStatement"),
-  EXIT("ExitStatement"),
-  HELP("HelpStatement"),
-  LIST_CONTENTS("ListContentsStatement"),
-  LIST_REFERENCES("ListReferencesStatement"),
-  MERGE_BRANCH("MergeBranchStatement"),
-  REVERT_CONTENT("RevertContentStatement"),
-  SHOW_LOG("ShowLogStatement"),
-  SHOW_CONTENT("ShowContentStatement"),
-  SHOW_REFERENCE("ShowReferenceStatement"),
-  USE_REFERENCE("UseReferenceStatement"),
-  ;
 
-  private final String statementName;
+    CONNECT("ConnectStatement"),
+    CREATE_REFERENCE("CreateReferenceStatement"),
+    CREATE_NAMESPACE("CreateNamespaceStatement"),
+    DROP_REFERENCE("DropReferenceStatement"),
+    DROP_CONTENT("DropContentStatement"),
+    ASSIGN_REFERENCE("AssignReferenceStatement"),
+    ALTER_NAMESPACE("AlterNamespaceStatement"),
+    EXIT("ExitStatement"),
+    HELP("HelpStatement"),
+    LIST_CONTENTS("ListContentsStatement"),
+    LIST_REFERENCES("ListReferencesStatement"),
+    MERGE_BRANCH("MergeBranchStatement"),
+    REVERT_CONTENT("RevertContentStatement"),
+    SHOW_LOG("ShowLogStatement"),
+    SHOW_CONTENT("ShowContentStatement"),
+    SHOW_REFERENCE("ShowReferenceStatement"),
+    USE_REFERENCE("UseReferenceStatement");
 
-  CommandType(String statementName) {
-    this.statementName = statementName;
-  }
+    private final String statementName;
 
-  public String statementName() {
-    return statementName;
-  }
+    CommandType(String statementName) {
+        this.statementName = statementName;
+    }
+
+    public String statementName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

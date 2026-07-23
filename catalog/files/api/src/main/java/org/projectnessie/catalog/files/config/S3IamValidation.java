@@ -24,64 +24,44 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 final class S3IamValidation {
-  private static final ObjectMapper MAPPER = JsonMapper.builder().build();
-  private static final IamPolicyReader IAM_POLICY_READER = IamPolicyReader.create();
 
-  private S3IamValidation() {}
+    private static final ObjectMapper MAPPER = JsonMapper.builder().build();
 
-  static void validateIam(S3Iam iam, String bucketName) {
-    String root = iam instanceof S3ClientIam ? "client-iam" : "server-iam";
-    if (iam.policy().isPresent()) {
-      try {
-        IAM_POLICY_READER.read(iam.policy().get());
-      } catch (Exception e) {
-        throw new IllegalStateException(
-            "The "
-                + root
-                + ".policy"
-                + " option for the "
-                + bucketName
-                + " bucket contains an invalid policy",
-            e);
-      }
+    private static final IamPolicyReader IAM_POLICY_READER = IamPolicyReader.create();
+
+    private S3IamValidation() {
     }
-  }
 
-  static void validateClientIam(S3ClientIam iam, String bucketName) {
-    validateIam(iam, bucketName);
-    try {
-      iam.statements().ifPresent(stmts -> stmts.forEach(S3IamValidation::parseStatement));
-    } catch (Exception e) {
-      throw new IllegalStateException(
-          "The dynamically constructed iam-policy for the "
-              + bucketName
-              + " bucket results in an invalid policy, check the client-iam.statements option",
-          e);
+    static void validateIam(S3Iam iam, String bucketName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static void parseStatement(String stmt) {
-    requireJsonObjectShape(stmt);
-    try (MappingIterator<JsonNode> values = MAPPER.readerFor(JsonNode.class).readValues(stmt)) {
-      if (!values.hasNext()) {
-        throw new IOException("Invalid statement");
-      }
-      JsonNode value = values.nextValue();
-      if (!(value instanceof ObjectNode)) {
-        throw new IOException("Invalid statement");
-      }
-      if (values.hasNext()) {
-        throw new IOException("Invalid statement");
-      }
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    static void validateClientIam(S3ClientIam iam, String bucketName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static void requireJsonObjectShape(String stmt) {
-    String trimmed = stmt.trim();
-    if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
-      throw new RuntimeException(new IOException("Invalid statement"));
+    private static void parseStatement(String stmt) {
+        requireJsonObjectShape(stmt);
+        try (MappingIterator<JsonNode> values = MAPPER.readerFor(JsonNode.class).readValues(stmt)) {
+            if (!values.hasNext()) {
+                throw new IOException("Invalid statement");
+            }
+            JsonNode value = values.nextValue();
+            if (!(value instanceof ObjectNode)) {
+                throw new IOException("Invalid statement");
+            }
+            if (values.hasNext()) {
+                throw new IOException("Invalid statement");
+            }
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
-  }
+
+    private static void requireJsonObjectShape(String stmt) {
+        String trimmed = stmt.trim();
+        if (!trimmed.startsWith("{") || !trimmed.endsWith("}")) {
+            throw new RuntimeException(new IOException("Invalid statement"));
+        }
+    }
 }

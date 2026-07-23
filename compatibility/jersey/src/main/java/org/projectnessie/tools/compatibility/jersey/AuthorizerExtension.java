@@ -29,31 +29,23 @@ import org.projectnessie.services.authz.Authorizer;
 import org.projectnessie.services.authz.BatchAccessChecker;
 
 public class AuthorizerExtension implements Extension {
-  private volatile Function<AccessContext, BatchAccessChecker> accessCheckerSupplier;
 
-  private final Authorizer authorizer =
-      new Authorizer() {
+    private volatile Function<AccessContext, BatchAccessChecker> accessCheckerSupplier;
+
+    private final Authorizer authorizer = new Authorizer() {
+
         @Override
         public BatchAccessChecker startAccessCheck(AccessContext context, ApiContext apiContext) {
-          if (accessCheckerSupplier == null) {
-            return AbstractBatchAccessChecker.NOOP_ACCESS_CHECKER;
-          }
-          return accessCheckerSupplier.apply(context);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 
-  public AuthorizerExtension setAccessCheckerSupplier(
-      Function<AccessContext, BatchAccessChecker> accessCheckerSupplier) {
-    this.accessCheckerSupplier = accessCheckerSupplier;
-    return this;
-  }
+    public AuthorizerExtension setAccessCheckerSupplier(Function<AccessContext, BatchAccessChecker> accessCheckerSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
-    abd.addBean()
-        .addType(Authorizer.class)
-        .addQualifier(Default.Literal.INSTANCE)
-        .scope(ApplicationScoped.class)
-        .produceWith(i -> authorizer);
-  }
+    @SuppressWarnings("unused")
+    public void afterBeanDiscovery(@Observes AfterBeanDiscovery abd, BeanManager bm) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

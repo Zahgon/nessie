@@ -24,39 +24,27 @@ import software.amazon.awssdk.services.sts.model.Credentials;
 
 public class S3Sessions {
 
-  private final String repositoryId;
-  private final StsCredentialsManager sessionsManager;
+    private final String repositoryId;
 
-  public S3Sessions(String repositoryId, StsCredentialsManager sessionsManager) {
-    this.repositoryId = repositoryId;
-    this.sessionsManager = sessionsManager;
-  }
+    private final StsCredentialsManager sessionsManager;
 
-  /**
-   * Returns session credentials suitable for the catalog server itself when accessing the given
-   * bucket.
-   */
-  AwsCredentialsProvider assumeRoleForServer(S3BucketOptions options) {
-    return credentials(() -> sessionsManager.sessionCredentialsForServer(repositoryId, options));
-  }
+    public S3Sessions(String repositoryId, StsCredentialsManager sessionsManager) {
+        this.repositoryId = repositoryId;
+        this.sessionsManager = sessionsManager;
+    }
 
-  /**
-   * Returns session credentials suitable for catalog clients, when accessing the given bucket, and
-   * with policies enforcing only access to the given locations.
-   */
-  AwsCredentialsProvider assumeRoleForClient(S3BucketOptions options, StorageLocations locations) {
-    return credentials(() -> sessionsManager.sessionCredentialsForClient(options, locations));
-  }
+    AwsCredentialsProvider assumeRoleForServer(S3BucketOptions options) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private AwsCredentialsProvider credentials(Supplier<Credentials> supplier) {
-    return () -> {
-      Credentials credentials = supplier.get();
-      return AwsSessionCredentials.builder()
-          .accessKeyId(credentials.accessKeyId())
-          .secretAccessKey(credentials.secretAccessKey())
-          .sessionToken(credentials.sessionToken())
-          .expirationTime(credentials.expiration())
-          .build();
-    };
-  }
+    AwsCredentialsProvider assumeRoleForClient(S3BucketOptions options, StorageLocations locations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private AwsCredentialsProvider credentials(Supplier<Credentials> supplier) {
+        return () -> {
+            Credentials credentials = supplier.get();
+            return AwsSessionCredentials.builder().accessKeyId(credentials.accessKeyId()).secretAccessKey(credentials.secretAccessKey()).sessionToken(credentials.sessionToken()).expirationTime(credentials.expiration()).build();
+        };
+    }
 }

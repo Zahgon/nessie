@@ -21,25 +21,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class BigTableBackendFactory implements BackendFactory<BigTableBackendConfig> {
 
-  public static final String NAME = "BigTable";
+    public static final String NAME = "BigTable";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public BigTableBackendConfig newConfigInstance() {
-    // Note: this method should not be called and will throw because dataClient is not set.
-    // BigTableBackendConfig instances cannot be constructed using this method.
-    return BigTableBackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public BigTableBackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public Backend buildBackend(@Nonnull BigTableBackendConfig config) {
-    return new BigTableBackend(config);
-  }
+    @Override
+    @Nonnull
+    public Backend buildBackend(@Nonnull BigTableBackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

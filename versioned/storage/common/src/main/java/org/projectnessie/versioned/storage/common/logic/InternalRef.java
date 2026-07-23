@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.common.logic;
 
 import static org.projectnessie.versioned.storage.common.indexes.StoreKey.key;
 import static org.projectnessie.versioned.storage.common.persist.Reference.INTERNAL_PREFIX;
-
 import java.util.List;
 import org.immutables.value.Value;
 import org.projectnessie.versioned.storage.common.indexes.StoreKey;
@@ -33,34 +32,34 @@ import org.projectnessie.versioned.storage.common.objtypes.RefObj;
 @Value.Immutable
 public interface InternalRef {
 
-  @Value.Parameter(order = 1)
-  String name();
+    @Value.Parameter(order = 1)
+    String name();
 
-  static InternalRef internalReference(String name) {
-    return ImmutableInternalRef.of(INTERNAL_PREFIX + name);
-  }
+    static InternalRef internalReference(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Internal reference that contains all known reference names, pointing to {@link RefObj} pointing
-   * to their <em>initial pointers</em> and contain the timestamp when the reference has been
-   * created.
-   *
-   * <p>Old commits in this reference might be pruned, because the history is technically not
-   * required. On the other hand, the history might serve the legit use case to track who
-   * created/deleted a reference and when that happened.
-   */
-  InternalRef REF_REFS = internalReference("refs");
+    /**
+     * Internal reference that contains all known reference names, pointing to {@link RefObj} pointing
+     * to their <em>initial pointers</em> and contain the timestamp when the reference has been
+     * created.
+     *
+     * <p>Old commits in this reference might be pruned, because the history is technically not
+     * required. On the other hand, the history might serve the legit use case to track who
+     * created/deleted a reference and when that happened.
+     */
+    InternalRef REF_REFS = internalReference("refs");
 
-  /**
-   * Internal reference that points to the current {@link RepositoryDescription}.
-   *
-   * <p>The actual information is available via {@link #KEY_REPO_DESCRIPTION} from the HEAD commit.
-   */
-  InternalRef REF_REPO = internalReference("repo");
+    /**
+     * Internal reference that points to the current {@link RepositoryDescription}.
+     *
+     * <p>The actual information is available via {@link #KEY_REPO_DESCRIPTION} from the HEAD commit.
+     */
+    InternalRef REF_REPO = internalReference("repo");
 
-  static List<InternalRef> allInternalRefs() {
-    return List.of(REF_REPO, REF_REFS);
-  }
+    static List<InternalRef> allInternalRefs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  StoreKey KEY_REPO_DESCRIPTION = key("repo", "description");
+    StoreKey KEY_REPO_DESCRIPTION = key("repo", "description");
 }

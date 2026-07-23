@@ -16,21 +16,21 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.IN_MEMORY;
-
 import jakarta.enterprise.context.Dependent;
 import org.projectnessie.quarkus.providers.versionstore.StoreType;
 import org.projectnessie.versioned.storage.common.persist.Backend;
 import org.projectnessie.versioned.storage.inmemory.InmemoryBackendConfig;
 import org.projectnessie.versioned.storage.inmemory.InmemoryBackendFactory;
 
-/** In-memory version store factory. */
+/**
+ * In-memory version store factory.
+ */
 @StoreType(IN_MEMORY)
 @Dependent
 public class InmemoryBackendBuilder implements BackendBuilder {
-  @Override
-  public Backend buildBackend() {
-    InmemoryBackendConfig cfg = InmemoryBackendConfig.builder().build();
-    InmemoryBackendFactory factory = new InmemoryBackendFactory();
-    return factory.buildBackend(cfg);
-  }
+
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

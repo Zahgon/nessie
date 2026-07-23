@@ -16,24 +16,26 @@
 package org.projectnessie.versioned.storage.common.objtypes;
 
 import static org.projectnessie.versioned.storage.common.objtypes.CustomObjType.uncachedObjType;
-
 import com.google.common.annotations.VisibleForTesting;
 import jakarta.annotation.Nonnull;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import org.projectnessie.versioned.storage.common.persist.ObjType;
 
-/** <em>Internal</em> class used to handle otherwise unhandled object types. */
+/**
+ * <em>Internal</em> class used to handle otherwise unhandled object types.
+ */
 public final class GenericObjTypeMapper {
-  @Nonnull
-  public ObjType mapGenericObjType(String nameOrShortName) {
-    return genericTypes.computeIfAbsent(nameOrShortName, GenericObjTypeMapper::newGenericObjType);
-  }
 
-  @VisibleForTesting
-  public static ObjType newGenericObjType(String name) {
-    return uncachedObjType(name, name, GenericObj.class);
-  }
+    @Nonnull
+    public ObjType mapGenericObjType(String nameOrShortName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private final Map<String, ObjType> genericTypes = new ConcurrentHashMap<>();
+    @VisibleForTesting
+    public static ObjType newGenericObjType(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private final Map<String, ObjType> genericTypes = new ConcurrentHashMap<>();
 }

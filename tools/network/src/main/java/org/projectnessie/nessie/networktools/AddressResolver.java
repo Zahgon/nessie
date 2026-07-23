@@ -19,7 +19,6 @@ import static com.google.common.base.Preconditions.checkState;
 import static java.net.NetworkInterface.networkInterfaces;
 import static java.util.stream.Collectors.toList;
 import static java.util.stream.Collectors.toUnmodifiableSet;
-
 import io.vertx.core.CompositeFuture;
 import io.vertx.core.Future;
 import io.vertx.core.Vertx;
@@ -38,128 +37,70 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class AddressResolver {
-  private static final Logger LOGGER = LoggerFactory.getLogger(AddressResolver.class);
 
-  private final DnsClient dnsClient;
-  private final List<String> searchList;
+    private static final Logger LOGGER = LoggerFactory.getLogger(AddressResolver.class);
 
-  public static final Set<String> LOCAL_ADDRESSES;
+    private final DnsClient dnsClient;
 
-  private static final boolean IP_V4_ONLY;
+    private final List<String> searchList;
 
-  static {
-    try {
-      LOCAL_ADDRESSES =
-          networkInterfaces()
-              .flatMap(
-                  ni ->
-                      ni.getInterfaceAddresses().stream()
-                          // Need to do this InetAddress->byte[]->InetAddress dance to get rid of
-                          // host-address suffixes as in `0:0:0:0:0:0:0:1%lo'
-                          .map(InterfaceAddress::getAddress)
-                          .map(InetAddress::getAddress)
-                          .map(
-                              a -> {
-                                try {
-                                  return InetAddress.getByAddress(a);
-                                } catch (UnknownHostException e) {
-                                  // Should never happen when calling getByAddress() with an IPv4 or
-                                  // IPv6 address
-                                  throw new RuntimeException(e);
-                                }
-                              })
-                          .map(InetAddress::getHostAddress))
-              .collect(toUnmodifiableSet());
+    public static final Set<String> LOCAL_ADDRESSES;
 
-      IP_V4_ONLY = Boolean.parseBoolean(System.getProperty("java.net.preferIPv4Stack", "false"));
-    } catch (SocketException e) {
-      throw new RuntimeException(e);
-    }
-  }
+    private static final boolean IP_V4_ONLY;
 
-  public AddressResolver(DnsClient dnsClient, List<String> searchList) {
-    this.dnsClient = dnsClient;
-    this.searchList = searchList;
-  }
-
-  /**
-   * Uses a "default" {@link DnsClient} using the first {@code nameserver} and the {@code search}
-   * list configured in {@code /etc/resolv.conf}.
-   */
-  public AddressResolver(Vertx vertx) {
-    this(createDnsClient(vertx), ResolvConf.system().getSearchList());
-  }
-
-  /**
-   * Creates a "default" {@link DnsClient} using the first nameserver configured in {@code
-   * /etc/resolv.conf}.
-   */
-  public static DnsClient createDnsClient(Vertx vertx) {
-    List<InetSocketAddress> nameservers = ResolvConf.system().getNameservers();
-    checkState(!nameservers.isEmpty(), "No nameserver configured in /etc/resolv.conf");
-    InetSocketAddress nameserver = nameservers.get(0);
-    LOGGER.info(
-        "Using nameserver {}/{} with search list {}",
-        nameserver.getHostName(),
-        nameserver.getAddress().getHostAddress(),
-        ResolvConf.system().getSearchList());
-    return vertx.createDnsClient(
-        new DnsClientOptions()
-            // 5 seconds should be enough to resolve
-            .setQueryTimeout(5000)
-            .setHost(nameserver.getAddress().getHostAddress())
-            .setPort(nameserver.getPort()));
-  }
-
-  DnsClient dnsClient() {
-    return dnsClient;
-  }
-
-  private Future<List<String>> resolveSingle(String name) {
-    Future<List<String>> resultA = dnsClient.resolveA(name);
-    if (IP_V4_ONLY) {
-      return resultA;
-    }
-    return resultA.compose(
-        a ->
-            dnsClient
-                .resolveAAAA(name)
-                .map(aaaa -> Stream.concat(aaaa.stream(), a.stream()).collect(toList())));
-  }
-
-  public Future<List<String>> resolve(String name) {
-    if (name.startsWith("=")) {
-      return Future.succeededFuture(List.of(name.substring(1)));
+    static {
+        try {
+            LOCAL_ADDRESSES = networkInterfaces().flatMap(ni -> ni.getInterfaceAddresses().stream().// Need to do this InetAddress->byte[]->InetAddress dance to get rid of
+            // host-address suffixes as in `0:0:0:0:0:0:0:1%lo'
+            map(InterfaceAddress::getAddress).map(InetAddress::getAddress).map(a -> {
+                try {
+                    return InetAddress.getByAddress(a);
+                } catch (UnknownHostException e) {
+                    // Should never happen when calling getByAddress() with an IPv4 or
+                    // IPv6 address
+                    throw new RuntimeException(e);
+                }
+            }).map(InetAddress::getHostAddress)).collect(toUnmodifiableSet());
+            IP_V4_ONLY = Boolean.parseBoolean(System.getProperty("java.net.preferIPv4Stack", "false"));
+        } catch (SocketException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    // By convention, do not consult the 'search' list, when the name to query ends with a dot.
-    boolean exact = name.endsWith(".");
-    String query = exact ? name.substring(0, name.length() - 1) : name;
-    Future<List<String>> future = resolveSingle(query);
-    if (!exact) {
-      // Consult the 'search' list, if the above 'resolveName' fails.
-      for (String search : searchList) {
-        future = future.recover(t -> resolveSingle(query + '.' + search));
-      }
+    public AddressResolver(DnsClient dnsClient, List<String> searchList) {
+        this.dnsClient = dnsClient;
+        this.searchList = searchList;
     }
 
-    return future;
-  }
+    /**
+     * Uses a "default" {@link DnsClient} using the first {@code nameserver} and the {@code search}
+     * list configured in {@code /etc/resolv.conf}.
+     */
+    public AddressResolver(Vertx vertx) {
+        this(createDnsClient(vertx), ResolvConf.system().getSearchList());
+    }
 
-  public Future<List<String>> resolveAll(List<String> names) {
-    CompositeFuture composite = Future.all(names.stream().map(this::resolve).collect(toList()));
-    return composite.map(
-        c ->
-            IntStream.range(0, c.size())
-                .mapToObj(c::resultAt)
-                .map(
-                    e -> {
-                      @SuppressWarnings("unchecked")
-                      List<String> casted = (List<String>) e;
-                      return casted.stream();
-                    })
-                .reduce(Stream::concat)
-                .map(s -> s.collect(toList()))
-                .orElse(List.of()));
-  }
+    public static DnsClient createDnsClient(Vertx vertx) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    DnsClient dnsClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Future<List<String>> resolveSingle(String name) {
+        Future<List<String>> resultA = dnsClient.resolveA(name);
+        if (IP_V4_ONLY) {
+            return resultA;
+        }
+        return resultA.compose(a -> dnsClient.resolveAAAA(name).map(aaaa -> Stream.concat(aaaa.stream(), a.stream()).collect(toList())));
+    }
+
+    public Future<List<String>> resolve(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Future<List<String>> resolveAll(List<String> names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

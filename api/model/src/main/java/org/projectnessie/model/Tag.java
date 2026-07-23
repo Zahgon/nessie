@@ -16,7 +16,6 @@
 package org.projectnessie.model;
 
 import static org.projectnessie.model.Validation.validateReferenceName;
-
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -25,7 +24,9 @@ import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.immutables.value.Value;
 
-/** API representation of a Nessie Tag. This object is akin to a Ref in Git terminology. */
+/**
+ * API representation of a Nessie Tag. This object is akin to a Ref in Git terminology.
+ */
 @Value.Immutable
 @Schema(type = SchemaType.OBJECT, title = "Tag")
 @JsonSerialize(as = ImmutableTag.class)
@@ -35,44 +36,41 @@ import org.immutables.value.Value;
 @JsonTypeName("TAG")
 public interface Tag extends Reference {
 
-  @Override
-  @Value.Parameter(order = 1)
-  String getName();
+    @Override
+    @Value.Parameter(order = 1)
+    String getName();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Override
-  @Value.Parameter(order = 3)
-  ReferenceMetadata getMetadata();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Override
+    @Value.Parameter(order = 3)
+    ReferenceMetadata getMetadata();
 
-  @Override
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Value.Parameter(order = 2)
-  String getHash();
+    @Override
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Value.Parameter(order = 2)
+    String getHash();
 
-  /**
-   * Validation rule using {@link org.projectnessie.model.Validation#validateReferenceName(String)}.
-   */
-  @Value.Check
-  default void checkName() {
-    validateReferenceName(getName());
-  }
+    @Value.Check
+    default void checkName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default ReferenceType getType() {
-    return ReferenceType.TAG;
-  }
+    @Override
+    default ReferenceType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ImmutableTag.Builder builder() {
-    return ImmutableTag.builder();
-  }
+    static ImmutableTag.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Tag of(String name, String hash) {
-    return ImmutableTag.of(name, hash, null);
-  }
+    static Tag of(String name, String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Tag of(String name, String hash, ReferenceMetadata metadata) {
-    return ImmutableTag.of(name, hash, metadata);
-  }
+    static Tag of(String name, String hash, ReferenceMetadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

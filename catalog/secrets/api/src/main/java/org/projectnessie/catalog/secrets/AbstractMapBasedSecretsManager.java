@@ -16,32 +16,21 @@
 package org.projectnessie.catalog.secrets;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import jakarta.annotation.Nonnull;
 import java.util.Map;
 import java.util.Optional;
 
 public abstract class AbstractMapBasedSecretsManager implements SecretsManager {
 
-  protected static Map<String, String> parseOrSingle(String s) {
-    return SecretJsonParser.parseOrSingle(s);
-  }
-
-  @Override
-  public <S extends Secret> Optional<S> getSecret(
-      @Nonnull String name,
-      @Nonnull SecretType secretType,
-      // only used for type-safety at the call site
-      @Nonnull Class<S> secretJavaType) {
-    Map<String, String> secretData = resolveSecret(name);
-    if (secretData == null) {
-      return Optional.empty();
+    protected static Map<String, String> parseOrSingle(String s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    S secret = secretJavaType.cast(secretType.fromValueMap(secretData));
-    checkState(secret != null, "Invalid %s secret definition for %s", secretType.name(), name);
-    return Optional.of(secret);
-  }
+    @Override
+    public <S extends Secret> Optional<S> getSecret(@Nonnull String name, @Nonnull SecretType secretType, // only used for type-safety at the call site
+    @Nonnull Class<S> secretJavaType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract Map<String, String> resolveSecret(@Nonnull String name);
+    protected abstract Map<String, String> resolveSecret(@Nonnull String name);
 }

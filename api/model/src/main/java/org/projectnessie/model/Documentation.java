@@ -21,36 +21,41 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import javax.validation.constraints.NotNull;
 import org.immutables.value.Value;
 
-/** Represents documentation for a content object in Nessie. */
+/**
+ * Represents documentation for a content object in Nessie.
+ */
 @Value.Immutable
 @JsonSerialize(as = ImmutableDocumentation.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableDocumentation.class)
 @JsonDeserialize(as = ImmutableDocumentation.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableDocumentation.class)
 public interface Documentation {
-  static ImmutableDocumentation.Builder builder() {
-    return ImmutableDocumentation.builder();
-  }
 
-  /**
-   * Mime type of the documentation.
-   *
-   * <p>Clients <em>must</em> interpret this value and <em>must not</em> assume a specific mime
-   * type.
-   */
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Value.Parameter(order = 1)
-  String getMimeType();
+    static ImmutableDocumentation.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Documentation text, format according to {@link #getMimeType()}. */
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Value.Parameter(order = 2)
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  String getText();
+    /**
+     * Mime type of the documentation.
+     *
+     * <p>Clients <em>must</em> interpret this value and <em>must not</em> assume a specific mime
+     * type.
+     */
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Value.Parameter(order = 1)
+    String getMimeType();
 
-  static Documentation of(String mimeType, String text) {
-    return ImmutableDocumentation.of(mimeType, text);
-  }
+    /**
+     * Documentation text, format according to {@link #getMimeType()}.
+     */
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Value.Parameter(order = 2)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    String getText();
+
+    static Documentation of(String mimeType, String text) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

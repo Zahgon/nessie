@@ -19,8 +19,9 @@ import org.projectnessie.api.NessieVersion;
 import picocli.CommandLine.IVersionProvider;
 
 public class NessieVersionProvider implements IVersionProvider {
-  @Override
-  public String[] getVersion() {
-    return new String[] {NessieVersion.NESSIE_VERSION};
-  }
+
+    @Override
+    public String[] getVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

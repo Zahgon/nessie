@@ -26,12 +26,13 @@ import org.projectnessie.services.rest.exceptions.BaseExceptionMapper;
 @ApplicationScoped
 public class AccessCheckExceptionMapper extends BaseExceptionMapper<AccessCheckException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public AccessCheckExceptionMapper() {}
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public AccessCheckExceptionMapper() {
+    }
 
-  @Override
-  public Response toResponse(AccessCheckException exception) {
-    return buildExceptionResponse(ErrorCode.FORBIDDEN, exception.getMessage(), exception);
-  }
+    @Override
+    public Response toResponse(AccessCheckException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

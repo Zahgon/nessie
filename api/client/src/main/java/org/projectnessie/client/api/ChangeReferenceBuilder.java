@@ -19,17 +19,14 @@ import org.projectnessie.model.Reference;
 
 public interface ChangeReferenceBuilder<B> {
 
-  B refType(Reference.ReferenceType referenceType);
+    B refType(Reference.ReferenceType referenceType);
 
-  B refName(String name);
+    B refName(String name);
 
-  B hash(String hash);
+    B hash(String hash);
 
-  @SuppressWarnings("unchecked")
-  default <R extends Reference> ChangeReferenceBuilder<?> reference(R reference) {
-    refName(reference.getName());
-    hash(reference.getHash());
-    refType(reference.getType());
-    return this;
-  }
+    @SuppressWarnings("unchecked")
+    default <R extends Reference> ChangeReferenceBuilder<?> reference(R reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

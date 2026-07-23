@@ -25,46 +25,36 @@ import tools.jackson.databind.DatabindContext;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.jsontype.impl.TypeIdResolverBase;
 
-/** Jackson 3 resolver for JSON type names to type-specific {@link CatalogOperation} subclasses. */
+/**
+ * Jackson 3 resolver for JSON type names to type-specific {@link CatalogOperation} subclasses.
+ */
 public class CatalogOperationTypeIdResolver3 extends TypeIdResolverBase {
 
-  private static final List<CatalogOperationTypeResolver> resolvers = load();
+    private static final List<CatalogOperationTypeResolver> resolvers = load();
 
-  private static List<CatalogOperationTypeResolver> load() {
-    ArrayList<CatalogOperationTypeResolver> list = new ArrayList<>();
-    ServiceLoader.load(CatalogOperationTypeResolver.class).forEach(list::add);
-    return list;
-  }
-
-  @Override
-  public String idFromValue(DatabindContext context, Object value) {
-    if (value instanceof CatalogOperation catalogOperation) {
-      return catalogOperation.getType().name();
+    private static List<CatalogOperationTypeResolver> load() {
+        ArrayList<CatalogOperationTypeResolver> list = new ArrayList<>();
+        ServiceLoader.load(CatalogOperationTypeResolver.class).forEach(list::add);
+        return list;
     }
 
-    return null;
-  }
-
-  @Override
-  public String idFromValueAndType(DatabindContext context, Object value, Class<?> suggestedType) {
-    return idFromValue(context, value);
-  }
-
-  @Override
-  public JsonTypeInfo.Id getMechanism() {
-    return JsonTypeInfo.Id.CUSTOM;
-  }
-
-  @Override
-  public JavaType typeFromId(DatabindContext context, String id) {
-    Content.Type type = ContentTypes.forName(id);
-    for (CatalogOperationTypeResolver resolver : resolvers) {
-      Class<? extends CatalogOperation> clazz = resolver.forContentType(type);
-      if (clazz != null) {
-        return context.constructType(clazz);
-      }
+    @Override
+    public String idFromValue(DatabindContext context, Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    throw new IllegalArgumentException("Unresolvable operation type: " + id);
-  }
+    @Override
+    public String idFromValueAndType(DatabindContext context, Object value, Class<?> suggestedType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JsonTypeInfo.Id getMechanism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JavaType typeFromId(DatabindContext context, String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

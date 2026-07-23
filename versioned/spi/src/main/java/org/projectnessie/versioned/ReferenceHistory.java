@@ -23,27 +23,28 @@ import org.projectnessie.model.CommitMeta;
 
 @Value.Immutable
 public interface ReferenceHistory {
-  ReferenceHistoryElement current();
 
-  List<ReferenceHistoryElement> previous();
+    ReferenceHistoryElement current();
 
-  CommitConsistency commitLogConsistency();
+    List<ReferenceHistoryElement> previous();
 
-  @Value.Immutable
-  interface ReferenceHistoryElement {
-    @Value.Parameter(order = 1)
-    Hash pointer();
+    CommitConsistency commitLogConsistency();
 
-    @Value.Parameter(order = 2)
-    CommitConsistency commitConsistency();
+    @Value.Immutable
+    interface ReferenceHistoryElement {
 
-    @Value.Parameter(order = 3)
-    @Nullable
-    CommitMeta meta();
+        @Value.Parameter(order = 1)
+        Hash pointer();
 
-    static ReferenceHistoryElement referenceHistoryElement(
-        Hash pointer, CommitConsistency commitConsistency, CommitMeta meta) {
-      return ImmutableReferenceHistoryElement.of(pointer, commitConsistency, meta);
+        @Value.Parameter(order = 2)
+        CommitConsistency commitConsistency();
+
+        @Value.Parameter(order = 3)
+        @Nullable
+        CommitMeta meta();
+
+        static ReferenceHistoryElement referenceHistoryElement(Hash pointer, CommitConsistency commitConsistency, CommitMeta meta) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

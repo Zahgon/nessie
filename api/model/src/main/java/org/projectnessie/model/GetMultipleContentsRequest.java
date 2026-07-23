@@ -32,21 +32,21 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableGetMultipleContentsRequest.class)
 public interface GetMultipleContentsRequest {
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Size
-  @jakarta.validation.constraints.Size(min = 1)
-  List<ContentKey> getRequestedKeys();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Size
+    @jakarta.validation.constraints.Size(min = 1)
+    List<ContentKey> getRequestedKeys();
 
-  static ImmutableGetMultipleContentsRequest.Builder builder() {
-    return ImmutableGetMultipleContentsRequest.builder();
-  }
+    static ImmutableGetMultipleContentsRequest.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static GetMultipleContentsRequest of(ContentKey... keys) {
-    return builder().addRequestedKeys(keys).build();
-  }
+    static GetMultipleContentsRequest of(ContentKey... keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static GetMultipleContentsRequest of(List<ContentKey> keys) {
-    return builder().addAllRequestedKeys(keys).build();
-  }
+    static GetMultipleContentsRequest of(List<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -30,40 +30,11 @@ import org.projectnessie.storage.uri.StorageUri;
 
 final class LakehouseLocationsBuilder {
 
-  public static LakehouseLocations build(LakehouseConfig config) {
-    LakehouseStorageLocations<S3NamedBucketOptions, S3BucketOptions> s3 =
-        buildLakehouseStorageLocations("s3", config.s3().buckets(), config.s3().defaultOptions());
-    LakehouseStorageLocations<GcsNamedBucketOptions, GcsBucketOptions> gcs =
-        buildLakehouseStorageLocations("gs", config.gcs().buckets(), config.gcs().defaultOptions());
-    LakehouseStorageLocations<AdlsNamedFileSystemOptions, AdlsFileSystemOptions> adls =
-        buildLakehouseStorageLocations(
-            "abfs", config.adls().fileSystems(), config.adls().defaultOptions());
+    public static LakehouseLocations build(LakehouseConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Map<String, LakehouseStorageLocations<?, ?>> locationsBySchema =
-        Map.of("s3", s3, "gs", gcs, "abfs", adls);
-
-    return ImmutableLakehouseLocations.of(locationsBySchema, s3, gcs, adls);
-  }
-
-  static <N extends PerBucket, D extends BucketOptions>
-      LakehouseStorageLocations<N, D> buildLakehouseStorageLocations(
-          String schema, Map<String, N> buckets, Optional<D> defaultOptions) {
-    Map<StorageUri, N> map =
-        buckets.entrySet().stream()
-            .collect(
-                Collectors.toMap(
-                    e -> {
-                      String key = e.getKey();
-                      N bucket = e.getValue();
-                      String authority =
-                          bucket.authority().isPresent()
-                              ? bucket.authority().get()
-                              : bucket.name().orElse(key);
-                      String bucketPathPrefix = bucket.pathPrefix().orElse("");
-                      return StorageUri.of(
-                          String.format("%s://%s/%s", schema, authority, bucketPathPrefix));
-                    },
-                    Map.Entry::getValue));
-    return ImmutableLakehouseStorageLocations.of(map, defaultOptions);
-  }
+    static <N extends PerBucket, D extends BucketOptions> LakehouseStorageLocations<N, D> buildLakehouseStorageLocations(String schema, Map<String, N> buckets, Optional<D> defaultOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

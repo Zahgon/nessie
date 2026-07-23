@@ -26,155 +26,111 @@ import org.projectnessie.model.Validation;
 
 public class DiffParams {
 
-  public static final String HASH_OPTIONAL_REGEX = "(" + Validation.HASH_REGEX + ")?";
+    public static final String HASH_OPTIONAL_REGEX = "(" + Validation.HASH_REGEX + ")?";
 
-  private static final char HASH_SEPARATOR = '*';
+    private static final char HASH_SEPARATOR = '*';
 
-  @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  private String fromRef;
+    @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    private String fromRef;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Pattern(regexp = HASH_OPTIONAL_REGEX, message = Validation.HASH_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = HASH_OPTIONAL_REGEX,
-      message = Validation.HASH_MESSAGE)
-  private String fromHashOnRef;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Pattern(regexp = HASH_OPTIONAL_REGEX, message = Validation.HASH_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = HASH_OPTIONAL_REGEX, message = Validation.HASH_MESSAGE)
+    private String fromHashOnRef;
 
-  @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  private String toRef;
+    @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    private String toRef;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Pattern(regexp = HASH_OPTIONAL_REGEX, message = Validation.HASH_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = HASH_OPTIONAL_REGEX,
-      message = Validation.HASH_MESSAGE)
-  private String toHashOnRef;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Pattern(regexp = HASH_OPTIONAL_REGEX, message = Validation.HASH_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = HASH_OPTIONAL_REGEX, message = Validation.HASH_MESSAGE)
+    private String toHashOnRef;
 
-  @Parameter(
-      description = "The 'from' reference (and optional hash) to start the diff from",
-      examples = {@ExampleObject(ref = "ref"), @ExampleObject(ref = "refForDiffWithHash")})
-  @PathParam("fromRefWithHash")
-  @jakarta.ws.rs.PathParam("fromRefWithHash")
-  private String fromRefWithHash;
+    @Parameter(description = "The 'from' reference (and optional hash) to start the diff from", examples = { @ExampleObject(ref = "ref"), @ExampleObject(ref = "refForDiffWithHash") })
+    @PathParam("fromRefWithHash")
+    @jakarta.ws.rs.PathParam("fromRefWithHash")
+    private String fromRefWithHash;
 
-  @Parameter(
-      description = "The 'to' reference (and optional hash) to end the diff at.",
-      examples = {@ExampleObject(ref = "ref"), @ExampleObject(ref = "refForDiffWithHash")})
-  @PathParam("toRefWithHash")
-  @jakarta.ws.rs.PathParam("toRefWithHash")
-  private String toRefWithHash;
+    @Parameter(description = "The 'to' reference (and optional hash) to end the diff at.", examples = { @ExampleObject(ref = "ref"), @ExampleObject(ref = "refForDiffWithHash") })
+    @PathParam("toRefWithHash")
+    @jakarta.ws.rs.PathParam("toRefWithHash")
+    private String toRefWithHash;
 
-  public DiffParams() {}
-
-  // for testing
-  DiffParams(String fromRefWithHash, String toRefWithHash) {
-    this.fromRefWithHash = fromRefWithHash;
-    this.toRefWithHash = toRefWithHash;
-  }
-
-  @org.immutables.builder.Builder.Constructor
-  DiffParams(
-      @NotNull @jakarta.validation.constraints.NotNull String fromRef,
-      @Nullable @jakarta.annotation.Nullable String fromHashOnRef,
-      @NotNull @jakarta.validation.constraints.NotNull String toRef,
-      @Nullable @jakarta.annotation.Nullable String toHashOnRef) {
-    this.fromRef = fromRef;
-    this.fromHashOnRef = fromHashOnRef;
-    this.toRef = toRef;
-    this.toHashOnRef = toHashOnRef;
-  }
-
-  private String parseRefName(String param) {
-    int idx = param.indexOf(HASH_SEPARATOR);
-    return idx == 0 ? null : idx < 0 ? param : param.substring(0, idx);
-  }
-
-  private String parseHash(String param) {
-    int idx = param.indexOf(HASH_SEPARATOR);
-    return idx < 0 ? null : param.substring(idx + 1);
-  }
-
-  public String getFromRef() {
-    if (fromRefWithHash != null) {
-      this.fromRef = parseRefName(fromRefWithHash);
-      this.fromHashOnRef = parseHash(fromRefWithHash);
-      fromRefWithHash = null;
+    public DiffParams() {
     }
-    return fromRef;
-  }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String getFromHashOnRef() {
-    if (fromRefWithHash != null) {
-      this.fromRef = parseRefName(fromRefWithHash);
-      this.fromHashOnRef = parseHash(fromRefWithHash);
-      fromRefWithHash = null;
+    // for testing
+    DiffParams(String fromRefWithHash, String toRefWithHash) {
+        this.fromRefWithHash = fromRefWithHash;
+        this.toRefWithHash = toRefWithHash;
     }
-    return emptyToNull(fromHashOnRef);
-  }
 
-  public String getToRef() {
-    if (toRefWithHash != null) {
-      this.toRef = parseRefName(toRefWithHash);
-      this.toHashOnRef = parseHash(toRefWithHash);
-      toRefWithHash = null;
+    @org.immutables.builder.Builder.Constructor
+    DiffParams(@NotNull @jakarta.validation.constraints.NotNull String fromRef, @Nullable @jakarta.annotation.Nullable String fromHashOnRef, @NotNull @jakarta.validation.constraints.NotNull String toRef, @Nullable @jakarta.annotation.Nullable String toHashOnRef) {
+        this.fromRef = fromRef;
+        this.fromHashOnRef = fromHashOnRef;
+        this.toRef = toRef;
+        this.toHashOnRef = toHashOnRef;
     }
-    return toRef;
-  }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String getToHashOnRef() {
-    if (toRefWithHash != null) {
-      this.toRef = parseRefName(toRefWithHash);
-      this.toHashOnRef = parseHash(toRefWithHash);
-      toRefWithHash = null;
+    private String parseRefName(String param) {
+        int idx = param.indexOf(HASH_SEPARATOR);
+        return idx == 0 ? null : idx < 0 ? param : param.substring(0, idx);
     }
-    return emptyToNull(toHashOnRef);
-  }
 
-  private static String emptyToNull(String s) {
-    if (s == null || s.isEmpty()) {
-      return null;
+    private String parseHash(String param) {
+        int idx = param.indexOf(HASH_SEPARATOR);
+        return idx < 0 ? null : param.substring(idx + 1);
     }
-    if (s.charAt(0) == '*') {
-      if (s.length() == 1) {
-        return null;
-      }
-      return s.substring(1);
-    }
-    return s;
-  }
 
-  public static DiffParamsBuilder builder() {
-    return new DiffParamsBuilder();
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public String getFromRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (!(o instanceof DiffParams that)) {
-      return false;
-    }
-    return Objects.equals(fromRef, that.fromRef)
-        && Objects.equals(fromHashOnRef, that.fromHashOnRef)
-        && Objects.equals(toRef, that.toRef)
-        && Objects.equals(toHashOnRef, that.toHashOnRef);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(fromRef, fromHashOnRef, toRef, toHashOnRef);
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String getFromHashOnRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getToRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String getToHashOnRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static String emptyToNull(String s) {
+        if (s == null || s.isEmpty()) {
+            return null;
+        }
+        if (s.charAt(0) == '*') {
+            if (s.length() == 1) {
+                return null;
+            }
+            return s.substring(1);
+        }
+        return s;
+    }
+
+    public static DiffParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

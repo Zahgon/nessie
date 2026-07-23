@@ -36,118 +36,108 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergViewMetadata.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergViewMetadata.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergViewMetadata {
-  String viewUuid();
 
-  int formatVersion();
+    String viewUuid();
 
-  /**
-   * The Iceberg view base location, usually something like {@code
-   * s3://bucket1/warehouse/ns/view_<uuid>}.
-   */
-  @Nullable
-  String location();
+    int formatVersion();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Map<String, String> properties();
+    /**
+     * The Iceberg view base location, usually something like {@code
+     * s3://bucket1/warehouse/ns/view_<uuid>}.
+     */
+    @Nullable
+    String location();
 
-  List<IcebergSchema> schemas();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Map<String, String> properties();
 
-  long currentVersionId();
+    List<IcebergSchema> schemas();
 
-  List<IcebergViewVersion> versions();
+    long currentVersionId();
 
-  List<IcebergViewHistoryEntry> versionLog();
+    List<IcebergViewVersion> versions();
 
-  static Builder builder() {
-    return ImmutableIcebergViewMetadata.builder();
-  }
+    List<IcebergViewHistoryEntry> versionLog();
 
-  @Value.Lazy
-  @JsonIgnore
-  default IcebergViewVersion currentVersion() {
-    for (IcebergViewVersion version : versions()) {
-      if (version.versionId() == currentVersionId()) {
-        return version;
-      }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalStateException(
-        "No matching current view version for ID "
-            + currentVersionId()
-            + ", has IDs "
-            + versions().stream()
-                .map(v -> Long.toString(v.versionId()))
-                .collect(Collectors.joining(", ")));
-  }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergViewMetadata instance);
+    @Value.Lazy
+    @JsonIgnore
+    default IcebergViewVersion currentVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder viewUuid(String viewUuid);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder formatVersion(int formatVersion);
+        @CanIgnoreReturnValue
+        Builder from(IcebergViewMetadata instance);
 
-    @CanIgnoreReturnValue
-    Builder location(String location);
+        @CanIgnoreReturnValue
+        Builder viewUuid(String viewUuid);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(String key, String value);
+        @CanIgnoreReturnValue
+        Builder formatVersion(int formatVersion);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder location(String location);
 
-    @CanIgnoreReturnValue
-    Builder properties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putProperty(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder putAllProperties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putProperty(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder addSchema(IcebergSchema element);
+        @CanIgnoreReturnValue
+        Builder properties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder addSchemas(IcebergSchema... elements);
+        @CanIgnoreReturnValue
+        Builder putAllProperties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder schemas(Iterable<? extends IcebergSchema> elements);
+        @CanIgnoreReturnValue
+        Builder addSchema(IcebergSchema element);
 
-    @CanIgnoreReturnValue
-    Builder addAllSchemas(Iterable<? extends IcebergSchema> elements);
+        @CanIgnoreReturnValue
+        Builder addSchemas(IcebergSchema... elements);
 
-    @CanIgnoreReturnValue
-    Builder currentVersionId(long currentVersionId);
+        @CanIgnoreReturnValue
+        Builder schemas(Iterable<? extends IcebergSchema> elements);
 
-    @CanIgnoreReturnValue
-    Builder addVersion(IcebergViewVersion element);
+        @CanIgnoreReturnValue
+        Builder addAllSchemas(Iterable<? extends IcebergSchema> elements);
 
-    @CanIgnoreReturnValue
-    Builder addVersions(IcebergViewVersion... elements);
+        @CanIgnoreReturnValue
+        Builder currentVersionId(long currentVersionId);
 
-    @CanIgnoreReturnValue
-    Builder versions(Iterable<? extends IcebergViewVersion> elements);
+        @CanIgnoreReturnValue
+        Builder addVersion(IcebergViewVersion element);
 
-    @CanIgnoreReturnValue
-    Builder addAllVersions(Iterable<? extends IcebergViewVersion> elements);
+        @CanIgnoreReturnValue
+        Builder addVersions(IcebergViewVersion... elements);
 
-    @CanIgnoreReturnValue
-    Builder addVersionLog(IcebergViewHistoryEntry element);
+        @CanIgnoreReturnValue
+        Builder versions(Iterable<? extends IcebergViewVersion> elements);
 
-    @CanIgnoreReturnValue
-    Builder addVersionLog(IcebergViewHistoryEntry... elements);
+        @CanIgnoreReturnValue
+        Builder addAllVersions(Iterable<? extends IcebergViewVersion> elements);
 
-    @CanIgnoreReturnValue
-    Builder versionLog(Iterable<? extends IcebergViewHistoryEntry> elements);
+        @CanIgnoreReturnValue
+        Builder addVersionLog(IcebergViewHistoryEntry element);
 
-    @CanIgnoreReturnValue
-    Builder addAllVersionLog(Iterable<? extends IcebergViewHistoryEntry> elements);
+        @CanIgnoreReturnValue
+        Builder addVersionLog(IcebergViewHistoryEntry... elements);
 
-    IcebergViewMetadata build();
-  }
+        @CanIgnoreReturnValue
+        Builder versionLog(Iterable<? extends IcebergViewHistoryEntry> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllVersionLog(Iterable<? extends IcebergViewHistoryEntry> elements);
+
+        IcebergViewMetadata build();
+    }
 }

@@ -18,16 +18,10 @@ package org.projectnessie.nessie.cli.grammar;
 import org.projectnessie.nessie.cli.grammar.ast.BaseNode;
 
 public interface IdentifierOrLiteral {
-  String getStringValue();
 
-  static String stringValueOf(BaseNode node, String childNode) {
-    if (node == null) {
-      return null;
+    String getStringValue();
+
+    static String stringValueOf(BaseNode node, String childNode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    IdentifierOrLiteral child = ((IdentifierOrLiteral) node.getNamedChild(childNode));
-    if (child != null) {
-      return child.getStringValue();
-    }
-    return null;
-  }
 }

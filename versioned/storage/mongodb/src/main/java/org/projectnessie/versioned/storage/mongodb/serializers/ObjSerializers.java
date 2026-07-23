@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.mongodb.serializers;
 
 import static java.util.Objects.requireNonNull;
-
 import jakarta.annotation.Nonnull;
 import java.util.HashSet;
 import java.util.Set;
@@ -26,48 +25,20 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public final class ObjSerializers {
 
-  public static final Set<ObjSerializer<?>> ALL_SERIALIZERS =
-      Set.of(
-          CommitObjSerializer.INSTANCE,
-          ContentValueObjSerializer.INSTANCE,
-          IndexSegmentsObjSerializer.INSTANCE,
-          IndexObjSerializer.INSTANCE,
-          RefObjSerializer.INSTANCE,
-          StringObjSerializer.INSTANCE,
-          TagObjSerializer.INSTANCE,
-          UniqueIdObjSerializer.INSTANCE,
-          CustomObjSerializer.INSTANCE);
+    public static final Set<ObjSerializer<?>> ALL_SERIALIZERS = Set.of(CommitObjSerializer.INSTANCE, ContentValueObjSerializer.INSTANCE, IndexSegmentsObjSerializer.INSTANCE, IndexObjSerializer.INSTANCE, RefObjSerializer.INSTANCE, StringObjSerializer.INSTANCE, TagObjSerializer.INSTANCE, UniqueIdObjSerializer.INSTANCE, CustomObjSerializer.INSTANCE);
 
-  static {
-    Set<String> payloadFieldNames = new HashSet<>();
-    ALL_SERIALIZERS.forEach(
-        serializer -> {
-          String fieldName = requireNonNull(serializer.fieldName());
-          if (!payloadFieldNames.add(fieldName)) {
-            throw new IllegalStateException("Duplicate field name: " + fieldName);
-          }
+    static {
+        Set<String> payloadFieldNames = new HashSet<>();
+        ALL_SERIALIZERS.forEach(serializer -> {
+            String fieldName = requireNonNull(serializer.fieldName());
+            if (!payloadFieldNames.add(fieldName)) {
+                throw new IllegalStateException("Duplicate field name: " + fieldName);
+            }
         });
-  }
-
-  @Nonnull
-  public static ObjSerializer<Obj> forType(@Nonnull ObjType type) {
-    ObjSerializer<?> serializer = CustomObjSerializer.INSTANCE;
-    if (type instanceof StandardObjType standardObjType) {
-      serializer =
-          switch (standardObjType) {
-            case COMMIT -> CommitObjSerializer.INSTANCE;
-            case INDEX_SEGMENTS -> IndexSegmentsObjSerializer.INSTANCE;
-            case INDEX -> IndexObjSerializer.INSTANCE;
-            case REF -> RefObjSerializer.INSTANCE;
-            case STRING -> StringObjSerializer.INSTANCE;
-            case TAG -> TagObjSerializer.INSTANCE;
-            case VALUE -> ContentValueObjSerializer.INSTANCE;
-            case UNIQUE -> UniqueIdObjSerializer.INSTANCE;
-            default -> throw new IllegalArgumentException("Unknown standard object type: " + type);
-          };
     }
-    @SuppressWarnings("unchecked")
-    ObjSerializer<Obj> cast = (ObjSerializer<Obj>) serializer;
-    return cast;
-  }
+
+    @Nonnull
+    public static ObjSerializer<Obj> forType(@Nonnull ObjType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -21,27 +21,23 @@ import org.projectnessie.server.store.proto.ObjectTypes;
 
 public final class NamespaceSerializer extends BaseSerializer<Namespace> {
 
-  @Override
-  public Content.Type contentType() {
-    return Content.Type.NAMESPACE;
-  }
+    @Override
+    public Content.Type contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int payload() {
-    return 4;
-  }
+    @Override
+    public int payload() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void toStoreOnRefState(Namespace content, ObjectTypes.Content.Builder builder) {
-    builder.setNamespace(
-        ObjectTypes.Namespace.newBuilder()
-            .addAllElements(content.getElements())
-            .putAllProperties(content.getProperties())
-            .build());
-  }
+    @Override
+    protected void toStoreOnRefState(Namespace content, ObjectTypes.Content.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected Namespace valueFromStore(ObjectTypes.Content content) {
-    return valueFromStoreNamespace(content);
-  }
+    @Override
+    protected Namespace valueFromStore(ObjectTypes.Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

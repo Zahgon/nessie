@@ -24,7 +24,6 @@ import static org.projectnessie.versioned.storage.bigtable.BigTableConstants.FAM
 import static org.projectnessie.versioned.storage.bigtable.BigTableConstants.TABLE_OBJS;
 import static org.projectnessie.versioned.storage.bigtable.BigTableConstants.TABLE_REFS;
 import static org.projectnessie.versioned.storage.bigtable.BigTablePersist.apiException;
-
 import com.google.api.gax.batching.Batcher;
 import com.google.api.gax.rpc.ApiException;
 import com.google.api.gax.rpc.NotFoundException;
@@ -54,178 +53,141 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class BigTableBackend implements Backend {
-  private static final Logger LOGGER = LoggerFactory.getLogger(BigTableBackend.class);
-  static final ByteString REPO_REGEX_SUFFIX = copyFromUtf8("\\C*");
 
-  private final BigTableBackendConfig config;
-  private final BigtableDataClient dataClient;
-  private final BigtableTableAdminClient tableAdminClient;
+    private static final Logger LOGGER = LoggerFactory.getLogger(BigTableBackend.class);
 
-  final String tableRefs;
-  final String tableObjs;
-  final TableId tableRefsId;
-  final TableId tableObjsId;
+    static final ByteString REPO_REGEX_SUFFIX = copyFromUtf8("\\C*");
 
-  public BigTableBackend(@Nonnull BigTableBackendConfig config) {
-    this.config = config;
-    this.dataClient = config.dataClient();
-    this.tableAdminClient = config.tableAdminClient();
-    this.tableRefs =
-        config.tablePrefix().map(prefix -> prefix + '_' + TABLE_REFS).orElse(TABLE_REFS);
-    this.tableObjs =
-        config.tablePrefix().map(prefix -> prefix + '_' + TABLE_OBJS).orElse(TABLE_OBJS);
-    this.tableRefsId = TableId.of(tableRefs);
-    this.tableObjsId = TableId.of(tableObjs);
-  }
+    private final BigTableBackendConfig config;
 
-  @Nonnull
-  public BigTableBackendConfig config() {
-    return config;
-  }
+    private final BigtableDataClient dataClient;
 
-  @Nonnull
-  BigtableDataClient client() {
-    return dataClient;
-  }
+    private final BigtableTableAdminClient tableAdminClient;
 
-  @Nullable
-  BigtableTableAdminClient adminClient() {
-    return tableAdminClient;
-  }
+    final String tableRefs;
 
-  @Override
-  @Nonnull
-  public PersistFactory createFactory() {
-    return new BigTablePersistFactory(this);
-  }
+    final String tableObjs;
 
-  @Override
-  public void close() {
-    RuntimeException ex = null;
-    try {
-      dataClient.close();
-    } catch (Exception e) {
-      ex = new RuntimeException(e);
+    final TableId tableRefsId;
+
+    final TableId tableObjsId;
+
+    public BigTableBackend(@Nonnull BigTableBackendConfig config) {
+        this.config = config;
+        this.dataClient = config.dataClient();
+        this.tableAdminClient = config.tableAdminClient();
+        this.tableRefs = config.tablePrefix().map(prefix -> prefix + '_' + TABLE_REFS).orElse(TABLE_REFS);
+        this.tableObjs = config.tablePrefix().map(prefix -> prefix + '_' + TABLE_OBJS).orElse(TABLE_OBJS);
+        this.tableRefsId = TableId.of(tableRefs);
+        this.tableObjsId = TableId.of(tableObjs);
     }
-    try {
-      if (tableAdminClient != null) {
-        tableAdminClient.close();
-      }
-    } catch (Exception e) {
-      if (ex == null) {
-        ex = new RuntimeException(e);
-      } else {
-        ex.addSuppressed(e);
-      }
-    }
-    if (ex != null) {
-      throw ex;
-    }
-  }
 
-  @Override
-  public Optional<String> setupSchema() {
-    if (tableAdminClient == null) {
-      // If BigTable admin client is not available, check at least that the required tables exist.
-      boolean refs = checkTableNoAdmin(tableRefsId);
-      boolean objs = checkTableNoAdmin(tableObjsId);
-      checkState(
-          refs && objs,
-          "Not all required tables (%s and %s) are available in BigTable, cannot start.",
-          tableRefs,
-          tableObjs);
-      LOGGER.info("No Bigtable admin client available, skipping schema setup");
-    } else {
-      checkTable(tableRefs, FAMILY_REFS);
-      checkTable(tableObjs, FAMILY_OBJS);
+    @Nonnull
+    public BigTableBackendConfig config() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return tableAdminClient != null ? Optional.empty() : Optional.of("no admin client");
-  }
 
-  private boolean checkTableNoAdmin(TableId table) {
-    try {
-      dataClient.readRow(table, "dummy");
-      return true;
-    } catch (NotFoundException nf) {
-      LOGGER.error("Nessie table '{}' does not exist in Google Bigtable", table);
+    @Nonnull
+    BigtableDataClient client() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  private void checkTable(String table, String family) {
-    BigtableTableAdminClient client = requireNonNull(tableAdminClient, "tableAdminClient");
-    try {
-      client.getTable(table);
-    } catch (NotFoundException nf) {
-      LOGGER.info("Creating Nessie table '{}' in Google Bigtable...", table);
-      client.createTable(CreateTableRequest.of(table).addFamily(family));
+    @Nullable
+    BigtableTableAdminClient adminClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void eraseRepositories(Set<String> repositoryIds) {
-    Queue<String> toDelete = new ArrayDeque<>(repositoryIds);
-    eraseRepositoriesAdminClient(toDelete);
-    eraseRepositoriesNoAdminClient(toDelete);
-  }
+    @Override
+    @Nonnull
+    public PersistFactory createFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void eraseRepositoriesAdminClient(Queue<String> repositoryIds) {
-    if (tableAdminClient != null) {
-      while (!repositoryIds.isEmpty()) {
-        String repoId = repositoryIds.peek();
-        ByteString prefix = copyFromUtf8(repoId + ':');
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<String> setupSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private boolean checkTableNoAdmin(TableId table) {
         try {
-          tableAdminClient.dropRowRange(tableRefs, prefix);
-          tableAdminClient.dropRowRange(tableObjs, prefix);
-        } catch (ApiException e) {
-          LOGGER.warn("Could not erase repo with admin client, switching to data client", e);
-          return;
+            dataClient.readRow(table, "dummy");
+            return true;
+        } catch (NotFoundException nf) {
+            LOGGER.error("Nessie table '{}' does not exist in Google Bigtable", table);
         }
-        repositoryIds.poll();
-      }
+        return false;
     }
-  }
 
-  private void eraseRepositoriesNoAdminClient(Collection<String> repositoryIds) {
-    if (!repositoryIds.isEmpty()) {
-      List<ByteString> prefixes =
-          repositoryIds.stream()
-              .map(repoId -> copyFromUtf8(repoId + ':'))
-              .collect(Collectors.toList());
-      eraseRepositoriesTable(tableRefsId, prefixes);
-      eraseRepositoriesTable(tableObjsId, prefixes);
+    private void checkTable(String table, String family) {
+        BigtableTableAdminClient client = requireNonNull(tableAdminClient, "tableAdminClient");
+        try {
+            client.getTable(table);
+        } catch (NotFoundException nf) {
+            LOGGER.info("Creating Nessie table '{}' in Google Bigtable...", table);
+            client.createTable(CreateTableRequest.of(table).addFamily(family));
+        }
     }
-  }
 
-  @SuppressWarnings("FutureReturnValueIgnored")
-  private void eraseRepositoriesTable(TableId tableId, List<ByteString> prefixes) {
-
-    Query query =
-        Query.create(tableId)
-            .filter(FILTERS.chain().filter(repoFilter(prefixes)).filter(FILTERS.value().strip()));
-
-    try (Batcher<RowMutationEntry, Void> batcher = dataClient.newBulkMutationBatcher(tableId)) {
-      ServerStream<Row> rows = dataClient.readRows(query);
-      for (Row row : rows) {
-        batcher.add(RowMutationEntry.create(row.getKey()).deleteRow());
-      }
-    } catch (ApiException e) {
-      throw apiException(e);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
-      throw new RuntimeException(e);
+    @Override
+    public void eraseRepositories(Set<String> repositoryIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static Filter repoFilter(List<ByteString> prefixes) {
-    if (prefixes.size() == 1) {
-      return FILTERS.key().regex(prefixes.get(0).concat(REPO_REGEX_SUFFIX));
-    } else {
-      Filters.InterleaveFilter filter = FILTERS.interleave();
-      for (ByteString prefix : prefixes) {
-        filter.filter(FILTERS.key().regex(prefix.concat(REPO_REGEX_SUFFIX)));
-      }
-      return filter;
+    private void eraseRepositoriesAdminClient(Queue<String> repositoryIds) {
+        if (tableAdminClient != null) {
+            while (!repositoryIds.isEmpty()) {
+                String repoId = repositoryIds.peek();
+                ByteString prefix = copyFromUtf8(repoId + ':');
+                try {
+                    tableAdminClient.dropRowRange(tableRefs, prefix);
+                    tableAdminClient.dropRowRange(tableObjs, prefix);
+                } catch (ApiException e) {
+                    LOGGER.warn("Could not erase repo with admin client, switching to data client", e);
+                    return;
+                }
+                repositoryIds.poll();
+            }
+        }
     }
-  }
+
+    private void eraseRepositoriesNoAdminClient(Collection<String> repositoryIds) {
+        if (!repositoryIds.isEmpty()) {
+            List<ByteString> prefixes = repositoryIds.stream().map(repoId -> copyFromUtf8(repoId + ':')).collect(Collectors.toList());
+            eraseRepositoriesTable(tableRefsId, prefixes);
+            eraseRepositoriesTable(tableObjsId, prefixes);
+        }
+    }
+
+    @SuppressWarnings("FutureReturnValueIgnored")
+    private void eraseRepositoriesTable(TableId tableId, List<ByteString> prefixes) {
+        Query query = Query.create(tableId).filter(FILTERS.chain().filter(repoFilter(prefixes)).filter(FILTERS.value().strip()));
+        try (Batcher<RowMutationEntry, Void> batcher = dataClient.newBulkMutationBatcher(tableId)) {
+            ServerStream<Row> rows = dataClient.readRows(query);
+            for (Row row : rows) {
+                batcher.add(RowMutationEntry.create(row.getKey()).deleteRow());
+            }
+        } catch (ApiException e) {
+            throw apiException(e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static Filter repoFilter(List<ByteString> prefixes) {
+        if (prefixes.size() == 1) {
+            return FILTERS.key().regex(prefixes.get(0).concat(REPO_REGEX_SUFFIX));
+        } else {
+            Filters.InterleaveFilter filter = FILTERS.interleave();
+            for (ByteString prefix : prefixes) {
+                filter.filter(FILTERS.key().regex(prefix.concat(REPO_REGEX_SUFFIX)));
+            }
+            return filter;
+        }
+    }
 }

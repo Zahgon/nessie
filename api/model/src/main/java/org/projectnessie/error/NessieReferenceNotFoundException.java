@@ -15,23 +15,25 @@
  */
 package org.projectnessie.error;
 
-/** This exception is thrown when a requested reference is not present in the store. */
+/**
+ * This exception is thrown when a requested reference is not present in the store.
+ */
 public class NessieReferenceNotFoundException extends NessieNotFoundException {
 
-  public NessieReferenceNotFoundException(String message) {
-    super(message);
-  }
+    public NessieReferenceNotFoundException(String message) {
+        super(message);
+    }
 
-  public NessieReferenceNotFoundException(String message, Throwable cause) {
-    super(message, cause);
-  }
+    public NessieReferenceNotFoundException(String message, Throwable cause) {
+        super(message, cause);
+    }
 
-  public NessieReferenceNotFoundException(NessieError error) {
-    super(error);
-  }
+    public NessieReferenceNotFoundException(NessieError error) {
+        super(error);
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.REFERENCE_NOT_FOUND;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

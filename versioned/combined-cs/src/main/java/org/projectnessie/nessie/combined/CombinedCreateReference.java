@@ -25,31 +25,14 @@ import org.projectnessie.model.Reference;
 
 public class CombinedCreateReference extends BaseCreateReferenceBuilder {
 
-  private final TreeApi treeApi;
+    private final TreeApi treeApi;
 
-  protected CombinedCreateReference(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
-
-  @Override
-  public Reference create() throws NessieNotFoundException, NessieConflictException {
-    Reference source;
-    if (sourceRefName == null) {
-      if (reference.getHash() == null) {
-        source = null;
-      } else {
-        source = Detached.of(reference.getHash());
-      }
-    } else {
-      source = Branch.of(sourceRefName, reference.getHash());
+    protected CombinedCreateReference(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
 
-    try {
-      return treeApi
-          .createReference(reference.getName(), reference.getType().name(), source)
-          .getReference();
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    @Override
+    public Reference create() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

@@ -27,43 +27,30 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieMapTypeSpec.class)
 public interface NessieMapTypeSpec extends NessieTypeSpec {
 
-  NessieTypeSpec keyType();
+    NessieTypeSpec keyType();
 
-  // TODO do we want to permanently associate a field to an Iceberg column-ID?
-  int icebergKeyFieldId();
+    // TODO do we want to permanently associate a field to an Iceberg column-ID?
+    int icebergKeyFieldId();
 
-  NessieTypeSpec valueType();
+    NessieTypeSpec valueType();
 
-  // TODO do we want to permanently associate a field to an Iceberg column-ID?
-  int icebergValueFieldId();
+    // TODO do we want to permanently associate a field to an Iceberg column-ID?
+    int icebergValueFieldId();
 
-  boolean valuesNullable();
+    boolean valuesNullable();
 
-  @Override
-  default NessieType type() {
-    return NessieType.MAP;
-  }
-
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher
-        .hash(type().lowerCaseName())
-        .hash(keyType())
-        .hash(icebergKeyFieldId())
-        .hash(valueType())
-        .hash(icebergValueFieldId())
-        .hash(valuesNullable());
-  }
-
-  @Override
-  default StringBuilder asString(StringBuilder targetBuffer) {
-    targetBuffer.append("map<");
-    keyType().asString(targetBuffer);
-    targetBuffer.append(",");
-    valueType().asString(targetBuffer);
-    if (valuesNullable()) {
-      targetBuffer.append(" null");
+    @Override
+    default NessieType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return targetBuffer.append(">");
-  }
+
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    default StringBuilder asString(StringBuilder targetBuffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

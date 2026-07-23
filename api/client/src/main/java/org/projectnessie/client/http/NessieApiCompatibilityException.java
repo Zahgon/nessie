@@ -17,65 +17,45 @@ package org.projectnessie.client.http;
 
 public class NessieApiCompatibilityException extends RuntimeException {
 
-  private final int clientApiVersion;
-  private final int minServerApiVersion;
-  private final int maxServerApiVersion;
-  private final int actualServerApiVersion;
+    private final int clientApiVersion;
 
-  public NessieApiCompatibilityException(
-      int clientApiVersion,
-      int minServerApiVersion,
-      int maxServerApiVersion,
-      int actualServerApiVersion) {
-    super(
-        formatMessage(
-            clientApiVersion, minServerApiVersion, maxServerApiVersion, actualServerApiVersion));
-    this.clientApiVersion = clientApiVersion;
-    this.minServerApiVersion = minServerApiVersion;
-    this.maxServerApiVersion = maxServerApiVersion;
-    this.actualServerApiVersion = actualServerApiVersion;
-  }
+    private final int minServerApiVersion;
 
-  private static String formatMessage(
-      int clientApiVersion,
-      int minServerApiVersion,
-      int maxServerApiVersion,
-      int actualServerApiVersion) {
-    if (clientApiVersion < minServerApiVersion) {
-      return String.format(
-          "API version %d is too old for server (minimum supported version is %d)",
-          clientApiVersion, minServerApiVersion);
+    private final int maxServerApiVersion;
+
+    private final int actualServerApiVersion;
+
+    public NessieApiCompatibilityException(int clientApiVersion, int minServerApiVersion, int maxServerApiVersion, int actualServerApiVersion) {
+        super(formatMessage(clientApiVersion, minServerApiVersion, maxServerApiVersion, actualServerApiVersion));
+        this.clientApiVersion = clientApiVersion;
+        this.minServerApiVersion = minServerApiVersion;
+        this.maxServerApiVersion = maxServerApiVersion;
+        this.actualServerApiVersion = actualServerApiVersion;
     }
-    if (clientApiVersion > maxServerApiVersion) {
-      return String.format(
-          "API version %d is too new for server (maximum supported version is %d)",
-          clientApiVersion, maxServerApiVersion);
+
+    private static String formatMessage(int clientApiVersion, int minServerApiVersion, int maxServerApiVersion, int actualServerApiVersion) {
+        if (clientApiVersion < minServerApiVersion) {
+            return String.format("API version %d is too old for server (minimum supported version is %d)", clientApiVersion, minServerApiVersion);
+        }
+        if (clientApiVersion > maxServerApiVersion) {
+            return String.format("API version %d is too new for server (maximum supported version is %d)", clientApiVersion, maxServerApiVersion);
+        }
+        return String.format("API version mismatch, check URI prefix (expected: %d, actual: %d)", clientApiVersion, actualServerApiVersion);
     }
-    return String.format(
-        "API version mismatch, check URI prefix (expected: %d, actual: %d)",
-        clientApiVersion, actualServerApiVersion);
-  }
 
-  /** The client's API version. */
-  public int getClientApiVersion() {
-    return clientApiVersion;
-  }
+    public int getClientApiVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The minimum API version supported by the server. */
-  public int getMinServerApiVersion() {
-    return minServerApiVersion;
-  }
+    public int getMinServerApiVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The maximum API version supported by the server. */
-  public int getMaxServerApiVersion() {
-    return maxServerApiVersion;
-  }
+    public int getMaxServerApiVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * The actual API version used by the server, or zero if the server does not report its actual API
-   * version.
-   */
-  public int getActualServerApiVersion() {
-    return actualServerApiVersion;
-  }
+    public int getActualServerApiVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

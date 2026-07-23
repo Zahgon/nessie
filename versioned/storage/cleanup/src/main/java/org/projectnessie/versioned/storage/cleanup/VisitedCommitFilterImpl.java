@@ -19,27 +19,25 @@ import static org.agrona.collections.Hashing.DEFAULT_LOAD_FACTOR;
 import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_OBJECT_HASH_SET;
 import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_OBJ_ID;
 import static org.projectnessie.versioned.storage.cleanup.HeapSizes.HEAP_SIZE_PRIMITIVE_OBJ_ARRAY;
-
 import org.agrona.collections.ObjectHashSet;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 final class VisitedCommitFilterImpl implements VisitedCommitFilter {
-  private final ObjectHashSet<ObjId> visited = new ObjectHashSet<>(64, DEFAULT_LOAD_FACTOR);
 
-  @Override
-  public boolean mustVisit(ObjId commitObjId) {
-    return visited.add(commitObjId);
-  }
+    private final ObjectHashSet<ObjId> visited = new ObjectHashSet<>(64, DEFAULT_LOAD_FACTOR);
 
-  @Override
-  public boolean alreadyVisited(ObjId commitObjId) {
-    return visited.contains(commitObjId);
-  }
+    @Override
+    public boolean mustVisit(ObjId commitObjId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public long estimatedHeapPressure() {
-    var sz = visited.size();
-    var cap = visited.capacity();
-    return HEAP_SIZE_OBJECT_HASH_SET + HEAP_SIZE_PRIMITIVE_OBJ_ARRAY * cap + HEAP_SIZE_OBJ_ID * sz;
-  }
+    @Override
+    public boolean alreadyVisited(ObjId commitObjId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public long estimatedHeapPressure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

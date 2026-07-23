@@ -26,38 +26,39 @@ import org.projectnessie.nessie.tasks.async.TasksAsync;
  * implementations.
  */
 public abstract class WrappingTasksAsync implements TasksAsync {
-  private final TasksAsync delegate;
 
-  protected WrappingTasksAsync(TasksAsync delegate) {
-    this.delegate = delegate;
-  }
+    private final TasksAsync delegate;
 
-  protected abstract Runnable wrapRunnable(Runnable runnable);
+    protected WrappingTasksAsync(TasksAsync delegate) {
+        this.delegate = delegate;
+    }
 
-  protected abstract <R> Supplier<R> wrapSupplier(Supplier<R> supplier);
+    protected abstract Runnable wrapRunnable(Runnable runnable);
 
-  @Override
-  public Clock clock() {
-    return delegate.clock();
-  }
+    protected abstract <R> Supplier<R> wrapSupplier(Supplier<R> supplier);
 
-  @Override
-  public CompletionStage<Void> call(Runnable runnable) {
-    return delegate.call(wrapRunnable(runnable));
-  }
+    @Override
+    public Clock clock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public <R> CompletionStage<R> supply(Supplier<R> supplier) {
-    return delegate.supply(wrapSupplier(supplier));
-  }
+    @Override
+    public CompletionStage<Void> call(Runnable runnable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CompletionStage<Void> schedule(Runnable runnable, Instant scheduleNotBefore) {
-    return delegate.schedule(wrapRunnable(runnable), scheduleNotBefore);
-  }
+    @Override
+    public <R> CompletionStage<R> supply(Supplier<R> supplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public long calculateDelay(Clock clock, long minimumDelayMillis, Instant scheduleNotBefore) {
-    return delegate.calculateDelay(clock, minimumDelayMillis, scheduleNotBefore);
-  }
+    @Override
+    public CompletionStage<Void> schedule(Runnable runnable, Instant scheduleNotBefore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public long calculateDelay(Clock clock, long minimumDelayMillis, Instant scheduleNotBefore) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

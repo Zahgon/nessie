@@ -22,22 +22,23 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface ConnectCommandSpec extends CommandSpec {
-  @Override
-  default CommandType commandType() {
-    return CommandType.CONNECT;
-  }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return CommandSpec.super.sourceNode();
-  }
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String getUri();
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  String getInitialReference();
+    String getUri();
 
-  Map<String, String> getParameters();
+    @Nullable
+    String getInitialReference();
+
+    Map<String, String> getParameters();
 }

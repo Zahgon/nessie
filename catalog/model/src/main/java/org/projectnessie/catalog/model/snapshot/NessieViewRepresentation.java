@@ -26,30 +26,26 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
-@JsonSubTypes({
-  @JsonSubTypes.Type(
-      value = NessieViewRepresentation.NessieViewSQLRepresentation.class,
-      name = "sql"),
-})
+@JsonSubTypes({ @JsonSubTypes.Type(value = NessieViewRepresentation.NessieViewSQLRepresentation.class, name = "sql") })
 public interface NessieViewRepresentation {
-  @NessieImmutable
-  @JsonTypeName("sql")
-  @JsonSerialize(as = ImmutableNessieViewSQLRepresentation.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableNessieViewSQLRepresentation.class)
-  @JsonDeserialize(as = ImmutableNessieViewSQLRepresentation.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(
-      as = ImmutableNessieViewSQLRepresentation.class)
-  interface NessieViewSQLRepresentation extends NessieViewRepresentation {
-    String sql();
 
-    String dialect();
+    @NessieImmutable
+    @JsonTypeName("sql")
+    @JsonSerialize(as = ImmutableNessieViewSQLRepresentation.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableNessieViewSQLRepresentation.class)
+    @JsonDeserialize(as = ImmutableNessieViewSQLRepresentation.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieViewSQLRepresentation.class)
+    interface NessieViewSQLRepresentation extends NessieViewRepresentation {
 
-    static NessieViewSQLRepresentation nessieViewSQLRepresentation(String sql, String dialect) {
-      return ImmutableNessieViewSQLRepresentation.of(sql, dialect);
+        String sql();
+
+        String dialect();
+
+        static NessieViewSQLRepresentation nessieViewSQLRepresentation(String sql, String dialect) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

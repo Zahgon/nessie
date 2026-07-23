@@ -22,22 +22,25 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface PurgeStats {
-  Instant started();
 
-  Instant ended();
+    Instant started();
 
-  default Duration duration() {
-    return Duration.between(started(), ended());
-  }
+    Instant ended();
 
-  /** Number of objects handled while scanning the Nessie repository. */
-  long numScannedObjs();
+    default Duration duration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Number of purged (deleted) objects. For a {@linkplain CleanupParams#dryRun() dry-run}, this
-   * value indicates the number of objects that <em>would</em> have been deleted.
-   */
-  long numPurgedObjs();
+    /**
+     * Number of objects handled while scanning the Nessie repository.
+     */
+    long numScannedObjs();
 
-  Optional<Exception> failure();
+    /**
+     * Number of purged (deleted) objects. For a {@linkplain CleanupParams#dryRun() dry-run}, this
+     * value indicates the number of objects that <em>would</em> have been deleted.
+     */
+    long numPurgedObjs();
+
+    Optional<Exception> failure();
 }

@@ -25,22 +25,19 @@ import org.projectnessie.model.Namespace;
 
 final class HttpGetNamespace extends BaseGetNamespaceBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpGetNamespace(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpGetNamespace(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Namespace get() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    NamespaceParamsBuilder builder =
-        NamespaceParams.builder().namespace(namespace).refName(refName).hashOnRef(hashOnRef);
-    return client.getNamespaceApi().getNamespace(builder.build());
-  }
+    @Override
+    public Namespace get() throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetNamespaceResult getWithResponse() {
-    throw new UnsupportedOperationException(
-        "Extended commit response data is not available in API v1");
-  }
+    @Override
+    public GetNamespaceResult getWithResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

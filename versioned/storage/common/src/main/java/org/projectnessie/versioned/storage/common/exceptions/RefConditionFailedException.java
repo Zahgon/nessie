@@ -20,14 +20,13 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public class RefConditionFailedException extends RefException {
 
-  public RefConditionFailedException(@Nonnull Reference reference) {
-    super(reference, "Reference " + reference.name() + " pointer expectation failed");
-  }
+    public RefConditionFailedException(@Nonnull Reference reference) {
+        super(reference, "Reference " + reference.name() + " pointer expectation failed");
+    }
 
-  @Nonnull
-  @Override
-  public Reference reference() {
-    //noinspection DataFlowIssue
-    return super.reference();
-  }
+    @Nonnull
+    @Override
+    public Reference reference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

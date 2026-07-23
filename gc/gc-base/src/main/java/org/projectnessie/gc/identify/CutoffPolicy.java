@@ -29,61 +29,26 @@ import java.util.Locale;
 @FunctionalInterface
 public interface CutoffPolicy {
 
-  Instant NO_TIMESTAMP = Instant.MAX;
+    Instant NO_TIMESTAMP = Instant.MAX;
 
-  @SuppressWarnings("ClassInitializationDeadlock")
-  CutoffPolicy NONE = new NoneCutoffPolicy();
+    @SuppressWarnings("ClassInitializationDeadlock")
+    CutoffPolicy NONE = new NoneCutoffPolicy();
 
-  /**
-   * The timestamp of the "cutoff point" in a reference or {@link #NO_TIMESTAMP} for "no timestamp",
-   * never {@code null}.
-   */
-  default Instant timestamp() {
-    return NO_TIMESTAMP;
-  }
-
-  boolean isCutoff(@Nonnull Instant commitTime, int numCommits);
-
-  static CutoffPolicy atTimestamp(@Nonnull Instant cutoffTimestamp) {
-    return new TimestampCutoffPolicy(cutoffTimestamp);
-  }
-
-  static CutoffPolicy numCommits(int commits) {
-    return new NumCommitsCutoffPolicy(commits);
-  }
-
-  /**
-   * Parse a string value to the corresponding CutoffPolicy.
-   *
-   * @param value a String value to be parsed to corresponding {@link CutoffPolicy}
-   * @param cutoffPolicyRefTime if string cutOffPolicy is a duration, it must be calculated using a
-   *     --cutoff-ref-time
-   * @throws Exception if a String value is not in expected format, wrap the message with exception.
-   */
-  static CutoffPolicy parseStringToCutoffPolicy(String value, ZonedDateTime cutoffPolicyRefTime)
-      throws Exception {
-    value = value.toUpperCase(Locale.ROOT);
-
-    Exception ex;
-    if ("NONE".equals(value)) {
-      return CutoffPolicy.NONE;
+    default Instant timestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try {
-      return CutoffPolicy.numCommits(Integer.parseInt(value));
-    } catch (NumberFormatException f) {
-      ex = f;
+    boolean isCutoff(@Nonnull Instant commitTime, int numCommits);
+
+    static CutoffPolicy atTimestamp(@Nonnull Instant cutoffTimestamp) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      return CutoffPolicy.atTimestamp(cutoffPolicyRefTime.minus(Duration.parse(value)).toInstant());
-    } catch (DateTimeException f) {
-      ex.addSuppressed(f);
+
+    static CutoffPolicy numCommits(int commits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      return CutoffPolicy.atTimestamp(ZonedDateTime.parse(value).toInstant());
-    } catch (DateTimeException f) {
-      ex.addSuppressed(f);
+
+    static CutoffPolicy parseStringToCutoffPolicy(String value, ZonedDateTime cutoffPolicyRefTime) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw ex;
-  }
 }

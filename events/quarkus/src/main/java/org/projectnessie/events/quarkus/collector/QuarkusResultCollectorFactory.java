@@ -33,31 +33,10 @@ import org.projectnessie.versioned.Result;
 
 public class QuarkusResultCollectorFactory {
 
-  @Produces
-  @RequestScoped
-  @LookupIfProperty(name = "nessie.version.store.events.enable", stringValue = "true")
-  public Consumer<Result> newResultCollector(
-      EventSubscribers subscribers,
-      EventBus bus,
-      DeliveryOptions options,
-      @RepositoryId Instance<String> repositoryIds,
-      @Any Instance<Supplier<Principal>> users,
-      @Any Instance<Tracer> tracers,
-      @Any Instance<MeterRegistry> registries) {
-    Principal principal = users.isResolvable() ? users.get().get() : null;
-    String repositoryId = repositoryIds.isResolvable() ? repositoryIds.get() : "";
-    Consumer<Result> collector;
-    if (registries.isResolvable()) {
-      collector =
-          new QuarkusMetricsResultCollector(
-              subscribers, repositoryId, principal, bus, options, registries.get());
-    } else {
-      collector = new QuarkusResultCollector(subscribers, repositoryId, principal, bus, options);
+    @Produces
+    @RequestScoped
+    @LookupIfProperty(name = "nessie.version.store.events.enable", stringValue = "true")
+    public Consumer<Result> newResultCollector(EventSubscribers subscribers, EventBus bus, DeliveryOptions options, @RepositoryId Instance<String> repositoryIds, @Any Instance<Supplier<Principal>> users, @Any Instance<Tracer> tracers, @Any Instance<MeterRegistry> registries) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (tracers.isResolvable()) {
-      String user = principal != null ? principal.getName() : null;
-      collector = new QuarkusTracingResultCollector(collector, user, tracers.get());
-    }
-    return collector;
-  }
 }

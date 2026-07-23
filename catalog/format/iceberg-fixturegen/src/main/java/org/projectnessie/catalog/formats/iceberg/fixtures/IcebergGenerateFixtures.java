@@ -20,7 +20,6 @@ import static java.util.Collections.singletonList;
 import static java.util.UUID.randomUUID;
 import static org.projectnessie.catalog.formats.iceberg.fixtures.IcebergFixtures.tableMetadataSimple;
 import static org.projectnessie.catalog.formats.iceberg.fixtures.IcebergFixtures.viewMetadataSimple;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -44,225 +43,47 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 public class IcebergGenerateFixtures {
-  private static final ObjectMapper MAPPER =
-      JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
-  private IcebergGenerateFixtures() {}
+    private static final ObjectMapper MAPPER = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 
-  @FunctionalInterface
-  public interface ObjectWriter {
-    String write(URI name, byte[] data);
-  }
-
-  public static ObjectWriter objectWriterForPath(Path path) {
-    return (name, data) -> {
-      try {
-        Path resolved =
-            name.isAbsolute() ? Paths.get(name.getPath()) : path.resolve(name.getPath());
-        Files.createDirectories(resolved.getParent());
-        Files.write(resolved, data);
-        return resolved.toString();
-      } catch (IOException e) {
-        throw new UncheckedIOException(e);
-      }
-    };
-  }
-
-  public static String generateCompressedMetadataForTable(
-      ObjectWriter writer, int icebergSpecVersion) throws Exception {
-    IcebergTableMetadata simpleTableMetadata =
-        tableMetadataSimple().formatVersion(icebergSpecVersion).build();
-
-    byte[] data;
-    try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        GZIPOutputStream gzip = new GZIPOutputStream(bytes)) {
-      MAPPER.writeValue(gzip, simpleTableMetadata);
-      gzip.flush();
-      data = bytes.toByteArray();
+    private IcebergGenerateFixtures() {
     }
-    String metadataPath = "table-metadata-simple-no-manifest/";
-    switch (icebergSpecVersion) {
-      case 1 -> metadataPath += "table-metadata-simple-compressed-no-manifest.metadata.json.gz";
-      case 2 -> metadataPath += "table-metadata-simple-compressed-no-manifest.gz.metadata.json";
-      default -> metadataPath += "table-metadata-simple-compressed-no-manifest.json.gz";
+
+    @FunctionalInterface
+    public interface ObjectWriter {
+
+        String write(URI name, byte[] data);
     }
-    return writer.write(URI.create(metadataPath), data);
-  }
 
-  public static String generateCompressedMetadataForView(
-      ObjectWriter writer, int icebergSpecVersion) throws Exception {
-    IcebergViewMetadata simpleViewMetadata =
-        viewMetadataSimple().formatVersion(icebergSpecVersion).build();
-
-    byte[] data;
-    try (ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        GZIPOutputStream gzip = new GZIPOutputStream(bytes)) {
-      MAPPER.writeValue(gzip, simpleViewMetadata);
-      gzip.flush();
-      data = bytes.toByteArray();
+    public static ObjectWriter objectWriterForPath(Path path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String metadataPath = "view-metadata-simple-no-manifest/";
-    switch (icebergSpecVersion) {
-      case 1 -> metadataPath += "view-metadata-simple-compressed-no-manifest.metadata.json.gz";
-      case 2 -> metadataPath += "view-metadata-simple-compressed-no-manifest.gz.metadata.json";
-      default -> metadataPath += "view-metadata-simple-compressed-no-manifest.json.gz";
+
+    public static String generateCompressedMetadataForTable(ObjectWriter writer, int icebergSpecVersion) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return writer.write(URI.create(metadataPath), data);
-  }
 
-  public static String generateSimpleMetadata(ObjectWriter writer, int icebergSpecVersion)
-      throws Exception {
-    IcebergTableMetadata simpleTableMetadata =
-        tableMetadataSimple().formatVersion(icebergSpecVersion).build();
-    return writer.write(
-        URI.create("table-metadata-simple-no-manifest/table-metadata-simple-no-manifest.json"),
-        MAPPER.writeValueAsString(simpleTableMetadata).getBytes(UTF_8));
-  }
+    public static String generateCompressedMetadataForView(ObjectWriter writer, int icebergSpecVersion) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String generateSimpleMetadataForView(ObjectWriter writer, int icebergSpecVersion)
-      throws Exception {
-    IcebergViewMetadata simpViewMetadata =
-        viewMetadataSimple().formatVersion(icebergSpecVersion).build();
-    return writer.write(
-        URI.create("view-metadata-simple-no-manifest/view-metadata-simple-no-manifest.json"),
-        MAPPER.writeValueAsString(simpViewMetadata).getBytes(UTF_8));
-  }
+    public static String generateSimpleMetadata(ObjectWriter writer, int icebergSpecVersion) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String generateMetadataWithManifestList(String basePath, ObjectWriter writer)
-      throws Exception {
-    return generateMetadataWithManifestList(basePath, writer, m -> {});
-  }
+    public static String generateSimpleMetadataForView(ObjectWriter writer, int icebergSpecVersion) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String generateMetadataWithManifestList(
-      String basePath, ObjectWriter writer, Consumer<IcebergTableMetadata> metadataConsumer)
-      throws Exception {
-    IcebergSchemaGenerator schemaGenerator =
-        IcebergSchemaGenerator.spec().numColumns(10).numPartitionColumns(2).generate();
+    public static String generateMetadataWithManifestList(String basePath, ObjectWriter writer) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Function<String, OutputStream> outputFunction =
-        file ->
-            new ByteArrayOutputStream() {
-              @Override
-              public void close() throws IOException {
-                super.close();
-                writer.write(URI.create(file), toByteArray());
-              }
-            };
-    UUID commitId = randomUUID();
-    long snapshotId = 1;
-    long sequenceNumber = 1;
-    long timestamp = 1715175169320L;
-    IcebergManifestFileGenerator manifestFileGenerator =
-        IcebergManifestFileGenerator.builder()
-            .addDataFiles(3)
-            .basePath(basePath)
-            .output(outputFunction)
-            .addedSnapshotId(snapshotId)
-            .fileSequenceNumber(sequenceNumber)
-            .sequenceNumber(sequenceNumber)
-            .minSequenceNumber(sequenceNumber)
-            .generator(schemaGenerator)
-            .build();
-    String manifestList =
-        IcebergManifestListGenerator.builder()
-            .manifestFileCount(10)
-            .sequenceNumber(1)
-            .commitId(commitId)
-            .basePath(basePath)
-            .output(outputFunction)
-            .generator(schemaGenerator)
-            .build()
-            .generate(manifestFileGenerator.createSupplier(commitId));
-    IcebergSnapshot snapshotWithManifestList =
-        IcebergSnapshot.builder()
-            .snapshotId(snapshotId)
-            .timestampMs(timestamp)
-            .schemaId(schemaGenerator.getIcebergSchema().schemaId())
-            .sequenceNumber(sequenceNumber)
-            .manifestList(manifestList)
-            .putSummary("operation", "ADD")
-            .build();
-    IcebergTableMetadata icebergMetadataWithManifestList =
-        IcebergTableMetadata.builder()
-            .from(tableMetadataSimple().formatVersion(2).build())
-            .lastUpdatedMs(timestamp)
-            .schemas(singletonList(schemaGenerator.getIcebergSchema()))
-            .partitionSpecs(singletonList(schemaGenerator.getIcebergPartitionSpec()))
-            .sortOrders(singletonList(IcebergSortOrder.UNSORTED_ORDER))
-            .currentSnapshotId(snapshotId)
-            .defaultSpecId(schemaGenerator.getIcebergPartitionSpec().specId())
-            .defaultSortOrderId(IcebergSortOrder.UNSORTED_ORDER.orderId())
-            .lastSequenceNumber(1L)
-            .snapshots(singletonList(snapshotWithManifestList))
-            .build();
-    metadataConsumer.accept(icebergMetadataWithManifestList);
-    return writer.write(
-        URI.create("table-metadata-with-manifest-list/table-metadata-with-manifest-list.json"),
-        MAPPER.writeValueAsString(icebergMetadataWithManifestList).getBytes(UTF_8));
-  }
+    public static String generateMetadataWithManifestList(String basePath, ObjectWriter writer, Consumer<IcebergTableMetadata> metadataConsumer) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String generateMetadataWithManifests(String basePath, ObjectWriter writer)
-      throws Exception {
-    IcebergSchemaGenerator schemaGenerator =
-        IcebergSchemaGenerator.spec().numColumns(10).numPartitionColumns(2).generate();
-    Function<String, OutputStream> outputFunction =
-        file -> {
-          try {
-            return Files.newOutputStream(Paths.get(file));
-          } catch (IOException e) {
-            throw new RuntimeException(e);
-          }
-        };
-    UUID commitId = randomUUID();
-    long snapshotId = 1;
-    long sequenceNumber = 1;
-    List<String> manifestFiles = new ArrayList<>();
-    IcebergManifestFileGenerator manifestFileGenerator =
-        IcebergManifestFileGenerator.builder()
-            .addDataFiles(3)
-            .basePath(basePath)
-            .output(
-                f -> {
-                  manifestFiles.add(f);
-                  return outputFunction.apply(f);
-                })
-            .addedSnapshotId(snapshotId)
-            .fileSequenceNumber(sequenceNumber)
-            .sequenceNumber(sequenceNumber)
-            .minSequenceNumber(sequenceNumber)
-            .generator(schemaGenerator)
-            .build();
-
-    IcebergManifestListGenerator.builder()
-        .manifestFileCount(10)
-        .sequenceNumber(1)
-        .commitId(commitId)
-        .basePath(basePath)
-        .output(outputFunction)
-        .generator(schemaGenerator)
-        .build()
-        .generate(manifestFileGenerator.createSupplier(commitId));
-
-    IcebergSnapshot snapshotWithManifests =
-        IcebergSnapshot.builder()
-            .snapshotId(snapshotId)
-            .timestampMs(System.currentTimeMillis())
-            .schemaId(schemaGenerator.getIcebergSchema().schemaId())
-            .sequenceNumber(sequenceNumber)
-            .manifests(manifestFiles)
-            .putSummary("operation", "append")
-            .build();
-    IcebergTableMetadata icebergMetadataWithManifests =
-        IcebergTableMetadata.builder()
-            .from(tableMetadataSimple().formatVersion(1).build())
-            .schemas(singletonList(schemaGenerator.getIcebergSchema()))
-            .partitionSpecs(singletonList(schemaGenerator.getIcebergPartitionSpec()))
-            .currentSnapshotId(snapshotId)
-            .defaultSpecId(schemaGenerator.getIcebergPartitionSpec().specId())
-            .snapshots(singletonList(snapshotWithManifests))
-            .build();
-    return writer.write(
-        URI.create("table-metadata-with-manifests/table-metadata-with-manifests.json"),
-        MAPPER.writeValueAsString(icebergMetadataWithManifests).getBytes(UTF_8));
-  }
+    public static String generateMetadataWithManifests(String basePath, ObjectWriter writer) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -42,45 +42,30 @@ import org.slf4j.LoggerFactory;
 @ApplicationScoped
 public class ConfigurableVersionStoreFactory {
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(ConfigurableVersionStoreFactory.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ConfigurableVersionStoreFactory.class);
 
-  private final VersionStoreConfig storeConfig;
-  private final Persist persist;
-  private final Instance<Consumer<Result>> resultConsumer;
+    private final VersionStoreConfig storeConfig;
 
-  /**
-   * Configurable version store factory.
-   *
-   * @param storeConfig the version store configuration
-   */
-  @Inject
-  public ConfigurableVersionStoreFactory(
-      VersionStoreConfig storeConfig,
-      @Default Persist persist,
-      @Any Instance<Consumer<Result>> resultConsumer) {
-    this.storeConfig = storeConfig;
-    this.persist = persist;
-    this.resultConsumer = resultConsumer;
-  }
+    private final Persist persist;
 
-  /** Version store producer. */
-  @Produces
-  @Singleton
-  @NotObserved
-  public VersionStore getVersionStore() {
-    VersionStoreType versionStoreType = storeConfig.getVersionStoreType();
+    private final Instance<Consumer<Result>> resultConsumer;
 
-    try {
-      VersionStore versionStore = new VersionStoreImpl(persist);
-
-      if (storeConfig.isEventsEnabled() && resultConsumer.isResolvable()) {
-        versionStore = new EventsVersionStore(versionStore, resultConsumer.get());
-      }
-      return versionStore;
-    } catch (RuntimeException | IOError e) {
-      LOGGER.error("Failed to configure/start {} version store", versionStoreType, e);
-      throw e;
+    /**
+     * Configurable version store factory.
+     *
+     * @param storeConfig the version store configuration
+     */
+    @Inject
+    public ConfigurableVersionStoreFactory(VersionStoreConfig storeConfig, @Default Persist persist, @Any Instance<Consumer<Result>> resultConsumer) {
+        this.storeConfig = storeConfig;
+        this.persist = persist;
+        this.resultConsumer = resultConsumer;
     }
-  }
+
+    @Produces
+    @Singleton
+    @NotObserved
+    public VersionStore getVersionStore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.client.api.ns;
 
 import static java.lang.String.format;
-
 import java.util.Objects;
 import java.util.Optional;
 import org.projectnessie.client.api.GetEntriesBuilder;
@@ -37,62 +36,22 @@ import org.projectnessie.model.Namespace;
  * managed as ordinary content objects.
  */
 public final class ClientSideGetMultipleNamespaces extends BaseGetMultipleNamespacesBuilder {
-  private final NessieApiV2 api;
-  private boolean onlyDirectChildren;
 
-  public ClientSideGetMultipleNamespaces(NessieApiV2 api) {
-    this.api = api;
-  }
+    private final NessieApiV2 api;
 
-  @Override
-  public GetMultipleNamespacesBuilder onlyDirectChildren(boolean onlyDirectChildren) {
-    this.onlyDirectChildren = onlyDirectChildren;
-    return this;
-  }
+    private boolean onlyDirectChildren;
 
-  @Override
-  public GetNamespacesResponse get() throws NessieReferenceNotFoundException {
-
-    ImmutableGetNamespacesResponse.Builder builder = GetNamespacesResponse.builder();
-
-    try {
-      GetEntriesBuilder getEntries =
-          api.getEntries().maxRecords(100).refName(refName).hashOnRef(hashOnRef).withContent(true);
-
-      String filter = "entry.contentType == 'NAMESPACE'";
-      if (namespace != null && !namespace.isEmpty()) {
-        String nsName = namespace.toPathString();
-        filter +=
-            onlyDirectChildren
-                ? format(
-                    " && size(entry.keyElements) == %d && entry.encodedKey.startsWith('%s.')",
-                    namespace.getElementCount() + 1, nsName)
-                : format(
-                    "&& (entry.encodedKey == '%s' || entry.encodedKey.startsWith('%s.'))",
-                    nsName, nsName);
-      } else if (onlyDirectChildren) {
-        filter += " && size(entry.keyElements) == 1";
-      }
-      getEntries.filter(filter);
-
-      EntriesResponse response;
-      do {
-        response = getEntries.get();
-        builder.effectiveReference(response.getEffectiveReference());
-        response.getEntries().stream()
-            .map(EntriesResponse.Entry::getContent)
-            .filter(Objects::nonNull) // always true in V2
-            .map(v -> v.unwrap(Namespace.class))
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .forEach(builder::addNamespaces);
-        getEntries = getEntries.pageToken(response.getToken());
-      } while (response.isHasMore());
-
-    } catch (NessieNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
+    public ClientSideGetMultipleNamespaces(NessieApiV2 api) {
+        this.api = api;
     }
 
-    return builder.build();
-  }
+    @Override
+    public GetMultipleNamespacesBuilder onlyDirectChildren(boolean onlyDirectChildren) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetNamespacesResponse get() throws NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

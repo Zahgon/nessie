@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.mongodb.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.ContentValueObj.contentValue;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToBytes;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.bytesToBinary;
-
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.projectnessie.versioned.storage.common.objtypes.ContentValueObj;
@@ -27,37 +26,31 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class ContentValueObjSerializer implements ObjSerializer<ContentValueObj> {
 
-  public static final ContentValueObjSerializer INSTANCE = new ContentValueObjSerializer();
+    public static final ContentValueObjSerializer INSTANCE = new ContentValueObjSerializer();
 
-  private static final String COL_VALUE = "v";
+    private static final String COL_VALUE = "v";
 
-  private static final String COL_VALUE_CONTENT_ID = "i";
-  private static final String COL_VALUE_PAYLOAD = "p";
-  private static final String COL_VALUE_DATA = "d";
+    private static final String COL_VALUE_CONTENT_ID = "i";
 
-  private ContentValueObjSerializer() {}
+    private static final String COL_VALUE_PAYLOAD = "p";
 
-  @Override
-  public String fieldName() {
-    return COL_VALUE;
-  }
+    private static final String COL_VALUE_DATA = "d";
 
-  @Override
-  public void objToDoc(
-      ContentValueObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    doc.put(COL_VALUE_CONTENT_ID, obj.contentId());
-    doc.put(COL_VALUE_PAYLOAD, obj.payload());
-    doc.put(COL_VALUE_DATA, bytesToBinary(obj.data()));
-  }
+    private ContentValueObjSerializer() {
+    }
 
-  @Override
-  public ContentValueObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    return contentValue(
-        id,
-        referenced,
-        doc.getString(COL_VALUE_CONTENT_ID),
-        doc.getInteger(COL_VALUE_PAYLOAD),
-        binaryToBytes(doc.get(COL_VALUE_DATA, Binary.class)));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void objToDoc(ContentValueObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentValueObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

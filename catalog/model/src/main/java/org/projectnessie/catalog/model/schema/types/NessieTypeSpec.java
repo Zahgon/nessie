@@ -32,82 +32,74 @@ import java.io.IOException;
 import org.immutables.value.Value;
 import org.projectnessie.catalog.model.id.Hashable;
 
-/** Field/column type specification base. */
+/**
+ * Field/column type specification base.
+ */
 @JsonTypeIdResolver(NessieTypeIdResolver.class)
 @tools.jackson.databind.annotation.JsonTypeIdResolver(NessieTypeIdResolver3.class)
 @JsonTypeInfo(use = JsonTypeInfo.Id.CUSTOM, property = "type")
 @JsonSerialize(using = NessieTypeSpec.NessieTypeSpecSerializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = NessieTypeSpec.NessieTypeSpecSerializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = NessieTypeSpec.NessieTypeSpecSerializer3.class)
 @JsonDeserialize(using = NessieTypeSpec.NessieTypeSpecDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = NessieTypeSpec.NessieTypeSpecDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = NessieTypeSpec.NessieTypeSpecDeserializer3.class)
 public interface NessieTypeSpec extends Hashable {
 
-  @Value.NonAttribute
-  @Value.Default
-  NessieType type();
+    @Value.NonAttribute
+    @Value.Default
+    NessieType type();
 
-  @Value.NonAttribute
-  @Value.Default
-  default String asString() {
-    StringBuilder sb = new StringBuilder();
-    return asString(sb).toString();
-  }
-
-  default StringBuilder asString(StringBuilder targetBuffer) {
-    return targetBuffer.append(type().lowerCaseName());
-  }
-
-  // TODO The `NessieTypeSpec` type hierarchy uses polymorphism, which works fine for JSON.
-  //  Protobuf: Polymorphism, especially with such a huge amount of types, does not work well ("look
-  //    great") in a protobuf schema, because each subtype must be reflected as a `oneof` field.
-  //  Avro: Polymorphism is barely doable in file formats that do not support named types but only
-  //    structures.
-  //  To also support Protobuf and Avro, types are serialized using a single type.
-  // TODO Avro might still not work for nested types (think: a quite nested type like
-  //  `object<map<map<object<list<object>,list<object>>>,object>,object>`).
-  class NessieTypeSpecSerializer extends JsonSerializer<NessieTypeSpec> {
-    @Override
-    public void acceptJsonFormatVisitor(JsonFormatVisitorWrapper visitor, JavaType type)
-        throws JsonMappingException {
-      visitor.expectObjectFormat(
-          visitor.getProvider().getTypeFactory().constructType(NessieTypeSpecSerialized.class));
+    @Value.NonAttribute
+    @Value.Default
+    default String asString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public void serialize(NessieTypeSpec value, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeObject(NessieTypeSpecSerialized.wrap(value));
+    default StringBuilder asString(StringBuilder targetBuffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  class NessieTypeSpecDeserializer extends JsonDeserializer<NessieTypeSpec> {
-    @Override
-    public NessieTypeSpec deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      return p.readValueAs(NessieTypeSpecSerialized.class).unwrap();
-    }
-  }
+    // TODO The `NessieTypeSpec` type hierarchy uses polymorphism, which works fine for JSON.
+    //  Protobuf: Polymorphism, especially with such a huge amount of types, does not work well ("look
+    //    great") in a protobuf schema, because each subtype must be reflected as a `oneof` field.
+    //  Avro: Polymorphism is barely doable in file formats that do not support named types but only
+    //    structures.
+    //  To also support Protobuf and Avro, types are serialized using a single type.
+    // TODO Avro might still not work for nested types (think: a quite nested type like
+    //  `object<map<map<object<list<object>,list<object>>>,object>,object>`).
+    class NessieTypeSpecSerializer extends JsonSerializer<NessieTypeSpec> {
 
-  class NessieTypeSpecSerializer3 extends tools.jackson.databind.ValueSerializer<NessieTypeSpec> {
-    @Override
-    public void serialize(
-        NessieTypeSpec value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers)
-        throws tools.jackson.core.JacksonException {
-      gen.writePOJO(NessieTypeSpecSerialized.wrap(value));
-    }
-  }
+        @Override
+        public void acceptJsonFormatVisitor(JsonFormatVisitorWrapper visitor, JavaType type) throws JsonMappingException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-  class NessieTypeSpecDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<NessieTypeSpec> {
-    @Override
-    public NessieTypeSpec deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      return p.readValueAs(NessieTypeSpecSerialized.class).unwrap();
+        @Override
+        public void serialize(NessieTypeSpec value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    class NessieTypeSpecDeserializer extends JsonDeserializer<NessieTypeSpec> {
+
+        @Override
+        public NessieTypeSpec deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    class NessieTypeSpecSerializer3 extends tools.jackson.databind.ValueSerializer<NessieTypeSpec> {
+
+        @Override
+        public void serialize(NessieTypeSpec value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    class NessieTypeSpecDeserializer3 extends tools.jackson.databind.ValueDeserializer<NessieTypeSpec> {
+
+        @Override
+        public NessieTypeSpec deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

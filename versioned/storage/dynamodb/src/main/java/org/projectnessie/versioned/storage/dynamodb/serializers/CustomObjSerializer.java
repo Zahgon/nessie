@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attribu
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attributeToString;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.bytesAttribute;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.nio.ByteBuffer;
 import java.util.Map;
 import org.projectnessie.nessie.relocated.protobuf.ByteString;
@@ -32,40 +31,29 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class CustomObjSerializer implements ObjSerializer<Obj> {
 
-  public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
+    public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
 
-  private static final String COL_CUSTOM = "x";
+    private static final String COL_CUSTOM = "x";
 
-  private static final String COL_CUSTOM_DATA = "xd";
-  private static final String COL_CUSTOM_COMPRESSION = "xC";
+    private static final String COL_CUSTOM_DATA = "xd";
 
-  private CustomObjSerializer() {}
+    private static final String COL_CUSTOM_COMPRESSION = "xC";
 
-  @Override
-  public String attributeName() {
-    return COL_CUSTOM;
-  }
+    private CustomObjSerializer() {
+    }
 
-  @Override
-  public void toMap(
-      Obj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    bytesAttribute(
-        i,
-        COL_CUSTOM_DATA,
-        ByteString.copyFrom(
-            SmileSerialization.serializeObj(
-                obj,
-                compression -> i.put(COL_CUSTOM_COMPRESSION, fromS(compression.valueString())))));
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Obj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    ByteBuffer buffer = requireNonNull(attributeToBytes(i, COL_CUSTOM_DATA)).asReadOnlyByteBuffer();
-    return SmileSerialization.deserializeObj(
-        id, versionToken, buffer, type, referenced, attributeToString(i, COL_CUSTOM_COMPRESSION));
-  }
+    @Override
+    public void toMap(Obj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Obj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

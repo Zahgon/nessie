@@ -36,104 +36,76 @@ import org.projectnessie.model.ser.Views;
 @JsonTypeName("ICEBERG_VIEW")
 public abstract class IcebergView extends IcebergContent {
 
-  /**
-   * Location where Iceberg stored its {@code ViewMetadata} file. The location depends on the
-   * (implementation of) Iceberg's {@code FileIO} configured for the particular Iceberg table.
-   */
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @NotBlank
-  @jakarta.validation.constraints.NotBlank
-  @Override
-  public abstract String getMetadataLocation();
+    /**
+     * Location where Iceberg stored its {@code ViewMetadata} file. The location depends on the
+     * (implementation of) Iceberg's {@code FileIO} configured for the particular Iceberg table.
+     */
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @NotBlank
+    @jakarta.validation.constraints.NotBlank
+    @Override
+    public abstract String getMetadataLocation();
 
-  /** Corresponds to Iceberg's {@code currentVersionId}. */
-  @Override
-  public abstract long getVersionId();
+    /**
+     * Corresponds to Iceberg's {@code currentVersionId}.
+     */
+    @Override
+    public abstract long getVersionId();
 
-  public abstract int getSchemaId();
+    public abstract int getSchemaId();
 
-  @NotBlank
-  @jakarta.validation.constraints.NotBlank
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(Include.NON_NULL)
-  @Deprecated
-  @SuppressWarnings("DeprecatedIsStillUsed")
-  public abstract String getSqlText();
+    @NotBlank
+    @jakarta.validation.constraints.NotBlank
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(Include.NON_NULL)
+    @Deprecated
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    public abstract String getSqlText();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(Include.NON_NULL)
-  @Deprecated
-  @SuppressWarnings("DeprecatedIsStillUsed")
-  public abstract String getDialect();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(Include.NON_NULL)
+    @Deprecated
+    @SuppressWarnings("DeprecatedIsStillUsed")
+    public abstract String getDialect();
 
-  @Override
-  public Type getType() {
-    return Type.ICEBERG_VIEW;
-  }
+    @Override
+    public Type getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Deprecated
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(Include.NON_NULL)
-  @JsonView(Views.V1.class)
-  // Left here in case an old Nessie client sends this piece of information.
-  // To be removed when API v1 gets removed.
-  public abstract Map<String, Object> getMetadata();
+    @Deprecated
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(Include.NON_NULL)
+    @JsonView(Views.V1.class)
+    public abstract // To be removed when API v1 gets removed.
+    Map<String, Object> getMetadata();
 
-  @Override
-  public abstract IcebergView withId(String id);
+    @Override
+    public abstract IcebergView withId(String id);
 
-  public static ImmutableIcebergView.Builder builder() {
-    return ImmutableIcebergView.builder();
-  }
+    public static ImmutableIcebergView.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static IcebergView of(String metadataLocation, long versionId, int schemaId) {
-    return builder()
-        .metadataLocation(metadataLocation)
-        .versionId(versionId)
-        .schemaId(schemaId)
-        .build();
-  }
+    public static IcebergView of(String metadataLocation, long versionId, int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static IcebergView of(String id, String metadataLocation, long versionId, int schemaId) {
-    return builder()
-        .id(id)
-        .metadataLocation(metadataLocation)
-        .versionId(versionId)
-        .schemaId(schemaId)
-        .build();
-  }
+    public static IcebergView of(String id, String metadataLocation, long versionId, int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Deprecated
-  public static IcebergView of(
-      String metadataLocation, long versionId, int schemaId, String dialect, String sqlText) {
-    return builder()
-        .metadataLocation(metadataLocation)
-        .versionId(versionId)
-        .schemaId(schemaId)
-        .dialect(dialect)
-        .sqlText(sqlText)
-        .build();
-  }
+    @Deprecated
+    public static IcebergView of(String metadataLocation, long versionId, int schemaId, String dialect, String sqlText) {
+        return builder().metadataLocation(metadataLocation).versionId(versionId).schemaId(schemaId).dialect(dialect).sqlText(sqlText).build();
+    }
 
-  @Deprecated
-  public static IcebergView of(
-      String id,
-      String metadataLocation,
-      long versionId,
-      int schemaId,
-      String dialect,
-      String sqlText) {
-    return builder()
-        .id(id)
-        .metadataLocation(metadataLocation)
-        .versionId(versionId)
-        .schemaId(schemaId)
-        .dialect(dialect)
-        .sqlText(sqlText)
-        .build();
-  }
+    @Deprecated
+    public static IcebergView of(String id, String metadataLocation, long versionId, int schemaId, String dialect, String sqlText) {
+        return builder().id(id).metadataLocation(metadataLocation).versionId(versionId).schemaId(schemaId).dialect(dialect).sqlText(sqlText).build();
+    }
 }

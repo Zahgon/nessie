@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.dynamodb2;
 import static org.projectnessie.versioned.storage.dynamodb2.DynamoDB2Constants.KEY_NAME;
 import static org.projectnessie.versioned.storage.dynamodb2.DynamoDB2Constants.TABLE_OBJS;
 import static org.projectnessie.versioned.storage.dynamodb2.DynamoDB2Constants.TABLE_REFS;
-
 import jakarta.annotation.Nonnull;
 import java.util.List;
 import java.util.Optional;
@@ -44,133 +43,89 @@ import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 import software.amazon.awssdk.services.dynamodb.model.TableDescription;
 
 public final class DynamoDB2Backend implements Backend {
-  private static final Logger LOGGER = LoggerFactory.getLogger(DynamoDB2Backend.class);
 
-  private final DynamoDbClient client;
-  private final boolean closeClient;
+    private static final Logger LOGGER = LoggerFactory.getLogger(DynamoDB2Backend.class);
 
-  final String tableRefs;
-  final String tableObjs;
+    private final DynamoDbClient client;
 
-  public DynamoDB2Backend(@Nonnull DynamoDB2BackendConfig config, boolean closeClient) {
-    this.client = config.client();
-    this.tableRefs =
-        config.tablePrefix().map(prefix -> prefix + '_' + TABLE_REFS).orElse(TABLE_REFS);
-    this.tableObjs =
-        config.tablePrefix().map(prefix -> prefix + '_' + TABLE_OBJS).orElse(TABLE_OBJS);
-    this.closeClient = closeClient;
-  }
+    private final boolean closeClient;
 
-  @Nonnull
-  DynamoDbClient client() {
-    return client;
-  }
+    final String tableRefs;
 
-  @Override
-  @Nonnull
-  public PersistFactory createFactory() {
-    return new DynamoDB2PersistFactory(this);
-  }
+    final String tableObjs;
 
-  @Override
-  public void close() {
-    if (closeClient) {
-      client.close();
+    public DynamoDB2Backend(@Nonnull DynamoDB2BackendConfig config, boolean closeClient) {
+        this.client = config.client();
+        this.tableRefs = config.tablePrefix().map(prefix -> prefix + '_' + TABLE_REFS).orElse(TABLE_REFS);
+        this.tableObjs = config.tablePrefix().map(prefix -> prefix + '_' + TABLE_OBJS).orElse(TABLE_OBJS);
+        this.closeClient = closeClient;
     }
-  }
 
-  @Override
-  public Optional<String> setupSchema() {
-    createIfMissing(tableRefs);
-    createIfMissing(tableObjs);
-    return Optional.empty();
-  }
-
-  private void createIfMissing(String name) {
-    if (!tableExists(name)) {
-      createTable(name);
+    @Nonnull
+    DynamoDbClient client() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private boolean tableExists(String name) {
-    try {
-      DescribeTableResponse table =
-          client.describeTable(DescribeTableRequest.builder().tableName(name).build());
-      verifyKeySchema(table.table());
-      return true;
-    } catch (ResourceNotFoundException e) {
-      LOGGER.debug("Didn't find table '{}', going to create one.", name, e);
-      return false;
+    @Override
+    @Nonnull
+    public PersistFactory createFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void createTable(String name) {
-    client.createTable(
-        b ->
-            b.tableName(name)
-                .attributeDefinitions(
-                    AttributeDefinition.builder()
-                        .attributeName(KEY_NAME)
-                        .attributeType(ScalarAttributeType.S)
-                        .build())
-                .billingMode(BillingMode.PAY_PER_REQUEST)
-                .keySchema(
-                    KeySchemaElement.builder()
-                        .attributeName(KEY_NAME)
-                        .keyType(KeyType.HASH)
-                        .build()));
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static void verifyKeySchema(TableDescription description) {
-    List<KeySchemaElement> elements = description.keySchema();
+    @Override
+    public Optional<String> setupSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    if (elements.size() == 1) {
-      KeySchemaElement key = elements.get(0);
-      if (key.attributeName().equals(KEY_NAME)) {
-        if (key.keyType() == KeyType.HASH) {
-          return;
+    private void createIfMissing(String name) {
+        if (!tableExists(name)) {
+            createTable(name);
         }
-      }
-    }
-    throw new IllegalStateException(
-        String.format(
-            "Invalid key schema for table: %s. Key schema should be a hash partitioned "
-                + "attribute with the name '%s'.",
-            description.tableName(), KEY_NAME));
-  }
-
-  @Override
-  public void eraseRepositories(Set<String> repositoryIds) {
-    if (repositoryIds == null || repositoryIds.isEmpty()) {
-      return;
     }
 
-    List<String> prefixed =
-        repositoryIds.stream().map(DynamoDB2Backend::keyPrefix).collect(Collectors.toList());
+    private boolean tableExists(String name) {
+        try {
+            DescribeTableResponse table = client.describeTable(DescribeTableRequest.builder().tableName(name).build());
+            verifyKeySchema(table.table());
+            return true;
+        } catch (ResourceNotFoundException e) {
+            LOGGER.debug("Didn't find table '{}', going to create one.", name, e);
+            return false;
+        }
+    }
 
-    @SuppressWarnings("resource")
-    DynamoDbClient c = client();
+    private void createTable(String name) {
+        client.createTable(b -> b.tableName(name).attributeDefinitions(AttributeDefinition.builder().attributeName(KEY_NAME).attributeType(ScalarAttributeType.S).build()).billingMode(BillingMode.PAY_PER_REQUEST).keySchema(KeySchemaElement.builder().attributeName(KEY_NAME).keyType(KeyType.HASH).build()));
+    }
 
-    Stream.of(tableRefs, tableObjs)
-        .forEach(
-            table -> {
-              try (BatchWrite batchWrite = new BatchWrite(this, table)) {
-                c.scanPaginator(b -> b.tableName(table))
-                    .forEach(
-                        r ->
-                            r.items().stream()
-                                .map(attrs -> attrs.get(KEY_NAME))
-                                .filter(key -> prefixed.stream().anyMatch(key.s()::startsWith))
-                                .forEach(batchWrite::addDelete));
-              }
-            });
-  }
+    private static void verifyKeySchema(TableDescription description) {
+        List<KeySchemaElement> elements = description.keySchema();
+        if (elements.size() == 1) {
+            KeySchemaElement key = elements.get(0);
+            if (key.attributeName().equals(KEY_NAME)) {
+                if (key.keyType() == KeyType.HASH) {
+                    return;
+                }
+            }
+        }
+        throw new IllegalStateException(String.format("Invalid key schema for table: %s. Key schema should be a hash partitioned " + "attribute with the name '%s'.", description.tableName(), KEY_NAME));
+    }
 
-  static String keyPrefix(String repositoryId) {
-    return repositoryId + ':';
-  }
+    @Override
+    public void eraseRepositories(Set<String> repositoryIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Condition condition(ComparisonOperator operator, AttributeValue... values) {
-    return Condition.builder().comparisonOperator(operator).attributeValueList(values).build();
-  }
+    static String keyPrefix(String repositoryId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Condition condition(ComparisonOperator operator, AttributeValue... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

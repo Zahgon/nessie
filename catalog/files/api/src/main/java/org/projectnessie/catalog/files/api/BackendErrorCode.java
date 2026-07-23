@@ -16,28 +16,28 @@
 package org.projectnessie.catalog.files.api;
 
 public enum BackendErrorCode {
-  /**
-   * Treat unknown errors as non-retryable to prevent indefinite retry cycles when the server is not
-   * able to determine a specific failure reason. This may be changed in the future when task
-   * deadlines are supported.
-   */
-  UNKNOWN(false),
-  THROTTLED(true),
-  NOT_FOUND(false),
-  UNAUTHORIZED(false),
-  FORBIDDEN(false),
-  BAD_REQUEST(false),
-  NESSIE_ERROR(false),
-  ICEBERG_ERROR(false),
-  ;
 
-  private final boolean retryable;
+    /**
+     * Treat unknown errors as non-retryable to prevent indefinite retry cycles when the server is not
+     * able to determine a specific failure reason. This may be changed in the future when task
+     * deadlines are supported.
+     */
+    UNKNOWN(false),
+    THROTTLED(true),
+    NOT_FOUND(false),
+    UNAUTHORIZED(false),
+    FORBIDDEN(false),
+    BAD_REQUEST(false),
+    NESSIE_ERROR(false),
+    ICEBERG_ERROR(false);
 
-  BackendErrorCode(boolean retryable) {
-    this.retryable = retryable;
-  }
+    private final boolean retryable;
 
-  public boolean isRetryable() {
-    return retryable;
-  }
+    BackendErrorCode(boolean retryable) {
+        this.retryable = retryable;
+    }
+
+    public boolean isRetryable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

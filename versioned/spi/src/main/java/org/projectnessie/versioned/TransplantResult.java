@@ -20,17 +20,18 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface TransplantResult extends MergeTransplantResultBase {
 
-  @Override
-  default ResultType getResultType() {
-    return ResultType.TRANSPLANT;
-  }
-
-  static TransplantResult.Builder builder() {
-    return ImmutableTransplantResult.builder();
-  }
-
-  interface Builder extends MergeTransplantResultBase.Builder<TransplantResult, Builder> {
     @Override
-    TransplantResult build();
-  }
+    default ResultType getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static TransplantResult.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    interface Builder extends MergeTransplantResultBase.Builder<TransplantResult, Builder> {
+
+        @Override
+        TransplantResult build();
+    }
 }

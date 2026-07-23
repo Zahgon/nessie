@@ -22,19 +22,15 @@ import java.io.InputStream;
 
 public final class ResponseClosingInputStream extends FilterInputStream {
 
-  private final Closeable response;
+    private final Closeable response;
 
-  public ResponseClosingInputStream(InputStream is, Closeable response) {
-    super(is);
-    this.response = response;
-  }
-
-  @Override
-  public void close() throws IOException {
-    try {
-      super.close();
-    } finally {
-      response.close();
+    public ResponseClosingInputStream(InputStream is, Closeable response) {
+        super(is);
+        this.response = response;
     }
-  }
+
+    @Override
+    public void close() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -28,87 +28,80 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public interface IcebergManifestListWriterSpec {
 
-  static Builder builder() {
-    return ImmutableIcebergManifestListWriterSpec.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  IcebergSpec spec();
+    IcebergSpec spec();
 
-  IcebergSchema schema();
+    IcebergSchema schema();
 
-  IcebergPartitionSpec partitionSpec();
+    IcebergPartitionSpec partitionSpec();
 
-  Map<String, String> tableProperties();
+    Map<String, String> tableProperties();
 
-  long snapshotId();
+    long snapshotId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long parentSnapshotId();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long parentSnapshotId();
 
-  @Value.Default
-  default long sequenceNumber() {
-    return 0L;
-  }
+    @Value.Default
+    default long sequenceNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  default boolean closeOutput() {
-    return false;
-  }
+    @Value.Default
+    default boolean closeOutput() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  default Schema writerSchema() {
-    AvroTyped<IcebergManifestFile> avroManifestEntry = spec().avroBundle().schemaManifestFile();
+    @Value.Default
+    default Schema writerSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    AvroReadWriteContext avroReadWriteContext = null;
-    // AvroReadWriteContext avroReadWriteContext = AvroReadWriteContext.builder()
-    //  .putSchemaOverride("data_file.partition", partitionSpec().avroSchema(schema(), "r102"))
-    //  .build();
+    interface Builder {
 
-    return avroManifestEntry.writeSchema(avroReadWriteContext);
-  }
+        @CanIgnoreReturnValue
+        Builder clear();
 
-  interface Builder {
+        @CanIgnoreReturnValue
+        Builder from(IcebergManifestListWriterSpec writerSpec);
 
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder spec(IcebergSpec spec);
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergManifestListWriterSpec writerSpec);
+        @CanIgnoreReturnValue
+        Builder schema(IcebergSchema schema);
 
-    @CanIgnoreReturnValue
-    Builder spec(IcebergSpec spec);
+        @CanIgnoreReturnValue
+        Builder partitionSpec(IcebergPartitionSpec partitionSpec);
 
-    @CanIgnoreReturnValue
-    Builder schema(IcebergSchema schema);
+        @CanIgnoreReturnValue
+        Builder snapshotId(long snapshotId);
 
-    @CanIgnoreReturnValue
-    Builder partitionSpec(IcebergPartitionSpec partitionSpec);
+        @CanIgnoreReturnValue
+        Builder parentSnapshotId(Long parentSnapshotId);
 
-    @CanIgnoreReturnValue
-    Builder snapshotId(long snapshotId);
+        @CanIgnoreReturnValue
+        Builder sequenceNumber(long sequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder parentSnapshotId(Long parentSnapshotId);
+        @CanIgnoreReturnValue
+        Builder closeOutput(boolean closeOutput);
 
-    @CanIgnoreReturnValue
-    Builder sequenceNumber(long sequenceNumber);
+        @CanIgnoreReturnValue
+        Builder putTableProperty(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder closeOutput(boolean closeOutput);
+        @CanIgnoreReturnValue
+        Builder putTableProperty(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder putTableProperty(String key, String value);
+        @CanIgnoreReturnValue
+        Builder tableProperties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder putTableProperty(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putAllTableProperties(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder tableProperties(Map<String, ? extends String> entries);
-
-    @CanIgnoreReturnValue
-    Builder putAllTableProperties(Map<String, ? extends String> entries);
-
-    IcebergManifestListWriterSpec build();
-  }
+        IcebergManifestListWriterSpec build();
+    }
 }

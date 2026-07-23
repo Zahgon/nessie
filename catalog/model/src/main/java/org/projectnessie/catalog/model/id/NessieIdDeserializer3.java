@@ -17,12 +17,10 @@ package org.projectnessie.catalog.model.id;
 
 import static org.projectnessie.catalog.model.id.NessieId.nessieIdFromBytes;
 
-public final class NessieIdDeserializer3
-    extends tools.jackson.databind.ValueDeserializer<NessieId> {
-  @Override
-  public NessieId deserialize(
-      tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-      throws tools.jackson.core.JacksonException {
-    return nessieIdFromBytes(p.getBinaryValue());
-  }
+public final class NessieIdDeserializer3 extends tools.jackson.databind.ValueDeserializer<NessieId> {
+
+    @Override
+    public NessieId deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

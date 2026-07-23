@@ -31,70 +31,24 @@ import org.projectnessie.model.Reference;
  * stream}.
  */
 public interface SnapshotResponse {
-  static SnapshotResponse forEntity(
-      Reference effectiveReference,
-      Object result,
-      String fileName,
-      String contentType,
-      ContentKey contentKey,
-      Content content,
-      NessieEntitySnapshot<?> nessieSnapshot) {
-    return new SnapshotResponse() {
-      @Override
-      public Optional<Object> entityObject() {
-        return Optional.of(result);
-      }
 
-      @Override
-      public Reference effectiveReference() {
-        return effectiveReference;
-      }
+    static SnapshotResponse forEntity(Reference effectiveReference, Object result, String fileName, String contentType, ContentKey contentKey, Content content, NessieEntitySnapshot<?> nessieSnapshot) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public String fileName() {
-        return fileName;
-      }
+    Reference effectiveReference();
 
-      @Override
-      public String contentType() {
-        return contentType;
-      }
+    Optional<Object> entityObject();
 
-      @Override
-      public ContentKey contentKey() {
-        return contentKey;
-      }
+    String fileName();
 
-      @Override
-      public Content content() {
-        return content;
-      }
+    String contentType();
 
-      @Override
-      public NessieEntitySnapshot<?> nessieSnapshot() {
-        return nessieSnapshot;
-      }
+    ContentKey contentKey();
 
-      @Override
-      public void produce(OutputStream outputStream) throws IOException {
-        throw new UnsupportedOperationException();
-      }
-    };
-  }
+    Content content();
 
-  Reference effectiveReference();
+    NessieEntitySnapshot<?> nessieSnapshot();
 
-  Optional<Object> entityObject();
-
-  String fileName();
-
-  String contentType();
-
-  ContentKey contentKey();
-
-  Content content();
-
-  NessieEntitySnapshot<?> nessieSnapshot();
-
-  void produce(OutputStream outputStream) throws IOException;
+    void produce(OutputStream outputStream) throws IOException;
 }

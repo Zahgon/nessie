@@ -20,15 +20,16 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 interface ReuseOrCreate<T> {
-  int id();
 
-  Optional<T> value();
+    int id();
 
-  static <T> ReuseOrCreate<T> reuseOrCreate(int id, T value) {
-    return ImmutableReuseOrCreate.of(id, Optional.ofNullable(value));
-  }
+    Optional<T> value();
 
-  static <T> ReuseOrCreate<T> reuseOrCreate(int id) {
-    return ImmutableReuseOrCreate.of(id, Optional.empty());
-  }
+    static <T> ReuseOrCreate<T> reuseOrCreate(int id, T value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static <T> ReuseOrCreate<T> reuseOrCreate(int id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

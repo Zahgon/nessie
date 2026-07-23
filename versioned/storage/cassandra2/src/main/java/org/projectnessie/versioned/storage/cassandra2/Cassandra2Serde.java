@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.cassandra2;
 import static org.projectnessie.nessie.relocated.protobuf.UnsafeByteOperations.unsafeWrap;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteBuffer;
 import static org.projectnessie.versioned.storage.serialize.ProtoSerialization.deserializePreviousPointers;
-
 import com.datastax.oss.driver.api.core.cql.Row;
 import java.nio.ByteBuffer;
 import org.projectnessie.nessie.relocated.protobuf.ByteString;
@@ -27,36 +26,22 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public final class Cassandra2Serde {
 
-  private Cassandra2Serde() {}
-
-  public static ByteString deserializeBytes(Row row, String col) {
-    ByteBuffer bytes = row.getByteBuffer(col);
-    return bytes != null ? unsafeWrap(bytes) : null;
-  }
-
-  public static Reference deserializeReference(Row row) {
-    ByteBuffer previous = row.getByteBuffer(5);
-    byte[] bytes;
-    if (previous != null) {
-      bytes = new byte[previous.remaining()];
-      previous.get(bytes);
-    } else {
-      bytes = null;
+    private Cassandra2Serde() {
     }
-    return Reference.reference(
-        row.getString(0),
-        deserializeObjId(row.getByteBuffer(1)),
-        row.getBoolean(2),
-        row.getLong(3),
-        deserializeObjId(row.getByteBuffer(4)),
-        deserializePreviousPointers(bytes));
-  }
 
-  public static ObjId deserializeObjId(ByteBuffer id) {
-    return id != null ? objIdFromByteBuffer(id) : null;
-  }
+    public static ByteString deserializeBytes(Row row, String col) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ByteBuffer serializeObjId(ObjId id) {
-    return id != null ? id.asByteBuffer() : null;
-  }
+    public static Reference deserializeReference(Row row) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ObjId deserializeObjId(ByteBuffer id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ByteBuffer serializeObjId(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

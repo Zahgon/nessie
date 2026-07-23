@@ -28,15 +28,15 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergCommitTableResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergCommitTableResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergCommitTableResponse extends IcebergBaseTableResult {
 
-  static Builder builder() {
-    return ImmutableIcebergCommitTableResponse.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder extends IcebergBaseTableResult.Builder<IcebergCommitTableResponse, Builder> {}
+    @SuppressWarnings("unused")
+    interface Builder extends IcebergBaseTableResult.Builder<IcebergCommitTableResponse, Builder> {
+    }
 }

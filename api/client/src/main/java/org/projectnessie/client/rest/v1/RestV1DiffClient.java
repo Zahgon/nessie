@@ -24,26 +24,14 @@ import org.projectnessie.model.DiffResponse;
 
 class RestV1DiffClient implements HttpDiffApi {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  RestV1DiffClient(HttpClient client) {
-    this.client = client;
-  }
+    RestV1DiffClient(HttpClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public DiffResponse getDiff(@NotNull @jakarta.validation.constraints.NotNull DiffParams params)
-      throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("diffs/{fromRef}{fromHashOnRef}...{toRef}{toHashOnRef}")
-        .resolveTemplate("fromRef", params.getFromRef())
-        .resolveTemplate("toRef", params.getToRef())
-        .resolveTemplate(
-            "fromHashOnRef",
-            params.getFromHashOnRef() != null ? "*" + params.getFromHashOnRef() : "")
-        .resolveTemplate(
-            "toHashOnRef", params.getToHashOnRef() != null ? "*" + params.getToHashOnRef() : "")
-        .get()
-        .readEntity(DiffResponse.class);
-  }
+    @Override
+    public DiffResponse getDiff(@NotNull @jakarta.validation.constraints.NotNull DiffParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

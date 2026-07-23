@@ -18,136 +18,109 @@ package org.projectnessie.client.http;
 import static java.util.Objects.requireNonNull;
 import static org.projectnessie.client.http.impl.HttpUtils.checkArgument;
 import static org.projectnessie.client.http.impl.HttpUtils.isHttpUri;
-
 import java.net.URI;
 import org.projectnessie.client.http.HttpClient.Method;
 import org.projectnessie.client.http.impl.HttpHeaders;
 import org.projectnessie.client.http.impl.HttpRuntimeConfig;
 import org.projectnessie.client.http.impl.UriBuilder;
 
-/** Class to hold an ongoing HTTP request and its parameters/filters. */
-public abstract class HttpRequest
-    implements ExecutableHttpRequest<HttpClientException, RuntimeException> {
+/**
+ * Class to hold an ongoing HTTP request and its parameters/filters.
+ */
+public abstract class HttpRequest implements ExecutableHttpRequest<HttpClientException, RuntimeException> {
 
-  protected final HttpRuntimeConfig config;
-  protected final UriBuilder uriBuilder;
-  protected final HttpHeaders headers = new HttpHeaders();
-  protected String contentsType = "application/json; charset=utf-8";
-  protected String accept = "application/json; charset=utf-8";
-  protected HttpAuthentication auth;
-  protected boolean bypassFilters;
+    protected final HttpRuntimeConfig config;
 
-  protected HttpRequest(HttpRuntimeConfig config, URI baseUri) {
-    requireNonNull(baseUri, "Base URI cannot be null");
-    checkArgument(
-        isHttpUri(baseUri), "Base URI must be a valid http or https address: %s", baseUri);
-    this.uriBuilder = new UriBuilder(baseUri);
-    this.config = config;
+    protected final UriBuilder uriBuilder;
 
-    int clientSpec = config.getClientSpec();
-    if (clientSpec > 0) {
-      headers.put("Nessie-Client-Spec", Integer.toString(clientSpec));
+    protected final HttpHeaders headers = new HttpHeaders();
+
+    protected String contentsType = "application/json; charset=utf-8";
+
+    protected String accept = "application/json; charset=utf-8";
+
+    protected HttpAuthentication auth;
+
+    protected boolean bypassFilters;
+
+    protected HttpRequest(HttpRuntimeConfig config, URI baseUri) {
+        requireNonNull(baseUri, "Base URI cannot be null");
+        checkArgument(isHttpUri(baseUri), "Base URI must be a valid http or https address: %s", baseUri);
+        this.uriBuilder = new UriBuilder(baseUri);
+        this.config = config;
+        int clientSpec = config.getClientSpec();
+        if (clientSpec > 0) {
+            headers.put("Nessie-Client-Spec", Integer.toString(clientSpec));
+        }
     }
-  }
 
-  /**
-   * Sets the authentication to use for this request. A non-null value will override the
-   * authentication object set on the {@link HttpClient} level, if any.
-   *
-   * <p>The passed authentication object will be {@linkplain HttpAuthentication#start() started}
-   * when this request is prepared, and will be {@linkplain HttpAuthentication#close() closed}
-   * immediately after this request is {@linkplain HttpRequest#executeRequest(Method, Object)
-   * executed}.
-   *
-   * @param auth the authentication to use
-   * @return this request
-   */
-  public HttpRequest authentication(HttpAuthentication auth) {
-    this.auth = auth;
-    return this;
-  }
-
-  public HttpRequest contentsType(String contentType) {
-    this.contentsType = contentType;
-    return this;
-  }
-
-  public HttpRequest accept(String accept) {
-    this.accept = accept;
-    return this;
-  }
-
-  public HttpRequest path(String path) {
-    this.uriBuilder.path(path);
-    return this;
-  }
-
-  public HttpRequest queryParam(String name, String value) {
-    this.uriBuilder.queryParam(name, value);
-    return this;
-  }
-
-  public HttpRequest queryParam(String name, Integer value) {
-    if (value != null) {
-      this.uriBuilder.queryParam(name, value.toString());
+    public HttpRequest authentication(HttpAuthentication auth) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  public HttpRequest header(String name, String value) {
-    headers.put(name, value);
-    return this;
-  }
+    public HttpRequest contentsType(String contentType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  HttpRequest bypassFilters() {
-    this.bypassFilters = true;
-    return this;
-  }
+    public HttpRequest accept(String accept) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public abstract HttpResponse executeRequest(Method method, Object body)
-      throws HttpClientException;
+    public HttpRequest path(String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpResponse get() throws HttpClientException {
-    return executeRequest(Method.GET, null);
-  }
+    public HttpRequest queryParam(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpResponse delete() throws HttpClientException {
-    return executeRequest(Method.DELETE, null);
-  }
+    public HttpRequest queryParam(String name, Integer value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpResponse post(Object obj) throws HttpClientException {
-    return executeRequest(Method.POST, obj);
-  }
+    public HttpRequest header(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public HttpResponse put(Object obj) throws HttpClientException {
-    return executeRequest(Method.PUT, obj);
-  }
+    HttpRequest bypassFilters() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Sets the content-type to application/x-www-form-urlencoded. The provided body will be
-   * automatically encoded as form data. This is a convenience method for {@code
-   * contentsType("application/x-www-form-urlencoded").post(obj)}. The request should be sent with
-   * {@link #post(Object)}.
-   */
-  public HttpResponse postForm(Object obj) {
-    return contentsType("application/x-www-form-urlencoded").post(obj);
-  }
+    public abstract HttpResponse executeRequest(Method method, Object body) throws HttpClientException;
 
-  public HttpRequest resolveTemplate(String name, String value) {
-    uriBuilder.resolveTemplate(name, value);
-    return this;
-  }
+    @Override
+    public HttpResponse get() throws HttpClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public <E extends Exception> ExecutableHttpRequest<E, RuntimeException> unwrap(Class<E> ex) {
-    return new HttpRequestWrapper<>(this, ex, RuntimeException.class);
-  }
+    @Override
+    public HttpResponse delete() throws HttpClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public <E1 extends Exception, E2 extends Exception> ExecutableHttpRequest<E1, E2> unwrap(
-      Class<E1> ex1, Class<E2> ex2) {
-    return new HttpRequestWrapper<>(this, ex1, ex2);
-  }
+    @Override
+    public HttpResponse post(Object obj) throws HttpClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public HttpResponse put(Object obj) throws HttpClientException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public HttpResponse postForm(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public HttpRequest resolveTemplate(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public <E extends Exception> ExecutableHttpRequest<E, RuntimeException> unwrap(Class<E> ex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public <E1 extends Exception, E2 extends Exception> ExecutableHttpRequest<E1, E2> unwrap(Class<E1> ex1, Class<E2> ex2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

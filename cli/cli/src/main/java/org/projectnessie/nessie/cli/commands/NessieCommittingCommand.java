@@ -17,7 +17,6 @@ package org.projectnessie.nessie.cli.commands;
 
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_INFO;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_SUCCESS;
-
 import jakarta.annotation.Nonnull;
 import java.io.PrintWriter;
 import org.jline.utils.AttributedStringBuilder;
@@ -30,53 +29,15 @@ import org.projectnessie.nessie.cli.cli.BaseNessieCli;
 import org.projectnessie.nessie.cli.cmdspec.CommandSpec;
 import org.projectnessie.nessie.cli.cmdspec.RefCommandSpec;
 
-public abstract class NessieCommittingCommand<SPEC extends CommandSpec>
-    extends NessieCommand<SPEC> {
-  protected NessieCommittingCommand() {}
+public abstract class NessieCommittingCommand<SPEC extends CommandSpec> extends NessieCommand<SPEC> {
 
-  @Override
-  public final void execute(@Nonnull BaseNessieCli cli, SPEC spec) throws Exception {
-    @SuppressWarnings("resource")
-    NessieApiV2 api = cli.mandatoryNessieApi();
-
-    String refName = null;
-    Reference ref;
-    if (spec instanceof RefCommandSpec refCommandSpec) {
-      refName = refCommandSpec.getRef();
-    }
-    if (refName == null) {
-      ref = cli.getCurrentReference();
-    } else {
-      ref = api.getReference().refName(refName).get();
-    }
-    if (!(ref instanceof Branch branch)) {
-      throw new IllegalStateException("Cannot commit to non-branch reference " + ref.getName());
+    protected NessieCommittingCommand() {
     }
 
-    CommitMultipleOperationsBuilder commit = api.commitMultipleOperations();
-    commit.branch((Branch) ref);
-
-    CommitResponse committed = executeCommitting(cli, spec, branch, commit);
-    if (committed == null) {
-      return;
+    @Override
+    public final void execute(@Nonnull BaseNessieCli cli, SPEC spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (cli.getCurrentReference().getName().equals(committed.getTargetBranch().getName())) {
-      cli.setCurrentReference(committed.getTargetBranch());
-    }
-
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Target branch ")
-            .append(committed.getTargetBranch().getName(), STYLE_SUCCESS)
-            .append(" is now at commit ")
-            .append(committed.getTargetBranch().getHash(), STYLE_INFO)
-            .toAnsi(cli.terminal()));
-  }
-
-  protected abstract CommitResponse executeCommitting(
-      @Nonnull BaseNessieCli cli, SPEC spec, Branch branch, CommitMultipleOperationsBuilder commit)
-      throws Exception;
+    protected abstract CommitResponse executeCommitting(@Nonnull BaseNessieCli cli, SPEC spec, Branch branch, CommitMultipleOperationsBuilder commit) throws Exception;
 }

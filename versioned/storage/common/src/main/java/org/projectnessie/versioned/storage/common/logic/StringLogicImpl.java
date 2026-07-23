@@ -26,7 +26,6 @@ import static org.projectnessie.versioned.storage.common.logic.Logics.indexesLog
 import static org.projectnessie.versioned.storage.common.objtypes.CommitHeaders.EMPTY_COMMIT_HEADERS;
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.STRING;
 import static org.projectnessie.versioned.storage.common.objtypes.StringObj.stringData;
-
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -47,112 +46,59 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 import org.projectnessie.versioned.storage.common.persist.Reference;
 
 final class StringLogicImpl implements StringLogic {
-  private final Persist persist;
 
-  StringLogicImpl(Persist persist) {
-    this.persist = persist;
-  }
+    private final Persist persist;
 
-  @Override
-  public StringValue fetchString(ObjId stringObjId) throws ObjNotFoundException {
-    return fetchString(persist.fetchTypedObj(stringObjId, STRING, StringObj.class));
-  }
-
-  @Override
-  public StringValue fetchString(StringObj stringObj) {
-    checkState(
-        stringObj.compression() == Compression.NONE,
-        "Unsupported compression %s",
-        stringObj.compression());
-    checkState(
-        stringObj.predecessors().isEmpty(), "Predecessors in StringObj are not yet supported");
-
-    return new StringValueHolder(stringObj);
-  }
-
-  @Override
-  public StringObj updateString(
-      StringValue previousValue, String contentType, byte[] stringValueUtf8) {
-    // We currently ignore the previousValue here. It can be _later_ used to potentially store
-    // diffs.
-
-    ByteString text = unsafeWrap(stringValueUtf8);
-    return stringData(contentType, Compression.NONE, null, emptyList(), text);
-  }
-
-  @Override
-  public StringObj updateString(StringValue previousValue, String contentType, String stringValue) {
-    return updateString(previousValue, contentType, stringValue.getBytes(StandardCharsets.UTF_8));
-  }
-
-  @Override
-  public StringValue updateStringOnRef(
-      Reference reference,
-      StoreKey storeKey,
-      Consumer<CreateCommit.Builder> commitEnhancer,
-      String contentType,
-      byte[] stringValueUtf8)
-      throws ObjNotFoundException,
-          CommitConflictException,
-          RefNotFoundException,
-          RefConditionFailedException {
-    CommitLogic commitLogic = commitLogic(persist);
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    CommitObj head = commitLogic.headCommit(reference);
-    StoreIndex<CommitOp> index = indexesLogic.buildCompleteIndexOrEmpty(head);
-    StoreIndexElement<CommitOp> existingElement = index.get(storeKey);
-
-    // If we are updating an existing string, reuse its content-id (which may be null,
-    // e.g. for repo descriptions). Otherwise, generate a new content-id.
-    ObjId existingValueId = null;
-    UUID contentId = null;
-    if (existingElement != null) {
-      CommitOp op = existingElement.content();
-      if (op.action().exists()) {
-        existingValueId = op.value();
-        contentId = op.contentId();
-      }
-    } else {
-      contentId = UUID.randomUUID();
-    }
-
-    StringValue existing = existingValueId != null ? fetchString(existingValueId) : null;
-    StringObj newValue = updateString(existing, contentType, stringValueUtf8);
-
-    ObjId newValueId = requireNonNull(newValue.id());
-    if (!newValueId.equals(existingValueId)) {
-      CreateCommit.Builder builder =
-          CreateCommit.newCommitBuilder()
-              .parentCommitId(reference.pointer())
-              .headers(EMPTY_COMMIT_HEADERS)
-              .addAdds(commitAdd(storeKey, 0, newValueId, existingValueId, contentId));
-      commitEnhancer.accept(builder);
-      CommitObj committed = commitLogic.doCommit(builder.build(), singletonList(newValue));
-      persist.updateReferencePointer(reference, requireNonNull(committed, "committed").id());
-    }
-    return existing;
-  }
-
-  static final class StringValueHolder implements StringValue {
-    final StringObj obj;
-
-    StringValueHolder(StringObj obj) {
-      this.obj = obj;
+    StringLogicImpl(Persist persist) {
+        this.persist = persist;
     }
 
     @Override
-    public String contentType() {
-      return obj.contentType();
+    public StringValue fetchString(ObjId stringObjId) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public String completeValue() {
-      return obj.text().toStringUtf8();
+    public StringValue fetchString(StringObj stringObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public ObjId objId() {
-      return obj.id();
+    public StringObj updateString(StringValue previousValue, String contentType, byte[] stringValueUtf8) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public StringObj updateString(StringValue previousValue, String contentType, String stringValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StringValue updateStringOnRef(Reference reference, StoreKey storeKey, Consumer<CreateCommit.Builder> commitEnhancer, String contentType, byte[] stringValueUtf8) throws ObjNotFoundException, CommitConflictException, RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static final class StringValueHolder implements StringValue {
+
+        final StringObj obj;
+
+        StringValueHolder(StringObj obj) {
+            this.obj = obj;
+        }
+
+        @Override
+        public String contentType() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String completeValue() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public ObjId objId() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

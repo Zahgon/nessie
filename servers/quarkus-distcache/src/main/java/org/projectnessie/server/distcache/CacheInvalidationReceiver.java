@@ -17,7 +17,6 @@ package org.projectnessie.server.distcache;
 
 import static java.util.Collections.emptyList;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteArray;
-
 import io.quarkus.vertx.http.ManagementInterface;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.ext.web.RoutingContext;
@@ -42,128 +41,60 @@ import tools.jackson.databind.json.JsonMapper;
 // See https://quarkus.io/guides/management-interface-reference#management-endpoint-application
 @Singleton
 public class CacheInvalidationReceiver implements DistributedCacheInvalidationConsumer {
-  public static final String NESSIE_CACHE_INVALIDATION_TOKEN_HEADER =
-      "Nessie-Cache-Invalidation-Token";
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(CacheInvalidationReceiver.class);
+    public static final String NESSIE_CACHE_INVALIDATION_TOKEN_HEADER = "Nessie-Cache-Invalidation-Token";
 
-  private DistributedCacheInvalidation distributedCacheInvalidation;
-  private final String serverInstanceId;
-  private final Set<String> validTokens;
-  private final String invalidationPath;
-  private final ObjectMapper objectMapper;
+    private static final Logger LOGGER = LoggerFactory.getLogger(CacheInvalidationReceiver.class);
 
-  @Inject
-  public CacheInvalidationReceiver(
-      QuarkusStoreConfig storeConfig, @ServerInstanceId String serverInstanceId) {
-    this.serverInstanceId = serverInstanceId;
-    this.invalidationPath = storeConfig.cacheInvalidationUri();
-    this.validTokens =
-        new HashSet<>(storeConfig.cacheInvalidationValidTokens().orElse(emptyList()));
-    this.objectMapper =
-        JsonMapper.builder()
-            // forward compatibility
-            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .build();
-  }
+    private DistributedCacheInvalidation distributedCacheInvalidation;
 
-  @Override
-  public void applyDistributedCacheInvalidation(
-      DistributedCacheInvalidation distributedCacheInvalidation) {
-    this.distributedCacheInvalidation = distributedCacheInvalidation;
-  }
+    private final String serverInstanceId;
 
-  public void registerManagementRoutes(@Observes ManagementInterface mi) {
-    mi.router().post(invalidationPath).handler(this::cacheInvalidations);
-  }
+    private final Set<String> validTokens;
 
-  void cacheInvalidations(RoutingContext rc) {
-    HttpServerRequest request = rc.request();
-    String senderId = request.getParam("sender");
-    String token = request.getHeader(NESSIE_CACHE_INVALIDATION_TOKEN_HEADER);
+    private final String invalidationPath;
 
-    cacheInvalidations(
-        rc,
-        () -> {
-          try {
-            String json = rc.body().asString();
-            if (json == null || json.isEmpty()) {
-              return CacheInvalidations.cacheInvalidations(emptyList());
-            }
-            return objectMapper.readValue(json, CacheInvalidations.class);
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        },
-        senderId,
-        token);
-  }
+    private final ObjectMapper objectMapper;
 
-  void cacheInvalidations(
-      RoutingContext rc,
-      Supplier<CacheInvalidations> invalidations,
-      String senderId,
-      String token) {
-    if (token == null || !validTokens.contains(token)) {
-      LOGGER.warn("Received cache invalidation with invalid token {}", token);
-      responseInvalidToken(rc);
-      return;
-    }
-    if (serverInstanceId.equals(senderId)) {
-      LOGGER.trace("Ignoring invalidations from local instance");
-      responseNoContent(rc);
-      return;
-    }
-    if (!"application/json".equals(rc.request().getHeader("Content-Type"))) {
-      LOGGER.warn("Received cache invalidation with invalid HTTP content type");
-      responseInvalidContentType(rc);
-      return;
+    @Inject
+    public CacheInvalidationReceiver(QuarkusStoreConfig storeConfig, @ServerInstanceId String serverInstanceId) {
+        this.serverInstanceId = serverInstanceId;
+        this.invalidationPath = storeConfig.cacheInvalidationUri();
+        this.validTokens = new HashSet<>(storeConfig.cacheInvalidationValidTokens().orElse(emptyList()));
+        this.objectMapper = JsonMapper.builder().// forward compatibility
+        disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
     }
 
-    List<CacheInvalidations.CacheInvalidation> invs;
-    try {
-      invs = invalidations.get().invalidations();
-    } catch (RuntimeException e) {
-      responseServerError(rc);
-      return;
+    @Override
+    public void applyDistributedCacheInvalidation(DistributedCacheInvalidation distributedCacheInvalidation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    DistributedCacheInvalidation cacheInvalidation = distributedCacheInvalidation;
-    if (cacheInvalidation != null) {
-      for (CacheInvalidations.CacheInvalidation invalidation : invs) {
-        switch (invalidation.type()) {
-          case CacheInvalidations.CacheInvalidationEvictObj.TYPE -> {
-            CacheInvalidations.CacheInvalidationEvictObj putObj =
-                (CacheInvalidations.CacheInvalidationEvictObj) invalidation;
-            cacheInvalidation.evictObj(putObj.repoId(), objIdFromByteArray(putObj.id()));
-          }
-          case CacheInvalidationEvictReference.TYPE -> {
-            CacheInvalidationEvictReference putReference =
-                (CacheInvalidationEvictReference) invalidation;
-            cacheInvalidation.evictReference(putReference.repoId(), putReference.refName());
-          }
-          default -> {}
-            // nothing we can do about a new invalidation type here
-        }
-      }
+    public void registerManagementRoutes(@Observes ManagementInterface mi) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    responseNoContent(rc);
-  }
+    void cacheInvalidations(RoutingContext rc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void responseServerError(RoutingContext rc) {
-    rc.response().setStatusCode(500).setStatusMessage("Server error parsing request body").end();
-  }
+    void cacheInvalidations(RoutingContext rc, Supplier<CacheInvalidations> invalidations, String senderId, String token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void responseInvalidToken(RoutingContext rc) {
-    rc.response().setStatusCode(400).setStatusMessage("Invalid token").end();
-  }
+    private void responseServerError(RoutingContext rc) {
+        rc.response().setStatusCode(500).setStatusMessage("Server error parsing request body").end();
+    }
 
-  private void responseInvalidContentType(RoutingContext rc) {
-    rc.response().setStatusCode(415).setStatusMessage("Unsupported media type").end();
-  }
+    private void responseInvalidToken(RoutingContext rc) {
+        rc.response().setStatusCode(400).setStatusMessage("Invalid token").end();
+    }
 
-  private void responseNoContent(RoutingContext rc) {
-    rc.response().setStatusCode(204).setStatusMessage("No content").end();
-  }
+    private void responseInvalidContentType(RoutingContext rc) {
+        rc.response().setStatusCode(415).setStatusMessage("Unsupported media type").end();
+    }
+
+    private void responseNoContent(RoutingContext rc) {
+        rc.response().setStatusCode(204).setStatusMessage("No content").end();
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.secrets.azure;
 
 import static java.util.concurrent.TimeUnit.MILLISECONDS;
-
 import com.azure.core.exception.ResourceNotFoundException;
 import com.azure.security.keyvault.secrets.SecretAsyncClient;
 import com.azure.security.keyvault.secrets.models.KeyVaultSecret;
@@ -28,45 +27,25 @@ import java.util.concurrent.TimeoutException;
 import org.projectnessie.catalog.secrets.AbstractStringBasedSecretsManager;
 
 public class AzureSecretsManager extends AbstractStringBasedSecretsManager {
-  private final SecretAsyncClient client;
-  private final String prefix;
-  private final long timeout;
 
-  public AzureSecretsManager(SecretAsyncClient client, String prefix, Duration getSecretTimeout) {
-    this.client = client;
-    this.prefix = prefix;
-    this.timeout = getSecretTimeout.toMillis();
-  }
+    private final SecretAsyncClient client;
 
-  @Override
-  protected String resolveSecretString(String name) {
-    String secretId = nameToSecretId(name);
+    private final String prefix;
 
-    CompletableFuture<KeyVaultSecret> future =
-        client
-            .getSecret(secretId)
-            .toFuture()
-            .exceptionally(
-                t -> {
-                  if (t instanceof ResourceNotFoundException) {
-                    return null;
-                  }
-                  if (t instanceof RuntimeException re) {
-                    throw re;
-                  }
-                  throw new RuntimeException(t);
-                });
+    private final long timeout;
 
-    try {
-      return Optional.ofNullable(future.get(timeout, MILLISECONDS))
-          .map(KeyVaultSecret::getValue)
-          .orElse(null);
-    } catch (InterruptedException | ExecutionException | TimeoutException e) {
-      throw new RuntimeException(e);
+    public AzureSecretsManager(SecretAsyncClient client, String prefix, Duration getSecretTimeout) {
+        this.client = client;
+        this.prefix = prefix;
+        this.timeout = getSecretTimeout.toMillis();
     }
-  }
 
-  private String nameToSecretId(String name) {
-    return prefix + name;
-  }
+    @Override
+    protected String resolveSecretString(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String nameToSecretId(String name) {
+        return prefix + name;
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cassandra.serializers;
 
 import static org.projectnessie.versioned.storage.common.objtypes.RefObj.ref;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -30,47 +29,30 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class RefObjSerializer extends ObjSerializer<RefObj> {
 
-  private static final CqlColumn COL_REF_NAME = new CqlColumn("r_name", CqlColumnType.NAME);
-  private static final CqlColumn COL_REF_INITIAL_POINTER =
-      new CqlColumn("r_initial_pointer", CqlColumnType.OBJ_ID);
-  private static final CqlColumn COL_REF_CREATED_AT =
-      new CqlColumn("r_created_at", CqlColumnType.BIGINT);
-  private static final CqlColumn COL_REF_EXTENDED_INFO =
-      new CqlColumn("r_extended_info", CqlColumnType.OBJ_ID);
+    private static final CqlColumn COL_REF_NAME = new CqlColumn("r_name", CqlColumnType.NAME);
 
-  private static final Set<CqlColumn> COLS =
-      ImmutableSet.of(
-          COL_REF_NAME, COL_REF_INITIAL_POINTER, COL_REF_CREATED_AT, COL_REF_EXTENDED_INFO);
+    private static final CqlColumn COL_REF_INITIAL_POINTER = new CqlColumn("r_initial_pointer", CqlColumnType.OBJ_ID);
 
-  public static final ObjSerializer<RefObj> INSTANCE = new RefObjSerializer();
+    private static final CqlColumn COL_REF_CREATED_AT = new CqlColumn("r_created_at", CqlColumnType.BIGINT);
 
-  private RefObjSerializer() {
-    super(COLS);
-  }
+    private static final CqlColumn COL_REF_EXTENDED_INFO = new CqlColumn("r_extended_info", CqlColumnType.OBJ_ID);
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      RefObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize) {
-    stmt.setString(COL_REF_NAME.name(), obj.name());
-    stmt.setString(
-        COL_REF_INITIAL_POINTER.name(), CassandraSerde.serializeObjId(obj.initialPointer()));
-    stmt.setLong(COL_REF_CREATED_AT.name(), obj.createdAtMicros());
-    stmt.setString(
-        COL_REF_EXTENDED_INFO.name(), CassandraSerde.serializeObjId(obj.extendedInfoObj()));
-  }
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_REF_NAME, COL_REF_INITIAL_POINTER, COL_REF_CREATED_AT, COL_REF_EXTENDED_INFO);
 
-  @Override
-  public RefObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    return ref(
-        id,
-        referenced,
-        row.getString(COL_REF_NAME.name()),
-        CassandraSerde.deserializeObjId(row.getString(COL_REF_INITIAL_POINTER.name())),
-        row.getLong(COL_REF_CREATED_AT.name()),
-        CassandraSerde.deserializeObjId(row.getString(COL_REF_EXTENDED_INFO.name())));
-  }
+    public static final ObjSerializer<RefObj> INSTANCE = new RefObjSerializer();
+
+    private RefObjSerializer() {
+        super(COLS);
+    }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(RefObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RefObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

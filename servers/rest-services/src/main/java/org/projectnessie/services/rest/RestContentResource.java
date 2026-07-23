@@ -17,7 +17,6 @@ package org.projectnessie.services.rest;
 
 import static org.projectnessie.services.rest.RestApiContext.NESSIE_V1;
 import static org.projectnessie.versioned.RequestMeta.API_READ;
-
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -36,45 +35,42 @@ import org.projectnessie.services.impl.ContentApiImpl;
 import org.projectnessie.services.spi.ContentService;
 import org.projectnessie.versioned.VersionStore;
 
-/** REST endpoint for the content-API. */
+/**
+ * REST endpoint for the content-API.
+ */
 @RequestScoped
 @Path("api/v1/contents")
 public class RestContentResource implements HttpContentApi {
-  // Cannot extend the ContentApiImplWithAuthz class, because then CDI gets confused
-  // about which interface to use - either HttpContentApi or the plain ContentApi. This can lead
-  // to various symptoms: complaints about varying validation-constraints in HttpTreeApi + TreeAPi,
-  // empty resources (no REST methods defined) and potentially other.
 
-  private final ContentService contentService;
+    // Cannot extend the ContentApiImplWithAuthz class, because then CDI gets confused
+    // about which interface to use - either HttpContentApi or the plain ContentApi. This can lead
+    // to various symptoms: complaints about varying validation-constraints in HttpTreeApi + TreeAPi,
+    // empty resources (no REST methods defined) and potentially other.
+    private final ContentService contentService;
 
-  // Mandated by CDI 2.0
-  public RestContentResource() {
-    this(null, null, null, null);
-  }
+    // Mandated by CDI 2.0
+    public RestContentResource() {
+        this(null, null, null, null);
+    }
 
-  @Inject
-  public RestContentResource(
-      ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
-    this.contentService = new ContentApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
-  }
+    @Inject
+    public RestContentResource(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        this.contentService = new ContentApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
+    }
 
-  private ContentService resource() {
-    return contentService;
-  }
+    private ContentService resource() {
+        return contentService;
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public Content getContent(ContentKey key, String ref, String hashOnRef)
-      throws NessieNotFoundException {
-    return resource().getContent(key, ref, hashOnRef, false, API_READ).getContent();
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public Content getContent(ContentKey key, String ref, String hashOnRef) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public GetMultipleContentsResponse getMultipleContents(
-      String ref, String hashOnRef, GetMultipleContentsRequest request)
-      throws NessieNotFoundException {
-    return resource()
-        .getMultipleContents(ref, hashOnRef, request.getRequestedKeys(), false, API_READ);
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public GetMultipleContentsResponse getMultipleContents(String ref, String hashOnRef, GetMultipleContentsRequest request) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

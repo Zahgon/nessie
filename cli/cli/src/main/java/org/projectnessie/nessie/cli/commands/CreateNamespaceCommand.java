@@ -33,49 +33,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class CreateNamespaceCommand extends NessieCommittingCommand<CreateNamespaceCommandSpec> {
-  public CreateNamespaceCommand() {}
 
-  @Override
-  protected CommitResponse executeCommitting(
-      @Nonnull BaseNessieCli cli,
-      CreateNamespaceCommandSpec spec,
-      Branch branch,
-      CommitMultipleOperationsBuilder commit)
-      throws Exception {
-    ContentKey contentKey = ContentKey.fromPathString(spec.getNamespace());
+    public CreateNamespaceCommand() {
+    }
 
-    Namespace namespace = Namespace.of(spec.setProperties(), contentKey.getElementsArray());
+    @Override
+    protected CommitResponse executeCommitting(@Nonnull BaseNessieCli cli, CreateNamespaceCommandSpec spec, Branch branch, CommitMultipleOperationsBuilder commit) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    CommitResponse committed =
-        commit
-            .commitMeta(CommitMeta.fromMessage("Create namespace " + contentKey))
-            .operation(Operation.Put.of(contentKey, namespace))
-            .commitWithResponse();
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Created namespace ")
-            .append(contentKey.toPathString(), AttributedStyle.BOLD));
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return committed;
-  }
-
-  @Override
-  public String name() {
-    return Token.TokenType.CREATE + " " + Token.TokenType.NAMESPACE;
-  }
-
-  @Override
-  public String description() {
-    return "Create a new namespace.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.CREATE),
-        List.of(Token.TokenType.CREATE, Token.TokenType.NAMESPACE));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

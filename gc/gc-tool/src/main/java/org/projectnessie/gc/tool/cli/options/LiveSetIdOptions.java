@@ -25,26 +25,13 @@ import picocli.CommandLine.Model.CommandSpec;
 
 public class LiveSetIdOptions {
 
-  @CommandLine.Option(
-      names = {"-l", "--live-set-id"},
-      description = "ID of the live content set.")
-  private UUID liveSetId;
+    @CommandLine.Option(names = { "-l", "--live-set-id" }, description = "ID of the live content set.")
+    private UUID liveSetId;
 
-  @CommandLine.Option(
-      names = {"-L", "--read-live-set-id-from"},
-      description = "The file to read the live-set-id from.")
-  private Path liveSetIdFile;
+    @CommandLine.Option(names = { "-L", "--read-live-set-id-from" }, description = "The file to read the live-set-id from.")
+    private Path liveSetIdFile;
 
-  public UUID getLiveSetId(CommandSpec commandSpec) {
-    if (liveSetId != null) {
-      return liveSetId;
+    public UUID getLiveSetId(CommandSpec commandSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    try {
-      return UUID.fromString(Files.readAllLines(liveSetIdFile).get(0));
-    } catch (IOException e) {
-      throw new ExecutionException(
-          commandSpec.commandLine(), "Cannot read live-set-id from file " + liveSetIdFile, e);
-    }
-  }
 }

@@ -36,64 +36,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class AlterNamespaceCommand extends NessieCommittingCommand<AlterNamespaceCommandSpec> {
-  public AlterNamespaceCommand() {}
 
-  @Override
-  protected CommitResponse executeCommitting(
-      @Nonnull BaseNessieCli cli,
-      AlterNamespaceCommandSpec spec,
-      Branch branch,
-      CommitMultipleOperationsBuilder commit)
-      throws Exception {
-    ContentKey contentKey = ContentKey.fromPathString(spec.getNamespace());
-
-    @SuppressWarnings("resource")
-    Content content =
-        applyReference(cli, spec, cli.mandatoryNessieApi().getContent())
-            .getSingle(contentKey)
-            .getContent();
-    if (!(content instanceof Namespace namespace)) {
-      throw new IllegalArgumentException(
-          "Key " + contentKey + " is not a namespace, but a " + content.getType());
+    public AlterNamespaceCommand() {
     }
 
-    HashMap<String, String> props = new HashMap<>(namespace.getProperties());
-    spec.removeProperties().forEach(props::remove);
-    props.putAll(spec.setProperties());
+    @Override
+    protected CommitResponse executeCommitting(@Nonnull BaseNessieCli cli, AlterNamespaceCommandSpec spec, Branch branch, CommitMultipleOperationsBuilder commit) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    ImmutableNamespace.Builder builder = Namespace.builder().from(namespace);
-    builder.properties(props);
-    namespace = builder.build();
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    CommitResponse committed =
-        commit
-            .commitMeta(CommitMeta.fromMessage("Alter namespace " + contentKey))
-            .operation(Operation.Put.of(contentKey, namespace))
-            .commitWithResponse();
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Updated namespace ")
-            .append(contentKey.toPathString(), AttributedStyle.BOLD));
-
-    return committed;
-  }
-
-  @Override
-  public String name() {
-    return Token.TokenType.ALTER + " " + Token.TokenType.NAMESPACE;
-  }
-
-  @Override
-  public String description() {
-    return "Changes a new namespace.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.ALTER), List.of(Token.TokenType.ALTER, Token.TokenType.NAMESPACE));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

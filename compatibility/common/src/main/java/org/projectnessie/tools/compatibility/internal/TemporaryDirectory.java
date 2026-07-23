@@ -16,7 +16,6 @@
 package org.projectnessie.tools.compatibility.internal;
 
 import static java.nio.file.FileVisitResult.CONTINUE;
-
 import java.io.IOException;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
@@ -33,80 +32,33 @@ import java.util.Objects;
  * extensions.
  */
 final class TemporaryDirectory implements AutoCloseable {
-  TemporaryDirectory() {}
 
-  private Path path;
-
-  synchronized Path getPath() {
-    if (path == null) {
-      try {
-        path = Files.createTempDirectory("junit-rocks");
-      } catch (IOException e) {
-        throw new RuntimeException(e);
-      }
-    }
-    return path;
-  }
-
-  @Override
-  public void close() throws Exception {
-    if (Files.notExists(path)) {
-      return;
+    TemporaryDirectory() {
     }
 
-    List<IOException> failures = new ArrayList<>();
-    Files.walkFileTree(
-        path,
-        new SimpleFileVisitor<>() {
+    private Path path;
 
-          @Override
-          public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-            return tryDelete(file);
-          }
-
-          @Override
-          public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
-            return tryDelete(dir);
-          }
-
-          private FileVisitResult tryDelete(Path path) {
-            try {
-              Files.delete(path);
-            } catch (NoSuchFileException ignore) {
-              // pass
-            } catch (IOException e) {
-              failures.add(e);
-            }
-            return CONTINUE;
-          }
-        });
-
-    if (!failures.isEmpty()) {
-      IOException e = new IOException("Could not delete temp-directory " + path);
-      failures.forEach(e::addSuppressed);
-      throw e;
+    synchronized Path getPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public String toString() {
-    return "TemporaryDirectory{" + "path=" + path + '}';
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    @Override
+    public void close() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-    TemporaryDirectory that = (TemporaryDirectory) o;
-    return Objects.equals(path, that.path);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(path);
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

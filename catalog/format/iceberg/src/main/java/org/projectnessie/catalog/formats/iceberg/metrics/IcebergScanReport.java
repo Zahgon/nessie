@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.metrics;
 
 import static org.projectnessie.catalog.formats.iceberg.metrics.IcebergMetricsReport.SCAN_REPORT_NAME;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -35,61 +34,53 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergScanReport.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergScanReport.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergScanReport extends IcebergMetricsReport {
-  String tableName();
 
-  long snapshotId();
+    String tableName();
 
-  // TODO add a specific sub type for Nessie Catalog?
-  @tools.jackson.databind.annotation.JsonSerialize(using = JsonNodeSerializer3.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(using = JsonNodeDeserializer3.class)
-  JsonNode filter();
+    long snapshotId();
 
-  int schemaId();
+    // TODO add a specific sub type for Nessie Catalog?
+    @tools.jackson.databind.annotation.JsonSerialize(using = JsonNodeSerializer3.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = JsonNodeDeserializer3.class)
+    JsonNode filter();
 
-  List<Integer> projectedFieldIds();
+    int schemaId();
 
-  List<String> projectedFieldNames();
+    List<Integer> projectedFieldIds();
 
-  IcebergScanMetricsResult metrics();
+    List<String> projectedFieldNames();
 
-  Map<String, String> metadata();
+    IcebergScanMetricsResult metrics();
 
-  class JsonNodeSerializer3 extends tools.jackson.databind.ValueSerializer<JsonNode> {
-    @Override
-    public void serialize(
-        JsonNode value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers)
-        throws tools.jackson.core.JacksonException {
-      gen.writeRawValue(value.toString());
+    Map<String, String> metadata();
+
+    class JsonNodeSerializer3 extends tools.jackson.databind.ValueSerializer<JsonNode> {
+
+        @Override
+        public void serialize(JsonNode value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class JsonNodeDeserializer3 extends tools.jackson.databind.ValueDeserializer<JsonNode> {
-    private static final com.fasterxml.jackson.databind.ObjectMapper JACKSON2_MAPPER =
-        new com.fasterxml.jackson.databind.ObjectMapper();
+    class JsonNodeDeserializer3 extends tools.jackson.databind.ValueDeserializer<JsonNode> {
 
-    @Override
-    public JsonNode deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      try {
-        return JACKSON2_MAPPER.readTree(p.readValueAsTree().toString());
-      } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
-        throw new IllegalArgumentException("Could not deserialize JSON filter", e);
-      }
+        private static final com.fasterxml.jackson.databind.ObjectMapper JACKSON2_MAPPER = new com.fasterxml.jackson.databind.ObjectMapper();
+
+        @Override
+        public JsonNode deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  static Builder builder() {
-    return ImmutableIcebergScanReport.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder {
-    IcebergScanReport build();
-  }
+    interface Builder {
+
+        IcebergScanReport build();
+    }
 }

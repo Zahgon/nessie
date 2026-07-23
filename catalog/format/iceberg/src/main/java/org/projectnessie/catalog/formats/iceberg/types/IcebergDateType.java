@@ -19,26 +19,26 @@ import org.apache.avro.LogicalTypes;
 import org.apache.avro.Schema;
 
 public final class IcebergDateType extends IcebergPrimitiveType {
-  private static final Schema DATE_SCHEMA =
-      LogicalTypes.date().addToSchema(Schema.create(Schema.Type.INT));
 
-  @Override
-  public String type() {
-    return TYPE_DATE;
-  }
+    private static final Schema DATE_SCHEMA = LogicalTypes.date().addToSchema(Schema.create(Schema.Type.INT));
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return DATE_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return IcebergIntegerType.serializeInt((Integer) value);
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return IcebergIntegerType.deserializeInt(value);
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

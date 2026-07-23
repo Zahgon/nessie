@@ -21,20 +21,22 @@ package org.projectnessie.versioned;
  * operations.
  */
 public class ReferenceRetryFailureException extends ReferenceConflictException {
-  private final int retries;
-  private final long durationMillis;
 
-  public ReferenceRetryFailureException(String message, int retries, long durationMillis) {
-    super(message);
-    this.retries = retries;
-    this.durationMillis = durationMillis;
-  }
+    private final int retries;
 
-  public int getRetries() {
-    return retries;
-  }
+    private final long durationMillis;
 
-  public long getDurationMillis() {
-    return durationMillis;
-  }
+    public ReferenceRetryFailureException(String message, int retries, long durationMillis) {
+        super(message);
+        this.retries = retries;
+        this.durationMillis = durationMillis;
+    }
+
+    public int getRetries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long getDurationMillis() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

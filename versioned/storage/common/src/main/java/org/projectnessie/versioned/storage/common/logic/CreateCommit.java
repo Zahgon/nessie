@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.common.logic;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
@@ -35,138 +34,127 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
  */
 @Value.Immutable
 public interface CreateCommit {
-  ObjId parentCommitId();
 
-  List<ObjId> secondaryParents();
+    ObjId parentCommitId();
 
-  CommitHeaders headers();
+    List<ObjId> secondaryParents();
 
-  String message();
+    CommitHeaders headers();
 
-  List<Add> adds();
+    String message();
 
-  List<Unchanged> unchanged();
+    List<Add> adds();
 
-  List<Remove> removes();
+    List<Unchanged> unchanged();
 
-  @Value.Default
-  default CommitType commitType() {
-    return CommitType.NORMAL;
-  }
+    List<Remove> removes();
 
-  static Builder newCommitBuilder() {
-    return ImmutableCreateCommit.builder();
-  }
-
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder parentCommitId(ObjId parentCommitId);
-
-    @CanIgnoreReturnValue
-    Builder addSecondaryParents(ObjId element);
-
-    @CanIgnoreReturnValue
-    Builder headers(CommitHeaders headers);
-
-    @CanIgnoreReturnValue
-    Builder message(String message);
-
-    @CanIgnoreReturnValue
-    Builder addAdds(CreateCommit.Add element);
-
-    @CanIgnoreReturnValue
-    Builder addUnchanged(CreateCommit.Unchanged element);
-
-    @CanIgnoreReturnValue
-    Builder addRemoves(CreateCommit.Remove element);
-
-    Builder commitType(CommitType commitType);
-
-    CreateCommit build();
-  }
-
-  @Value.Immutable
-  interface Add {
-    @Value.Parameter(order = 1)
-    StoreKey key();
-
-    @Value.Parameter(order = 2)
-    int payload();
-
-    @Value.Parameter(order = 3)
-    ObjId value();
-
-    @Value.Parameter(order = 4)
-    @Nullable
-    ObjId expectedValue();
-
-    // Note: the content-ID from legacy, imported Nessie repositories could theoretically been
-    // any string value. If it's a UUID, use it, otherwise ignore it down the road.
-    @Value.Parameter(order = 5)
-    @Nullable
-    UUID contentId();
-
-    static Add commitAdd(
-        @Nonnull StoreKey key,
-        int payload,
-        @Nonnull ObjId value,
-        @Nullable ObjId expectedValue,
-        @Nullable UUID contentId) {
-      checkArgument(payload >= 0 && payload <= 127);
-      return ImmutableAdd.of(key, payload, value, expectedValue, contentId);
+    @Value.Default
+    default CommitType commitType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Immutable
-  interface Unchanged {
-    @Value.Parameter(order = 1)
-    StoreKey key();
-
-    @Value.Parameter(order = 2)
-    int payload();
-
-    @Value.Parameter(order = 3)
-    @Nullable
-    ObjId expectedValue();
-
-    // Note: the content-ID from legacy, imported Nessie repositories could theoretically been
-    // any string value. If it's a UUID, use it, otherwise ignore it down the road.
-    @Value.Parameter(order = 4)
-    @Nullable
-    UUID contentId();
-
-    static Unchanged commitUnchanged(
-        @Nonnull StoreKey key,
-        int payload,
-        @Nullable ObjId expectedValue,
-        @Nullable UUID contentId) {
-      checkArgument(payload >= 0 && payload <= 127);
-      return ImmutableUnchanged.of(key, payload, expectedValue, contentId);
+    static Builder newCommitBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Immutable
-  interface Remove {
-    @Value.Parameter(order = 1)
-    StoreKey key();
+    interface Builder {
 
-    @Value.Parameter(order = 2)
-    int payload();
+        @CanIgnoreReturnValue
+        Builder parentCommitId(ObjId parentCommitId);
 
-    @Value.Parameter(order = 3)
-    ObjId expectedValue();
+        @CanIgnoreReturnValue
+        Builder addSecondaryParents(ObjId element);
 
-    @Value.Parameter(order = 4)
-    @Nullable
-    UUID contentId();
+        @CanIgnoreReturnValue
+        Builder headers(CommitHeaders headers);
 
-    static Remove commitRemove(
-        @Nonnull StoreKey key,
-        int payload,
-        @Nonnull ObjId expectedValue,
-        @Nullable UUID contentId) {
-      checkArgument(payload >= 0 && payload <= 127);
-      return ImmutableRemove.of(key, payload, expectedValue, contentId);
+        @CanIgnoreReturnValue
+        Builder message(String message);
+
+        @CanIgnoreReturnValue
+        Builder addAdds(CreateCommit.Add element);
+
+        @CanIgnoreReturnValue
+        Builder addUnchanged(CreateCommit.Unchanged element);
+
+        @CanIgnoreReturnValue
+        Builder addRemoves(CreateCommit.Remove element);
+
+        Builder commitType(CommitType commitType);
+
+        CreateCommit build();
     }
-  }
+
+    @Value.Immutable
+    interface Add {
+
+        @Value.Parameter(order = 1)
+        StoreKey key();
+
+        @Value.Parameter(order = 2)
+        int payload();
+
+        @Value.Parameter(order = 3)
+        ObjId value();
+
+        @Value.Parameter(order = 4)
+        @Nullable
+        ObjId expectedValue();
+
+        // Note: the content-ID from legacy, imported Nessie repositories could theoretically been
+        // any string value. If it's a UUID, use it, otherwise ignore it down the road.
+        @Value.Parameter(order = 5)
+        @Nullable
+        UUID contentId();
+
+        static Add commitAdd(@Nonnull StoreKey key, int payload, @Nonnull ObjId value, @Nullable ObjId expectedValue, @Nullable UUID contentId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @Value.Immutable
+    interface Unchanged {
+
+        @Value.Parameter(order = 1)
+        StoreKey key();
+
+        @Value.Parameter(order = 2)
+        int payload();
+
+        @Value.Parameter(order = 3)
+        @Nullable
+        ObjId expectedValue();
+
+        // Note: the content-ID from legacy, imported Nessie repositories could theoretically been
+        // any string value. If it's a UUID, use it, otherwise ignore it down the road.
+        @Value.Parameter(order = 4)
+        @Nullable
+        UUID contentId();
+
+        static Unchanged commitUnchanged(@Nonnull StoreKey key, int payload, @Nullable ObjId expectedValue, @Nullable UUID contentId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @Value.Immutable
+    interface Remove {
+
+        @Value.Parameter(order = 1)
+        StoreKey key();
+
+        @Value.Parameter(order = 2)
+        int payload();
+
+        @Value.Parameter(order = 3)
+        ObjId expectedValue();
+
+        @Value.Parameter(order = 4)
+        @Nullable
+        UUID contentId();
+
+        static Remove commitRemove(@Nonnull StoreKey key, int payload, @Nonnull ObjId expectedValue, @Nullable UUID contentId) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

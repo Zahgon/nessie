@@ -24,25 +24,23 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 @Value.Immutable
 public interface CommitLogQuery extends PageableQuery {
 
-  @Override
-  @Value.Parameter(order = 1)
-  Optional<PagingToken> pagingToken();
+    @Override
+    @Value.Parameter(order = 1)
+    Optional<PagingToken> pagingToken();
 
-  @Value.Parameter(order = 2)
-  ObjId commitId();
+    @Value.Parameter(order = 2)
+    ObjId commitId();
 
-  @Value.Parameter(order = 3)
-  Optional<ObjId> endCommitId();
+    @Value.Parameter(order = 3)
+    Optional<ObjId> endCommitId();
 
-  @Nonnull
-  static CommitLogQuery commitLogQuery(@Nonnull ObjId commitId) {
-    return commitLogQuery(null, commitId, null);
-  }
+    @Nonnull
+    static CommitLogQuery commitLogQuery(@Nonnull ObjId commitId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nonnull
-  static CommitLogQuery commitLogQuery(
-      @Nullable PagingToken pagingToken, @Nonnull ObjId commitId, @Nullable ObjId endCommitId) {
-    return ImmutableCommitLogQuery.of(
-        Optional.ofNullable(pagingToken), commitId, Optional.ofNullable(endCommitId));
-  }
+    @Nonnull
+    static CommitLogQuery commitLogQuery(@Nullable PagingToken pagingToken, @Nonnull ObjId commitId, @Nullable ObjId endCommitId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

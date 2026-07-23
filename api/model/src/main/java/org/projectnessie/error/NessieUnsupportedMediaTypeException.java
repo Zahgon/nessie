@@ -15,15 +15,17 @@
  */
 package org.projectnessie.error;
 
-/** This exception is thrown when the request's media type is not accepted at its specified path. */
+/**
+ * This exception is thrown when the request's media type is not accepted at its specified path.
+ */
 public class NessieUnsupportedMediaTypeException extends NessieRuntimeException {
 
-  public NessieUnsupportedMediaTypeException(NessieError error) {
-    super(error);
-  }
+    public NessieUnsupportedMediaTypeException(NessieError error) {
+        super(error);
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.UNSUPPORTED_MEDIA_TYPE;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

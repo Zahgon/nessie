@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.service.objtypes;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.Instant;
 import javax.crypto.spec.SecretKeySpec;
@@ -29,34 +28,29 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @JsonSerialize(as = ImmutableSignerKey.class)
 @JsonDeserialize(as = ImmutableSignerKey.class)
 public interface SignerKey {
-  String name();
 
-  byte[] secretKey();
+    String name();
 
-  Instant creationTime();
+    byte[] secretKey();
 
-  Instant rotationTime();
+    Instant creationTime();
 
-  Instant expirationTime();
+    Instant rotationTime();
 
-  @JsonIgnore
-  @Value.Lazy
-  default SecretKeySpec secretKeySpec() {
-    return new SecretKeySpec(secretKey(), "hmacSha256");
-  }
+    Instant expirationTime();
 
-  @Value.Check
-  default void check() {
-    checkState(!name().isEmpty(), "Key name must not be empty");
-    checkState(secretKey().length >= 32, "Secret key too short");
-    checkState(
-        creationTime().compareTo(rotationTime()) < 0, "creationTime must be before rotationTime");
-    checkState(
-        rotationTime().compareTo(expirationTime()) < 0,
-        "rotationTime must be before expirationTime");
-  }
+    @JsonIgnore
+    @Value.Lazy
+    default SecretKeySpec secretKeySpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ImmutableSignerKey.Builder builder() {
-    return ImmutableSignerKey.builder();
-  }
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static ImmutableSignerKey.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

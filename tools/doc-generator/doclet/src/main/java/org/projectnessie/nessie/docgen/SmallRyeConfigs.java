@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.docgen;
 
 import static java.util.Arrays.asList;
-
 import io.smallrye.config.ConfigMapping;
 import io.smallrye.config.ConfigMappingInterface;
 import java.util.ArrayDeque;
@@ -37,169 +36,33 @@ import javax.tools.StandardLocation;
 import jdk.javadoc.doclet.DocletEnvironment;
 
 public class SmallRyeConfigs {
-  private final DocletEnvironment env;
 
-  private final ClassLoader classLoader;
+    private final DocletEnvironment env;
 
-  private final Map<String, SmallRyeConfigMappingInfo> configMappingInfos = new HashMap<>();
-  private final Map<String, SmallRyeConfigMappingInfo> configMappingByType = new HashMap<>();
+    private final ClassLoader classLoader;
 
-  public SmallRyeConfigs(DocletEnvironment env) {
-    this.classLoader = env.getJavaFileManager().getClassLoader(StandardLocation.CLASS_PATH);
-    this.env = env;
-  }
+    private final Map<String, SmallRyeConfigMappingInfo> configMappingInfos = new HashMap<>();
 
-  Collection<SmallRyeConfigMappingInfo> configMappingInfos() {
-    return configMappingInfos.values();
-  }
+    private final Map<String, SmallRyeConfigMappingInfo> configMappingByType = new HashMap<>();
 
-  static String concatWithDot(String s1, String s2) {
-    StringBuilder sb = new StringBuilder();
-    boolean v1 = s1 != null && !s1.isEmpty();
-    boolean v2 = s2 != null && !s2.isEmpty();
-    if (v1) {
-      sb.append(s1);
+    public SmallRyeConfigs(DocletEnvironment env) {
+        this.classLoader = env.getJavaFileManager().getClassLoader(StandardLocation.CLASS_PATH);
+        this.env = env;
     }
-    if (v1 && v2) {
-      sb.append('.');
+
+    Collection<SmallRyeConfigMappingInfo> configMappingInfos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (v2) {
-      sb.append(s2);
+
+    static String concatWithDot(String s1, String s2) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return sb.toString();
-  }
 
-  public SmallRyeConfigMappingInfo getConfigMappingInfo(Class<?> type) {
-    String typeName = type.getName();
-    SmallRyeConfigMappingInfo info = configMappingByType.get(typeName);
-    if (info == null) {
-      info = new SmallRyeConfigMappingInfo("");
-      configMappingByType.put(typeName, info);
-      TypeElement elem = env.getElementUtils().getTypeElement(typeName);
-      if (elem == null) {
-        throw new NullPointerException("Type " + typeName + " not found");
-      }
-      elem.accept(visitor(), null);
+    public SmallRyeConfigMappingInfo getConfigMappingInfo(Class<?> type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return info;
-  }
 
-  ElementVisitor<Void, Void> visitor() {
-    return new AbstractElementVisitor8<>() {
-
-      @Override
-      public Void visitPackage(PackageElement e, Void ignore) {
-        return null;
-      }
-
-      @Override
-      public Void visitType(TypeElement e, Void ignore) {
-        switch (e.getKind()) {
-          case CLASS, INTERFACE -> {
-            ConfigMapping configMapping = e.getAnnotation(ConfigMapping.class);
-            SmallRyeConfigMappingInfo mappingInfo;
-            ConfigMappingInterface configMappingInterface;
-
-            String className = e.getQualifiedName().toString();
-
-            Class<?> clazz;
-            if (configMapping != null) {
-
-              mappingInfo =
-                  configMappingInfos.computeIfAbsent(
-                      configMapping.prefix(), SmallRyeConfigMappingInfo::new);
-
-              clazz = loadClass(className);
-              try {
-                configMappingInterface = ConfigMappingInterface.getConfigurationInterface(clazz);
-              } catch (RuntimeException ex) {
-                throw new RuntimeException("Failed to process mapped " + clazz, ex);
-              }
-              configMappingByType.put(
-                  configMappingInterface.getInterfaceType().getName(), mappingInfo);
-            } else {
-              mappingInfo = configMappingByType.get(className);
-              if (mappingInfo == null) {
-                return null;
-              }
-              clazz = loadClass(className);
-              try {
-                configMappingInterface = ConfigMappingInterface.getConfigurationInterface(clazz);
-              } catch (RuntimeException ex) {
-                throw new RuntimeException("Failed to process implicitly added " + clazz, ex);
-              }
-            }
-
-            mappingInfo.processType(env, configMappingInterface, e);
-
-            Set<Class<?>> seen = new HashSet<>();
-            Deque<ConfigMappingInterface> remaining =
-                new ArrayDeque<>(asList(configMappingInterface.getSuperTypes()));
-            while (!remaining.isEmpty()) {
-              ConfigMappingInterface superType = remaining.removeFirst();
-              if (!seen.add(superType.getInterfaceType())) {
-                continue;
-              }
-
-              remaining.addAll(asList(superType.getSuperTypes()));
-
-              TypeElement superTypeElement =
-                  env.getElementUtils().getTypeElement(superType.getInterfaceType().getName());
-              mappingInfo.processType(env, superType, superTypeElement);
-            }
-
-            // Under some (not really understood) circumstances,
-            // ConfigMappingInterface.getSuperTypes() does not return really all extended
-            // interfaces. So we traverse the super types via reflection here, skipping all the
-            // types that have been visited above.
-            Deque<Class<?>> remainingClasses = new ArrayDeque<>();
-            if (clazz.getSuperclass() != null) {
-              remainingClasses.add(clazz.getSuperclass());
-            }
-            remainingClasses.addAll(asList(clazz.getInterfaces()));
-            while (!remainingClasses.isEmpty()) {
-              Class<?> c = remainingClasses.removeFirst();
-              if (!seen.add(c)) {
-                continue;
-              }
-
-              TypeElement superTypeElement = env.getElementUtils().getTypeElement(c.getName());
-              mappingInfo.processType(env, configMappingInterface, superTypeElement);
-
-              if (c.getSuperclass() != null) {
-                remainingClasses.add(c.getSuperclass());
-              }
-              remainingClasses.addAll(asList(c.getInterfaces()));
-            }
-          }
-          default -> {}
-        }
-
-        return null;
-      }
-
-      private Class<?> loadClass(String className) {
-        try {
-          return Class.forName(className, false, classLoader);
-        } catch (ClassNotFoundException ex) {
-          throw new RuntimeException(ex);
-        }
-      }
-
-      @Override
-      public Void visitVariable(VariableElement e, Void ignore) {
-        return null;
-      }
-
-      @Override
-      public Void visitExecutable(ExecutableElement e, Void ignore) {
-        return null;
-      }
-
-      @Override
-      public Void visitTypeParameter(TypeParameterElement e, Void ignore) {
-        return null;
-      }
-    };
-  }
+    ElementVisitor<Void, Void> visitor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

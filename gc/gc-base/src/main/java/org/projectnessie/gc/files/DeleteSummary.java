@@ -21,31 +21,31 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface DeleteSummary {
 
-  DeleteSummary EMPTY = DeleteSummary.of(0, 0);
+    DeleteSummary EMPTY = DeleteSummary.of(0, 0);
 
-  static DeleteSummary of(long deleted, long failures) {
-    return ImmutableDeleteSummary.of(deleted, failures);
-  }
+    static DeleteSummary of(long deleted, long failures) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @CanIgnoreReturnValue
-  default DeleteSummary add(DeleteResult deleteResult) {
-    return switch (deleteResult) {
-      case SUCCESS -> of(deleted() + 1L, failures());
-      case FAILURE -> of(deleted(), failures() + 1L);
-      default -> throw new IllegalArgumentException("" + deleteResult);
-    };
-  }
+    @CanIgnoreReturnValue
+    default DeleteSummary add(DeleteResult deleteResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @CanIgnoreReturnValue
-  default DeleteSummary add(DeleteSummary b) {
-    return of(deleted() + b.deleted(), failures() + b.failures());
-  }
+    @CanIgnoreReturnValue
+    default DeleteSummary add(DeleteSummary b) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Number of successful deletes. */
-  @Value.Parameter(order = 1)
-  long deleted();
+    /**
+     * Number of successful deletes.
+     */
+    @Value.Parameter(order = 1)
+    long deleted();
 
-  /** Number of deletes that failed. */
-  @Value.Parameter(order = 2)
-  long failures();
+    /**
+     * Number of deletes that failed.
+     */
+    @Value.Parameter(order = 2)
+    long failures();
 }

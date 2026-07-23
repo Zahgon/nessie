@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.mongodb.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexSegmentsObj.indexSegments;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.fromStripesDocList;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.stripesToDocs;
-
 import java.util.ArrayList;
 import java.util.List;
 import org.bson.Document;
@@ -29,29 +28,27 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class IndexSegmentsObjSerializer implements ObjSerializer<IndexSegmentsObj> {
 
-  public static final IndexSegmentsObjSerializer INSTANCE = new IndexSegmentsObjSerializer();
+    public static final IndexSegmentsObjSerializer INSTANCE = new IndexSegmentsObjSerializer();
 
-  private static final String COL_SEGMENTS = "I";
-  private static final String COL_SEGMENTS_STRIPES = "s";
+    private static final String COL_SEGMENTS = "I";
 
-  private IndexSegmentsObjSerializer() {}
+    private static final String COL_SEGMENTS_STRIPES = "s";
 
-  @Override
-  public String fieldName() {
-    return COL_SEGMENTS;
-  }
+    private IndexSegmentsObjSerializer() {
+    }
 
-  @Override
-  public void objToDoc(
-      IndexSegmentsObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    doc.put(COL_SEGMENTS_STRIPES, stripesToDocs(obj.stripes()));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public IndexSegmentsObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    List<IndexStripe> stripes = new ArrayList<>();
-    fromStripesDocList(doc, COL_SEGMENTS_STRIPES, stripes::add);
-    return indexSegments(id, referenced, stripes);
-  }
+    @Override
+    public void objToDoc(IndexSegmentsObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexSegmentsObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

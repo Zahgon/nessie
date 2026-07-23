@@ -21,34 +21,22 @@ import static org.projectnessie.model.Content.Type.ICEBERG_TABLE;
 import static org.projectnessie.model.Content.Type.ICEBERG_VIEW;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteArray;
 import static org.projectnessie.versioned.storage.common.persist.ObjIdHasher.objIdHasher;
-
 import org.projectnessie.model.Content;
 import org.projectnessie.model.IcebergContent;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 public final class CatalogObjIds {
-  public static final ObjId LAKEHOUSE_CONFIG_ID =
-      objIdFromByteArray("lakehouse-config".getBytes(UTF_8));
 
-  private CatalogObjIds() {}
+    public static final ObjId LAKEHOUSE_CONFIG_ID = objIdFromByteArray("lakehouse-config".getBytes(UTF_8));
 
-  public static ObjId snapshotIdForContent(Content content) {
-    if (content.getType().equals(ICEBERG_TABLE) || content.getType().equals(ICEBERG_VIEW)) {
-      IcebergContent icebergContent = (IcebergContent) content;
-      return objIdHasher("ContentSnapshot")
-          .hash(icebergContent.getMetadataLocation())
-          .hash(icebergContent.getVersionId())
-          .generate();
+    private CatalogObjIds() {
     }
-    return null;
-  }
 
-  public static ObjId entityIdForContent(Content content) {
-    if (content.getType().equals(ICEBERG_TABLE) || content.getType().equals(ICEBERG_VIEW)) {
-      return objIdHasher("NessieEntity")
-          .hash(requireNonNull(content.getId(), "Nessie Content has no content ID"))
-          .generate();
+    public static ObjId snapshotIdForContent(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
+
+    public static ObjId entityIdForContent(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

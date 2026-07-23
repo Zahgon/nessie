@@ -16,31 +16,20 @@
 package org.projectnessie.catalog.service.objtypes.transfer;
 
 import static java.util.Collections.emptySet;
-
 import java.util.Set;
 import org.projectnessie.model.Content;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 import org.projectnessie.versioned.transfer.related.TransferRelatedObjects;
 
 public class CatalogTransferRelated implements TransferRelatedObjects {
-  @Override
-  public Set<ObjId> contentRelatedObjects(Content content) {
-    ObjId entityId = CatalogObjIds.entityIdForContent(content);
-    ObjId snapshotId = CatalogObjIds.snapshotIdForContent(content);
-    if (snapshotId != null && entityId != null) {
-      return Set.of(entityId, snapshotId);
-    }
-    if (snapshotId != null) {
-      return Set.of(snapshotId);
-    }
-    if (entityId != null) {
-      return Set.of(entityId);
-    }
-    return emptySet();
-  }
 
-  @Override
-  public Set<ObjId> repositoryRelatedObjects() {
-    return Set.of(CatalogObjIds.LAKEHOUSE_CONFIG_ID);
-  }
+    @Override
+    public Set<ObjId> contentRelatedObjects(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<ObjId> repositoryRelatedObjects() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

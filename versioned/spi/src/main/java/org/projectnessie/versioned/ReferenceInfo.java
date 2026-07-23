@@ -21,56 +21,55 @@ import org.immutables.value.Value;
 
 @Value.Immutable
 public interface ReferenceInfo<METADATA> {
-  NamedRef getNamedRef();
 
-  Hash getHash();
+    NamedRef getNamedRef();
 
-  @Value.Default
-  default long getCommitSeq() {
-    return 0L;
-  }
+    Hash getHash();
 
-  @Nullable
-  Hash getCommonAncestor();
-
-  ReferenceInfo<METADATA> withCommonAncestor(@Nullable Hash value);
-
-  @Nullable
-  CommitsAheadBehind getAheadBehind();
-
-  ReferenceInfo<METADATA> withAheadBehind(@Nullable CommitsAheadBehind value);
-
-  @Nullable
-  METADATA getHeadCommitMeta();
-
-  ReferenceInfo<METADATA> withHeadCommitMeta(@Nullable METADATA value);
-
-  List<Hash> getParentHashes();
-
-  @SuppressWarnings({"rawtypes", "unchecked"})
-  default <UPDATED_METADATA> ReferenceInfo<UPDATED_METADATA> withUpdatedCommitMeta(
-      UPDATED_METADATA commitMeta) {
-    ReferenceInfo updated = this;
-    return updated.withHeadCommitMeta(commitMeta);
-  }
-
-  static <METADATA> ImmutableReferenceInfo.Builder<METADATA> builder() {
-    return ImmutableReferenceInfo.builder();
-  }
-
-  static <METADATA> ReferenceInfo<METADATA> of(Hash hash, NamedRef namedRef) {
-    return ReferenceInfo.<METADATA>builder().namedRef(namedRef).hash(hash).build();
-  }
-
-  @Value.Immutable
-  interface CommitsAheadBehind {
-
-    int getBehind();
-
-    int getAhead();
-
-    static CommitsAheadBehind of(int ahead, int behind) {
-      return ImmutableCommitsAheadBehind.builder().ahead(ahead).behind(behind).build();
+    @Value.Default
+    default long getCommitSeq() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Nullable
+    Hash getCommonAncestor();
+
+    ReferenceInfo<METADATA> withCommonAncestor(@Nullable Hash value);
+
+    @Nullable
+    CommitsAheadBehind getAheadBehind();
+
+    ReferenceInfo<METADATA> withAheadBehind(@Nullable CommitsAheadBehind value);
+
+    @Nullable
+    METADATA getHeadCommitMeta();
+
+    ReferenceInfo<METADATA> withHeadCommitMeta(@Nullable METADATA value);
+
+    List<Hash> getParentHashes();
+
+    @SuppressWarnings({ "rawtypes", "unchecked" })
+    default <UPDATED_METADATA> ReferenceInfo<UPDATED_METADATA> withUpdatedCommitMeta(UPDATED_METADATA commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static <METADATA> ImmutableReferenceInfo.Builder<METADATA> builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static <METADATA> ReferenceInfo<METADATA> of(Hash hash, NamedRef namedRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Immutable
+    interface CommitsAheadBehind {
+
+        int getBehind();
+
+        int getAhead();
+
+        static CommitsAheadBehind of(int ahead, int behind) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -23,12 +23,11 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public interface NessieSnapshotResponse<T extends NessieEntity, S extends NessieEntitySnapshot<T>> {
 
-  Reference reference();
+    Reference reference();
 
-  S snapshot();
+    S snapshot();
 
-  static <T extends NessieEntity, S extends NessieEntitySnapshot<T>>
-      NessieSnapshotResponse<T, S> nessieSnapshotResponse(Reference reference, S snapshot) {
-    return ImmutableNessieSnapshotResponse.of(reference, snapshot);
-  }
+    static <T extends NessieEntity, S extends NessieEntitySnapshot<T>> NessieSnapshotResponse<T, S> nessieSnapshotResponse(Reference reference, S snapshot) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

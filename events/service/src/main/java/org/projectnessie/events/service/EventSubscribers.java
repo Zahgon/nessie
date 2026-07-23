@@ -44,128 +44,78 @@ import org.slf4j.LoggerFactory;
  */
 public class EventSubscribers implements AutoCloseable {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(EventSubscribers.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(EventSubscribers.class);
 
-  // Visible for testing
-  final List<EventSubscriber> subscribers;
+    // Visible for testing
+    final List<EventSubscriber> subscribers;
 
-  private final EnumSet<EventType> acceptedEventTypes;
-  private final EnumSet<ResultType> acceptedResultTypes;
+    private final EnumSet<EventType> acceptedEventTypes;
 
-  // guarded by this
-  private boolean started;
-  // guarded by this
-  private boolean closed;
+    private final EnumSet<ResultType> acceptedResultTypes;
 
-  private Map<EventSubscription, EventSubscriber> subscriptions;
+    // guarded by this
+    private boolean started;
 
-  public EventSubscribers(EventSubscriber... subscribers) {
-    this(Arrays.asList(subscribers));
-  }
+    // guarded by this
+    private boolean closed;
 
-  public EventSubscribers(Collection<EventSubscriber> subscribers) {
-    this.subscribers = List.copyOf(subscribers);
-    acceptedEventTypes =
-        Arrays.stream(EventType.values())
-            .filter(t -> this.subscribers.stream().anyMatch(s -> s.accepts(t)))
-            .collect(Collectors.toCollection(() -> EnumSet.noneOf(EventType.class)));
-    acceptedResultTypes =
-        acceptedEventTypes.stream()
-            .flatMap(EventSubscribers::map)
-            .collect(Collectors.toCollection(() -> EnumSet.noneOf(ResultType.class)));
-  }
+    private Map<EventSubscription, EventSubscriber> subscriptions;
 
-  /**
-   * Starts all subscribers.
-   *
-   * @param subscriptionFactory a function that creates a subscription for a subscriber
-   */
-  public synchronized void start(Function<EventSubscriber, EventSubscription> subscriptionFactory) {
-    if (!started) {
-      if (subscribers.isEmpty()) {
-        LOGGER.debug("No subscribers to start.");
-        this.subscriptions = Collections.emptyMap();
-      } else {
-        LOGGER.info("Starting subscribers...");
-        Map<EventSubscription, EventSubscriber> subscriptions = new HashMap<>();
-        for (EventSubscriber subscriber : subscribers) {
-          try {
-            EventSubscription subscription = subscriptionFactory.apply(subscriber);
-            subscriber.onSubscribe(subscription);
-            subscriptions.put(subscription, subscriber);
-          } catch (Exception e) {
-            throw new RuntimeException("Error starting subscriber", e);
-          }
-        }
-        this.subscriptions = Collections.unmodifiableMap(subscriptions);
-        LOGGER.info("Done starting subscribers.");
-      }
-      started = true;
+    public EventSubscribers(EventSubscriber... subscribers) {
+        this(Arrays.asList(subscribers));
     }
-  }
 
-  @Override
-  public synchronized void close() {
-    if (!closed) {
-      if (!subscribers.isEmpty()) {
-        LOGGER.info("Closing subscribers...");
-        List<Exception> errors = new ArrayList<>();
-        for (EventSubscriber subscriber : subscribers) {
-          try {
-            subscriber.close();
-          } catch (Exception e) {
-            errors.add(e);
-          }
-        }
-        if (!errors.isEmpty()) {
-          RuntimeException e = new RuntimeException("Error closing at least one subscriber");
-          errors.forEach(e::addSuppressed);
-          LOGGER.error("Error closing at least one subscriber", e);
-          throw e;
-        }
-        LOGGER.info("Done closing subscribers.");
-      }
-      closed = true;
+    public EventSubscribers(Collection<EventSubscriber> subscribers) {
+        this.subscribers = List.copyOf(subscribers);
+        acceptedEventTypes = Arrays.stream(EventType.values()).filter(t -> this.subscribers.stream().anyMatch(s -> s.accepts(t))).collect(Collectors.toCollection(() -> EnumSet.noneOf(EventType.class)));
+        acceptedResultTypes = acceptedEventTypes.stream().flatMap(EventSubscribers::map).collect(Collectors.toCollection(() -> EnumSet.noneOf(ResultType.class)));
     }
-  }
 
-  /** Returns an unmodifiable list of all subscribers. */
-  public List<EventSubscriber> getSubscribers() {
-    return subscribers;
-  }
+    public synchronized void start(Function<EventSubscriber, EventSubscription> subscriptionFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Returns an unmodifiable map of all active subscriptions with their subscribers. Returns null if
-   * {@link #start(Function)} has not been called yet.
-   */
-  public Map<EventSubscription, EventSubscriber> getSubscriptions() {
-    return subscriptions;
-  }
+    @Override
+    public synchronized void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns {@code true} if there are any subscribers for the given {@link EventType}. */
-  public boolean hasSubscribersFor(EventType type) {
-    return acceptedEventTypes.contains(type);
-  }
+    public List<EventSubscriber> getSubscribers() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Returns {@code true} if there are any subscribers for the given {@link ResultType}. */
-  public boolean hasSubscribersFor(ResultType resultType) {
-    return acceptedResultTypes.contains(resultType);
-  }
+    public Map<EventSubscription, EventSubscriber> getSubscriptions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Maps a {@link ResultType} to all {@link EventType}s that could be emitted for a result of that
-   * type.
-   */
-  private static Stream<ResultType> map(EventType resultType) {
-    return switch (resultType) {
-      case COMMIT, CONTENT_STORED, CONTENT_REMOVED ->
-          Stream.of(ResultType.COMMIT, ResultType.MERGE, ResultType.TRANSPLANT);
-      case MERGE -> Stream.of(ResultType.MERGE);
-      case TRANSPLANT -> Stream.of(ResultType.TRANSPLANT);
-      case REFERENCE_CREATED -> Stream.of(ResultType.REFERENCE_CREATED);
-      case REFERENCE_UPDATED -> Stream.of(ResultType.REFERENCE_ASSIGNED);
-      case REFERENCE_DELETED -> Stream.of(ResultType.REFERENCE_DELETED);
-      default -> throw new IllegalArgumentException("Unknown result type: " + resultType);
-    };
-  }
+    public boolean hasSubscribersFor(EventType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean hasSubscribersFor(ResultType resultType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Maps a {@link ResultType} to all {@link EventType}s that could be emitted for a result of that
+     * type.
+     */
+    private static Stream<ResultType> map(EventType resultType) {
+        return switch(resultType) {
+            case COMMIT, CONTENT_STORED, CONTENT_REMOVED ->
+                Stream.of(ResultType.COMMIT, ResultType.MERGE, ResultType.TRANSPLANT);
+            case MERGE ->
+                Stream.of(ResultType.MERGE);
+            case TRANSPLANT ->
+                Stream.of(ResultType.TRANSPLANT);
+            case REFERENCE_CREATED ->
+                Stream.of(ResultType.REFERENCE_CREATED);
+            case REFERENCE_UPDATED ->
+                Stream.of(ResultType.REFERENCE_ASSIGNED);
+            case REFERENCE_DELETED ->
+                Stream.of(ResultType.REFERENCE_DELETED);
+            default ->
+                throw new IllegalArgumentException("Unknown result type: " + resultType);
+        };
+    }
 }

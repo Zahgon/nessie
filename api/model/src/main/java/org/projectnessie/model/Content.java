@@ -32,89 +32,65 @@ import org.projectnessie.model.types.ContentTypeIdResolver;
 import org.projectnessie.model.types.ContentTypes;
 import org.projectnessie.model.types.Jackson3ContentTypeIdResolver;
 
-/** Base class for an object stored within Nessie. */
-@Schema(
-    type = SchemaType.OBJECT,
-    title = "Content",
-    anyOf = {
-      IcebergTable.class,
-      DeltaLakeTable.class,
-      IcebergView.class,
-      Namespace.class,
-      UDF.class,
-      Map.class
-    },
-    discriminatorMapping = {
-      @DiscriminatorMapping(value = "ICEBERG_TABLE", schema = IcebergTable.class),
-      @DiscriminatorMapping(value = "DELTA_LAKE_TABLE", schema = DeltaLakeTable.class),
-      @DiscriminatorMapping(value = "ICEBERG_VIEW", schema = IcebergView.class),
-      @DiscriminatorMapping(value = "NAMESPACE", schema = Namespace.class),
-      @DiscriminatorMapping(value = "UDF", schema = UDF.class)
-    },
-    discriminatorProperty = "type")
+/**
+ * Base class for an object stored within Nessie.
+ */
+@Schema(type = SchemaType.OBJECT, title = "Content", anyOf = { IcebergTable.class, DeltaLakeTable.class, IcebergView.class, Namespace.class, UDF.class, Map.class }, discriminatorMapping = { @DiscriminatorMapping(value = "ICEBERG_TABLE", schema = IcebergTable.class), @DiscriminatorMapping(value = "DELTA_LAKE_TABLE", schema = DeltaLakeTable.class), @DiscriminatorMapping(value = "ICEBERG_VIEW", schema = IcebergView.class), @DiscriminatorMapping(value = "NAMESPACE", schema = Namespace.class), @DiscriminatorMapping(value = "UDF", schema = UDF.class) }, discriminatorProperty = "type")
 @JsonTypeIdResolver(ContentTypeIdResolver.class)
 @tools.jackson.databind.annotation.JsonTypeIdResolver(Jackson3ContentTypeIdResolver.class)
 @JsonTypeInfo(use = JsonTypeInfo.Id.CUSTOM, property = "type", visible = true)
 public abstract class Content {
 
-  @JsonDeserialize(using = Util.ContentTypeDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(using = Util.ContentTypeDeserializer3.class)
-  @JsonSerialize(using = Util.ContentTypeSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(using = Util.ContentTypeSerializer3.class)
-  @Schema(
-      type = SchemaType.STRING,
-      description =
-          "Declares the type of a Nessie content object, which is currently one of "
-              + "ICEBERG_TABLE, DELTA_LAKE_TABLE, ICEBERG_VIEW, NAMESPACE or UDF, which are the "
-              + "discriminator mapping values of the 'Content' type.")
-  public interface Type {
-    Content.Type UNKNOWN = ContentTypes.forName("UNKNOWN");
-    Content.Type ICEBERG_TABLE = ContentTypes.forName("ICEBERG_TABLE");
-    Content.Type DELTA_LAKE_TABLE = ContentTypes.forName("DELTA_LAKE_TABLE");
-    Content.Type ICEBERG_VIEW = ContentTypes.forName("ICEBERG_VIEW");
-    Content.Type NAMESPACE = ContentTypes.forName("NAMESPACE");
-    Content.Type UDF = ContentTypes.forName("UDF");
+    @JsonDeserialize(using = Util.ContentTypeDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = Util.ContentTypeDeserializer3.class)
+    @JsonSerialize(using = Util.ContentTypeSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = Util.ContentTypeSerializer3.class)
+    @Schema(type = SchemaType.STRING, description = "Declares the type of a Nessie content object, which is currently one of " + "ICEBERG_TABLE, DELTA_LAKE_TABLE, ICEBERG_VIEW, NAMESPACE or UDF, which are the " + "discriminator mapping values of the 'Content' type.")
+    public interface Type {
 
-    /** The name of the content-type. */
-    String name();
+        Content.Type UNKNOWN = ContentTypes.forName("UNKNOWN");
 
-    Class<? extends Content> type();
-  }
+        Content.Type ICEBERG_TABLE = ContentTypes.forName("ICEBERG_TABLE");
 
-  /**
-   * Unique id for this object.
-   *
-   * <p>This id is unique for the entire lifetime of this Content object and persists across
-   * renames. Two content objects with the same key will have different id.
-   */
-  @Nullable
-  @jakarta.annotation.Nullable
-  public abstract String getId();
+        Content.Type DELTA_LAKE_TABLE = ContentTypes.forName("DELTA_LAKE_TABLE");
 
-  /**
-   * Returns the {@link Type} value for this content object.
-   *
-   * <p>The name of the returned value should match the JSON type name used for serializing the
-   * content object.
-   */
-  @Value.Redacted
-  @JsonIgnore
-  public abstract Type getType();
+        Content.Type ICEBERG_VIEW = ContentTypes.forName("ICEBERG_VIEW");
 
-  public abstract Content withId(String id);
+        Content.Type NAMESPACE = ContentTypes.forName("NAMESPACE");
 
-  /**
-   * Unwrap object if possible, otherwise throw.
-   *
-   * @param <T> Type to wrap to.
-   * @param clazz Class we're trying to return.
-   * @return The return value
-   */
-  public <T> Optional<T> unwrap(Class<T> clazz) {
-    Objects.requireNonNull(clazz, "class argument");
-    if (clazz.isAssignableFrom(getClass())) {
-      return Optional.of(clazz.cast(this));
+        Content.Type UDF = ContentTypes.forName("UDF");
+
+        /**
+         * The name of the content-type.
+         */
+        String name();
+
+        Class<? extends Content> type();
     }
-    return Optional.empty();
-  }
+
+    /**
+     * Unique id for this object.
+     *
+     * <p>This id is unique for the entire lifetime of this Content object and persists across
+     * renames. Two content objects with the same key will have different id.
+     */
+    @Nullable
+    @jakarta.annotation.Nullable
+    public abstract String getId();
+
+    /**
+     * Returns the {@link Type} value for this content object.
+     *
+     * <p>The name of the returned value should match the JSON type name used for serializing the
+     * content object.
+     */
+    @Value.Redacted
+    @JsonIgnore
+    public abstract Type getType();
+
+    public abstract Content withId(String id);
+
+    public <T> Optional<T> unwrap(Class<T> clazz) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

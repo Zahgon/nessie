@@ -23,21 +23,11 @@ import org.projectnessie.gc.tool.cli.Closeables;
 import org.projectnessie.gc.tool.cli.options.EnvironmentDefaultProvider;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-    name = "list",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description = "List existing live-sets, must not be used with the in-memory contents-storage.")
+@CommandLine.Command(name = "list", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "List existing live-sets, must not be used with the in-memory contents-storage.")
 public class ListLiveSets extends BaseRepositoryCommand {
 
-  @Override
-  protected Integer call(
-      Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
-    try (Stream<LiveContentSet> liveSets = liveContentSetsRepository.getAllLiveContents()) {
-      listLiveContentSets(
-          commandSpec, liveSets.sorted(Comparator.comparing(LiveContentSet::created).reversed()));
+    @Override
+    protected Integer call(Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return 0;
-  }
 }

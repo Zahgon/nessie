@@ -38,59 +38,28 @@ import org.slf4j.LoggerFactory;
  */
 public abstract class AbstractNatsEventSubscriber<T> extends AbstractMessagingEventSubscriber<T> {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(AbstractNatsEventSubscriber.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(AbstractNatsEventSubscriber.class);
 
-  public AbstractNatsEventSubscriber(Emitter<T> emitter, EventSubscriberConfig config) {
-    super(emitter, config);
-  }
-
-  @Override
-  protected Message<T> createMessage(Event upstreamEvent, T messagePayload) {
-    Map<String, List<String>> headers = new HashMap<>();
-    createHeaders(upstreamEvent, (name, value) -> headers.put(name, List.of(value)));
-    PublishMessageMetadata metadata =
-        PublishMessageMetadata.builder()
-            .messageId(upstreamEvent.getIdAsText())
-            .headers(headers)
-            .stream("nessie-events")
-            .subject(subject(upstreamEvent))
-            .build();
-    return Message.of(messagePayload, Metadata.of(metadata));
-  }
-
-  @Override
-  protected CompletionStage<Void> onWriteAck(Metadata metadata) {
-    // Do NOT enable this log statement in production!
-    if (LOGGER.isDebugEnabled()) {
-      PublishMessageMetadata jetStreamMetadata =
-          metadata.get(PublishMessageMetadata.class).orElseThrow();
-      String id = jetStreamMetadata.messageId();
-      String subject = jetStreamMetadata.subject();
-      LOGGER.debug("Event written: messageId={}, subject={}", id, subject);
+    public AbstractNatsEventSubscriber(Emitter<T> emitter, EventSubscriberConfig config) {
+        super(emitter, config);
     }
-    return CompletableFuture.completedFuture(null); // immediate ack
-  }
 
-  @Override
-  protected CompletionStage<Void> onWriteNack(Throwable error, Metadata metadata) {
-    PublishMessageMetadata jetStreamMetadata =
-        metadata.get(PublishMessageMetadata.class).orElseThrow();
-    String id = jetStreamMetadata.messageId();
-    String subject = jetStreamMetadata.subject();
-    LOGGER.error("Failed to write event: messageId={}, subject={}", id, subject, error);
-    return CompletableFuture.completedFuture(null); // immediate ack
-  }
+    @Override
+    protected Message<T> createMessage(Event upstreamEvent, T messagePayload) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static String subject(Event event) {
-    return switch (event.getType()) {
-      case MERGE -> "nessie.events.merge";
-      case TRANSPLANT -> "nessie.events.transplant";
-      case COMMIT -> "nessie.events.commit";
-      case CONTENT_STORED -> "nessie.events.commit.content.stored";
-      case CONTENT_REMOVED -> "nessie.events.commit.content.removed";
-      case REFERENCE_CREATED -> "nessie.events.reference.created";
-      case REFERENCE_UPDATED -> "nessie.events.reference.updated";
-      case REFERENCE_DELETED -> "nessie.events.reference.deleted";
-    };
-  }
+    @Override
+    protected CompletionStage<Void> onWriteAck(Metadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected CompletionStage<Void> onWriteNack(Throwable error, Metadata metadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static String subject(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

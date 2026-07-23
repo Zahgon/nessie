@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.files.config;
 
 import static org.projectnessie.catalog.files.config.OptionsUtil.resolveSpecializedBucket;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -39,68 +38,43 @@ import org.projectnessie.storage.uri.StorageUri;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableAdlsOptions.class)
 public interface AdlsOptions {
 
-  /** Override the default read block size used when writing to ADLS. */
-  OptionalInt readBlockSize();
+    /**
+     * Override the default read block size used when writing to ADLS.
+     */
+    OptionalInt readBlockSize();
 
-  /** Override the default write block size used when writing to ADLS. */
-  OptionalLong writeBlockSize();
+    /**
+     * Override the default write block size used when writing to ADLS.
+     */
+    OptionalLong writeBlockSize();
 
-  /**
-   * Default file-system configuration, default/fallback values for all file-systems are taken from
-   * this one.
-   */
-  @ConfigItem(section = "default-options")
-  Optional<AdlsFileSystemOptions> defaultOptions();
+    /**
+     * Default file-system configuration, default/fallback values for all file-systems are taken from
+     * this one.
+     */
+    @ConfigItem(section = "default-options")
+    Optional<AdlsFileSystemOptions> defaultOptions();
 
-  /**
-   * Per-bucket configurations. The effective value for a bucket is taken from the per-bucket
-   * setting. If no per-bucket setting is present, uses the defaults from the top-level ADLS
-   * settings in {@code default-options}.
-   */
-  @ConfigItem(section = "buckets")
-  @ConfigPropertyName("key")
-  Map<String, AdlsNamedFileSystemOptions> fileSystems();
+    /**
+     * Per-bucket configurations. The effective value for a bucket is taken from the per-bucket
+     * setting. If no per-bucket setting is present, uses the defaults from the top-level ADLS
+     * settings in {@code default-options}.
+     */
+    @ConfigItem(section = "buckets")
+    @ConfigPropertyName("key")
+    Map<String, AdlsNamedFileSystemOptions> fileSystems();
 
-  default AdlsOptions validate() {
-    boolean hasDefaultEndpoint = defaultOptions().map(o -> o.endpoint().isPresent()).orElse(false);
-    if (!hasDefaultEndpoint && !fileSystems().isEmpty()) {
-      List<String> missing =
-          fileSystems().entrySet().stream()
-              .filter(e -> e.getValue().endpoint().isEmpty())
-              .map(Map.Entry::getKey)
-              .sorted()
-              .collect(Collectors.toList());
-      if (!missing.isEmpty()) {
-        String msg =
-            missing.stream()
-                .collect(
-                    Collectors.joining(
-                        "', '",
-                        "Mandatory ADLS endpoint is not configured for file system '",
-                        "'."));
-        throw new IllegalStateException(msg);
-      }
+    default AdlsOptions validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  default AdlsNamedFileSystemOptions resolveOptionsForUri(StorageUri uri) {
-    Optional<AdlsNamedFileSystemOptions> specific = resolveSpecializedBucket(uri, fileSystems());
+    default AdlsNamedFileSystemOptions resolveOptionsForUri(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    ImmutableAdlsNamedFileSystemOptions.Builder builder =
-        ImmutableAdlsNamedFileSystemOptions.builder();
-    defaultOptions().ifPresent(builder::from);
-    specific.ifPresent(builder::from);
-    return builder.build();
-  }
-
-  @Value.NonAttribute
-  @JsonIgnore
-  default AdlsOptions deepClone() {
-    ImmutableAdlsOptions.Builder b =
-        ImmutableAdlsOptions.builder().from(this).fileSystems(Map.of());
-    defaultOptions().ifPresent(v -> b.defaultOptions(v.deepClone()));
-    fileSystems().forEach((n, v) -> b.putFileSystem(n, v.deepClone()));
-    return b.build();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    default AdlsOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

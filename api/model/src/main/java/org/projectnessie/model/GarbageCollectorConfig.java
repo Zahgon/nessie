@@ -16,7 +16,6 @@
 package org.projectnessie.model;
 
 import static org.projectnessie.model.Validation.validateDefaultCutOffPolicy;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -48,101 +47,69 @@ import org.immutables.value.Value;
 @JsonTypeName("GARBAGE_COLLECTOR")
 public interface GarbageCollectorConfig extends RepositoryConfig {
 
-  static ImmutableGarbageCollectorConfig.Builder builder() {
-    return ImmutableGarbageCollectorConfig.builder();
-  }
-
-  @Schema(
-      description =
-          "The default cutoff policy."
-              + "\n"
-              + "Policies can be one of: "
-              + "- number of commits as an integer value "
-              + "- a duration (see java.time.Duration) "
-              + "- an ISO instant "
-              + "- 'NONE', means everything's considered as live")
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Pattern(
-      regexp = Validation.DEFAULT_CUT_OFF_POLICY_REGEX,
-      message = Validation.DEFAULT_CUT_OFF_POLICY_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.DEFAULT_CUT_OFF_POLICY_REGEX,
-      message = Validation.DEFAULT_CUT_OFF_POLICY_MESSAGE)
-  String getDefaultCutoffPolicy();
-
-  /**
-   * Validation rule using {@link
-   * org.projectnessie.model.Validation#validateDefaultCutOffPolicy(String)}.
-   */
-  @Value.Check
-  default void checkDefaultPolicy() {
-    String defaultCutoffPolicy = getDefaultCutoffPolicy();
-    if (defaultCutoffPolicy != null) {
-      validateDefaultCutOffPolicy(defaultCutoffPolicy);
-    }
-  }
-
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<ReferenceCutoffPolicy> getPerRefCutoffPolicies();
-
-  @Schema(
-      title = "Grace period for files created concurrent to GC runs.",
-      description =
-          "Files that have been created after 'gc-start-time - new-files-grace-period' are not being deleted.")
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @JsonSerialize(using = Util.DurationSerializer.class)
-  @tools.jackson.databind.annotation.JsonSerialize(using = Util.DurationSerializer3.class)
-  @JsonDeserialize(using = Util.DurationDeserializer.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(using = Util.DurationDeserializer3.class)
-  Duration getNewFilesGracePeriod();
-
-  @Schema(title = "The total number of expected live files for a single content.")
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  Integer getExpectedFileCountPerContent();
-
-  @Override
-  default Type getType() {
-    return Type.GARBAGE_COLLECTOR;
-  }
-
-  @Schema(
-      type = SchemaType.OBJECT,
-      title = "References cutoff policy",
-      description =
-          "Cutoff policies per reference names. Supplied as a ref-name-pattern=policy tuple. "
-              + "Reference name patterns are regular expressions.")
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableReferenceCutoffPolicy.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableReferenceCutoffPolicy.class)
-  @JsonDeserialize(as = ImmutableReferenceCutoffPolicy.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceCutoffPolicy.class)
-  interface ReferenceCutoffPolicy {
-    static ReferenceCutoffPolicy referenceCutoffPolicy(String referenceNamePattern, String policy) {
-      return ImmutableReferenceCutoffPolicy.of(referenceNamePattern, policy);
+    static ImmutableGarbageCollectorConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static ImmutableReferenceCutoffPolicy.Builder builder() {
-      return ImmutableReferenceCutoffPolicy.builder();
+    @Schema(description = "The default cutoff policy." + "\n" + "Policies can be one of: " + "- number of commits as an integer value " + "- a duration (see java.time.Duration) " + "- an ISO instant " + "- 'NONE', means everything's considered as live")
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Pattern(regexp = Validation.DEFAULT_CUT_OFF_POLICY_REGEX, message = Validation.DEFAULT_CUT_OFF_POLICY_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.DEFAULT_CUT_OFF_POLICY_REGEX, message = Validation.DEFAULT_CUT_OFF_POLICY_MESSAGE)
+    String getDefaultCutoffPolicy();
+
+    @Value.Check
+    default void checkDefaultPolicy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Schema(description = "Reference name patterns as a regular expressions.")
-    @Value.Parameter(order = 1)
-    String getReferenceNamePattern();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<ReferenceCutoffPolicy> getPerRefCutoffPolicies();
 
-    @Schema(
-        description =
-            "Policies can be one of: "
-                + "- number of commits as an integer value "
-                + "- a duration (see java.time.Duration) "
-                + "- an ISO instant "
-                + "- 'NONE', means everything's considered as live")
-    @Value.Parameter(order = 2)
-    String getPolicy();
-  }
+    @Schema(title = "Grace period for files created concurrent to GC runs.", description = "Files that have been created after 'gc-start-time - new-files-grace-period' are not being deleted.")
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonSerialize(using = Util.DurationSerializer.class)
+    @tools.jackson.databind.annotation.JsonSerialize(using = Util.DurationSerializer3.class)
+    @JsonDeserialize(using = Util.DurationDeserializer.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(using = Util.DurationDeserializer3.class)
+    Duration getNewFilesGracePeriod();
+
+    @Schema(title = "The total number of expected live files for a single content.")
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    Integer getExpectedFileCountPerContent();
+
+    @Override
+    default Type getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Schema(type = SchemaType.OBJECT, title = "References cutoff policy", description = "Cutoff policies per reference names. Supplied as a ref-name-pattern=policy tuple. " + "Reference name patterns are regular expressions.")
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableReferenceCutoffPolicy.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableReferenceCutoffPolicy.class)
+    @JsonDeserialize(as = ImmutableReferenceCutoffPolicy.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceCutoffPolicy.class)
+    interface ReferenceCutoffPolicy {
+
+        static ReferenceCutoffPolicy referenceCutoffPolicy(String referenceNamePattern, String policy) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static ImmutableReferenceCutoffPolicy.Builder builder() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Schema(description = "Reference name patterns as a regular expressions.")
+        @Value.Parameter(order = 1)
+        String getReferenceNamePattern();
+
+        @Schema(description = "Policies can be one of: " + "- number of commits as an integer value " + "- a duration (see java.time.Duration) " + "- an ISO instant " + "- 'NONE', means everything's considered as live")
+        @Value.Parameter(order = 2)
+        String getPolicy();
+    }
 }

@@ -24,22 +24,14 @@ import org.projectnessie.model.SingleReferenceResponse;
 
 final class HttpGetReference extends BaseGetReferenceBuilder {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  HttpGetReference(HttpClient client) {
-    this.client = client;
-  }
+    HttpGetReference(HttpClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Reference get() throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("trees/{ref}")
-        .queryParam("fetch", FetchOption.getFetchOptionName(fetchOption))
-        .resolveTemplate("ref", refName)
-        .unwrap(NessieNotFoundException.class)
-        .get()
-        .readEntity(SingleReferenceResponse.class)
-        .getReference();
-  }
+    @Override
+    public Reference get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

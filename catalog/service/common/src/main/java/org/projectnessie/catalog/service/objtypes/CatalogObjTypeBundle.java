@@ -20,11 +20,9 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 import org.projectnessie.versioned.storage.common.persist.ObjTypeBundle;
 
 public class CatalogObjTypeBundle implements ObjTypeBundle {
-  @Override
-  public void register(Consumer<ObjType> registrar) {
-    registrar.accept(EntityObj.OBJ_TYPE);
-    registrar.accept(EntitySnapshotObj.OBJ_TYPE);
-    registrar.accept(SignerKeysObj.OBJ_TYPE);
-    registrar.accept(LakehouseConfigObj.OBJ_TYPE);
-  }
+
+    @Override
+    public void register(Consumer<ObjType> registrar) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

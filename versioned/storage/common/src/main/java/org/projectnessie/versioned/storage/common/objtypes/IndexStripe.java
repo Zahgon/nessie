@@ -24,24 +24,21 @@ import org.projectnessie.versioned.storage.common.persist.ObjIdHasher;
 @Value.Immutable
 public interface IndexStripe extends Hashable {
 
-  @Value.Parameter(order = 1)
-  StoreKey firstKey();
+    @Value.Parameter(order = 1)
+    StoreKey firstKey();
 
-  @Value.Parameter(order = 2)
-  StoreKey lastKey();
+    @Value.Parameter(order = 2)
+    StoreKey lastKey();
 
-  @Value.Parameter(order = 3)
-  ObjId segment();
+    @Value.Parameter(order = 3)
+    ObjId segment();
 
-  static IndexStripe indexStripe(StoreKey firstKey, StoreKey lastKey, ObjId segment) {
-    return ImmutableIndexStripe.of(firstKey, lastKey, segment);
-  }
+    static IndexStripe indexStripe(StoreKey firstKey, StoreKey lastKey, ObjId segment) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default void hash(ObjIdHasher idHasher) {
-    idHasher
-        .hash(firstKey().rawString())
-        .hash(lastKey().rawString())
-        .hash(segment().asByteBuffer());
-  }
+    @Override
+    default void hash(ObjIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

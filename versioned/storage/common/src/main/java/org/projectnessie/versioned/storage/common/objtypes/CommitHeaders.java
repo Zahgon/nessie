@@ -24,70 +24,44 @@ import org.projectnessie.versioned.storage.common.persist.ObjIdHasher;
 
 public interface CommitHeaders extends Hashable {
 
-  CommitHeaders EMPTY_COMMIT_HEADERS = newCommitHeaders().build();
+    CommitHeaders EMPTY_COMMIT_HEADERS = newCommitHeaders().build();
 
-  static String capitalizeName(String name) {
-    StringBuilder sb = new StringBuilder();
-    boolean word = true;
-    int l = name.length();
-    for (int i = 0; i < l; i++) {
-      char c = name.charAt(i);
-      boolean letter = Character.isLetter(c);
-      if (word) {
-        if (letter) {
-          word = false;
-          c = Character.toUpperCase(c);
+    static String capitalizeName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    String getFirst(String name);
+
+    List<String> getAll(String name);
+
+    Set<String> keySet();
+
+    default Builder toBuilder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Builder newCommitHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    interface Builder {
+
+        @CanIgnoreReturnValue
+        Builder add(String name, String value);
+
+        @CanIgnoreReturnValue
+        Builder from(CommitHeaders headers);
+
+        @CanIgnoreReturnValue
+        default Builder add(String name, OffsetDateTime offsetDateTime) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      } else {
-        if (!letter) {
-          word = true;
-        } else {
-          c = Character.toLowerCase(c);
-        }
-      }
-      sb.append(c);
-    }
-    return sb.toString();
-  }
 
-  String getFirst(String name);
-
-  List<String> getAll(String name);
-
-  Set<String> keySet();
-
-  default Builder toBuilder() {
-    return newCommitHeaders().from(this);
-  }
-
-  static Builder newCommitHeaders() {
-    return CommitHeadersImpl.builder();
-  }
-
-  interface Builder {
-
-    @CanIgnoreReturnValue
-    Builder add(String name, String value);
-
-    @CanIgnoreReturnValue
-    Builder from(CommitHeaders headers);
-
-    @CanIgnoreReturnValue
-    default Builder add(String name, OffsetDateTime offsetDateTime) {
-      return add(name, offsetDateTime.toString());
+        CommitHeaders build();
     }
 
-    CommitHeaders build();
-  }
-
-  @Override
-  default void hash(ObjIdHasher hasher) {
-    for (String header : keySet()) {
-      hasher.hash(header);
-      List<String> values = getAll(header);
-      for (String value : values) {
-        hasher.hash(value);
-      }
+    @Override
+    default void hash(ObjIdHasher hasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

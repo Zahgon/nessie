@@ -17,7 +17,6 @@ package org.projectnessie.api.v2.params;
 
 import static org.projectnessie.api.v2.params.ParsedReference.parsedReference;
 import static org.projectnessie.model.Validation.REF_NAME_PATH_PATTERN;
-
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import javax.annotation.Nonnull;
@@ -27,29 +26,12 @@ import org.projectnessie.model.Validation;
 
 public final class ReferenceResolver {
 
-  private static final String DEFAULT_REF_IN_PATH = "-";
+    private static final String DEFAULT_REF_IN_PATH = "-";
 
-  private ReferenceResolver() {}
+    private ReferenceResolver() {
+    }
 
-  public static ParsedReference resolveReferencePathElement(
-      @Nonnull @jakarta.annotation.Nonnull String refPathString,
-      @Nullable @jakarta.annotation.Nullable Reference.ReferenceType namedRefType,
-      @Nonnull @jakarta.annotation.Nonnull Supplier<String> defaultBranchSupplier) {
-    Matcher refNameMatcher = REF_NAME_PATH_PATTERN.matcher(refPathString);
-    if (!refNameMatcher.find()) {
-      throw new IllegalArgumentException(Validation.REF_NAME_MESSAGE);
+    public static ParsedReference resolveReferencePathElement(@Nonnull @jakarta.annotation.Nonnull String refPathString, @Nullable @jakarta.annotation.Nullable Reference.ReferenceType namedRefType, @Nonnull @jakarta.annotation.Nonnull Supplier<String> defaultBranchSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String name = refNameMatcher.group(1);
-    if (DEFAULT_REF_IN_PATH.equals(name)) {
-      name = defaultBranchSupplier.get();
-    }
-    String hash = refNameMatcher.group(2);
-    String relativeSpec = refNameMatcher.group(3);
-    if (hash != null && relativeSpec != null) {
-      hash += relativeSpec;
-    } else if (relativeSpec != null) {
-      hash = relativeSpec;
-    }
-    return parsedReference(name, hash, name != null ? namedRefType : null);
-  }
 }

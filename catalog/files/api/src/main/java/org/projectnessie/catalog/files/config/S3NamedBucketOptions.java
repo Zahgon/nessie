@@ -28,15 +28,10 @@ import org.immutables.value.Value;
 @SuppressWarnings("immutables:subtype")
 public interface S3NamedBucketOptions extends S3BucketOptions, PerBucket {
 
-  @Value.NonAttribute
-  @JsonIgnore
-  @Override
-  default S3NamedBucketOptions deepClone() {
-    return ImmutableS3NamedBucketOptions.builder()
-        .from(S3BucketOptions.super.deepClone())
-        .name(name())
-        .authority(authority())
-        .pathPrefix(pathPrefix())
-        .build();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    @Override
+    default S3NamedBucketOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.common.objtypes;
 
 import static org.projectnessie.versioned.storage.common.json.ObjIdHelper.OBJ_VERS_KEY;
 import static org.projectnessie.versioned.storage.common.objtypes.GenericObj.VERSION_TOKEN_ATTRIBUTE;
-
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.Optional;
@@ -25,17 +24,11 @@ import org.projectnessie.versioned.storage.common.persist.Obj;
 
 public interface UpdateableObj extends Obj {
 
-  static Optional<String> extractVersionToken(Obj obj) {
-    String versionToken = null;
-    if (obj instanceof UpdateableObj updateableObj) {
-      versionToken = updateableObj.versionToken();
-    } else if (obj instanceof GenericObj genericObj) {
-      versionToken = (String) genericObj.attributes().get(VERSION_TOKEN_ATTRIBUTE);
+    static Optional<String> extractVersionToken(Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Optional.ofNullable(versionToken);
-  }
 
-  @JsonIgnore
-  @JacksonInject(OBJ_VERS_KEY)
-  String versionToken();
+    @JsonIgnore
+    @JacksonInject(OBJ_VERS_KEY)
+    String versionToken();
 }

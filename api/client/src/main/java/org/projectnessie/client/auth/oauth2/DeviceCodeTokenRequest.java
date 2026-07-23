@@ -44,29 +44,26 @@ import org.immutables.value.Value;
 @JsonTypeName(GrantType.Constants.DEVICE_CODE)
 interface DeviceCodeTokenRequest extends TokenRequestBase, PublicClientRequest {
 
-  /** REQUIRED. Value MUST be set to "urn:ietf:params:oauth:grant-type:device_code" */
-  @Value.Derived
-  @Override
-  default GrantType getGrantType() {
-    return GrantType.DEVICE_CODE;
-  }
+    @Value.Derived
+    @Override
+    default GrantType getGrantType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * REQUIRED. The device verification code, "device_code" from the device authorization response,
-   * defined in Section 3.2.
-   */
-  @JsonProperty("device_code")
-  String getDeviceCode();
+    /**
+     * REQUIRED. The device verification code, "device_code" from the device authorization response,
+     * defined in Section 3.2.
+     */
+    @JsonProperty("device_code")
+    String getDeviceCode();
 
-  static Builder builder() {
-    return ImmutableDeviceCodeTokenRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder
-      extends TokenRequestBase.Builder<DeviceCodeTokenRequest>,
-          PublicClientRequest.Builder<DeviceCodeTokenRequest> {
+    interface Builder extends TokenRequestBase.Builder<DeviceCodeTokenRequest>, PublicClientRequest.Builder<DeviceCodeTokenRequest> {
 
-    @CanIgnoreReturnValue
-    Builder deviceCode(String deviceCode);
-  }
+        @CanIgnoreReturnValue
+        Builder deviceCode(String deviceCode);
+    }
 }

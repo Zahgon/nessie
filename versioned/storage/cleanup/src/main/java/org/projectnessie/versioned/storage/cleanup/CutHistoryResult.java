@@ -20,35 +20,41 @@ import java.util.Set;
 import org.projectnessie.nessie.immutables.NessieImmutable;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
-/** Represents results of updating the commit history. */
+/**
+ * Represents results of updating the commit history.
+ */
 @NessieImmutable
 public interface CutHistoryResult {
 
-  /** Input parameters that drove the cut operation. */
-  CutHistoryScanResult input();
+    /**
+     * Input parameters that drove the cut operation.
+     */
+    CutHistoryScanResult input();
 
-  /** IDs of commits that were actually rewritten by this operation. */
-  Set<ObjId> rewrittenCommitIds();
+    /**
+     * IDs of commits that were actually rewritten by this operation.
+     */
+    Set<ObjId> rewrittenCommitIds();
 
-  /**
-   * Indicates whether the {@link CutHistoryScanResult#cutPoint()} commit was actually rewritten.
-   */
-  boolean wasHistoryCut();
+    /**
+     * Indicates whether the {@link CutHistoryScanResult#cutPoint()} commit was actually rewritten.
+     */
+    boolean wasHistoryCut();
 
-  /**
-   * Update failures by commit ID.
-   *
-   * <p>Note: failures do not break the commit graph's internal consistency. More specifically, if
-   * failures occurred during the rewriting of the {@link CutHistoryScanResult#affectedCommitIds()
-   * affected child commits}, the commit graph's connectedness remains intact (even if some affected
-   * commits got rewritted and some did not). If failures occurred during the rewriting of the
-   * {@link CutHistoryScanResult#cutPoint() cut point}, either the old data of the "cut point"
-   * commit remains in effect (no logical commit graph change), or the parents of the "cut point"
-   * got removed, which means the commit graph conforms to the state intended by the cut operation.
-   */
-  Map<ObjId, Throwable> failures();
+    /**
+     * Update failures by commit ID.
+     *
+     * <p>Note: failures do not break the commit graph's internal consistency. More specifically, if
+     * failures occurred during the rewriting of the {@link CutHistoryScanResult#affectedCommitIds()
+     * affected child commits}, the commit graph's connectedness remains intact (even if some affected
+     * commits got rewritted and some did not). If failures occurred during the rewriting of the
+     * {@link CutHistoryScanResult#cutPoint() cut point}, either the old data of the "cut point"
+     * commit remains in effect (no logical commit graph change), or the parents of the "cut point"
+     * got removed, which means the commit graph conforms to the state intended by the cut operation.
+     */
+    Map<ObjId, Throwable> failures();
 
-  static ImmutableCutHistoryResult.Builder builder() {
-    return ImmutableCutHistoryResult.builder();
-  }
+    static ImmutableCutHistoryResult.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

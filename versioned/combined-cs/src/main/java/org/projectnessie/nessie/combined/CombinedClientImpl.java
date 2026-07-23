@@ -48,140 +48,130 @@ import org.projectnessie.model.Reference;
 
 final class CombinedClientImpl implements NessieApiV2 {
 
-  private final ConfigApi configApi;
-  private final TreeApi treeApi;
+    private final ConfigApi configApi;
 
-  CombinedClientImpl(ConfigApi configApi, TreeApi treeApi) {
-    this.configApi = configApi;
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  static RuntimeException maybeWrapException(RuntimeException e) {
-    if (e instanceof IllegalArgumentException) {
-      NessieBadRequestException ex =
-          new NessieBadRequestException(
-              ImmutableNessieError.builder()
-                  .errorCode(ErrorCode.BAD_REQUEST)
-                  .message(e.getMessage())
-                  .status(400)
-                  .reason("Bad request")
-                  .build());
-      ex.initCause(e);
-      return ex;
+    CombinedClientImpl(ConfigApi configApi, TreeApi treeApi) {
+        this.configApi = configApi;
+        this.treeApi = treeApi;
     }
-    return e;
-  }
 
-  @Override
-  public void close() {}
+    static RuntimeException maybeWrapException(RuntimeException e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public NessieConfiguration getConfig() {
-    return configApi.getConfig();
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Branch getDefaultBranch() throws NessieNotFoundException {
-    return (Branch)
-        treeApi.getReferenceByName(GetReferenceParams.builder().ref("-").build()).getReference();
-  }
+    @Override
+    public NessieConfiguration getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetContentBuilder getContent() {
-    return new CombinedGetContent(treeApi);
-  }
+    @Override
+    public Branch getDefaultBranch() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetAllReferencesBuilder getAllReferences() {
-    return new CombinedGetAllReferences(treeApi);
-  }
+    @Override
+    public GetContentBuilder getContent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CreateReferenceBuilder createReference() {
-    return new CombinedCreateReference(treeApi);
-  }
+    @Override
+    public GetAllReferencesBuilder getAllReferences() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetReferenceBuilder getReference() {
-    return new CombinedGetReference(treeApi);
-  }
+    @Override
+    public CreateReferenceBuilder createReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ReferenceHistoryBuilder referenceHistory() {
-    return new CombinedReferenceHistory(treeApi);
-  }
+    @Override
+    public GetReferenceBuilder getReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetEntriesBuilder getEntries() {
-    return new CombinedGetEntries(treeApi);
-  }
+    @Override
+    public ReferenceHistoryBuilder referenceHistory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetCommitLogBuilder getCommitLog() {
-    return new CombinedGetCommitLog(treeApi);
-  }
+    @Override
+    public GetEntriesBuilder getEntries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public TransplantCommitsBuilder transplantCommitsIntoBranch() {
-    return new CombinedTransplantCommits(treeApi);
-  }
+    @Override
+    public GetCommitLogBuilder getCommitLog() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public MergeReferenceBuilder mergeRefIntoBranch() {
-    return new CombinedMergeReference(treeApi);
-  }
+    @Override
+    public TransplantCommitsBuilder transplantCommitsIntoBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CommitMultipleOperationsBuilder commitMultipleOperations() {
-    return new CombinedCommitMultipleOperations(treeApi);
-  }
+    @Override
+    public MergeReferenceBuilder mergeRefIntoBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder getDiff() {
-    return new CombinedGetDiff(treeApi);
-  }
+    @Override
+    public CommitMultipleOperationsBuilder commitMultipleOperations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetRepositoryConfigBuilder getRepositoryConfig() {
-    return new CombinedGetRepositoryConfig(configApi);
-  }
+    @Override
+    public GetDiffBuilder getDiff() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateRepositoryConfigBuilder updateRepositoryConfig() {
-    return new CombinedUpdateRepositoryConfig(configApi);
-  }
+    @Override
+    public GetRepositoryConfigBuilder getRepositoryConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DeleteReferenceBuilder<Reference> deleteReference() {
-    return new CombinedDeleteReference(treeApi);
-  }
+    @Override
+    public UpdateRepositoryConfigBuilder updateRepositoryConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public AssignReferenceBuilder<Reference> assignReference() {
-    return new CombinedAssignReference(treeApi);
-  }
+    @Override
+    public DeleteReferenceBuilder<Reference> deleteReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public AssignTagBuilder assignTag() {
-    return new CombinedAssignTag(treeApi);
-  }
+    @Override
+    public AssignReferenceBuilder<Reference> assignReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public AssignBranchBuilder assignBranch() {
-    return new CombinedAssignBranch(treeApi);
-  }
+    @Override
+    @Deprecated
+    public AssignTagBuilder assignTag() {
+        return new CombinedAssignTag(treeApi);
+    }
 
-  @Override
-  @Deprecated
-  public DeleteTagBuilder deleteTag() {
-    return new CombinedDeleteTag(treeApi);
-  }
+    @Override
+    @Deprecated
+    public AssignBranchBuilder assignBranch() {
+        return new CombinedAssignBranch(treeApi);
+    }
 
-  @Override
-  @Deprecated
-  public DeleteBranchBuilder deleteBranch() {
-    return new CombinedDeleteBranch(treeApi);
-  }
+    @Override
+    @Deprecated
+    public DeleteTagBuilder deleteTag() {
+        return new CombinedDeleteTag(treeApi);
+    }
+
+    @Override
+    @Deprecated
+    public DeleteBranchBuilder deleteBranch() {
+        return new CombinedDeleteBranch(treeApi);
+    }
 }

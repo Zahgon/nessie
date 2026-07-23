@@ -19,16 +19,18 @@ import java.time.Instant;
 import java.util.Optional;
 
 final class PurgeStatsBuilder {
-  Instant started;
-  Instant ended;
 
-  Exception failure;
+    Instant started;
 
-  long numScannedObjs;
-  long numPurgedObjs;
+    Instant ended;
 
-  PurgeStats build() {
-    return ImmutablePurgeStats.of(
-        started, ended, numScannedObjs, numPurgedObjs, Optional.ofNullable(failure));
-  }
+    Exception failure;
+
+    long numScannedObjs;
+
+    long numPurgedObjs;
+
+    PurgeStats build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -51,100 +51,103 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @SuppressWarnings("immutables:subtype")
 public interface NessieViewSnapshot extends NessieEntitySnapshot<NessieView> {
 
-  @Override
-  NessieViewSnapshot withId(NessieId id);
+    @Override
+    NessieViewSnapshot withId(NessieId id);
 
-  @Override
-  @Value.NonAttribute
-  default String type() {
-    return "VIEW";
-  }
+    @Override
+    @Value.NonAttribute
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The snapshots of tables and views referenced by this view. */
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessieViewDependency> dependencies();
+    /**
+     * The snapshots of tables and views referenced by this view.
+     */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessieViewDependency> dependencies();
 
-  @Override
-  NessieView entity();
+    @Override
+    NessieView entity();
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long icebergCurrentVersionId();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long icebergCurrentVersionId();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Map<String, String> icebergVersionSummary();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Map<String, String> icebergVersionSummary();
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String icebergDefaultCatalog();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String icebergDefaultCatalog();
 
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  List<String> icebergNamespace();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    List<String> icebergNamespace();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessieViewRepresentation> representations();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessieViewRepresentation> representations();
 
-  static Builder builder() {
-    return ImmutableNessieViewSnapshot.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder extends NessieEntitySnapshot.Builder<Builder> {
-    @CanIgnoreReturnValue
-    Builder from(NessieViewSnapshot instance);
+    @SuppressWarnings("unused")
+    interface Builder extends NessieEntitySnapshot.Builder<Builder> {
 
-    @CanIgnoreReturnValue
-    Builder entity(NessieView entity);
+        @CanIgnoreReturnValue
+        Builder from(NessieViewSnapshot instance);
 
-    @CanIgnoreReturnValue
-    Builder addDependency(NessieViewDependency element);
+        @CanIgnoreReturnValue
+        Builder entity(NessieView entity);
 
-    @CanIgnoreReturnValue
-    Builder addDependencies(NessieViewDependency... elements);
+        @CanIgnoreReturnValue
+        Builder addDependency(NessieViewDependency element);
 
-    @CanIgnoreReturnValue
-    Builder dependencies(Iterable<? extends NessieViewDependency> elements);
+        @CanIgnoreReturnValue
+        Builder addDependencies(NessieViewDependency... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllDependencies(Iterable<? extends NessieViewDependency> elements);
+        @CanIgnoreReturnValue
+        Builder dependencies(Iterable<? extends NessieViewDependency> elements);
 
-    @CanIgnoreReturnValue
-    Builder icebergCurrentVersionId(@Nullable Long icebergCurrentVersionId);
+        @CanIgnoreReturnValue
+        Builder addAllDependencies(Iterable<? extends NessieViewDependency> elements);
 
-    @CanIgnoreReturnValue
-    Builder putIcebergVersionSummary(String key, String value);
+        @CanIgnoreReturnValue
+        Builder icebergCurrentVersionId(@Nullable Long icebergCurrentVersionId);
 
-    @CanIgnoreReturnValue
-    Builder putIcebergVersionSummary(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putIcebergVersionSummary(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder icebergVersionSummary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putIcebergVersionSummary(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllIcebergVersionSummary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder icebergVersionSummary(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder icebergDefaultCatalog(String icebergDefaultCatalog);
+        @CanIgnoreReturnValue
+        Builder putAllIcebergVersionSummary(Map<String, ? extends String> entries);
 
-    @CanIgnoreReturnValue
-    Builder icebergNamespace(@Nullable Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder icebergDefaultCatalog(String icebergDefaultCatalog);
 
-    @CanIgnoreReturnValue
-    Builder addRepresentation(NessieViewRepresentation element);
+        @CanIgnoreReturnValue
+        Builder icebergNamespace(@Nullable Iterable<String> elements);
 
-    @CanIgnoreReturnValue
-    Builder addRepresentations(NessieViewRepresentation... elements);
+        @CanIgnoreReturnValue
+        Builder addRepresentation(NessieViewRepresentation element);
 
-    @CanIgnoreReturnValue
-    Builder representations(Iterable<? extends NessieViewRepresentation> elements);
+        @CanIgnoreReturnValue
+        Builder addRepresentations(NessieViewRepresentation... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllRepresentations(Iterable<? extends NessieViewRepresentation> elements);
+        @CanIgnoreReturnValue
+        Builder representations(Iterable<? extends NessieViewRepresentation> elements);
 
-    NessieViewSnapshot build();
-  }
+        @CanIgnoreReturnValue
+        Builder addAllRepresentations(Iterable<? extends NessieViewRepresentation> elements);
+
+        NessieViewSnapshot build();
+    }
 }

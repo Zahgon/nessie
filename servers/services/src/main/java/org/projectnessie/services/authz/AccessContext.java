@@ -17,22 +17,24 @@ package org.projectnessie.services.authz;
 
 import static java.util.Collections.emptySet;
 import static java.util.Collections.singleton;
-
 import java.security.Principal;
 import java.util.Set;
 
-/** Provides some context about a role/principal that accesses Nessie resources. */
+/**
+ * Provides some context about a role/principal that accesses Nessie resources.
+ */
 public interface AccessContext {
-  /** Provide the user identity. */
-  Principal user();
 
-  default Set<String> roleIds() {
-    String name = user().getName();
-    return name == null || name.isEmpty() ? emptySet() : singleton(name);
-  }
+    /**
+     * Provide the user identity.
+     */
+    Principal user();
 
-  default boolean isAnonymous() {
-    String name = user().getName();
-    return name == null || name.isEmpty();
-  }
+    default Set<String> roleIds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default boolean isAnonymous() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

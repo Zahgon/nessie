@@ -36,72 +36,76 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @JsonDeserialize(as = ImmutableRepositoryDescription.class)
 public interface RepositoryDescription {
 
-  static Builder builder() {
-    return ImmutableRepositoryDescription.builder();
-  }
-
-  interface Builder {
-    Builder repositoryCreatedTime(Instant repositoryCreatedTime);
-
-    Builder oldestPossibleCommitTime(Instant oldestPossibleCommitTime);
-
-    Builder putProperties(String key, String value);
-
-    Builder putAllProperties(Map<String, ? extends String> entries);
-
-    Builder defaultBranchName(String defaultBranchName);
-
-    Builder repositoryImportedTime(Instant repositoryImportedTime);
-
-    RepositoryDescription build();
-  }
-
-  /** The timestamp when the repository has been created. */
-  @JsonSerialize(using = InstantSerializer.class)
-  @JsonDeserialize(using = InstantDeserializer.class)
-  Instant repositoryCreatedTime();
-
-  /**
-   * The timestamp of the oldest commit.
-   *
-   * <p>If the repository has been imported, this value will be different from {@link
-   * #repositoryCreatedTime()}.
-   */
-  @JsonSerialize(using = InstantSerializer.class)
-  @JsonDeserialize(using = InstantDeserializer.class)
-  Instant oldestPossibleCommitTime();
-
-  Map<String, String> properties();
-
-  String defaultBranchName();
-
-  /**
-   * The timestamp when the repository has been fully imported. This information is only present if
-   * the repository was imported using a recent version of Nessie CLI.
-   */
-  @JsonSerialize(using = InstantSerializer.class)
-  @JsonDeserialize(using = InstantDeserializer.class)
-  @Nullable
-  Instant repositoryImportedTime();
-
-  /**
-   * Used to serialize an instant to ISO-8601 format. Required because not all platforms we work
-   * with support jackson's jdk8 modules.
-   */
-  class InstantSerializer extends ValueSerializer<Instant> {
-    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_INSTANT;
-
-    @Override
-    public void serialize(Instant value, JsonGenerator gen, SerializationContext provider)
-        throws JacksonException {
-      gen.writeString(FORMATTER.format(value));
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  class InstantDeserializer extends ValueDeserializer<Instant> {
-    @Override
-    public Instant deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
-      return Instant.parse(p.getString());
+    interface Builder {
+
+        Builder repositoryCreatedTime(Instant repositoryCreatedTime);
+
+        Builder oldestPossibleCommitTime(Instant oldestPossibleCommitTime);
+
+        Builder putProperties(String key, String value);
+
+        Builder putAllProperties(Map<String, ? extends String> entries);
+
+        Builder defaultBranchName(String defaultBranchName);
+
+        Builder repositoryImportedTime(Instant repositoryImportedTime);
+
+        RepositoryDescription build();
     }
-  }
+
+    /**
+     * The timestamp when the repository has been created.
+     */
+    @JsonSerialize(using = InstantSerializer.class)
+    @JsonDeserialize(using = InstantDeserializer.class)
+    Instant repositoryCreatedTime();
+
+    /**
+     * The timestamp of the oldest commit.
+     *
+     * <p>If the repository has been imported, this value will be different from {@link
+     * #repositoryCreatedTime()}.
+     */
+    @JsonSerialize(using = InstantSerializer.class)
+    @JsonDeserialize(using = InstantDeserializer.class)
+    Instant oldestPossibleCommitTime();
+
+    Map<String, String> properties();
+
+    String defaultBranchName();
+
+    /**
+     * The timestamp when the repository has been fully imported. This information is only present if
+     * the repository was imported using a recent version of Nessie CLI.
+     */
+    @JsonSerialize(using = InstantSerializer.class)
+    @JsonDeserialize(using = InstantDeserializer.class)
+    @Nullable
+    Instant repositoryImportedTime();
+
+    /**
+     * Used to serialize an instant to ISO-8601 format. Required because not all platforms we work
+     * with support jackson's jdk8 modules.
+     */
+    class InstantSerializer extends ValueSerializer<Instant> {
+
+        private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ISO_INSTANT;
+
+        @Override
+        public void serialize(Instant value, JsonGenerator gen, SerializationContext provider) throws JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    class InstantDeserializer extends ValueDeserializer<Instant> {
+
+        @Override
+        public Instant deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

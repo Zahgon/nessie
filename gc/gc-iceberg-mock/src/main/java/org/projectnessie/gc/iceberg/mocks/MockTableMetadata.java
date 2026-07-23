@@ -40,139 +40,110 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockTableMetadata {
 
-  public static final int FORMAT_VERSION = 2;
+    public static final int FORMAT_VERSION = 2;
 
-  public static MockTableMetadata empty() {
-    return ImmutableMockTableMetadata.builder().location("nope://").build();
-  }
-
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("format-version", FORMAT_VERSION)
-        .put("table-uuid", tableUuid())
-        .put("location", location())
-        .put("last-sequence-number", lastSequenceNumber())
-        .put("last-updated-ms", lastUpdatedMs())
-        .put("last-column-id", lastColumnId())
-        .put("current-schema-id", currentSchemaId());
-    schemas(node.putArray("schemas"));
-    node.put("default-spec-id", defaultSpecId());
-    partitionSpecs(node.putArray("partition-specs"));
-    node.put("last-partition-id", lastPartitionId())
-        .put("default-sort-order-id", defaultSortOrderId());
-    sortOrders(node.putArray("sort-orders"));
-    node.putObject("properties");
-    node.put("current-snapshot-id", currentSnapshotId());
-    snapshots(node.putArray("snapshots"));
-    node.putArray("snapshot-log");
-    node.putArray("metadata-log");
-    return node;
-  }
-
-  public abstract List<MockSnapshot> snapshots();
-
-  @Value.Default
-  public List<MockSchema> schemas() {
-    return Collections.singletonList(ImmutableMockSchema.builder().build());
-  }
-
-  @Value.Default
-  public List<MockSortOrder> sortOrders() {
-    return Collections.singletonList(ImmutableMockSortOrder.builder().build());
-  }
-
-  @Value.Default
-  public List<MockPartitionSpec> partitionSpecs() {
-    return Collections.singletonList(ImmutableMockPartitionSpec.builder().build());
-  }
-
-  private void schemas(ArrayNode schemas) {
-    for (MockSchema schema : schemas()) {
-      schemas.add(schema.jsonNode());
+    public static MockTableMetadata empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void partitionSpecs(ArrayNode partitionSpecs) {
-    for (MockPartitionSpec partitionSpec : partitionSpecs()) {
-      partitionSpecs.add(partitionSpec.jsonNode());
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void sortOrders(ArrayNode sortOrders) {
-    for (MockSortOrder sortOrder : sortOrders()) {
-      sortOrders.add(sortOrder.jsonNode());
+    public abstract List<MockSnapshot> snapshots();
+
+    @Value.Default
+    public List<MockSchema> schemas() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void snapshots(ArrayNode snapshots) {
-    for (MockSnapshot snapshot : snapshots()) {
-      snapshots.add(snapshot.jsonNode());
+    @Value.Default
+    public List<MockSortOrder> sortOrders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Default
-  public long currentSnapshotId() {
-    return 0;
-  }
-
-  @Value.Default
-  public int defaultSortOrderId() {
-    return 0;
-  }
-
-  @Value.Default
-  public int lastPartitionId() {
-    return 0;
-  }
-
-  @Value.Default
-  public int defaultSpecId() {
-    return 0;
-  }
-
-  @Value.Default
-  public int currentSchemaId() {
-    return 0;
-  }
-
-  @Value.Default
-  public int lastColumnId() {
-    return 0;
-  }
-
-  @Value.Default
-  public long lastUpdatedMs() {
-    return 0;
-  }
-
-  @Value.Default
-  public int lastSequenceNumber() {
-    return 0;
-  }
-
-  public abstract String location();
-
-  @Value.Default
-  public String tableUuid() {
-    return UUID.randomUUID().toString();
-  }
-
-  public MockPartitionSpec partitionSpec(int partitionSpecId) {
-    for (MockPartitionSpec partitionSpec : partitionSpecs()) {
-      if (partitionSpec.specId() == partitionSpecId) {
-        return partitionSpec;
-      }
+    @Value.Default
+    public List<MockPartitionSpec> partitionSpecs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalArgumentException();
-  }
 
-  public MockSchema schema(int schemaId) {
-    for (MockSchema schema : schemas()) {
-      if (schema.schemaId() == schemaId) {
-        return schema;
-      }
+    private void schemas(ArrayNode schemas) {
+        for (MockSchema schema : schemas()) {
+            schemas.add(schema.jsonNode());
+        }
     }
-    throw new IllegalArgumentException();
-  }
+
+    private void partitionSpecs(ArrayNode partitionSpecs) {
+        for (MockPartitionSpec partitionSpec : partitionSpecs()) {
+            partitionSpecs.add(partitionSpec.jsonNode());
+        }
+    }
+
+    private void sortOrders(ArrayNode sortOrders) {
+        for (MockSortOrder sortOrder : sortOrders()) {
+            sortOrders.add(sortOrder.jsonNode());
+        }
+    }
+
+    private void snapshots(ArrayNode snapshots) {
+        for (MockSnapshot snapshot : snapshots()) {
+            snapshots.add(snapshot.jsonNode());
+        }
+    }
+
+    @Value.Default
+    public long currentSnapshotId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int defaultSortOrderId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int lastPartitionId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int defaultSpecId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int currentSchemaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int lastColumnId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public long lastUpdatedMs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int lastSequenceNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public abstract String location();
+
+    @Value.Default
+    public String tableUuid() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public MockPartitionSpec partitionSpec(int partitionSpecId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public MockSchema schema(int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

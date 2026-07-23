@@ -17,14 +17,12 @@ package org.projectnessie.client.builder;
 
 import org.projectnessie.client.api.MergeReferenceBuilder;
 
-public abstract class BaseMergeReferenceBuilder
-    extends BaseMergeTransplantBuilder<MergeReferenceBuilder> implements MergeReferenceBuilder {
+public abstract class BaseMergeReferenceBuilder extends BaseMergeTransplantBuilder<MergeReferenceBuilder> implements MergeReferenceBuilder {
 
-  protected String fromHash;
+    protected String fromHash;
 
-  @Override
-  public MergeReferenceBuilder fromHash(String fromHash) {
-    this.fromHash = fromHash;
-    return this;
-  }
+    @Override
+    public MergeReferenceBuilder fromHash(String fromHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

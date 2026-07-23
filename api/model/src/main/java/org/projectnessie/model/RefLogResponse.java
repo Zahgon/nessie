@@ -30,81 +30,104 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableRefLogResponse.class)
 @JsonDeserialize(as = ImmutableRefLogResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableRefLogResponse.class)
-@Deprecated // Not supported since API v2
+// Not supported since API v2
+@Deprecated
 public interface RefLogResponse extends PaginatedResponse {
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  List<RefLogResponseEntry> getLogEntries();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    List<RefLogResponseEntry> getLogEntries();
 
-  @SuppressWarnings("all")
-  @Value.Immutable
-  @Schema(type = SchemaType.OBJECT, title = "RefLogResponseEntry", deprecated = true, hidden = true)
-  @JsonSerialize(as = ImmutableRefLogResponseEntry.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableRefLogResponseEntry.class)
-  @JsonDeserialize(as = ImmutableRefLogResponseEntry.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableRefLogResponseEntry.class)
-  @Deprecated // Not supported since API v2
-  interface RefLogResponseEntry {
-    static ImmutableRefLogResponseEntry.Builder builder() {
-      return ImmutableRefLogResponseEntry.builder();
+    @SuppressWarnings("all")
+    @Value.Immutable
+    @Schema(type = SchemaType.OBJECT, title = "RefLogResponseEntry", deprecated = true, hidden = true)
+    @JsonSerialize(as = ImmutableRefLogResponseEntry.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableRefLogResponseEntry.class)
+    @JsonDeserialize(as = ImmutableRefLogResponseEntry.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableRefLogResponseEntry.class)
+    // Not supported since API v2
+    @Deprecated
+    interface RefLogResponseEntry {
+
+        static ImmutableRefLogResponseEntry.Builder builder() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        // maps to getRefType() output.
+        // Correspond to the enum names in RefLogEntry.RefType of persist.proto file.
+        String BRANCH = "Branch";
+
+        String TAG = "Tag";
+
+        // maps to getOperation() output.
+        // Correspond to the enum names in RefLogEntry.Operation of persist.proto file.
+        String CREATE_REFERENCE = "CREATE_REFERENCE";
+
+        String COMMIT = "COMMIT";
+
+        String DELETE_REFERENCE = "DELETE_REFERENCE";
+
+        String ASSIGN_REFERENCE = "ASSIGN_REFERENCE";
+
+        String MERGE = "MERGE";
+
+        String TRANSPLANT = "TRANSPLANT";
+
+        /**
+         * Reflog id of the current entry.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        String getRefLogId();
+
+        /**
+         * Reference on which current operation is executed.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        String getRefName();
+
+        /**
+         * Reference type can be 'Branch' or 'Tag'.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        String getRefType();
+
+        /**
+         * Output commit hash of the operation.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        String getCommitHash();
+
+        /**
+         * Parent reflog id of the current entry.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        String getParentRefLogId();
+
+        /**
+         * Time in microseconds since epoch.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        long getOperationTime();
+
+        /**
+         * Operation String mapped to ENUM in {@code RefLogEntry.Operation} of 'persist.proto' file.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        String getOperation();
+
+        /**
+         * Single hash in case of MERGE or ASSIGN. One or more hashes in case of TRANSPLANT. Empty list
+         * for other operations.
+         */
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        List<String> getSourceHashes();
     }
-
-    // maps to getRefType() output.
-    // Correspond to the enum names in RefLogEntry.RefType of persist.proto file.
-    String BRANCH = "Branch";
-    String TAG = "Tag";
-
-    // maps to getOperation() output.
-    // Correspond to the enum names in RefLogEntry.Operation of persist.proto file.
-    String CREATE_REFERENCE = "CREATE_REFERENCE";
-    String COMMIT = "COMMIT";
-    String DELETE_REFERENCE = "DELETE_REFERENCE";
-    String ASSIGN_REFERENCE = "ASSIGN_REFERENCE";
-    String MERGE = "MERGE";
-    String TRANSPLANT = "TRANSPLANT";
-
-    /** Reflog id of the current entry. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    String getRefLogId();
-
-    /** Reference on which current operation is executed. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    String getRefName();
-
-    /** Reference type can be 'Branch' or 'Tag'. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    String getRefType();
-
-    /** Output commit hash of the operation. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    String getCommitHash();
-
-    /** Parent reflog id of the current entry. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    String getParentRefLogId();
-
-    /** Time in microseconds since epoch. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    long getOperationTime();
-
-    /** Operation String mapped to ENUM in {@code RefLogEntry.Operation} of 'persist.proto' file. */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    String getOperation();
-
-    /**
-     * Single hash in case of MERGE or ASSIGN. One or more hashes in case of TRANSPLANT. Empty list
-     * for other operations.
-     */
-    @NotNull
-    @jakarta.validation.constraints.NotNull
-    List<String> getSourceHashes();
-  }
 }

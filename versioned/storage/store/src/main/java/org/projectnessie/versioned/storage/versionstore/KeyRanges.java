@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.common.indexes.StoreKey.keyFro
 import static org.projectnessie.versioned.storage.common.logic.PagingToken.fromString;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.keyToStoreKeyMax;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.keyToStoreKeyMin;
-
 import jakarta.annotation.Nullable;
 import org.immutables.value.Value;
 import org.projectnessie.model.ContentKey;
@@ -30,59 +29,44 @@ import org.projectnessie.versioned.storage.common.logic.PagingToken;
 
 @Value.Immutable
 abstract class KeyRanges {
-  static KeyRanges keyRanges(String pagingToken, KeyRestrictions keyRestrictions) {
-    return ImmutableKeyRanges.of(
-        pagingToken,
-        keyRestrictions.minKey(),
-        keyRestrictions.maxKey(),
-        keyRestrictions.prefixKey());
-  }
 
-  @Value.Parameter(order = 1)
-  @Nullable
-  abstract String pagingToken();
-
-  @Value.Parameter(order = 2)
-  @Nullable
-  abstract ContentKey minKey();
-
-  @Value.Parameter(order = 3)
-  @Nullable
-  abstract ContentKey maxKey();
-
-  @Value.Parameter(order = 4)
-  @Nullable
-  abstract ContentKey prefixKey();
-
-  @Value.NonAttribute
-  StoreKey beginStoreKey() {
-    String paging = pagingToken();
-    if (paging != null && !paging.isEmpty()) {
-      return keyFromString(fromString(paging).token().toStringUtf8());
+    static KeyRanges keyRanges(String pagingToken, KeyRestrictions keyRestrictions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ContentKey prefix = prefixKey();
-    ContentKey min = (prefix != null) ? prefix : minKey();
-    return min != null ? keyToStoreKeyMin(min) : null;
-  }
 
-  @Value.NonAttribute
-  PagingToken pagingTokenObj() {
-    String paging = pagingToken();
-    return paging != null ? fromString(paging) : null;
-  }
+    @Value.Parameter(order = 1)
+    @Nullable
+    abstract String pagingToken();
 
-  @Value.NonAttribute
-  StoreKey endStoreKey() {
-    ContentKey max = maxKey();
-    return max != null ? keyToStoreKeyMax(max) : null;
-  }
+    @Value.Parameter(order = 2)
+    @Nullable
+    abstract ContentKey minKey();
 
-  @Value.Check
-  void validate() {
-    if (prefixKey() != null) {
-      checkArgument(
-          minKey() == null && maxKey() == null,
-          "Combining prefixKey with either minKey or maxKey is not supported.");
+    @Value.Parameter(order = 3)
+    @Nullable
+    abstract ContentKey maxKey();
+
+    @Value.Parameter(order = 4)
+    @Nullable
+    abstract ContentKey prefixKey();
+
+    @Value.NonAttribute
+    StoreKey beginStoreKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Value.NonAttribute
+    PagingToken pagingTokenObj() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.NonAttribute
+    StoreKey endStoreKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Check
+    void validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

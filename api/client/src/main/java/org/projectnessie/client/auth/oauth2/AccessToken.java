@@ -22,14 +22,12 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface AccessToken extends Token {
 
-  /** The type of the token issued, typically "Bearer". */
-  String getTokenType();
+    /**
+     * The type of the token issued, typically "Bearer".
+     */
+    String getTokenType();
 
-  static AccessToken of(String payload, String tokenType, @Nullable Instant expirationTime) {
-    return ImmutableAccessToken.builder()
-        .payload(payload)
-        .tokenType(tokenType)
-        .expirationTime(expirationTime)
-        .build();
-  }
+    static AccessToken of(String payload, String tokenType, @Nullable Instant expirationTime) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,40 +16,44 @@
 package org.projectnessie.nessie.tasks.api;
 
 import static org.projectnessie.nessie.tasks.api.TaskObjUtil.TASK_DEFAULT_CACHE_EXPIRE;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import org.projectnessie.versioned.storage.common.objtypes.CustomObjType.CacheExpireCalculation;
 import org.projectnessie.versioned.storage.common.objtypes.UpdateableObj;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 import org.projectnessie.versioned.storage.common.persist.ObjType;
 
-/** Base interface for objects that represent task state and value. */
+/**
+ * Base interface for objects that represent task state and value.
+ */
 public interface TaskObj extends UpdateableObj {
-  /** Retrieve the task-state of this object. */
-  TaskState taskState();
 
-  interface Builder {
+    /**
+     * Retrieve the task-state of this object.
+     */
+    TaskState taskState();
 
-    @CanIgnoreReturnValue
-    Builder from(TaskObj base);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder versionToken(String versionToken);
+        @CanIgnoreReturnValue
+        Builder from(TaskObj base);
 
-    @CanIgnoreReturnValue
-    Builder id(ObjId id);
+        @CanIgnoreReturnValue
+        Builder versionToken(String versionToken);
 
-    @CanIgnoreReturnValue
-    Builder type(ObjType type);
+        @CanIgnoreReturnValue
+        Builder id(ObjId id);
 
-    @CanIgnoreReturnValue
-    Builder taskState(TaskState taskState);
+        @CanIgnoreReturnValue
+        Builder type(ObjType type);
 
-    TaskObj build();
-  }
+        @CanIgnoreReturnValue
+        Builder taskState(TaskState taskState);
 
-  @SuppressWarnings("unchecked")
-  static <T extends TaskObj> CacheExpireCalculation<T> taskDefaultCacheExpire() {
-    return (CacheExpireCalculation<T>) TASK_DEFAULT_CACHE_EXPIRE;
-  }
+        TaskObj build();
+    }
+
+    @SuppressWarnings("unchecked")
+    static <T extends TaskObj> CacheExpireCalculation<T> taskDefaultCacheExpire() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

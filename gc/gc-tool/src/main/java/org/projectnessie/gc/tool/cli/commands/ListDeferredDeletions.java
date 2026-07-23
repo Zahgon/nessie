@@ -16,7 +16,6 @@
 package org.projectnessie.gc.tool.cli.commands;
 
 import static java.lang.String.format;
-
 import java.time.Instant;
 import java.util.stream.Stream;
 import org.projectnessie.gc.contents.LiveContentSet;
@@ -27,47 +26,11 @@ import picocli.CommandLine;
 import picocli.CommandLine.ExecutionException;
 import picocli.CommandLine.Help.Ansi;
 
-@CommandLine.Command(
-    name = "list-deferred",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description =
-        "List files collected as deferred deletes, "
-            + "must not be used with the in-memory contents-storage.")
+@CommandLine.Command(name = "list-deferred", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "List files collected as deferred deletes, " + "must not be used with the in-memory contents-storage.")
 public class ListDeferredDeletions extends BaseLiveSetCommand {
 
-  @Override
-  protected Integer call(
-      LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
-    if (liveContentSet.status() != LiveContentSet.Status.EXPIRY_SUCCESS) {
-      throw new ExecutionException(
-          commandSpec.commandLine(),
-          "Expected live-set to have status EXPIRY_SUCCESS, but status is "
-              + liveContentSet.status());
+    @Override
+    protected Integer call(LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    out.println(Ansi.AUTO.text("@|bold,underline List of deferred-file-deletions:|@"));
-    listLiveContentSets(commandSpec, Stream.of(liveContentSet));
-
-    out.println();
-
-    String format = "%-35s %-60s %s";
-    out.println(
-        Ansi.AUTO.text(
-            format("@|bold,underline " + format + "|@", "Modified", "Base URI", "File path")));
-    try (Stream<FileReference> deferredDeletions = liveContentSet.fetchFileDeletions()) {
-      deferredDeletions.forEach(
-          f ->
-              out.println(
-                  format(
-                      format,
-                      Instant.ofEpochMilli(f.modificationTimeMillisEpoch()),
-                      f.base(),
-                      f.path())));
-    }
-
-    out.println("End of listing.");
-
-    return 0;
-  }
 }

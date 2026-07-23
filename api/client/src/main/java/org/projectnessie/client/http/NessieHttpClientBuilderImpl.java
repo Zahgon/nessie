@@ -16,7 +16,6 @@
 package org.projectnessie.client.http;
 
 import static org.projectnessie.client.NessieConfigConstants.CONF_ENABLE_API_COMPATIBILITY_CHECK;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
@@ -36,273 +35,169 @@ import org.projectnessie.client.rest.v1.RestV1Client;
 import org.projectnessie.client.rest.v2.HttpApiV2;
 import org.projectnessie.model.ser.Views;
 
-/** {@link NessieHttpClientBuilder} and {@link NessieClientBuilder} implementation for HTTP/REST. */
-public class NessieHttpClientBuilderImpl
-    extends NessieHttpClientBuilder.AbstractNessieHttpClientBuilder {
+/**
+ * {@link NessieHttpClientBuilder} and {@link NessieClientBuilder} implementation for HTTP/REST.
+ */
+public class NessieHttpClientBuilderImpl extends NessieHttpClientBuilder.AbstractNessieHttpClientBuilder {
 
-  private static final ObjectMapper MAPPER =
-      new ObjectMapper()
-          .enable(SerializationFeature.INDENT_OUTPUT)
-          .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
+    private static final ObjectMapper MAPPER = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT).disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
 
-  private final HttpClient.Builder builder = HttpClient.builder().setObjectMapper(MAPPER);
+    private final HttpClient.Builder builder = HttpClient.builder().setObjectMapper(MAPPER);
 
-  private boolean tracing;
+    private boolean tracing;
 
-  private boolean enableApiCompatibilityCheck =
-      Boolean.parseBoolean(System.getProperty(CONF_ENABLE_API_COMPATIBILITY_CHECK, "true"));
+    private boolean enableApiCompatibilityCheck = Boolean.parseBoolean(System.getProperty(CONF_ENABLE_API_COMPATIBILITY_CHECK, "true"));
 
-  public NessieHttpClientBuilderImpl() {}
-
-  @Override
-  public String name() {
-    return "HTTP";
-  }
-
-  @Override
-  public Set<String> names() {
-    Set<String> names = new HashSet<>();
-    names.add("HTTP");
-    names.addAll(HttpClientBuilderImpl.clientNames());
-    return names;
-  }
-
-  @Override
-  public int priority() {
-    return 100;
-  }
-
-  /**
-   * Set the Nessie server URI. A server URI must be configured.
-   *
-   * @param uri server URI
-   * @return {@code this}
-   */
-  @Override
-  @CanIgnoreReturnValue
-  public NessieHttpClientBuilderImpl withUri(URI uri) {
-    builder.setBaseUri(uri);
-    return this;
-  }
-
-  @Override
-  @CanIgnoreReturnValue
-  public NessieHttpClientBuilderImpl withAuthentication(NessieAuthentication authentication) {
-    if (authentication != null && !(authentication instanceof HttpAuthentication)) {
-      throw new IllegalArgumentException(
-          "HttpClientBuilder only accepts instances of HttpAuthentication");
-    }
-    builder.setAuthentication((HttpAuthentication) authentication);
-    return this;
-  }
-
-  /**
-   * Whether to enable adding the HTTP headers of an active OpenTracing span to all Nessie requests.
-   * If enabled, the OpenTracing dependencies must be present at runtime.
-   *
-   * @param tracing {@code true} to enable passing HTTP headers for active tracing spans.
-   * @return {@code this}
-   */
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withTracing(boolean tracing) {
-    this.tracing = tracing;
-    return this;
-  }
-
-  /**
-   * Set the read timeout in milliseconds for this client. Timeout will throw {@link
-   * HttpClientReadTimeoutException}.
-   *
-   * @param readTimeoutMillis number of seconds to wait for a response from server.
-   * @return {@code this}
-   */
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withReadTimeout(int readTimeoutMillis) {
-    builder.setReadTimeoutMillis(readTimeoutMillis);
-    return this;
-  }
-
-  /**
-   * Set the connection timeout in milliseconds for this client. Timeout will throw {@link
-   * HttpClientException}.
-   *
-   * @param connectionTimeoutMillis number of seconds to wait to connect to the server.
-   * @return {@code this}
-   */
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withConnectionTimeout(int connectionTimeoutMillis) {
-    builder.setConnectionTimeoutMillis(connectionTimeoutMillis);
-    return this;
-  }
-
-  /**
-   * Set whether the compression shall be disabled or not.
-   *
-   * @param disableCompression whether the compression shall be disabled or not.
-   * @return {@code this}
-   */
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withDisableCompression(boolean disableCompression) {
-    builder.setDisableCompression(disableCompression);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withSSLCertificateVerificationDisabled(
-      boolean certificateVerificationDisabled) {
-    builder.setSslNoCertificateVerification(certificateVerificationDisabled);
-    return this;
-  }
-
-  /**
-   * Set the SSL context for this client.
-   *
-   * @param sslContext the SSL context to use
-   * @return {@code this}
-   */
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withSSLContext(SSLContext sslContext) {
-    builder.setSslContext(sslContext);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withSSLParameters(SSLParameters sslParameters) {
-    builder.setSslParameters(sslParameters);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withHttp2Upgrade(boolean http2Upgrade) {
-    builder.setHttp2Upgrade(http2Upgrade);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withFollowRedirects(String redirects) {
-    builder.setFollowRedirects(redirects);
-    return this;
-  }
-
-  @SuppressWarnings("deprecation")
-  @CanIgnoreReturnValue
-  @Override
-  @Deprecated
-  public NessieHttpClientBuilderImpl withForceUrlConnectionClient(
-      boolean forceUrlConnectionClient) {
-    builder.setForceUrlConnectionClient(forceUrlConnectionClient);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withClientName(String clientName) {
-    builder.setHttpClientName(clientName);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withApiCompatibilityCheck(boolean enable) {
-    enableApiCompatibilityCheck = enable;
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl withResponseFactory(HttpResponseFactory responseFactory) {
-    builder.setResponseFactory(responseFactory);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl addRequestFilter(RequestFilter filter) {
-    builder.addRequestFilter(filter);
-    return this;
-  }
-
-  @CanIgnoreReturnValue
-  @Override
-  public NessieHttpClientBuilderImpl addResponseFilter(ResponseFilter filter) {
-    builder.addResponseFilter(filter);
-    return this;
-  }
-
-  @Override
-  public NessieHttpClientBuilderImpl fromConfig(Function<String, String> configuration) {
-    return (NessieHttpClientBuilderImpl) super.fromConfig(configuration);
-  }
-
-  @Override
-  public NessieHttpClientBuilderImpl withAuthenticationFromConfig(
-      Function<String, String> configuration) {
-    return (NessieHttpClientBuilderImpl) super.withAuthenticationFromConfig(configuration);
-  }
-
-  @Override
-  public NessieHttpClientBuilderImpl withUri(String uri) {
-    return (NessieHttpClientBuilderImpl) super.withUri(uri);
-  }
-
-  @Override
-  public NessieHttpClientBuilder withHttpHeader(String header, String value) {
-    builder.addCustomHeader(header, value);
-    return this;
-  }
-
-  @Override
-  public NessieClientBuilder withCancellationFuture(CompletionStage<?> cancellationFuture) {
-    builder.setCancellationFuture(cancellationFuture);
-    return this;
-  }
-
-  @Override
-  public <API extends NessieApi> API build(Class<API> apiVersion) {
-    Objects.requireNonNull(apiVersion, "API version class must be non-null");
-
-    if (tracing) {
-      // Do this at the last possible moment because once added, tracing cannot be removed.
-      builder.addTracing();
+    public NessieHttpClientBuilderImpl() {
     }
 
-    NessieApiCompatibilityFilter nessieApiCompatibilityFilter = null;
-    if (apiVersion.isAssignableFrom(HttpApiV1.class)) {
-      if (enableApiCompatibilityCheck) {
-        nessieApiCompatibilityFilter = new NessieApiCompatibilityFilter(1);
-        builder.addRequestFilter(nessieApiCompatibilityFilter);
-      }
-      builder.setJsonView(Views.V1.class);
-      HttpClient httpClient = HttpClients.buildClient(tracing, builder);
-      if (nessieApiCompatibilityFilter != null) {
-        nessieApiCompatibilityFilter.setHttpClient(httpClient);
-      }
-      return apiVersion.cast(new HttpApiV1(new RestV1Client(httpClient)));
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (apiVersion.isAssignableFrom(HttpApiV2.class)) {
-      if (enableApiCompatibilityCheck) {
-        nessieApiCompatibilityFilter = new NessieApiCompatibilityFilter(2);
-        builder.addRequestFilter(nessieApiCompatibilityFilter);
-      }
-      builder.setJsonView(Views.V2.class);
-      HttpClient httpClient = HttpClients.buildClient(tracing, builder);
-      if (nessieApiCompatibilityFilter != null) {
-        nessieApiCompatibilityFilter.setHttpClient(httpClient);
-      }
-      return apiVersion.cast(new HttpApiV2(httpClient));
+    @Override
+    public Set<String> names() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    throw new IllegalArgumentException(
-        String.format("API version %s is not supported.", apiVersion.getName()));
-  }
+    @Override
+    public int priority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @CanIgnoreReturnValue
+    public NessieHttpClientBuilderImpl withUri(URI uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @CanIgnoreReturnValue
+    public NessieHttpClientBuilderImpl withAuthentication(NessieAuthentication authentication) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withTracing(boolean tracing) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withReadTimeout(int readTimeoutMillis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withConnectionTimeout(int connectionTimeoutMillis) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withDisableCompression(boolean disableCompression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withSSLCertificateVerificationDisabled(boolean certificateVerificationDisabled) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withSSLContext(SSLContext sslContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withSSLParameters(SSLParameters sslParameters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withHttp2Upgrade(boolean http2Upgrade) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withFollowRedirects(String redirects) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("deprecation")
+    @CanIgnoreReturnValue
+    @Override
+    @Deprecated
+    public NessieHttpClientBuilderImpl withForceUrlConnectionClient(boolean forceUrlConnectionClient) {
+        builder.setForceUrlConnectionClient(forceUrlConnectionClient);
+        return this;
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withClientName(String clientName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withApiCompatibilityCheck(boolean enable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl withResponseFactory(HttpResponseFactory responseFactory) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl addRequestFilter(RequestFilter filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    @Override
+    public NessieHttpClientBuilderImpl addResponseFilter(ResponseFilter filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieHttpClientBuilderImpl fromConfig(Function<String, String> configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieHttpClientBuilderImpl withAuthenticationFromConfig(Function<String, String> configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieHttpClientBuilderImpl withUri(String uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieHttpClientBuilder withHttpHeader(String header, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public NessieClientBuilder withCancellationFuture(CompletionStage<?> cancellationFuture) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <API extends NessieApi> API build(Class<API> apiVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

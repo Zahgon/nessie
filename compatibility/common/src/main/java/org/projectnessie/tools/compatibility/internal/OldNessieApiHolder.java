@@ -18,7 +18,6 @@ package org.projectnessie.tools.compatibility.internal;
 import static java.util.Collections.singletonList;
 import static org.projectnessie.tools.compatibility.internal.OldNessie.oldNessieClassLoader;
 import static org.projectnessie.tools.compatibility.internal.Util.extensionStore;
-
 import com.google.common.annotations.VisibleForTesting;
 import org.eclipse.aether.resolution.DependencyResolutionException;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -30,52 +29,41 @@ import org.projectnessie.tools.compatibility.api.Version;
  * implementation, API interfaces and model classes.
  */
 final class OldNessieApiHolder extends AbstractNessieApiHolder {
-  private final TranslatingVersionNessieApi translatingApiInstance;
 
-  OldNessieApiHolder(ExtensionContext extensionContext, ClientKey clientKey) {
-    super(clientKey);
-    ClassLoader oldVersionClassLoader = nessieVersionClassLoader(extensionContext);
-    this.translatingApiInstance =
-        new TranslatingVersionNessieApi(
-            clientKey.getVersion(),
-            createNessieClient(oldVersionClassLoader, clientKey),
-            clientKey.getType(),
-            oldVersionClassLoader);
-  }
+    private final TranslatingVersionNessieApi translatingApiInstance;
 
-  /**
-   * Returns an instance of {@link NessieApi} that uses the interfaces and model classes using the
-   * current code tree backed by the implementation of the old Nessie version.
-   */
-  @Override
-  public NessieApi getApiInstance() {
-    return translatingApiInstance.getNessieApi();
-  }
-
-  @VisibleForTesting
-  TranslatingVersionNessieApi getTranslatingApiInstance() {
-    return translatingApiInstance;
-  }
-
-  private ClassLoader nessieVersionClassLoader(ExtensionContext context) {
-    return extensionStore(context.getRoot())
-        .computeIfAbsent(classloaderKey(), k -> createClassLoader(), ClassLoader.class);
-  }
-
-  private String classloaderKey() {
-    return String.format("class-loader-v%s", clientKey.getVersion());
-  }
-
-  private ClassLoader createClassLoader() {
-    if (Version.CURRENT.equals(clientKey.getVersion())) {
-      return Thread.currentThread().getContextClassLoader();
+    OldNessieApiHolder(ExtensionContext extensionContext, ClientKey clientKey) {
+        super(clientKey);
+        ClassLoader oldVersionClassLoader = nessieVersionClassLoader(extensionContext);
+        this.translatingApiInstance = new TranslatingVersionNessieApi(clientKey.getVersion(), createNessieClient(oldVersionClassLoader, clientKey), clientKey.getType(), oldVersionClassLoader);
     }
 
-    try {
-      return oldNessieClassLoader(clientKey.getVersion(), singletonList("nessie-client"));
-    } catch (DependencyResolutionException e) {
-      throw new RuntimeException(
-          "Failed to resolve dependencies for Nessie client version " + clientKey.getVersion(), e);
+    @Override
+    public NessieApi getApiInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @VisibleForTesting
+    TranslatingVersionNessieApi getTranslatingApiInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private ClassLoader nessieVersionClassLoader(ExtensionContext context) {
+        return extensionStore(context.getRoot()).computeIfAbsent(classloaderKey(), k -> createClassLoader(), ClassLoader.class);
+    }
+
+    private String classloaderKey() {
+        return String.format("class-loader-v%s", clientKey.getVersion());
+    }
+
+    private ClassLoader createClassLoader() {
+        if (Version.CURRENT.equals(clientKey.getVersion())) {
+            return Thread.currentThread().getContextClassLoader();
+        }
+        try {
+            return oldNessieClassLoader(clientKey.getVersion(), singletonList("nessie-client"));
+        } catch (DependencyResolutionException e) {
+            throw new RuntimeException("Failed to resolve dependencies for Nessie client version " + clientKey.getVersion(), e);
+        }
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.api.v2.params;
 
 import static org.projectnessie.api.v2.doc.ApiDoc.REF_PARAMETER_DESCRIPTION;
 import static org.projectnessie.api.v2.doc.ApiDoc.REQUESTED_KEY_PARAMETER_DESCRIPTION;
-
 import java.util.List;
 import javax.annotation.Nullable;
 import javax.validation.constraints.NotNull;
@@ -39,119 +38,73 @@ import org.projectnessie.model.Validation;
  */
 public class DiffParams extends KeyRangeParams<DiffParams> {
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_PATH_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_PATH_REGEX,
-      message = Validation.REF_NAME_PATH_MESSAGE)
-  @Parameter(
-      description = REF_PARAMETER_DESCRIPTION,
-      examples = {
-        @ExampleObject(ref = "ref"),
-        @ExampleObject(ref = "refWithHash"),
-        @ExampleObject(
-            ref = "refWithTimestampMillisSinceEpoch",
-            description =
-                "The commit 'valid for' the timestamp 1685185847230 in ms since epoch on main"),
-        @ExampleObject(
-            ref = "refWithTimestampInstant",
-            description = "The commit 'valid for' the given ISO-8601 instant on main"),
-        @ExampleObject(
-            ref = "refWithNthPredecessor",
-            description = "The 10th commit from HEAD of main"),
-        @ExampleObject(
-            ref = "refWithMergeParent",
-            description =
-                "References the merge-parent of commit 2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d on main"),
-        @ExampleObject(ref = "refDefault"),
-        @ExampleObject(ref = "refDetached"),
-      })
-  @PathParam("from-ref")
-  @jakarta.ws.rs.PathParam("from-ref")
-  private String fromRef;
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_PATH_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_PATH_MESSAGE)
+    @Parameter(description = REF_PARAMETER_DESCRIPTION, examples = { @ExampleObject(ref = "ref"), @ExampleObject(ref = "refWithHash"), @ExampleObject(ref = "refWithTimestampMillisSinceEpoch", description = "The commit 'valid for' the timestamp 1685185847230 in ms since epoch on main"), @ExampleObject(ref = "refWithTimestampInstant", description = "The commit 'valid for' the given ISO-8601 instant on main"), @ExampleObject(ref = "refWithNthPredecessor", description = "The 10th commit from HEAD of main"), @ExampleObject(ref = "refWithMergeParent", description = "References the merge-parent of commit 2e1cfa82b035c26cbbbdae632cea070514eb8b773f616aaeaf668e2f0be8f10d on main"), @ExampleObject(ref = "refDefault"), @ExampleObject(ref = "refDetached") })
+    @PathParam("from-ref")
+    @jakarta.ws.rs.PathParam("from-ref")
+    private String fromRef;
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_PATH_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_PATH_REGEX,
-      message = Validation.REF_NAME_PATH_MESSAGE)
-  @Parameter(
-      description =
-          "Same reference spec as in the 'from-ref' parameter but identifying the other tree for comparison.")
-  @PathParam("to-ref")
-  @jakarta.ws.rs.PathParam("to-ref")
-  private String toRef;
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_PATH_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_PATH_MESSAGE)
+    @Parameter(description = "Same reference spec as in the 'from-ref' parameter but identifying the other tree for comparison.")
+    @PathParam("to-ref")
+    @jakarta.ws.rs.PathParam("to-ref")
+    private String toRef;
 
-  @Parameter(description = REQUESTED_KEY_PARAMETER_DESCRIPTION)
-  @QueryParam("key")
-  @jakarta.ws.rs.QueryParam("key")
-  private List<ContentKey> requestedKeys;
+    @Parameter(description = REQUESTED_KEY_PARAMETER_DESCRIPTION)
+    @QueryParam("key")
+    @jakarta.ws.rs.QueryParam("key")
+    private List<ContentKey> requestedKeys;
 
-  @Parameter(
-      description =
-          """
-          A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.
+    @Parameter(description = """
+        A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.
+        
+        Usable variables within the expression are:
+        
+        - 'key' (string, namespace + table name), 'keyElements' (list of strings), 'namespace' (string), 'namespaceElements' (list of strings) and 'name' (string, the "simple" table name)""")
+    @QueryParam("filter")
+    @jakarta.ws.rs.QueryParam("filter")
+    private String filter;
 
-          Usable variables within the expression are:
+    public DiffParams() {
+    }
 
-          - 'key' (string, namespace + table name), 'keyElements' (list of strings), 'namespace' (string), 'namespaceElements' (list of strings) and 'name' (string, the "simple" table name)""")
-  @QueryParam("filter")
-  @jakarta.ws.rs.QueryParam("filter")
-  private String filter;
+    @Constructor
+    DiffParams(@NotNull @jakarta.validation.constraints.NotNull String fromRef, @NotNull @jakarta.validation.constraints.NotNull String toRef, @Nullable @jakarta.annotation.Nullable Integer maxRecords, @Nullable @jakarta.annotation.Nullable String pageToken, @Nullable @jakarta.annotation.Nullable ContentKey minKey, @Nullable @jakarta.annotation.Nullable ContentKey maxKey, @Nullable @jakarta.annotation.Nullable ContentKey prefixKey, @Nullable @jakarta.annotation.Nullable List<ContentKey> requestedKeys, @Nullable @jakarta.annotation.Nullable String filter) {
+        super(maxRecords, pageToken, minKey, maxKey, prefixKey);
+        this.fromRef = fromRef;
+        this.toRef = toRef;
+        this.requestedKeys = requestedKeys;
+        this.filter = filter;
+    }
 
-  public DiffParams() {}
+    public String getFromRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Constructor
-  DiffParams(
-      @NotNull @jakarta.validation.constraints.NotNull String fromRef,
-      @NotNull @jakarta.validation.constraints.NotNull String toRef,
-      @Nullable @jakarta.annotation.Nullable Integer maxRecords,
-      @Nullable @jakarta.annotation.Nullable String pageToken,
-      @Nullable @jakarta.annotation.Nullable ContentKey minKey,
-      @Nullable @jakarta.annotation.Nullable ContentKey maxKey,
-      @Nullable @jakarta.annotation.Nullable ContentKey prefixKey,
-      @Nullable @jakarta.annotation.Nullable List<ContentKey> requestedKeys,
-      @Nullable @jakarta.annotation.Nullable String filter) {
-    super(maxRecords, pageToken, minKey, maxKey, prefixKey);
-    this.fromRef = fromRef;
-    this.toRef = toRef;
-    this.requestedKeys = requestedKeys;
-    this.filter = filter;
-  }
+    public String getToRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getFromRef() {
-    return fromRef;
-  }
+    public List<ContentKey> getRequestedKeys() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getToRef() {
-    return toRef;
-  }
+    public String getFilter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public List<ContentKey> getRequestedKeys() {
-    return requestedKeys;
-  }
+    public static DiffParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getFilter() {
-    return filter;
-  }
-
-  public static DiffParamsBuilder builder() {
-    return new DiffParamsBuilder();
-  }
-
-  @Override
-  public DiffParams forNextPage(String pageToken) {
-    return new DiffParams(
-        fromRef,
-        toRef,
-        maxRecords(),
-        pageToken,
-        minKey(),
-        maxKey(),
-        prefixKey(),
-        requestedKeys,
-        filter);
-  }
+    @Override
+    public DiffParams forNextPage(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

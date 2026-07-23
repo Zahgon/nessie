@@ -20,7 +20,6 @@ import static org.jline.utils.AttributedStyle.DEFAULT;
 import static org.jline.utils.AttributedStyle.GREEN;
 import static org.jline.utils.AttributedStyle.RED;
 import static org.jline.utils.AttributedStyle.YELLOW;
-
 import java.util.regex.Pattern;
 import org.jline.reader.Highlighter;
 import org.jline.reader.LineReader;
@@ -38,86 +37,33 @@ import org.projectnessie.nessie.cli.grammar.ast.ReferenceTypes;
 
 class NessieCliHighlighter implements Highlighter {
 
-  private static final AttributedStyle STYLE_COMMAND = DEFAULT.foreground(GREEN);
-  private static final AttributedStyle STYLE_REF_TYPE = DEFAULT.foreground(CYAN);
-  private static final AttributedStyle STYLE_KEYWORD = DEFAULT.foreground(YELLOW);
-  private static final AttributedStyle STYLE_INVALID = DEFAULT.foreground(RED);
-  private static final AttributedStyle STYLE_LITERAL = DEFAULT.bold().italic();
-  private static final AttributedStyle STYLE_OTHER = DEFAULT;
+    private static final AttributedStyle STYLE_COMMAND = DEFAULT.foreground(GREEN);
 
-  NessieCliHighlighter() {}
+    private static final AttributedStyle STYLE_REF_TYPE = DEFAULT.foreground(CYAN);
 
-  @Override
-  public AttributedString highlight(LineReader reader, String buffer) {
-    AttributedStringBuilder sb = new AttributedStringBuilder();
-    int bufferIndex = 0;
+    private static final AttributedStyle STYLE_KEYWORD = DEFAULT.foreground(YELLOW);
 
-    NessieCliLexer lexer = new NessieCliLexer(buffer);
-    NessieCliParser parser = new NessieCliParser(lexer);
-    try {
-      parser.SingleStatement();
-    } catch (ParseException e) {
-      // ignore
+    private static final AttributedStyle STYLE_INVALID = DEFAULT.foreground(RED);
+
+    private static final AttributedStyle STYLE_LITERAL = DEFAULT.bold().italic();
+
+    private static final AttributedStyle STYLE_OTHER = DEFAULT;
+
+    NessieCliHighlighter() {
     }
 
-    // Seek to beginning
-    int index = 0;
-    for (; ; index--) {
-      Token t = parser.getToken(index);
-      if (t == null) {
-        index++;
-        break;
-      }
+    @Override
+    public AttributedString highlight(LineReader reader, String buffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Iterate through all tokens
-    for (; ; index++) {
-      Token t = parser.getToken(index);
-      if (t.getType().isEOF()) {
-        break;
-      }
-
-      if (t.getBeginOffset() == t.getEndOffset()) {
-        continue;
-      }
-
-      if (bufferIndex < t.getBeginOffset()) {
-        sb.append(buffer.substring(bufferIndex, t.getBeginOffset()), STYLE_OTHER);
-      }
-
-      String substring = buffer.substring(t.getBeginOffset(), t.getEndOffset());
-      AttributedStyle style;
-      if (t.isInvalid()) {
-        style = STYLE_INVALID;
-      } else if (t instanceof Command) {
-        style = STYLE_COMMAND;
-      } else if (t instanceof Keyword) {
-        style = STYLE_KEYWORD;
-      } else if (t instanceof ReferenceTypes) {
-        style = STYLE_REF_TYPE;
-      } else if (t instanceof Literal) {
-        style = STYLE_LITERAL;
-      } else {
-        style = STYLE_OTHER;
-      }
-      sb.append(substring, style);
-      bufferIndex = t.getEndOffset();
+    @Override
+    public void setErrorPattern(Pattern errorPattern) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (bufferIndex < buffer.length()) {
-      sb.append(buffer.substring(bufferIndex), STYLE_COMMAND);
+    @Override
+    public void setErrorIndex(int errorIndex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return sb.toAttributedString();
-  }
-
-  @Override
-  public void setErrorPattern(Pattern errorPattern) {
-    //    System.err.println("ERROR PATTERN " + errorPattern);
-  }
-
-  @Override
-  public void setErrorIndex(int errorIndex) {
-    //    System.err.println("ERROR INDEX " + errorIndex);
-  }
 }

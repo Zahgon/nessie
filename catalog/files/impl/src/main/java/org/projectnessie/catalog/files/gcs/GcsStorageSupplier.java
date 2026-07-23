@@ -18,7 +18,6 @@ package org.projectnessie.catalog.files.gcs;
 import static java.lang.String.format;
 import static java.util.regex.Pattern.quote;
 import static org.projectnessie.catalog.files.gcs.GcsClients.buildCredentials;
-
 import com.google.auth.Credentials;
 import com.google.auth.http.HttpTransportFactory;
 import com.google.auth.oauth2.AccessToken;
@@ -51,209 +50,88 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class GcsStorageSupplier {
-  private static final Logger LOGGER = LoggerFactory.getLogger(GcsStorageSupplier.class);
 
-  // Suitable for both old object-storage layout (before Iceberg 1.7.0) and new (since 1.7.0)
-  static final String RANDOMIZED_PART = "([A-Za-z0-9=]+/|[01]{4}/[01]{4}/[01]{4}/[01]{8}/)?";
+    private static final Logger LOGGER = LoggerFactory.getLogger(GcsStorageSupplier.class);
 
-  private final HttpTransportFactory httpTransportFactory;
-  private final GcsConfig gcsConfig;
-  private final GcsOptions gcsOptions;
-  private final SecretsProvider secretsProvider;
+    // Suitable for both old object-storage layout (before Iceberg 1.7.0) and new (since 1.7.0)
+    static final String RANDOMIZED_PART = "([A-Za-z0-9=]+/|[01]{4}/[01]{4}/[01]{4}/[01]{8}/)?";
 
-  public GcsStorageSupplier(
-      HttpTransportFactory httpTransportFactory,
-      GcsConfig gcsConfig,
-      GcsOptions gcsOptions,
-      SecretsProvider secretsProvider) {
-    this.httpTransportFactory = httpTransportFactory;
-    this.gcsConfig = gcsConfig;
-    this.gcsOptions = gcsOptions;
-    this.secretsProvider = secretsProvider;
-  }
+    private final HttpTransportFactory httpTransportFactory;
 
-  GcsOptions gcsOptions() {
-    return gcsOptions;
-  }
+    private final GcsConfig gcsConfig;
 
-  SecretsProvider secretsProvider() {
-    return secretsProvider;
-  }
+    private final GcsOptions gcsOptions;
 
-  public GcsBucketOptions bucketOptions(StorageUri location) {
-    return gcsOptions.resolveOptionsForUri(location);
-  }
+    private final SecretsProvider secretsProvider;
 
-  public Storage forLocation(GcsBucketOptions bucketOptions) {
-    return GcsClients.buildStorage(gcsConfig, bucketOptions, httpTransportFactory, secretsProvider);
-  }
-
-  public Optional<TokenSecret> generateDelegationToken(
-      StorageLocations storageLocations, GcsBucketOptions gcsBucketOptions) {
-
-    if (!gcsBucketOptions
-        .downscopedCredentials()
-        .flatMap(GcsDownscopedCredentials::enable)
-        .orElse(false)) {
-      return Optional.empty();
+    public GcsStorageSupplier(HttpTransportFactory httpTransportFactory, GcsConfig gcsConfig, GcsOptions gcsOptions, SecretsProvider secretsProvider) {
+        this.httpTransportFactory = httpTransportFactory;
+        this.gcsConfig = gcsConfig;
+        this.gcsOptions = gcsOptions;
+        this.secretsProvider = secretsProvider;
     }
 
-    DownscopedCredentials.Builder downscopedCredentialsBuilder = DownscopedCredentials.newBuilder();
-
-    Credentials bucketCredentials =
-        buildCredentials(gcsBucketOptions, httpTransportFactory, secretsProvider);
-    if (bucketCredentials instanceof GoogleCredentials sourceCredentials) {
-      downscopedCredentialsBuilder.setSourceCredential(sourceCredentials);
-    } else if (bucketCredentials instanceof OAuth2Credentials oAuth2Credentials) {
-      // OAuth2Credentials does not extend GoogleCredentials
-      downscopedCredentialsBuilder.setAccessToken(oAuth2Credentials.getAccessToken());
-    } else {
-      LOGGER.warn(
-          "No suitable credentials to generate a downscoped token to access warehouse {}",
-          storageLocations.warehouseLocation());
-      return Optional.empty();
+    GcsOptions gcsOptions() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    CredentialAccessBoundary accessBoundary = generateAccessBoundaryRules(storageLocations);
-
-    downscopedCredentialsBuilder
-        .setHttpTransportFactory(httpTransportFactory)
-        .setCredentialAccessBoundary(accessBoundary);
-
-    gcsBucketOptions
-        .downscopedCredentials()
-        .flatMap(GcsDownscopedCredentials::expirationMargin)
-        .ifPresent(downscopedCredentialsBuilder::setExpirationMargin);
-    gcsBucketOptions
-        .downscopedCredentials()
-        .flatMap(GcsDownscopedCredentials::refreshMargin)
-        .ifPresent(downscopedCredentialsBuilder::setRefreshMargin);
-
-    DownscopedCredentials downscopedCredentials = downscopedCredentialsBuilder.build();
-
-    try {
-      AccessToken token = downscopedCredentials.refreshAccessToken();
-      @SuppressWarnings("JavaUtilDate")
-      long expirationTimeMillis = token.getExpirationTime().getTime();
-      return Optional.of(
-          TokenSecret.tokenSecret(
-              token.getTokenValue(), Instant.ofEpochMilli(expirationTimeMillis)));
-    } catch (IOException e) {
-      LOGGER.error(
-          "Failed refresh access token for downscoped credentials for warehouse {}",
-          storageLocations.warehouseLocation(),
-          e);
-      throw new RuntimeException("Unable to fetch access credentials " + e.getMessage());
-    }
-  }
-
-  @VisibleForTesting
-  public static CredentialAccessBoundary generateAccessBoundaryRules(
-      StorageLocations storageLocations) {
-    Map<String, List<String>> readConditionsMap = new HashMap<>();
-    Map<String, List<String>> writeConditionsMap = new HashMap<>();
-
-    Set<String> readBuckets = new HashSet<>();
-    Set<String> writeBuckets = new HashSet<>();
-    Stream.concat(
-            storageLocations.readonlyLocations().stream(),
-            storageLocations.writeableLocations().stream())
-        .distinct()
-        .forEach(
-            location -> {
-              String bucket = location.requiredAuthority();
-              readBuckets.add(bucket);
-              String path = location.pathWithoutLeadingTrailingSlash();
-              List<String> resourceExpressions =
-                  readConditionsMap.computeIfAbsent(bucket, key -> new ArrayList<>());
-
-              resourceExpressions.add(resourceNameBucketPathExpression(bucket, path));
-
-              // list
-              String listPathExpression =
-                  format(
-                      "api.getAttribute('storage.googleapis.com/objectListPrefix', '').matches('"
-                          + RANDOMIZED_PART
-                          + "%s.*')",
-                      quoteForCelString(path));
-              resourceExpressions.add(listPathExpression);
-
-              if (storageLocations.writeableLocations().contains(location)) {
-                writeBuckets.add(bucket);
-                List<String> writeExpressions =
-                    writeConditionsMap.computeIfAbsent(bucket, key -> new ArrayList<>());
-                writeExpressions.add(resourceNameBucketPathExpression(bucket, path));
-              }
-            });
-
-    CredentialAccessBoundary.Builder accessBoundaryBuilder = CredentialAccessBoundary.newBuilder();
-    readBuckets.stream()
-        .map(b -> accessBoundaryRuleForBucket(readConditionsMap, b))
-        .filter(Optional::isPresent)
-        .map(Optional::get)
-        .map(
-            builder ->
-                builder
-                    .setAvailablePermissions(List.of("inRole:roles/storage.legacyObjectReader"))
-                    // list
-                    .addAvailablePermission("inRole:roles/storage.objectViewer"))
-        .map(CredentialAccessBoundary.AccessBoundaryRule.Builder::build)
-        .forEach(accessBoundaryBuilder::addRule);
-    writeBuckets.stream()
-        .map(b -> accessBoundaryRuleForBucket(writeConditionsMap, b))
-        .filter(Optional::isPresent)
-        .map(Optional::get)
-        .map(
-            builder ->
-                builder.setAvailablePermissions(List.of("inRole:roles/storage.legacyBucketWriter")))
-        .map(CredentialAccessBoundary.AccessBoundaryRule.Builder::build)
-        .forEach(accessBoundaryBuilder::addRule);
-    return accessBoundaryBuilder.build();
-  }
-
-  static String resourceNameBucketPathExpression(String bucket, String path) {
-    return "resource.name.matches('"
-        + quoteForCelString(format("projects/_/buckets/%s/objects/", bucket))
-        + RANDOMIZED_PART
-        + quoteForCelString(path)
-        + ".*')";
-  }
-
-  private static String quoteForCelString(String str) {
-    String quoted = quote(str);
-    StringBuilder sb = new StringBuilder(quoted.length() * 3 / 2);
-
-    int l = quoted.length();
-    for (int i = 0; i < l; i++) {
-      char c = quoted.charAt(i);
-      switch (c) {
-        case '\'' -> sb.append("\\'");
-        case '\"' -> sb.append("\\\"");
-        case '\\' -> sb.append("\\\\");
-        default -> sb.append(c);
-      }
+    SecretsProvider secretsProvider() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return sb.toString();
-  }
-
-  private static Optional<CredentialAccessBoundary.AccessBoundaryRule.Builder>
-      accessBoundaryRuleForBucket(Map<String, List<String>> conditionsMap, String bucket) {
-    List<String> conditions = conditionsMap.get(bucket);
-    if (conditions == null || conditions.isEmpty()) {
-      return Optional.empty();
+    public GcsBucketOptions bucketOptions(StorageUri location) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    CredentialAccessBoundary.AccessBoundaryRule.Builder builder =
-        CredentialAccessBoundary.AccessBoundaryRule.newBuilder();
-    builder.setAvailableResource(bucketResource(bucket));
-    builder.setAvailabilityCondition(
-        AvailabilityCondition.newBuilder().setExpression(String.join(" || ", conditions)).build());
+    public Storage forLocation(GcsBucketOptions bucketOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return Optional.of(builder);
-  }
+    public Optional<TokenSecret> generateDelegationToken(StorageLocations storageLocations, GcsBucketOptions gcsBucketOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static String bucketResource(String bucket) {
-    return "//storage.googleapis.com/projects/_/buckets/" + bucket;
-  }
+    @VisibleForTesting
+    public static CredentialAccessBoundary generateAccessBoundaryRules(StorageLocations storageLocations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static String resourceNameBucketPathExpression(String bucket, String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static String quoteForCelString(String str) {
+        String quoted = quote(str);
+        StringBuilder sb = new StringBuilder(quoted.length() * 3 / 2);
+        int l = quoted.length();
+        for (int i = 0; i < l; i++) {
+            char c = quoted.charAt(i);
+            switch(c) {
+                case '\'' ->
+                    sb.append("\\'");
+                case '\"' ->
+                    sb.append("\\\"");
+                case '\\' ->
+                    sb.append("\\\\");
+                default ->
+                    sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static Optional<CredentialAccessBoundary.AccessBoundaryRule.Builder> accessBoundaryRuleForBucket(Map<String, List<String>> conditionsMap, String bucket) {
+        List<String> conditions = conditionsMap.get(bucket);
+        if (conditions == null || conditions.isEmpty()) {
+            return Optional.empty();
+        }
+        CredentialAccessBoundary.AccessBoundaryRule.Builder builder = CredentialAccessBoundary.AccessBoundaryRule.newBuilder();
+        builder.setAvailableResource(bucketResource(bucket));
+        builder.setAvailabilityCondition(AvailabilityCondition.newBuilder().setExpression(String.join(" || ", conditions)).build());
+        return Optional.of(builder);
+    }
+
+    private static String bucketResource(String bucket) {
+        return "//storage.googleapis.com/projects/_/buckets/" + bucket;
+    }
 }

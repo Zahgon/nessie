@@ -20,7 +20,6 @@ import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
-
 import jakarta.enterprise.util.AnnotationLiteral;
 import jakarta.inject.Qualifier;
 import java.lang.annotation.Documented;
@@ -28,27 +27,34 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 import org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType;
 
-/** Store type qualifier for {@code VersionStoreFactory} classes. */
-@Target({TYPE, METHOD, PARAMETER, FIELD})
+/**
+ * Store type qualifier for {@code VersionStoreFactory} classes.
+ */
+@Target({ TYPE, METHOD, PARAMETER, FIELD })
 @Retention(RUNTIME)
 @Documented
 @Qualifier
 public @interface StoreType {
-  /** Gets the store type. */
-  VersionStoreType value();
 
-  /** Supports inline instantiation of the {@link StoreType} qualifier. */
-  final class Literal extends AnnotationLiteral<StoreType> implements StoreType {
+    /**
+     * Gets the store type.
+     */
+    VersionStoreType value();
 
-    private final VersionStoreType value;
+    /**
+     * Supports inline instantiation of the {@link StoreType} qualifier.
+     */
+    final class Literal extends AnnotationLiteral<StoreType> implements StoreType {
 
-    public Literal(VersionStoreType value) {
-      this.value = value;
+        private final VersionStoreType value;
+
+        public Literal(VersionStoreType value) {
+            this.value = value;
+        }
+
+        @Override
+        public VersionStoreType value() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    @Override
-    public VersionStoreType value() {
-      return value;
-    }
-  }
 }

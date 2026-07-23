@@ -23,33 +23,26 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public abstract class BackendExceptionMapper {
 
-  protected abstract List<Analyzer> analyzers();
+    protected abstract List<Analyzer> analyzers();
 
-  public static Builder builder() {
-    return ImmutableBackendExceptionMapper.builder();
-  }
-
-  public Optional<BackendErrorStatus> analyze(Throwable ex) {
-    for (Throwable th = ex; th != null; th = th.getCause()) {
-      for (Analyzer analyzer : analyzers()) {
-        BackendErrorStatus status = analyzer.analyze(th);
-        if (status != null) {
-          return Optional.of(status);
-        }
-      }
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return Optional.empty();
-  }
+    public Optional<BackendErrorStatus> analyze(Throwable ex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public interface Analyzer {
-    BackendErrorStatus analyze(Throwable th);
-  }
+    public interface Analyzer {
 
-  public interface Builder {
-    @CanIgnoreReturnValue
-    Builder addAnalyzer(Analyzer analyzer);
+        BackendErrorStatus analyze(Throwable th);
+    }
 
-    BackendExceptionMapper build();
-  }
+    public interface Builder {
+
+        @CanIgnoreReturnValue
+        Builder addAnalyzer(Analyzer analyzer);
+
+        BackendExceptionMapper build();
+    }
 }

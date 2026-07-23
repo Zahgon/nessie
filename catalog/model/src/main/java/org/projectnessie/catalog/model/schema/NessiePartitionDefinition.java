@@ -18,7 +18,6 @@ package org.projectnessie.catalog.model.schema;
 import static java.util.function.Function.identity;
 import static org.projectnessie.catalog.model.id.NessieIdHasher.nessieIdHasher;
 import static org.projectnessie.catalog.model.schema.NessiePartitionField.NO_FIELD_ID;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -36,38 +35,28 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessiePartitionDefinition.class)
 public interface NessiePartitionDefinition {
 
-  int NO_PARTITION_SPEC_ID = -1;
+    int NO_PARTITION_SPEC_ID = -1;
 
-  NessieId id();
+    NessieId id();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessiePartitionField> fields();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessiePartitionField> fields();
 
-  @Value.Default
-  default int icebergId() {
-    return NO_PARTITION_SPEC_ID;
-  }
+    @Value.Default
+    default int icebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Lazy
-  default Map<Integer, NessiePartitionField> icebergColumnMap() {
-    return fields().stream()
-        .filter(f -> f.icebergId() != NO_FIELD_ID)
-        .collect(Collectors.toMap(NessiePartitionField::icebergId, identity()));
-  }
+    @Value.Lazy
+    default Map<Integer, NessiePartitionField> icebergColumnMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessiePartitionDefinition nessiePartitionDefinition(
-      List<NessiePartitionField> fields, int icebergSpecId) {
-    return nessiePartitionDefinition(
-        nessieIdHasher("NessiePartitionDefinition")
-            .hashCollection(fields)
-            .hash(icebergSpecId)
-            .generate(),
-        fields,
-        icebergSpecId);
-  }
+    static NessiePartitionDefinition nessiePartitionDefinition(List<NessiePartitionField> fields, int icebergSpecId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessiePartitionDefinition nessiePartitionDefinition(
-      NessieId partitionDefinitionId, List<NessiePartitionField> fields, int icebergSpecId) {
-    return ImmutableNessiePartitionDefinition.of(partitionDefinitionId, fields, icebergSpecId);
-  }
+    static NessiePartitionDefinition nessiePartitionDefinition(NessieId partitionDefinitionId, List<NessiePartitionField> fields, int icebergSpecId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

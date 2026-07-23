@@ -33,120 +33,83 @@ import org.projectnessie.model.Validation;
  */
 public class EntriesParams extends AbstractParams<EntriesParams> {
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Pattern(
-      regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  @Parameter(
-      description = "a particular hash on the given ref",
-      examples = {@ExampleObject(ref = "nullHash"), @ExampleObject(ref = "hash")})
-  @QueryParam("hashOnRef")
-  @jakarta.ws.rs.QueryParam("hashOnRef")
-  private String hashOnRef;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    @Parameter(description = "a particular hash on the given ref", examples = { @ExampleObject(ref = "nullHash"), @ExampleObject(ref = "hash") })
+    @QueryParam("hashOnRef")
+    @jakarta.ws.rs.QueryParam("hashOnRef")
+    private String hashOnRef;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Parameter(
-      description =
-          "If set > 0 will filter the results to only return namespaces/tables to the depth of namespaceDepth. If not set or <=0 has no effect\n"
-              + "Setting this parameter > 0 will turn off paging.")
-  @QueryParam("namespaceDepth")
-  @jakarta.ws.rs.QueryParam("namespaceDepth")
-  private Integer namespaceDepth;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Parameter(description = "If set > 0 will filter the results to only return namespaces/tables to the depth of namespaceDepth. If not set or <=0 has no effect\n" + "Setting this parameter > 0 will turn off paging.")
+    @QueryParam("namespaceDepth")
+    @jakarta.ws.rs.QueryParam("namespaceDepth")
+    private Integer namespaceDepth;
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Parameter(
-      description =
-          "A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.\n"
-              + "Usable variables within the expression are 'entry.namespace' (string) & 'entry.contentType' (string)",
-      examples = {
-        @ExampleObject(ref = "expr_by_namespace"),
-        @ExampleObject(ref = "expr_by_contentType"),
-        @ExampleObject(ref = "expr_by_namespace_and_contentType")
-      })
-  @QueryParam("filter")
-  @jakarta.ws.rs.QueryParam("filter")
-  private String filter;
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Parameter(description = "A Common Expression Language (CEL) expression. An intro to CEL can be found at https://github.com/google/cel-spec/blob/master/doc/intro.md.\n" + "Usable variables within the expression are 'entry.namespace' (string) & 'entry.contentType' (string)", examples = { @ExampleObject(ref = "expr_by_namespace"), @ExampleObject(ref = "expr_by_contentType"), @ExampleObject(ref = "expr_by_namespace_and_contentType") })
+    @QueryParam("filter")
+    @jakarta.ws.rs.QueryParam("filter")
+    private String filter;
 
-  public EntriesParams() {}
-
-  @org.immutables.builder.Builder.Constructor
-  EntriesParams(
-      @Nullable @jakarta.annotation.Nullable String hashOnRef,
-      @Nullable @jakarta.annotation.Nullable Integer maxRecords,
-      @Nullable @jakarta.annotation.Nullable String pageToken,
-      @Nullable @jakarta.annotation.Nullable Integer namespaceDepth,
-      @Nullable @jakarta.annotation.Nullable String filter) {
-    super(maxRecords, pageToken);
-    this.hashOnRef = hashOnRef;
-    this.namespaceDepth = namespaceDepth;
-    this.filter = filter;
-  }
-
-  public static EntriesParamsBuilder builder() {
-    return new EntriesParamsBuilder();
-  }
-
-  public static EntriesParams empty() {
-    return builder().build();
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String hashOnRef() {
-    return hashOnRef;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String filter() {
-    return filter;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public Integer namespaceDepth() {
-    return namespaceDepth;
-  }
-
-  @Override
-  public EntriesParams forNextPage(String pageToken) {
-    return new EntriesParams(hashOnRef, maxRecords(), pageToken, namespaceDepth, filter);
-  }
-
-  @Override
-  public String toString() {
-    return new StringJoiner(", ", EntriesParams.class.getSimpleName() + "[", "]")
-        .add("hashOnRef='" + hashOnRef + "'")
-        .add("maxRecords=" + maxRecords())
-        .add("pageToken='" + pageToken() + "'")
-        .add("filter='" + filter + "'")
-        .add("namespaceDepth='" + namespaceDepth + "'")
-        .toString();
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public EntriesParams() {
     }
-    if (!(o instanceof EntriesParams that)) {
-      return false;
-    }
-    return Objects.equals(hashOnRef, that.hashOnRef)
-        && Objects.equals(maxRecords(), that.maxRecords())
-        && Objects.equals(pageToken(), that.pageToken())
-        && Objects.equals(namespaceDepth, that.namespaceDepth)
-        && Objects.equals(filter, that.filter);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(hashOnRef, maxRecords(), pageToken(), namespaceDepth, filter);
-  }
+    @org.immutables.builder.Builder.Constructor
+    EntriesParams(@Nullable @jakarta.annotation.Nullable String hashOnRef, @Nullable @jakarta.annotation.Nullable Integer maxRecords, @Nullable @jakarta.annotation.Nullable String pageToken, @Nullable @jakarta.annotation.Nullable Integer namespaceDepth, @Nullable @jakarta.annotation.Nullable String filter) {
+        super(maxRecords, pageToken);
+        this.hashOnRef = hashOnRef;
+        this.namespaceDepth = namespaceDepth;
+        this.filter = filter;
+    }
+
+    public static EntriesParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static EntriesParams empty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String hashOnRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String filter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public Integer namespaceDepth() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public EntriesParams forNextPage(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

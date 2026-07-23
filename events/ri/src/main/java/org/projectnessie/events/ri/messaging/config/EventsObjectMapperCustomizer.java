@@ -24,8 +24,8 @@ import jakarta.inject.Singleton;
 @Singleton
 public class EventsObjectMapperCustomizer implements ObjectMapperCustomizer {
 
-  @Override
-  public void customize(ObjectMapper objectMapper) {
-    objectMapper.findAndRegisterModules(); // to register JDK8 module
-  }
+    @Override
+    public void customize(ObjectMapper objectMapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

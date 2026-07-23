@@ -37,64 +37,64 @@ import org.projectnessie.events.spi.EventSubscription;
 @ApplicationScoped
 public class PrintingEventSubscriber implements EventSubscriber {
 
-  private final PrintStream out;
+    private final PrintStream out;
 
-  @SuppressWarnings("unused")
-  public PrintingEventSubscriber() {
-    this(System.out);
-  }
+    @SuppressWarnings("unused")
+    public PrintingEventSubscriber() {
+        this(System.out);
+    }
 
-  public PrintingEventSubscriber(PrintStream out) {
-    this.out = out;
-  }
+    public PrintingEventSubscriber(PrintStream out) {
+        this.out = out;
+    }
 
-  @Override
-  public void onSubscribe(EventSubscription subscription) {
-    out.println("Subscription: " + subscription);
-  }
+    @Override
+    public void onSubscribe(EventSubscription subscription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onReferenceCreated(ReferenceCreatedEvent event) {
-    out.println("Reference created: " + event);
-  }
+    @Override
+    public void onReferenceCreated(ReferenceCreatedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onReferenceUpdated(ReferenceUpdatedEvent event) {
-    out.println("Reference updated: " + event);
-  }
+    @Override
+    public void onReferenceUpdated(ReferenceUpdatedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onReferenceDeleted(ReferenceDeletedEvent event) {
-    out.println("Reference deleted: " + event);
-  }
+    @Override
+    public void onReferenceDeleted(ReferenceDeletedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onCommit(CommitEvent event) {
-    out.println("Commit: " + event);
-  }
+    @Override
+    public void onCommit(CommitEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onMerge(MergeEvent event) {
-    out.println("Merge: " + event);
-  }
+    @Override
+    public void onMerge(MergeEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onTransplant(TransplantEvent event) {
-    out.println("Transplant: " + event);
-  }
+    @Override
+    public void onTransplant(TransplantEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onContentStored(ContentStoredEvent event) {
-    out.println("Content stored: " + event);
-  }
+    @Override
+    public void onContentStored(ContentStoredEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void onContentRemoved(ContentRemovedEvent event) {
-    out.println("Content removed: " + event);
-  }
+    @Override
+    public void onContentRemoved(ContentRemovedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() {
-    out.println("closed");
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

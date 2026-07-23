@@ -18,7 +18,6 @@ package org.projectnessie.tools.compatibility.internal;
 import static org.projectnessie.tools.compatibility.internal.CurrentNessieServer.currentNessieServer;
 import static org.projectnessie.tools.compatibility.internal.OldNessieServer.oldNessieServer;
 import static org.projectnessie.tools.compatibility.internal.Util.extensionStore;
-
 import java.net.URI;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
@@ -29,23 +28,13 @@ import org.projectnessie.tools.compatibility.api.Version;
 
 interface NessieServer extends AutoCloseable {
 
-  static NessieServer nessieServerExisting(ExtensionContext context, ServerKey serverKey) {
-    return Objects.requireNonNull(
-        extensionStore(context).get(serverKey, NessieServer.class),
-        "No Nessie server for " + serverKey);
-  }
-
-  static NessieServer nessieServer(
-      ExtensionContext context,
-      ServerKey serverKey,
-      BooleanSupplier initRepo,
-      Consumer<Object> backendConfigConsumer) {
-    if (Version.CURRENT.equals(serverKey.getVersion())) {
-      return currentNessieServer(context, serverKey, initRepo, backendConfigConsumer);
-    } else {
-      return oldNessieServer(context, serverKey, initRepo, backendConfigConsumer);
+    static NessieServer nessieServerExisting(ExtensionContext context, ServerKey serverKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  URI getUri(Class<? extends NessieApi> apiType);
+    static NessieServer nessieServer(ExtensionContext context, ServerKey serverKey, BooleanSupplier initRepo, Consumer<Object> backendConfigConsumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    URI getUri(Class<? extends NessieApi> apiType);
 }

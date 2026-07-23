@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.CASSANDRA2;
-
 import com.datastax.oss.quarkus.runtime.api.session.QuarkusCqlSession;
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
@@ -33,28 +32,18 @@ import org.projectnessie.versioned.storage.common.persist.Backend;
 @Dependent
 public class Cassandra2BackendBuilder implements BackendBuilder {
 
-  @Inject CompletionStage<QuarkusCqlSession> client;
+    @Inject
+    CompletionStage<QuarkusCqlSession> client;
 
-  @Inject
-  @ConfigProperty(name = "quarkus.cassandra.keyspace")
-  String keyspace;
+    @Inject
+    @ConfigProperty(name = "quarkus.cassandra.keyspace")
+    String keyspace;
 
-  @Inject QuarkusCassandraConfig config;
+    @Inject
+    QuarkusCassandraConfig config;
 
-  @Override
-  public Backend buildBackend() {
-    Cassandra2BackendFactory factory = new Cassandra2BackendFactory();
-    try {
-      Cassandra2BackendConfig c =
-          Cassandra2BackendConfig.builder()
-              .client(client.toCompletableFuture().get())
-              .keyspace(keyspace)
-              .ddlTimeout(config.ddlTimeout())
-              .dmlTimeout(config.dmlTimeout())
-              .build();
-      return factory.buildBackend(c);
-    } catch (InterruptedException | ExecutionException e) {
-      throw new RuntimeException(e);
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

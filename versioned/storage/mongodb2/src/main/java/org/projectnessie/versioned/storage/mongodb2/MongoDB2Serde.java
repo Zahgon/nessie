@@ -20,7 +20,6 @@ import static java.util.stream.Collectors.toList;
 import static org.projectnessie.nessie.relocated.protobuf.UnsafeByteOperations.unsafeWrap;
 import static org.projectnessie.versioned.storage.common.indexes.StoreKey.keyFromString;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexStripe.indexStripe;
-
 import jakarta.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
@@ -33,79 +32,53 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 public final class MongoDB2Serde {
 
-  private static final String COL_STRIPES_FIRST_KEY = "f";
-  private static final String COL_STRIPES_LAST_KEY = "l";
-  private static final String COL_STRIPES_SEGMENT = "s";
+    private static final String COL_STRIPES_FIRST_KEY = "f";
 
-  private MongoDB2Serde() {}
+    private static final String COL_STRIPES_LAST_KEY = "l";
 
-  public static Binary bytesToBinary(ByteString bytes) {
-    return new Binary(bytes.toByteArray());
-  }
+    private static final String COL_STRIPES_SEGMENT = "s";
 
-  public static ByteString binaryToBytes(Binary binary) {
-    return binary != null ? unsafeWrap(binary.getData()) : null;
-  }
-
-  public static Binary objIdToBinary(ObjId id) {
-    return new Binary(id.asByteArray());
-  }
-
-  public static ObjId binaryToObjId(Binary id) {
-    return id != null ? ObjId.objIdFromByteArray(id.getData()) : null;
-  }
-
-  public static void objIdsToDoc(Document doc, String n, List<ObjId> ids) {
-    if (ids == null || ids.isEmpty()) {
-      return;
+    private MongoDB2Serde() {
     }
-    doc.put(n, objIdsToBinary(ids));
-  }
 
-  public static List<Binary> objIdsToBinary(List<ObjId> ids) {
-    if (ids == null) {
-      return emptyList();
+    public static Binary bytesToBinary(ByteString bytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ids.stream().map(MongoDB2Serde::objIdToBinary).collect(toList());
-  }
 
-  public static List<ObjId> binaryToObjIds(List<Binary> ids) {
-    if (ids == null) {
-      return emptyList();
+    public static ByteString binaryToBytes(Binary binary) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ids.stream().map(MongoDB2Serde::binaryToObjId).collect(toList());
-  }
 
-  public static void binaryToObjIds(List<Binary> ids, Consumer<ObjId> receiver) {
-    if (ids != null) {
-      ids.stream().map(MongoDB2Serde::binaryToObjId).forEach(receiver);
+    public static Binary objIdToBinary(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static void fromStripesDocList(
-      Document doc, String attrName, Consumer<IndexStripe> consumer) {
-    List<Document> refIndexStripes = doc.getList(attrName, Document.class);
-    if (refIndexStripes != null) {
-      for (Document seg : refIndexStripes) {
-        consumer.accept(
-            indexStripe(
-                keyFromString(seg.getString(COL_STRIPES_FIRST_KEY)),
-                keyFromString(seg.getString(COL_STRIPES_LAST_KEY)),
-                binaryToObjId(seg.get(COL_STRIPES_SEGMENT, Binary.class))));
-      }
+    public static ObjId binaryToObjId(Binary id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Nonnull
-  public static List<Document> stripesToDocs(List<IndexStripe> stripes) {
-    List<Document> stripesDocs = new ArrayList<>();
-    for (IndexStripe stripe : stripes) {
-      Document sv = new Document();
-      sv.put(COL_STRIPES_FIRST_KEY, stripe.firstKey().rawString());
-      sv.put(COL_STRIPES_LAST_KEY, stripe.lastKey().rawString());
-      sv.put(COL_STRIPES_SEGMENT, objIdToBinary(stripe.segment()));
-      stripesDocs.add(sv);
+    public static void objIdsToDoc(Document doc, String n, List<ObjId> ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return stripesDocs;
-  }
+
+    public static List<Binary> objIdsToBinary(List<ObjId> ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static List<ObjId> binaryToObjIds(List<Binary> ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void binaryToObjIds(List<Binary> ids, Consumer<ObjId> receiver) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void fromStripesDocList(Document doc, String attrName, Consumer<IndexStripe> consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    public static List<Document> stripesToDocs(List<IndexStripe> stripes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

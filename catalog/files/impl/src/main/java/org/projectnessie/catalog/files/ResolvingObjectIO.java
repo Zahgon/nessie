@@ -31,60 +31,30 @@ import org.projectnessie.catalog.files.s3.S3ObjectIO;
 import org.projectnessie.storage.uri.StorageUri;
 
 public class ResolvingObjectIO extends DelegatingObjectIO {
-  private final S3ObjectIO s3ObjectIO;
-  private final GcsObjectIO gcsObjectIO;
-  private final AdlsObjectIO adlsObjectIO;
 
-  public ResolvingObjectIO(
-      S3ClientSupplier s3ClientSupplier,
-      S3CredentialsResolver s3CredentialsResolver,
-      AdlsClientSupplier adlsClientSupplier,
-      GcsStorageSupplier gcsStorageSupplier) {
-    this(
-        new S3ObjectIO(s3ClientSupplier, s3CredentialsResolver),
-        new GcsObjectIO(gcsStorageSupplier),
-        new AdlsObjectIO(adlsClientSupplier));
-  }
+    private final S3ObjectIO s3ObjectIO;
 
-  public ResolvingObjectIO(
-      S3ObjectIO s3ObjectIO, GcsObjectIO gcsObjectIO, AdlsObjectIO adlsObjectIO) {
-    this.s3ObjectIO = s3ObjectIO;
-    this.gcsObjectIO = gcsObjectIO;
-    this.adlsObjectIO = adlsObjectIO;
-  }
+    private final GcsObjectIO gcsObjectIO;
 
-  @Override
-  protected ObjectIO resolve(StorageUri uri) {
-    String scheme = uri.scheme();
-    if (scheme == null) {
-      scheme = "file";
+    private final AdlsObjectIO adlsObjectIO;
+
+    public ResolvingObjectIO(S3ClientSupplier s3ClientSupplier, S3CredentialsResolver s3CredentialsResolver, AdlsClientSupplier adlsClientSupplier, GcsStorageSupplier gcsStorageSupplier) {
+        this(new S3ObjectIO(s3ClientSupplier, s3CredentialsResolver), new GcsObjectIO(gcsStorageSupplier), new AdlsObjectIO(adlsClientSupplier));
     }
-    return switch (scheme) {
-      case "s3", "s3a", "s3n" -> s3ObjectIO;
-      case "gs" -> gcsObjectIO;
-      case "abfs", "abfss" -> adlsObjectIO;
-      default -> throw new IllegalArgumentException("Unknown or unsupported scheme: " + scheme);
-    };
-  }
 
-  @Override
-  public void deleteObjects(List<StorageUri> uris) throws IOException {
-    IOException ex = null;
-    IdentityHashMap<ObjectIO, List<StorageUri>> perObjectIO = new IdentityHashMap<>();
-    uris.forEach(uri -> perObjectIO.computeIfAbsent(resolve(uri), x -> new ArrayList<>()).add(uri));
-    for (Map.Entry<ObjectIO, List<StorageUri>> perObjIO : perObjectIO.entrySet()) {
-      try {
-        perObjIO.getKey().deleteObjects(perObjIO.getValue());
-      } catch (IOException e) {
-        if (ex == null) {
-          ex = e;
-        } else {
-          ex.addSuppressed(e);
-        }
-      }
+    public ResolvingObjectIO(S3ObjectIO s3ObjectIO, GcsObjectIO gcsObjectIO, AdlsObjectIO adlsObjectIO) {
+        this.s3ObjectIO = s3ObjectIO;
+        this.gcsObjectIO = gcsObjectIO;
+        this.adlsObjectIO = adlsObjectIO;
     }
-    if (ex != null) {
-      throw ex;
+
+    @Override
+    protected ObjectIO resolve(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public void deleteObjects(List<StorageUri> uris) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

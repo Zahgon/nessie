@@ -21,11 +21,12 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 
 @Value.Immutable
 public interface DynamoDBBackendConfig {
-  DynamoDbClient client();
 
-  Optional<String> tablePrefix();
+    DynamoDbClient client();
 
-  static ImmutableDynamoDBBackendConfig.Builder builder() {
-    return ImmutableDynamoDBBackendConfig.builder();
-  }
+    Optional<String> tablePrefix();
+
+    static ImmutableDynamoDBBackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

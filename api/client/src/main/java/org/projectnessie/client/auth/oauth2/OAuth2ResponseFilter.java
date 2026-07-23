@@ -27,81 +27,32 @@ import org.projectnessie.client.rest.io.CapturingInputStream;
 
 class OAuth2ResponseFilter implements ResponseFilter {
 
-  private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper;
 
-  OAuth2ResponseFilter(ObjectMapper objectMapper) {
-    this.objectMapper = objectMapper;
-  }
+    OAuth2ResponseFilter(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
 
-  @Override
-  public void filter(ResponseContext responseContext) {
-    try {
-      URI uri = responseContext.getRequestedUri();
-      Status status = responseContext.getStatus();
-      int statusCode = status.getCode();
-      // The only normal responses are 200 OK and 302 Found (in the authorization code flow).
-      if (statusCode != Status.OK.getCode() && statusCode != Status.FOUND.getCode()) {
-        String body = null;
-        IOException decodeError = null;
-        if (responseContext.getInputStream() != null) {
-          try (CapturingInputStream capturing =
-              new CapturingInputStream(responseContext.getInputStream())) {
-            if (responseContext.isJsonCompatibleResponse()) {
-              try {
-                ErrorResponse errorResponse =
-                    objectMapper.readValue(capturing, ErrorResponse.class);
-                String message = createJsonErrorMessage(uri, status, errorResponse);
-                throw new OAuth2Exception(message, status, errorResponse);
-              } catch (IOException e) {
-                decodeError = e;
-              }
-            }
-            body = capturing.capture();
-          }
+    @Override
+    public void filter(ResponseContext responseContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static String createJsonErrorMessage(URI uri, Status status, ErrorResponse errorResponse) {
+        StringBuilder builder = new StringBuilder().append("Request to ").append(uri).append(" failed with HTTP/").append(status.getCode()).append(" and error code \"").append(errorResponse.getErrorCode()).append("\"");
+        if (errorResponse.getErrorDescription() != null) {
+            builder.append(": ").append(errorResponse.getErrorDescription());
         }
-        String message = createGenericErrorMessage(uri, status, body);
-        HttpClientResponseException exception = new HttpClientResponseException(message, status);
-        if (decodeError != null) {
-          exception.addSuppressed(decodeError);
+        return builder.toString();
+    }
+
+    private static String createGenericErrorMessage(URI uri, Status status, String body) {
+        StringBuilder builder = new StringBuilder().append("Request to ").append(uri).append(" failed with HTTP/").append(status.getCode());
+        if (body != null && !body.isEmpty()) {
+            builder.append(" and unparseable response body: ").append(body);
+        } else {
+            builder.append(" (response body was empty)");
         }
-        throw exception;
-      }
-    } catch (RuntimeException e) {
-      throw e;
-    } catch (Exception e) {
-      throw new HttpClientException(e);
+        return builder.toString();
     }
-  }
-
-  private static String createJsonErrorMessage(
-      URI uri, Status status, ErrorResponse errorResponse) {
-    StringBuilder builder =
-        new StringBuilder()
-            .append("Request to ")
-            .append(uri)
-            .append(" failed with HTTP/")
-            .append(status.getCode())
-            .append(" and error code \"")
-            .append(errorResponse.getErrorCode())
-            .append("\"");
-    if (errorResponse.getErrorDescription() != null) {
-      builder.append(": ").append(errorResponse.getErrorDescription());
-    }
-    return builder.toString();
-  }
-
-  private static String createGenericErrorMessage(URI uri, Status status, String body) {
-    StringBuilder builder =
-        new StringBuilder()
-            .append("Request to ")
-            .append(uri)
-            .append(" failed with HTTP/")
-            .append(status.getCode());
-    if (body != null && !body.isEmpty()) {
-      builder.append(" and unparseable response body: ").append(body);
-    } else {
-      builder.append(" (response body was empty)");
-    }
-    return builder.toString();
-  }
 }

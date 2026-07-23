@@ -22,39 +22,56 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface ResolveStats {
-  Instant started();
 
-  Instant ended();
+    Instant started();
 
-  default Duration duration() {
-    return Duration.between(started(), ended());
-  }
+    Instant ended();
 
-  boolean mustRestart();
+    default Duration duration() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Number of processed references, including Nessie internal references. */
-  long numReferences();
+    boolean mustRestart();
 
-  /** Number of commit chain "heads". */
-  long numCommitChainHeads();
+    /**
+     * Number of processed references, including Nessie internal references.
+     */
+    long numReferences();
 
-  /** Number of processed commit objects, including Nessie internal commits. */
-  long numCommits();
+    /**
+     * Number of commit chain "heads".
+     */
+    long numCommitChainHeads();
 
-  /** Number of processed unique commit objects, including Nessie internal commits. */
-  long numUniqueCommits();
+    /**
+     * Number of processed commit objects, including Nessie internal commits.
+     */
+    long numCommits();
 
-  /** Number of non-commit objects. */
-  long numObjs();
+    /**
+     * Number of processed unique commit objects, including Nessie internal commits.
+     */
+    long numUniqueCommits();
 
-  /** Number of {@link org.projectnessie.model.Content} objects. */
-  long numContents();
+    /**
+     * Number of non-commit objects.
+     */
+    long numObjs();
 
-  /** Number of non-commit objects that had been queued for batched commit object handling. */
-  long numQueuedObjs();
+    /**
+     * Number of {@link org.projectnessie.model.Content} objects.
+     */
+    long numContents();
 
-  /** Number of bulk non-commit object fetches. */
-  long numQueuedObjsBulkFetches();
+    /**
+     * Number of non-commit objects that had been queued for batched commit object handling.
+     */
+    long numQueuedObjs();
 
-  Optional<Exception> failure();
+    /**
+     * Number of bulk non-commit object fetches.
+     */
+    long numQueuedObjsBulkFetches();
+
+    Optional<Exception> failure();
 }

@@ -30,26 +30,18 @@ import org.projectnessie.model.GetMultipleContentsResponse;
  * @since {@link NessieApiV1}
  */
 public interface GetContentBuilder extends OnReferenceBuilder<GetContentBuilder> {
-  GetContentBuilder key(@Valid @jakarta.validation.Valid ContentKey key);
 
-  GetContentBuilder keys(List<ContentKey> keys);
+    GetContentBuilder key(@Valid @jakarta.validation.Valid ContentKey key);
 
-  /**
-   * Set to {@code true} to perform access checks for write/create access in addition to read access
-   * checks.
-   */
-  default GetContentBuilder forWrite(boolean forWrite) {
-    if (forWrite) {
-      throw new UnsupportedOperationException(
-          getClass().getName() + " needs to implement forWrite(boolean)");
+    GetContentBuilder keys(List<ContentKey> keys);
+
+    default GetContentBuilder forWrite(boolean forWrite) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  ContentResponse getSingle(@Valid @jakarta.validation.Valid ContentKey key)
-      throws NessieNotFoundException;
+    ContentResponse getSingle(@Valid @jakarta.validation.Valid ContentKey key) throws NessieNotFoundException;
 
-  Map<ContentKey, Content> get() throws NessieNotFoundException;
+    Map<ContentKey, Content> get() throws NessieNotFoundException;
 
-  GetMultipleContentsResponse getWithResponse() throws NessieNotFoundException;
+    GetMultipleContentsResponse getWithResponse() throws NessieNotFoundException;
 }

@@ -19,19 +19,19 @@ import jakarta.annotation.Nonnull;
 import java.util.Map;
 
 public class UnsafePlainTextSecretsManager extends AbstractMapBasedSecretsManager {
-  private final Map<String, Map<String, String>> unsafeSecrets;
 
-  private UnsafePlainTextSecretsManager(Map<String, Map<String, String>> unsafeSecrets) {
-    this.unsafeSecrets = unsafeSecrets;
-  }
+    private final Map<String, Map<String, String>> unsafeSecrets;
 
-  public static SecretsManager unsafePlainTextSecretsProvider(
-      Map<String, Map<String, String>> unsafeSecrets) {
-    return new UnsafePlainTextSecretsManager(unsafeSecrets);
-  }
+    private UnsafePlainTextSecretsManager(Map<String, Map<String, String>> unsafeSecrets) {
+        this.unsafeSecrets = unsafeSecrets;
+    }
 
-  @Override
-  protected Map<String, String> resolveSecret(@Nonnull String name) {
-    return unsafeSecrets.get(name);
-  }
+    public static SecretsManager unsafePlainTextSecretsProvider(Map<String, Map<String, String>> unsafeSecrets) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected Map<String, String> resolveSecret(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

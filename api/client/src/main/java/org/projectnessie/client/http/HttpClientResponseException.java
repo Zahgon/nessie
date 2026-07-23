@@ -23,14 +23,14 @@ package org.projectnessie.client.http;
  */
 public class HttpClientResponseException extends HttpClientException {
 
-  private final Status status;
+    private final Status status;
 
-  public HttpClientResponseException(String message, Status status) {
-    super(message);
-    this.status = status;
-  }
+    public HttpClientResponseException(String message, Status status) {
+        super(message);
+        this.status = status;
+    }
 
-  public Status getStatus() {
-    return status;
-  }
+    public Status getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

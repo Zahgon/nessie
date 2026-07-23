@@ -23,32 +23,20 @@ import org.projectnessie.model.ReferencesResponse;
 
 final class HttpGetAllReferences extends BaseGetAllReferencesBuilder<ReferencesParams> {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  HttpGetAllReferences(HttpClient client) {
-    super(ReferencesParams::forNextPage);
-    this.client = client;
-  }
+    HttpGetAllReferences(HttpClient client) {
+        super(ReferencesParams::forNextPage);
+        this.client = client;
+    }
 
-  @Override
-  protected ReferencesParams params() {
-    return ReferencesParams.builder()
-        .fetchOption(fetchOption)
-        .filter(filter)
-        .maxRecords(maxRecords)
-        .build();
-  }
+    @Override
+    protected ReferencesParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected ReferencesResponse get(ReferencesParams p) {
-    return client
-        .newRequest()
-        .path("trees")
-        .queryParam("fetch", FetchOption.getFetchOptionName(p.fetchOption()))
-        .queryParam("max-records", p.maxRecords())
-        .queryParam("page-token", p.pageToken())
-        .queryParam("filter", p.filter())
-        .get()
-        .readEntity(ReferencesResponse.class);
-  }
+    @Override
+    protected ReferencesResponse get(ReferencesParams p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

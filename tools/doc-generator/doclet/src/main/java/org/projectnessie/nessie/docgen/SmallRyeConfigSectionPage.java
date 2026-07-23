@@ -22,62 +22,38 @@ import java.util.List;
 import javax.lang.model.element.TypeElement;
 
 public class SmallRyeConfigSectionPage {
-  final String section;
-  final List<String> lines = new ArrayList<>();
-  final TypeElement typeElement;
-  DocCommentTree comment;
-  boolean empty = true;
-  int sectionRef;
 
-  SmallRyeConfigSectionPage(String section, TypeElement typeElement, DocCommentTree comment) {
-    this.section = section;
-    this.typeElement = typeElement;
-    this.comment = comment;
-  }
+    final String section;
 
-  public void addProperty(
-      String propertyFullName,
-      SmallRyeConfigPropertyInfo propertyInfo,
-      MarkdownPropertyFormatter md) {
-    if (empty) {
-      lines.add("| Property | Default Value | Type | Description |");
-      lines.add("|----------|---------------|------|-------------|");
+    final List<String> lines = new ArrayList<>();
 
-      empty = false;
+    final TypeElement typeElement;
+
+    DocCommentTree comment;
+
+    boolean empty = true;
+
+    int sectionRef;
+
+    SmallRyeConfigSectionPage(String section, TypeElement typeElement, DocCommentTree comment) {
+        this.section = section;
+        this.typeElement = typeElement;
+        this.comment = comment;
     }
 
-    String fullNameCode = ('`' + propertyFullName + '`').replaceAll("``", "");
-    String dv = propertyInfo.defaultValue();
-
-    lines.add(
-        "| "
-            + fullNameCode
-            + " | "
-            + (dv != null ? (dv.isEmpty() ? "(empty)" : '`' + dv + '`') : "")
-            + " | "
-            + md.propertyType()
-            + " | "
-            + md.description().replaceAll("\n", "<br>")
-            + " |");
-  }
-
-  public boolean isEmpty() {
-    return comment == null && empty;
-  }
-
-  public void writeTo(PrintWriter pw) {
-    if (comment != null) {
-      MarkdownTypeFormatter typeFormatter = new MarkdownTypeFormatter(typeElement, comment);
-      pw.println(typeFormatter.description().trim());
-      pw.println();
+    public void addProperty(String propertyFullName, SmallRyeConfigPropertyInfo propertyInfo, MarkdownPropertyFormatter md) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    lines.forEach(pw::println);
-  }
-
-  public void incrementSectionRef() {
-    if (++sectionRef > 1) {
-      comment = null;
+    public boolean isEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public void writeTo(PrintWriter pw) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void incrementSectionRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.services.hash;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import jakarta.annotation.Nullable;
 import org.projectnessie.versioned.BranchName;
@@ -26,76 +25,48 @@ import org.projectnessie.versioned.TagName;
 
 public final class HashValidator {
 
-  public static final HashValidator DEFAULT = new HashValidator();
+    public static final HashValidator DEFAULT = new HashValidator();
 
-  private final String refDescription;
-  private final String hashDescription;
+    private final String refDescription;
 
-  private boolean refMustBeBranch;
-  private boolean refMustBeBranchOrTag;
-  private boolean hashMustBeUnambiguous;
+    private final String hashDescription;
 
-  public HashValidator() {
-    this("Hash");
-  }
+    private boolean refMustBeBranch;
 
-  public HashValidator(String hashDescription) {
-    this("Reference", hashDescription);
-  }
+    private boolean refMustBeBranchOrTag;
 
-  public HashValidator(String refDescription, String hashDescription) {
-    this.refDescription = refDescription;
-    this.hashDescription = hashDescription;
-  }
+    private boolean hashMustBeUnambiguous;
 
-  /**
-   * Validates the provided ref and hash.
-   *
-   * @param namedRef the namedRef, required.
-   * @param parsed the parsed hash, or {@code null} if no hash was provided.
-   */
-  @SuppressWarnings("ReferenceEquality")
-  public void validate(NamedRef namedRef, @Nullable ParsedHash parsed) {
-    if (refMustBeBranch) {
-      checkArgument(namedRef instanceof BranchName, "%s must be a branch.", refDescription);
+    public HashValidator() {
+        this("Hash");
     }
-    if (refMustBeBranchOrTag) {
-      checkArgument(
-          namedRef instanceof BranchName || namedRef instanceof TagName,
-          "%s must be a branch or a tag.",
-          refDescription);
+
+    public HashValidator(String hashDescription) {
+        this("Reference", hashDescription);
     }
-    if (hashMustBeUnambiguous || namedRef == DetachedRef.INSTANCE) {
-      checkArgument(parsed != null, "%s must be provided.", hashDescription);
-      checkArgument(
-          parsed.getAbsolutePart().isPresent(),
-          "%s must contain a starting commit ID.",
-          hashDescription);
+
+    public HashValidator(String refDescription, String hashDescription) {
+        this.refDescription = refDescription;
+        this.hashDescription = hashDescription;
     }
-  }
 
-  /** Validates that a named ref is a branch. */
-  @CanIgnoreReturnValue
-  public HashValidator refMustBeBranch() {
-    refMustBeBranch = true;
-    return this;
-  }
+    @SuppressWarnings("ReferenceEquality")
+    public void validate(NamedRef namedRef, @Nullable ParsedHash parsed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Validates that a named ref is a branch or a tag. */
-  @CanIgnoreReturnValue
-  public HashValidator refMustBeBranchOrTag() {
-    refMustBeBranchOrTag = true;
-    return this;
-  }
+    @CanIgnoreReturnValue
+    public HashValidator refMustBeBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Validates that a hash is unambiguous. A hash is unambiguous if it is present and starts with an
-   * absolute part, because it will always resolve to the same hash, even if it also has relative
-   * parts.
-   */
-  @CanIgnoreReturnValue
-  public HashValidator hashMustBeUnambiguous() {
-    hashMustBeUnambiguous = true;
-    return this;
-  }
+    @CanIgnoreReturnValue
+    public HashValidator refMustBeBranchOrTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @CanIgnoreReturnValue
+    public HashValidator hashMustBeUnambiguous() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

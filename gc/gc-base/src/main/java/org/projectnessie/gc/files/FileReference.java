@@ -16,7 +16,6 @@
 package org.projectnessie.gc.files;
 
 import static com.google.common.base.Preconditions.checkArgument;
-
 import org.immutables.value.Value;
 import org.projectnessie.storage.uri.StorageUri;
 
@@ -31,41 +30,41 @@ import org.projectnessie.storage.uri.StorageUri;
 @Value.Immutable
 public interface FileReference {
 
-  /**
-   * URI to the file/directory, relative to {@link #base()} if the file is located under {@link
-   * #base()}, otherwise the absolute URI of the file.
-   */
-  @Value.Parameter(order = 1)
-  StorageUri path();
+    /**
+     * URI to the file/directory, relative to {@link #base()} if the file is located under {@link
+     * #base()}, otherwise the absolute URI of the file.
+     */
+    @Value.Parameter(order = 1)
+    StorageUri path();
 
-  /** Base location as from for example Iceberg's table-metadata. */
-  @Value.Parameter(order = 2)
-  StorageUri base();
+    /**
+     * Base location as from for example Iceberg's table-metadata.
+     */
+    @Value.Parameter(order = 2)
+    StorageUri base();
 
-  /** The file's last modification timestamp, if available, or {@code -1L} if not available. */
-  @Value.Parameter(order = 3)
-  @Value.Auxiliary
-  long modificationTimeMillisEpoch();
+    /**
+     * The file's last modification timestamp, if available, or {@code -1L} if not available.
+     */
+    @Value.Parameter(order = 3)
+    @Value.Auxiliary
+    long modificationTimeMillisEpoch();
 
-  /**
-   * Absolute path to the file/directory. Virtually equivalent to {@code base().resolve(path())},
-   * which yields {@link #path()} itself, if {@link #path()} is absolute.
-   */
-  @Value.Lazy
-  default StorageUri absolutePath() {
-    return base().resolve(path());
-  }
+    @Value.Lazy
+    default StorageUri absolutePath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Check
-  default void check() {
-    checkArgument(base().isAbsolute(), "Base location must be absolute: %s", base());
-  }
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ImmutableFileReference.Builder builder() {
-    return ImmutableFileReference.builder();
-  }
+    static ImmutableFileReference.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static FileReference of(StorageUri path, StorageUri base, long modificationTimeMillisEpoch) {
-    return ImmutableFileReference.of(path, base, modificationTimeMillisEpoch);
-  }
+    static FileReference of(StorageUri path, StorageUri base, long modificationTimeMillisEpoch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

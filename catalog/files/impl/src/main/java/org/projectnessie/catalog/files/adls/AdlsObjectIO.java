@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.files.adls;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import com.azure.storage.blob.models.BlobStorageException;
 import com.azure.storage.blob.models.ParallelTransferOptions;
 import com.azure.storage.file.datalake.DataLakeFileClient;
@@ -45,253 +44,77 @@ import org.projectnessie.catalog.files.config.AdlsOptions;
 import org.projectnessie.storage.uri.StorageUri;
 
 public class AdlsObjectIO implements ObjectIO {
-  static final String ADLS_SAS_TOKEN_PREFIX = "adls.sas-token.";
-  static final String ADLS_SAS_TOKEN_EXPIRES_AT_MS_PREFIX = "adls.sas-token-expires-at-ms.";
-  static final String ADLS_CONNECTION_STRING_PREFIX = "adls.connection-string.";
-  static final String ADLS_READ_BLOCK_SIZE_BYTES = "adls.read.block-size-bytes";
-  static final String ADLS_WRITE_BLOCK_SIZE_BYTES = "adls.write.block-size-bytes";
 
-  private final AdlsClientSupplier clientSupplier;
+    static final String ADLS_SAS_TOKEN_PREFIX = "adls.sas-token.";
 
-  public AdlsObjectIO(AdlsClientSupplier clientSupplier) {
-    this.clientSupplier = clientSupplier;
-  }
+    static final String ADLS_SAS_TOKEN_EXPIRES_AT_MS_PREFIX = "adls.sas-token-expires-at-ms.";
 
-  @Override
-  public void ping(StorageUri uri) {
-    DataLakeFileSystemClient fileSystem = clientSupplier.fileSystemClient(uri);
-    fileSystem.getProperties();
-  }
+    static final String ADLS_CONNECTION_STRING_PREFIX = "adls.connection-string.";
 
-  @Override
-  public InputStream readObject(StorageUri uri) throws IOException {
-    DataLakeFileClient file = clientSupplier.fileClientForLocation(uri);
-    DataLakeFileInputStreamOptions options = new DataLakeFileInputStreamOptions();
-    clientSupplier.adlsOptions().readBlockSize().ifPresent(options::setBlockSize);
-    return file.openInputStream(options).getInputStream();
-  }
+    static final String ADLS_READ_BLOCK_SIZE_BYTES = "adls.read.block-size-bytes";
 
-  @Override
-  public OutputStream writeObject(StorageUri uri) {
-    DataLakeFileClient file = clientSupplier.fileClientForLocation(uri);
-    DataLakeFileOutputStreamOptions options = new DataLakeFileOutputStreamOptions();
-    ParallelTransferOptions transferOptions = new ParallelTransferOptions();
-    clientSupplier.adlsOptions().writeBlockSize().ifPresent(transferOptions::setBlockSizeLong);
-    options.setParallelTransferOptions(transferOptions);
-    return new BufferedOutputStream(file.getOutputStream(options));
-  }
+    static final String ADLS_WRITE_BLOCK_SIZE_BYTES = "adls.write.block-size-bytes";
 
-  @Override
-  public void deleteObjects(List<StorageUri> uris) throws IOException {
-    Map<String, List<StorageUri>> bucketToUris =
-        uris.stream().collect(Collectors.groupingBy(StorageUri::requiredAuthority));
+    private final AdlsClientSupplier clientSupplier;
 
-    IOException ex = null;
-    for (List<StorageUri> locations : bucketToUris.values()) {
-      DataLakeFileSystemClient fileSystem = clientSupplier.fileSystemClient(locations.get(0));
-
-      // No batch-delete ... yay
-      for (StorageUri location : locations) {
-        String path = location.requiredPath();
-        if (path.startsWith("/")) {
-          path = path.substring(1);
-        }
-        try {
-          fileSystem.deleteFileIfExists(path);
-        } catch (BlobStorageException e) {
-          if (e.getStatusCode() != 404) {
-            if (ex == null) {
-              ex = new IOException(e.getServiceMessage(), e);
-            } else {
-              ex.addSuppressed(e);
-            }
-          }
-        }
-      }
-    }
-    if (ex != null) {
-      throw ex;
-    }
-  }
-
-  @Override
-  public Optional<String> canResolve(StorageUri uri) {
-    try {
-      DataLakeFileClient file = clientSupplier.fileClientForLocation(uri);
-      return file != null ? Optional.empty() : Optional.of("ADLS client could not be constructed");
-    } catch (IllegalArgumentException e) {
-      return Optional.of(e.getMessage());
-    }
-  }
-
-  @Override
-  public void configureIcebergWarehouse(
-      StorageUri warehouse,
-      BiConsumer<String, String> defaultConfig,
-      BiConsumer<String, String> configOverride) {
-    icebergConfigDefaults(defaultConfig);
-  }
-
-  @Override
-  public void configureIcebergTable(
-      StorageLocations storageLocations,
-      BiConsumer<String, String> config,
-      BiConsumer<String, Map<String, String>> storageCredential,
-      Predicate<Duration> enableRequestSigning,
-      boolean canDoCredentialsVending) {
-    if (Stream.concat(
-            storageLocations.writeableLocations().stream(),
-            storageLocations.readonlyLocations().stream())
-        .map(StorageUri::scheme)
-        .noneMatch(AdlsLocation::isAdlsScheme)) {
-      // If there's no ADLS location, no need to do any setup.
-      return;
+    public AdlsObjectIO(AdlsClientSupplier clientSupplier) {
+        this.clientSupplier = clientSupplier;
     }
 
-    icebergConfigDefaults(config);
-    Map<String, String> credentialConfig = icebergConfigOverrides(storageLocations, config);
-    if (!credentialConfig.isEmpty()) {
-      credentialPrefixes(storageLocations)
-          .forEach(prefix -> storageCredential.accept(prefix, credentialConfig));
+    @Override
+    public void ping(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public void trinoSampleConfig(
-      StorageUri warehouse,
-      Map<String, String> icebergConfig,
-      BiConsumer<String, String> properties) {
-    properties.accept("fs.native-azure.enabled", "true");
-    if (icebergConfig.containsKey(ADLS_READ_BLOCK_SIZE_BYTES)) {
-      properties.accept("azure.read-block-size", icebergConfig.get(ADLS_READ_BLOCK_SIZE_BYTES));
+    @Override
+    public InputStream readObject(StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (icebergConfig.containsKey(ADLS_WRITE_BLOCK_SIZE_BYTES)) {
-      properties.accept("azure.write-block-size", icebergConfig.get(ADLS_WRITE_BLOCK_SIZE_BYTES));
+
+    @Override
+    public OutputStream writeObject(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  Map<String, String> icebergConfigOverrides(
-      StorageLocations storageLocations, BiConsumer<String, String> config) {
-    Map<String, String> credentialConfig = new HashMap<>();
-    List<AdlsLocation> allLocations =
-        Stream.concat(
-                storageLocations.writeableLocations().stream(),
-                storageLocations.readonlyLocations().stream())
-            .map(AdlsLocation::adlsLocation)
-            .collect(Collectors.toList());
+    @Override
+    public void deleteObjects(List<StorageUri> uris) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Set<String> fileSystems =
-        allLocations.stream()
-            .map(AdlsLocation::container)
-            .filter(Optional::isPresent)
-            .map(Optional::get)
-            .collect(Collectors.toSet());
-    Set<String> storageAccounts =
-        allLocations.stream().map(AdlsLocation::storageAccount).collect(Collectors.toSet());
+    @Override
+    public Optional<String> canResolve(StorageUri uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    checkState(
-        fileSystems.size() <= 1,
-        "Only one ADLS filesystem supported for warehouse %s",
-        storageLocations.warehouseLocation());
-    checkState(
-        storageAccounts.size() == 1,
-        "Only one ADLS storage account supported for warehouse %s",
-        storageLocations.warehouseLocation());
+    @Override
+    public void configureIcebergWarehouse(StorageUri warehouse, BiConsumer<String, String> defaultConfig, BiConsumer<String, String> configOverride) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    String storageAccount = storageAccounts.iterator().next();
-    // Iceberg PR https://github.com/apache/iceberg/pull/11504 (since Iceberg 1.7.1) introduced a
-    // behavioral change. Before that PR, the whole storage account including the domain name (e.g.
-    // myaccount.dfs.core.windows.net) was used in Iceberg's `ADLSLocation` as the lookup key in
-    // `AzureProperties.applyClientConfiguration()`. After that PR, only the first part (e.g.
-    // myaccount) is used. This is a breaking change, as it requires changes to user configurations.
-    int dot = storageAccount.indexOf('.');
-    Optional<String> storageAccountShort =
-        dot != -1 ? Optional.of(storageAccount.substring(0, dot)) : Optional.empty();
+    @Override
+    public void configureIcebergTable(StorageLocations storageLocations, BiConsumer<String, String> config, BiConsumer<String, Map<String, String>> storageCredential, Predicate<Duration> enableRequestSigning, boolean canDoCredentialsVending) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // We just need one of the locations to resolve the GCS bucket options. Any should work, because
-    // it's all for the same table.
-    StorageUri loc =
-        storageLocations.writeableLocations().isEmpty()
-            ? storageLocations.readonlyLocations().get(0)
-            : storageLocations.writeableLocations().get(0);
+    @Override
+    public void trinoSampleConfig(StorageUri warehouse, Map<String, String> icebergConfig, BiConsumer<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    AdlsOptions adlsOptions = clientSupplier.adlsOptions();
-    AdlsNamedFileSystemOptions fileSystemOptions = adlsOptions.resolveOptionsForUri(loc);
-    Optional<String> endpoint = fileSystemOptions.endpoint();
-    fileSystemOptions
-        .endpoint()
-        .ifPresent(
-            e -> {
-              config.accept(ADLS_CONNECTION_STRING_PREFIX + storageAccount, e);
-              storageAccountShort.ifPresent(
-                  account -> config.accept(ADLS_CONNECTION_STRING_PREFIX + account, e));
-            });
-    adlsOptions
-        .readBlockSize()
-        .ifPresent(r -> config.accept(ADLS_READ_BLOCK_SIZE_BYTES, Integer.toString(r)));
-    adlsOptions
-        .writeBlockSize()
-        .ifPresent(s -> config.accept(ADLS_WRITE_BLOCK_SIZE_BYTES, Long.toString(s)));
+    Map<String, String> icebergConfigOverrides(StorageLocations storageLocations, BiConsumer<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    clientSupplier
-        .generateUserDelegationSas(storageLocations, fileSystemOptions)
-        .ifPresent(
-            sasToken -> {
-              putConfigAndCredential(
-                  ADLS_SAS_TOKEN_PREFIX + storageAccount,
-                  sasToken.token(),
-                  config,
-                  credentialConfig);
-              putConfigAndCredential(
-                  ADLS_SAS_TOKEN_EXPIRES_AT_MS_PREFIX + storageAccount,
-                  Long.toString(sasToken.expiresAt().toEpochMilli()),
-                  config,
-                  credentialConfig);
-              endpoint.ifPresent(
-                  e -> credentialConfig.put(ADLS_CONNECTION_STRING_PREFIX + storageAccount, e));
-              storageAccountShort.ifPresent(
-                  account -> {
-                    putConfigAndCredential(
-                        ADLS_SAS_TOKEN_PREFIX + account,
-                        sasToken.token(),
-                        config,
-                        credentialConfig);
-                    putConfigAndCredential(
-                        ADLS_SAS_TOKEN_EXPIRES_AT_MS_PREFIX + account,
-                        Long.toString(sasToken.expiresAt().toEpochMilli()),
-                        config,
-                        credentialConfig);
-                    endpoint.ifPresent(
-                        e -> credentialConfig.put(ADLS_CONNECTION_STRING_PREFIX + account, e));
-                  });
-            });
+    private static void putConfigAndCredential(String key, String value, BiConsumer<String, String> config, Map<String, String> credentialConfig) {
+        config.accept(key, value);
+        credentialConfig.put(key, value);
+    }
 
-    fileSystemOptions.tableConfigOverrides().forEach(config);
-    return credentialConfig;
-  }
+    private static Set<String> credentialPrefixes(StorageLocations storageLocations) {
+        return Stream.concat(Stream.of(storageLocations.warehouseLocation()), Stream.concat(storageLocations.writeableLocations().stream(), storageLocations.readonlyLocations().stream())).filter(uri -> AdlsLocation.isAdlsScheme(uri.scheme())).map(StorageUri::toString).collect(Collectors.toCollection(LinkedHashSet::new));
+    }
 
-  private static void putConfigAndCredential(
-      String key,
-      String value,
-      BiConsumer<String, String> config,
-      Map<String, String> credentialConfig) {
-    config.accept(key, value);
-    credentialConfig.put(key, value);
-  }
-
-  private static Set<String> credentialPrefixes(StorageLocations storageLocations) {
-    return Stream.concat(
-            Stream.of(storageLocations.warehouseLocation()),
-            Stream.concat(
-                storageLocations.writeableLocations().stream(),
-                storageLocations.readonlyLocations().stream()))
-        .filter(uri -> AdlsLocation.isAdlsScheme(uri.scheme()))
-        .map(StorageUri::toString)
-        .collect(Collectors.toCollection(LinkedHashSet::new));
-  }
-
-  void icebergConfigDefaults(BiConsumer<String, String> config) {
-    config.accept(PYICEBERG_FILE_IO_IMPL, "pyiceberg.io.fsspec.FsspecFileIO");
-    config.accept(ICEBERG_FILE_IO_IMPL, "org.apache.iceberg.azure.adlsv2.ADLSFileIO");
-  }
+    void icebergConfigDefaults(BiConsumer<String, String> config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

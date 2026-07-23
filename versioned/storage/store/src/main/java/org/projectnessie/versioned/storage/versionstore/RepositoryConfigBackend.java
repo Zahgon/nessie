@@ -25,7 +25,6 @@ import static org.projectnessie.versioned.storage.common.logic.Logics.stringLogi
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.STRING;
 import static org.projectnessie.versioned.storage.common.util.Ser.SHARED_OBJECT_MAPPER;
 import static org.projectnessie.versioned.storage.versionstore.RefMapping.referenceConflictException;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -60,139 +59,66 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 class RepositoryConfigBackend {
-  private static final Logger LOGGER = LoggerFactory.getLogger(RepositoryConfigBackend.class);
 
-  static final String REPO_CONFIG_REF = "nessie/configs";
+    private static final Logger LOGGER = LoggerFactory.getLogger(RepositoryConfigBackend.class);
 
-  RepositoryConfigBackend(Persist persist) {
-    this.persist = persist;
-  }
+    static final String REPO_CONFIG_REF = "nessie/configs";
 
-  final Persist persist;
-
-  public List<RepositoryConfig> getConfigs(Set<RepositoryConfig.Type> repositoryConfigTypes) {
-    try {
-      Persist p = persist;
-      Reference reference = configsRef(false);
-      IndexesLogic indexesLogic = indexesLogic(p);
-      CommitObj head = commitLogic(p).headCommit(reference);
-      StoreIndex<CommitOp> index = indexesLogic.buildCompleteIndexOrEmpty(head);
-
-      StringObj[] objs =
-          p.fetchTypedObjs(
-              repositoryConfigTypes.stream()
-                  .map(RepositoryConfigBackend::repositoryConfigTypeToStoreKey)
-                  .map(storeKey -> valueObjIdFromIndex(index, storeKey))
-                  .toArray(ObjId[]::new),
-              STRING,
-              StringObj.class);
-
-      StringLogic stringLogic = stringLogic(p);
-
-      return Arrays.stream(objs)
-          .filter(Objects::nonNull)
-          .map(stringLogic::fetchString)
-          .map(RepositoryConfigBackend::deserialize)
-          .collect(Collectors.toList());
-    } catch (ObjNotFoundException | RetryTimeoutException e) {
-      throw new RuntimeException(e);
+    RepositoryConfigBackend(Persist persist) {
+        this.persist = persist;
     }
-  }
 
-  public RepositoryConfig updateConfig(RepositoryConfig repositoryConfig)
-      throws ReferenceConflictException {
-    RepositoryConfig.Type type = repositoryConfig.getType();
-    StoreKey storeKey = repositoryConfigTypeToStoreKey(type);
+    final Persist persist;
 
-    try {
-      return commitRetry(
-          persist,
-          (p, retryState) -> {
-            Reference reference;
-            try {
-              reference = configsRef(true);
-            } catch (RetryTimeoutException ex) {
-              throw new CommitWrappedException(new CommitRetry.RetryException(Optional.empty()));
-            }
-
-            try {
-              StringValue existing =
-                  stringLogic(persist)
-                      .updateStringOnRef(
-                          reference,
-                          storeKey,
-                          b -> b.message("Update config " + type.name()),
-                          "application/json",
-                          serialize(repositoryConfig));
-              return existing != null ? deserialize(existing) : null;
-            } catch (ObjNotFoundException | RefNotFoundException | RefConditionFailedException e) {
-              throw new CommitWrappedException(e);
-            }
-          });
-    } catch (CommitConflictException e) {
-      throw referenceConflictException(e);
-    } catch (CommitWrappedException e) {
-      Throwable c = e.getCause();
-      if (c instanceof ReferenceConflictException referenceConflictException) {
-        throw referenceConflictException;
-      }
-      if (c instanceof RuntimeException runtimeException) {
-        throw runtimeException;
-      }
-      throw new RuntimeException(c);
-    } catch (RetryTimeoutException e) {
-      long millis = NANOSECONDS.toMillis(e.getTimeNanos());
-      String msg =
-          format(
-              "The repository config update operation could not be performed after %d retries within the configured commit timeout after %d milliseconds",
-              e.getRetry(), millis);
-      LOGGER.warn("Operation timeout: {}", msg);
-      throw new ReferenceRetryFailureException(msg, e.getRetry(), millis);
+    public List<RepositoryConfig> getConfigs(Set<RepositoryConfig.Type> repositoryConfigTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static byte[] serialize(RepositoryConfig repositoryConfig) {
-    return SHARED_OBJECT_MAPPER.writeValueAsBytes(repositoryConfig);
-  }
+    public RepositoryConfig updateConfig(RepositoryConfig repositoryConfig) throws ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static RepositoryConfig deserialize(StringValue value) {
-    return SHARED_OBJECT_MAPPER.readValue(value.completeValue(), RepositoryConfig.class);
-  }
+    private static byte[] serialize(RepositoryConfig repositoryConfig) {
+        return SHARED_OBJECT_MAPPER.writeValueAsBytes(repositoryConfig);
+    }
 
-  /** Retrieves the configs-reference, creates the reference, if it does not exist. */
-  private Reference configsRef(boolean bypassCache) throws RetryTimeoutException {
-    ReferenceLogic referenceLogic = referenceLogic(persist);
-    Reference reference;
-    try {
-      reference =
-          bypassCache
-              ? referenceLogic.getReferenceForUpdate(REPO_CONFIG_REF)
-              : referenceLogic.getReference(REPO_CONFIG_REF);
-    } catch (RefNotFoundException e) {
-      try {
-        reference = referenceLogic.createReference(REPO_CONFIG_REF, ObjId.EMPTY_OBJ_ID, null);
-      } catch (RefAlreadyExistsException ex) {
-        reference = ex.reference();
-        if (reference == null) {
-          throw new RuntimeException(e);
+    private static RepositoryConfig deserialize(StringValue value) {
+        return SHARED_OBJECT_MAPPER.readValue(value.completeValue(), RepositoryConfig.class);
+    }
+
+    /**
+     * Retrieves the configs-reference, creates the reference, if it does not exist.
+     */
+    private Reference configsRef(boolean bypassCache) throws RetryTimeoutException {
+        ReferenceLogic referenceLogic = referenceLogic(persist);
+        Reference reference;
+        try {
+            reference = bypassCache ? referenceLogic.getReferenceForUpdate(REPO_CONFIG_REF) : referenceLogic.getReference(REPO_CONFIG_REF);
+        } catch (RefNotFoundException e) {
+            try {
+                reference = referenceLogic.createReference(REPO_CONFIG_REF, ObjId.EMPTY_OBJ_ID, null);
+            } catch (RefAlreadyExistsException ex) {
+                reference = ex.reference();
+                if (reference == null) {
+                    throw new RuntimeException(e);
+                }
+            }
         }
-      }
+        return reference;
     }
-    return reference;
-  }
 
-  private static ObjId valueObjIdFromIndex(StoreIndex<CommitOp> index, StoreKey storeKey) {
-    StoreIndexElement<CommitOp> existing = index.get(storeKey);
-    if (existing == null) {
-      return null;
+    private static ObjId valueObjIdFromIndex(StoreIndex<CommitOp> index, StoreKey storeKey) {
+        StoreIndexElement<CommitOp> existing = index.get(storeKey);
+        if (existing == null) {
+            return null;
+        }
+        if (!existing.content().action().exists()) {
+            return null;
+        }
+        return existing.content().value();
     }
-    if (!existing.content().action().exists()) {
-      return null;
-    }
-    return existing.content().value();
-  }
 
-  private static StoreKey repositoryConfigTypeToStoreKey(RepositoryConfig.Type type) {
-    return StoreKey.key("configs", type.name());
-  }
+    private static StoreKey repositoryConfigTypeToStoreKey(RepositoryConfig.Type type) {
+        return StoreKey.key("configs", type.name());
+    }
 }

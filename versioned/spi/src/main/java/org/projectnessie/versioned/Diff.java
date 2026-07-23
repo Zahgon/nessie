@@ -17,7 +17,6 @@ package org.projectnessie.versioned;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Objects.requireNonNull;
-
 import jakarta.annotation.Nullable;
 import java.util.Optional;
 import org.immutables.value.Value;
@@ -28,47 +27,31 @@ import org.projectnessie.model.IdentifiedContentKey;
 @Value.Immutable
 public interface Diff {
 
-  @Value.Parameter(order = 1)
-  @Nullable
-  IdentifiedContentKey getFromKey();
+    @Value.Parameter(order = 1)
+    @Nullable
+    IdentifiedContentKey getFromKey();
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  IdentifiedContentKey getToKey();
+    @Value.Parameter(order = 2)
+    @Nullable
+    IdentifiedContentKey getToKey();
 
-  @Value.Parameter(order = 3)
-  Optional<Content> getFromValue();
+    @Value.Parameter(order = 3)
+    Optional<Content> getFromValue();
 
-  @Value.Parameter(order = 4)
-  Optional<Content> getToValue();
+    @Value.Parameter(order = 4)
+    Optional<Content> getToValue();
 
-  @Value.NonAttribute
-  default ContentKey contentKey() {
-    IdentifiedContentKey k = getFromKey();
-    if (k == null) {
-      k = getToKey();
+    @Value.NonAttribute
+    default ContentKey contentKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return requireNonNull(k).contentKey();
-  }
 
-  @Value.Check
-  default void check() {
-    IdentifiedContentKey from = getFromKey();
-    IdentifiedContentKey to = getToKey();
-    if (from != null && to != null) {
-      checkArgument(
-          from.contentKey().equals(to.contentKey()),
-          "ContentKeys for from (%s) and to (%s) keys must be equal",
-          from.contentKey(),
-          to.contentKey());
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static Diff of(
-      IdentifiedContentKey fromKey,
-      IdentifiedContentKey toKey,
-      Optional<Content> from,
-      Optional<Content> to) {
-    return ImmutableDiff.of(fromKey, toKey, from, to);
-  }
+    static Diff of(IdentifiedContentKey fromKey, IdentifiedContentKey toKey, Optional<Content> from, Optional<Content> to) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

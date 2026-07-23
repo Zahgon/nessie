@@ -22,18 +22,7 @@ import org.projectnessie.versioned.storage.common.objtypes.IndexObj;
 
 public interface ValidatingPersist extends Persist {
 
-  default void verifySoftRestrictions(Obj obj) throws ObjTooLargeException {
-    if (obj instanceof CommitObj c) {
-      ByteString serializedIndex = c.incrementalIndex();
-      if (serializedIndex.size() > effectiveIncrementalIndexSizeLimit()) {
-        throw new ObjTooLargeException(
-            serializedIndex.size(), effectiveIncrementalIndexSizeLimit());
-      }
-    } else if (obj instanceof IndexObj s) {
-      ByteString index = s.index();
-      if (index.size() > effectiveIndexSegmentSizeLimit()) {
-        throw new ObjTooLargeException(index.size(), effectiveIndexSegmentSizeLimit());
-      }
+    default void verifySoftRestrictions(Obj obj) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

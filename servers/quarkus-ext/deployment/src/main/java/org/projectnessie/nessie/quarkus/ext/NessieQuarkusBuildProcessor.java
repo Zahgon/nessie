@@ -21,19 +21,8 @@ import org.jboss.jandex.DotName;
 
 public class NessieQuarkusBuildProcessor {
 
-  @BuildStep
-  ReflectiveHierarchyIgnoreWarningBuildItem ignoreReflectiveHierarchyWarnings() {
-
-    // The relocated protobuf is a shadow jar and adding it to Quarkus' `quarkus.index-dependency.`
-    // doesn't work.
-    DotName protobufRelocated = DotName.createSimple("org.projectnessie.nessie.relocated.protobuf");
-    // Quarkus complains about SecretKeySpec - but that's in the Java run time (quite hard to index
-    // that)
-    DotName javaxCryptoSpec = DotName.createSimple("javax.crypto.spec");
-
-    return new ReflectiveHierarchyIgnoreWarningBuildItem(
-        name ->
-            name.packagePrefixName().equals(protobufRelocated)
-                || name.packagePrefixName().equals(javaxCryptoSpec));
-  }
+    @BuildStep
+    ReflectiveHierarchyIgnoreWarningBuildItem ignoreReflectiveHierarchyWarnings() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

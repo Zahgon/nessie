@@ -30,96 +30,71 @@ import org.projectnessie.model.Validation;
 
 public class MultipleNamespacesParams {
 
-  @Parameter(
-      description = "name of ref to fetch",
-      examples = {@ExampleObject(ref = "ref")})
-  @PathParam("ref")
-  @jakarta.ws.rs.PathParam("ref")
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  private String refName;
+    @Parameter(description = "name of ref to fetch", examples = { @ExampleObject(ref = "ref") })
+    @PathParam("ref")
+    @jakarta.ws.rs.PathParam("ref")
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_REGEX, message = Validation.REF_NAME_MESSAGE)
+    private String refName;
 
-  @Parameter(
-      description = "the name of the namespace",
-      examples = {
-        @ExampleObject(ref = "namespaceName"),
-        @ExampleObject(ref = "emptyNamespaceName")
-      })
-  @QueryParam("name")
-  @jakarta.ws.rs.QueryParam("name")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private Namespace namespace;
+    @Parameter(description = "the name of the namespace", examples = { @ExampleObject(ref = "namespaceName"), @ExampleObject(ref = "emptyNamespaceName") })
+    @QueryParam("name")
+    @jakarta.ws.rs.QueryParam("name")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private Namespace namespace;
 
-  @Parameter(
-      description = "a particular hash on the given ref",
-      examples = {@ExampleObject(ref = "nullHash"), @ExampleObject(ref = "hash")})
-  @QueryParam("hashOnRef")
-  @jakarta.ws.rs.QueryParam("hashOnRef")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private String hashOnRef;
+    @Parameter(description = "a particular hash on the given ref", examples = { @ExampleObject(ref = "nullHash"), @ExampleObject(ref = "hash") })
+    @QueryParam("hashOnRef")
+    @jakarta.ws.rs.QueryParam("hashOnRef")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private String hashOnRef;
 
-  public MultipleNamespacesParams() {}
-
-  @Builder.Constructor
-  MultipleNamespacesParams(
-      @NotNull @jakarta.validation.constraints.NotNull String refName,
-      @Nullable @jakarta.annotation.Nullable Namespace namespace,
-      @Nullable @jakarta.annotation.Nullable String hashOnRef) {
-    this.refName = refName;
-    this.namespace = namespace;
-    this.hashOnRef = hashOnRef;
-  }
-
-  public String getRefName() {
-    return refName;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public Namespace getNamespace() {
-    return namespace;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  public String getHashOnRef() {
-    return hashOnRef;
-  }
-
-  public static MultipleNamespacesParamsBuilder builder() {
-    return new MultipleNamespacesParamsBuilder();
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    public MultipleNamespacesParams() {
     }
-    if (!(o instanceof MultipleNamespacesParams that)) {
-      return false;
+
+    @Builder.Constructor
+    MultipleNamespacesParams(@NotNull @jakarta.validation.constraints.NotNull String refName, @Nullable @jakarta.annotation.Nullable Namespace namespace, @Nullable @jakarta.annotation.Nullable String hashOnRef) {
+        this.refName = refName;
+        this.namespace = namespace;
+        this.hashOnRef = hashOnRef;
     }
-    return Objects.equals(refName, that.refName)
-        && Objects.equals(namespace, that.namespace)
-        && Objects.equals(hashOnRef, that.hashOnRef);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(refName, namespace, hashOnRef);
-  }
+    public String getRefName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return new StringJoiner(", ", MultipleNamespacesParams.class.getSimpleName() + "[", "]")
-        .add("refName='" + refName + "'")
-        .add("namespace=" + namespace)
-        .add("hashOnRef='" + hashOnRef + "'")
-        .toString();
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    public Namespace getNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    public String getHashOnRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static MultipleNamespacesParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -24,61 +24,31 @@ import picocli.CommandLine;
 
 public class NessieContentGenerator extends ContentGenerator<NessieApiV2> {
 
-  public static void main(String[] arguments) {
-    System.exit(runMain(arguments));
-  }
-
-  @VisibleForTesting
-  public static int runMain(String[] arguments) {
-    return runMain(null, arguments);
-  }
-
-  @VisibleForTesting
-  public static int runMain(PrintWriter out, String[] arguments) {
-    return runMain(out, null, arguments);
-  }
-
-  @VisibleForTesting
-  public static int runMain(PrintWriter out, PrintWriter err, String[] arguments) {
-    NessieContentGenerator command = new NessieContentGenerator();
-    return runMain(command, out, err, arguments);
-  }
-
-  @VisibleForTesting
-  public static int runMain(
-      NessieContentGenerator command, PrintWriter out, PrintWriter err, String[] arguments) {
-    CommandLine commandLine =
-        new CommandLine(command)
-            .setExecutionStrategy(command::execute)
-            .setExecutionExceptionHandler(
-                (ex, cmd, parseResult) -> {
-                  if (ex instanceof BaseNessieClientServerException
-                      || ex instanceof HttpClientException) {
-                    // Just print the exception w/o the stack trace for Nessie related exceptions
-                    cmd.getErr().println(cmd.getColorScheme().errorText(ex.toString()));
-                  } else {
-                    // Print the full stack trace in all other cases.
-                    cmd.getErr().println(cmd.getColorScheme().richStackTraceString(ex));
-                  }
-                  return cmd.getExitCodeExceptionMapper() != null
-                      ? cmd.getExitCodeExceptionMapper().getExitCode(ex)
-                      : cmd.getCommandSpec().exitCodeOnExecutionException();
-                });
-    if (null != out) {
-      commandLine = commandLine.setOut(out);
+    public static void main(String[] arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (null != err) {
-      commandLine = commandLine.setErr(err);
-    }
-    try {
-      return commandLine.execute(arguments);
-    } finally {
-      commandLine.getOut().flush();
-      commandLine.getErr().flush();
-    }
-  }
 
-  protected int execute(CommandLine.ParseResult parseResult) {
-    return new CommandLine.RunLast().execute(parseResult);
-  }
+    @VisibleForTesting
+    public static int runMain(String[] arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    public static int runMain(PrintWriter out, String[] arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    public static int runMain(PrintWriter out, PrintWriter err, String[] arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @VisibleForTesting
+    public static int runMain(NessieContentGenerator command, PrintWriter out, PrintWriter err, String[] arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected int execute(CommandLine.ParseResult parseResult) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

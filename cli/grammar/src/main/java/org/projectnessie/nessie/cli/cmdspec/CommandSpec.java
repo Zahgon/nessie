@@ -21,17 +21,15 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.ast.BaseNode;
 
 public interface CommandSpec {
-  CommandType commandType();
 
-  @Nullable
-  default Node sourceNode() {
-    if (this instanceof Node node) {
-      return node;
+    CommandType commandType();
+
+    @Nullable
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return null;
-  }
 
-  default String stringValueOf(String child) {
-    return IdentifierOrLiteral.stringValueOf((BaseNode) this, child);
-  }
+    default String stringValueOf(String child) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

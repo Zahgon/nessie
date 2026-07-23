@@ -26,92 +26,88 @@ import org.projectnessie.model.ContentKey;
 import org.projectnessie.model.EntriesResponse;
 import org.projectnessie.model.EntriesResponse.Entry;
 
-public abstract class BaseGetEntriesBuilder<PARAMS>
-    extends BaseOnReferenceBuilder<GetEntriesBuilder> implements GetEntriesBuilder {
+public abstract class BaseGetEntriesBuilder<PARAMS> extends BaseOnReferenceBuilder<GetEntriesBuilder> implements GetEntriesBuilder {
 
-  private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
-  private String pageToken;
+    private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
 
-  protected Integer maxRecords;
-  protected final List<ContentKey> keys = new ArrayList<>();
-  protected ContentKey minKey;
-  protected ContentKey maxKey;
-  protected ContentKey prefixKey;
-  protected String filter;
-  protected boolean withContent;
-  protected boolean forWrite;
+    private String pageToken;
 
-  protected BaseGetEntriesBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
-    this.paramsForPage = paramsForPage;
-  }
+    protected Integer maxRecords;
 
-  @Override
-  public GetEntriesBuilder maxRecords(int maxRecords) {
-    this.maxRecords = maxRecords;
-    return this;
-  }
+    protected final List<ContentKey> keys = new ArrayList<>();
 
-  @Override
-  public GetEntriesBuilder pageToken(String pageToken) {
-    this.pageToken = pageToken;
-    return this;
-  }
+    protected ContentKey minKey;
 
-  @Override
-  public GetEntriesBuilder key(ContentKey key) {
-    this.keys.add(key);
-    return this;
-  }
+    protected ContentKey maxKey;
 
-  @Override
-  public GetEntriesBuilder keys(Collection<ContentKey> keys) {
-    this.keys.addAll(keys);
-    return this;
-  }
+    protected ContentKey prefixKey;
 
-  @Override
-  public GetEntriesBuilder minKey(ContentKey minKey) {
-    this.minKey = minKey;
-    return this;
-  }
+    protected String filter;
 
-  @Override
-  public GetEntriesBuilder maxKey(ContentKey maxKey) {
-    this.maxKey = maxKey;
-    return this;
-  }
+    protected boolean withContent;
 
-  @Override
-  public GetEntriesBuilder prefixKey(ContentKey prefixKey) {
-    this.prefixKey = prefixKey;
-    return this;
-  }
+    protected boolean forWrite;
 
-  @Override
-  public GetEntriesBuilder filter(String filter) {
-    this.filter = filter;
-    return this;
-  }
+    protected BaseGetEntriesBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
+        this.paramsForPage = paramsForPage;
+    }
 
-  @Override
-  public GetEntriesBuilder withContent(boolean withContent) {
-    this.withContent = withContent;
-    return this;
-  }
+    @Override
+    public GetEntriesBuilder maxRecords(int maxRecords) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract PARAMS params();
+    @Override
+    public GetEntriesBuilder pageToken(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract EntriesResponse get(PARAMS p) throws NessieNotFoundException;
+    @Override
+    public GetEntriesBuilder key(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public EntriesResponse get() throws NessieNotFoundException {
-    return get(paramsForPage.apply(params(), pageToken));
-  }
+    @Override
+    public GetEntriesBuilder keys(Collection<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Stream<Entry> stream() throws NessieNotFoundException {
-    PARAMS p = params();
-    return StreamingUtil.generateStream(
-        EntriesResponse::getEntries, pageToken -> get(paramsForPage.apply(p, pageToken)));
-  }
+    @Override
+    public GetEntriesBuilder minKey(ContentKey minKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetEntriesBuilder maxKey(ContentKey maxKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetEntriesBuilder prefixKey(ContentKey prefixKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetEntriesBuilder filter(String filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetEntriesBuilder withContent(boolean withContent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected abstract PARAMS params();
+
+    protected abstract EntriesResponse get(PARAMS p) throws NessieNotFoundException;
+
+    @Override
+    public EntriesResponse get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Stream<Entry> stream() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

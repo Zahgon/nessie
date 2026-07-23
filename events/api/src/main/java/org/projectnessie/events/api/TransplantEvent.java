@@ -28,15 +28,16 @@ import org.immutables.value.Value;
 @JsonDeserialize(as = ImmutableTransplantEvent.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableTransplantEvent.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableTransplantEvent.class)
-public interface TransplantEvent
-    extends MultiReferenceEvent, WithHashBeforeEvent, WithHashAfterEvent {
+public interface TransplantEvent extends MultiReferenceEvent, WithHashBeforeEvent, WithHashAfterEvent {
 
-  @Override
-  @Value.Default
-  default EventType getType() {
-    return EventType.TRANSPLANT;
-  }
+    @Override
+    @Value.Default
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The number of commits that were transplanted into the target reference. */
-  int getCommitCount();
+    /**
+     * The number of commits that were transplanted into the target reference.
+     */
+    int getCommitCount();
 }

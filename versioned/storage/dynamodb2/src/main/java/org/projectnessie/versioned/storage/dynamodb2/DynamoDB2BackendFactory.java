@@ -20,23 +20,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class DynamoDB2BackendFactory implements BackendFactory<DynamoDB2BackendConfig> {
 
-  public static final String NAME = "DynamoDB";
+    public static final String NAME = "DynamoDB";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public DynamoDB2BackendConfig newConfigInstance() {
-    return DynamoDB2BackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public DynamoDB2BackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public DynamoDB2Backend buildBackend(@Nonnull DynamoDB2BackendConfig config) {
-    return new DynamoDB2Backend(config, false);
-  }
+    @Override
+    @Nonnull
+    public DynamoDB2Backend buildBackend(@Nonnull DynamoDB2BackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

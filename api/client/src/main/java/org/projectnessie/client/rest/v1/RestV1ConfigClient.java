@@ -20,14 +20,15 @@ import org.projectnessie.client.http.HttpClient;
 import org.projectnessie.model.NessieConfiguration;
 
 class RestV1ConfigClient implements HttpConfigApi {
-  private final HttpClient client;
 
-  RestV1ConfigClient(HttpClient client) {
-    this.client = client;
-  }
+    private final HttpClient client;
 
-  @Override
-  public NessieConfiguration getConfig() {
-    return client.newRequest().path("config").get().readEntity(NessieConfiguration.class);
-  }
+    RestV1ConfigClient(HttpClient client) {
+        this.client = client;
+    }
+
+    @Override
+    public NessieConfiguration getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

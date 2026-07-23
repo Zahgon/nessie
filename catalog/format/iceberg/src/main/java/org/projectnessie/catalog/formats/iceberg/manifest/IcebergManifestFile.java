@@ -23,124 +23,126 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface IcebergManifestFile {
-  static Builder builder() {
-    return ImmutableIcebergManifestFile.builder();
-  }
 
-  String manifestPath();
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long manifestLength();
+    String manifestPath();
 
-  int partitionSpecId();
+    long manifestLength();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long addedSnapshotId();
+    int partitionSpecId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer addedFilesCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long addedSnapshotId();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer existingFilesCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer addedFilesCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer deletedFilesCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer existingFilesCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long addedRowsCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer deletedFilesCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long existingRowsCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long addedRowsCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long deletedRowsCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long existingRowsCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long sequenceNumber();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long deletedRowsCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long minSequenceNumber();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long sequenceNumber();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  IcebergManifestContent content();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long minSequenceNumber();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  byte[] keyMetadata();
+    @Nullable
+    @jakarta.annotation.Nullable
+    IcebergManifestContent content();
 
-  List<IcebergPartitionFieldSummary> partitions();
+    @Nullable
+    @jakarta.annotation.Nullable
+    byte[] keyMetadata();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    IcebergManifestFile build();
+    List<IcebergPartitionFieldSummary> partitions();
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergManifestFile icebergManifestFile);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder clear();
+        IcebergManifestFile build();
 
-    @CanIgnoreReturnValue
-    Builder manifestPath(String manifestPath);
+        @CanIgnoreReturnValue
+        Builder from(IcebergManifestFile icebergManifestFile);
 
-    @CanIgnoreReturnValue
-    Builder manifestLength(long manifestLength);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder partitionSpecId(int partitionSpecId);
+        @CanIgnoreReturnValue
+        Builder manifestPath(String manifestPath);
 
-    @CanIgnoreReturnValue
-    Builder addedSnapshotId(@Nullable Long addedSnapshotId);
+        @CanIgnoreReturnValue
+        Builder manifestLength(long manifestLength);
 
-    @CanIgnoreReturnValue
-    Builder addedFilesCount(@Nullable Integer addedFilesCount);
+        @CanIgnoreReturnValue
+        Builder partitionSpecId(int partitionSpecId);
 
-    @CanIgnoreReturnValue
-    Builder existingFilesCount(@Nullable Integer existingFilesCount);
+        @CanIgnoreReturnValue
+        Builder addedSnapshotId(@Nullable Long addedSnapshotId);
 
-    @CanIgnoreReturnValue
-    Builder deletedFilesCount(@Nullable Integer deletedFilesCount);
+        @CanIgnoreReturnValue
+        Builder addedFilesCount(@Nullable Integer addedFilesCount);
 
-    @CanIgnoreReturnValue
-    Builder addedRowsCount(@Nullable Long addedRowsCount);
+        @CanIgnoreReturnValue
+        Builder existingFilesCount(@Nullable Integer existingFilesCount);
 
-    @CanIgnoreReturnValue
-    Builder existingRowsCount(@Nullable Long existingRowsCount);
+        @CanIgnoreReturnValue
+        Builder deletedFilesCount(@Nullable Integer deletedFilesCount);
 
-    @CanIgnoreReturnValue
-    Builder deletedRowsCount(@Nullable Long existingRowsCount);
+        @CanIgnoreReturnValue
+        Builder addedRowsCount(@Nullable Long addedRowsCount);
 
-    @CanIgnoreReturnValue
-    Builder sequenceNumber(@Nullable Long sequenceNumber);
+        @CanIgnoreReturnValue
+        Builder existingRowsCount(@Nullable Long existingRowsCount);
 
-    @CanIgnoreReturnValue
-    Builder minSequenceNumber(@Nullable Long minSequenceNumber);
+        @CanIgnoreReturnValue
+        Builder deletedRowsCount(@Nullable Long existingRowsCount);
 
-    @CanIgnoreReturnValue
-    Builder content(@Nullable IcebergManifestContent content);
+        @CanIgnoreReturnValue
+        Builder sequenceNumber(@Nullable Long sequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder keyMetadata(@Nullable byte[] keyMetadata);
+        @CanIgnoreReturnValue
+        Builder minSequenceNumber(@Nullable Long minSequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder addPartition(IcebergPartitionFieldSummary element);
+        @CanIgnoreReturnValue
+        Builder content(@Nullable IcebergManifestContent content);
 
-    @CanIgnoreReturnValue
-    Builder addPartitions(IcebergPartitionFieldSummary... elements);
+        @CanIgnoreReturnValue
+        Builder keyMetadata(@Nullable byte[] keyMetadata);
 
-    @CanIgnoreReturnValue
-    Builder partitions(Iterable<? extends IcebergPartitionFieldSummary> elements);
+        @CanIgnoreReturnValue
+        Builder addPartition(IcebergPartitionFieldSummary element);
 
-    @CanIgnoreReturnValue
-    Builder addAllPartitions(Iterable<? extends IcebergPartitionFieldSummary> elements);
-  }
+        @CanIgnoreReturnValue
+        Builder addPartitions(IcebergPartitionFieldSummary... elements);
+
+        @CanIgnoreReturnValue
+        Builder partitions(Iterable<? extends IcebergPartitionFieldSummary> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllPartitions(Iterable<? extends IcebergPartitionFieldSummary> elements);
+    }
 }

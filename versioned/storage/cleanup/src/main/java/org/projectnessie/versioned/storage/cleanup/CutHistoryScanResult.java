@@ -23,26 +23,28 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 @NessieImmutable
 public interface CutHistoryScanResult {
 
-  /**
-   * The ID of the commit whose parents (both direct parents and merge parents) are intended to be
-   * removed.
-   *
-   * <p>The {@link #affectedCommitIds() "affected"} commits are those commits thar reference this
-   * "cut point" in their direct parent {@link CommitObj#tail() "tails"}.
-   */
-  ObjId cutPoint();
+    /**
+     * The ID of the commit whose parents (both direct parents and merge parents) are intended to be
+     * removed.
+     *
+     * <p>The {@link #affectedCommitIds() "affected"} commits are those commits thar reference this
+     * "cut point" in their direct parent {@link CommitObj#tail() "tails"}.
+     */
+    ObjId cutPoint();
 
-  /**
-   * This is the main output of the history scan operation preceding the actual history cutting. It
-   * contains IDs of commits, whose {@link CommitObj#tail() parents} need to be rewritten to avoid
-   * overlapping the history cut point.
-   */
-  Set<ObjId> affectedCommitIds();
+    /**
+     * This is the main output of the history scan operation preceding the actual history cutting. It
+     * contains IDs of commits, whose {@link CommitObj#tail() parents} need to be rewritten to avoid
+     * overlapping the history cut point.
+     */
+    Set<ObjId> affectedCommitIds();
 
-  /** Number of objects handled while traversing the Nessie commit log. */
-  long numScannedObjs();
+    /**
+     * Number of objects handled while traversing the Nessie commit log.
+     */
+    long numScannedObjs();
 
-  static ImmutableCutHistoryScanResult.Builder builder() {
-    return ImmutableCutHistoryScanResult.builder();
-  }
+    static ImmutableCutHistoryScanResult.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

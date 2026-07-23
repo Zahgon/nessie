@@ -32,7 +32,6 @@ import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.from
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromL;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromM;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -47,101 +46,47 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class CommitObjSerializer implements ObjSerializer<CommitObj> {
 
-  public static final CommitObjSerializer INSTANCE = new CommitObjSerializer();
+    public static final CommitObjSerializer INSTANCE = new CommitObjSerializer();
 
-  private static final String COL_COMMIT = "c";
+    private static final String COL_COMMIT = "c";
 
-  private static final String COL_COMMIT_CREATED = "c";
-  private static final String COL_COMMIT_SEQ = "q";
-  private static final String COL_COMMIT_MESSAGE = "m";
-  private static final String COL_COMMIT_HEADERS = "h";
-  private static final String COL_COMMIT_REFERENCE_INDEX = "x";
-  private static final String COL_COMMIT_REFERENCE_INDEX_STRIPES = "r";
-  private static final String COL_COMMIT_TAIL = "t";
-  private static final String COL_COMMIT_SECONDARY_PARENTS = "s";
-  private static final String COL_COMMIT_INCREMENTAL_INDEX = "i";
-  private static final String COL_COMMIT_INCOMPLETE_INDEX = "n";
-  private static final String COL_COMMIT_TYPE = "y";
+    private static final String COL_COMMIT_CREATED = "c";
 
-  private CommitObjSerializer() {}
+    private static final String COL_COMMIT_SEQ = "q";
 
-  @Override
-  public String attributeName() {
-    return COL_COMMIT;
-  }
+    private static final String COL_COMMIT_MESSAGE = "m";
 
-  @Override
-  public void toMap(
-      CommitObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize)
-      throws ObjTooLargeException {
-    i.put(COL_COMMIT_SEQ, fromS(Long.toString(obj.seq())));
-    i.put(COL_COMMIT_CREATED, fromS(Long.toString(obj.created())));
-    ObjId referenceIndex = obj.referenceIndex();
-    if (referenceIndex != null) {
-      objIdToAttribute(i, COL_COMMIT_REFERENCE_INDEX, referenceIndex);
-    }
-    i.put(COL_COMMIT_MESSAGE, fromS(obj.message()));
-    objIdsAttribute(i, COL_COMMIT_TAIL, obj.tail());
-    objIdsAttribute(i, COL_COMMIT_SECONDARY_PARENTS, obj.secondaryParents());
+    private static final String COL_COMMIT_HEADERS = "h";
 
-    ByteString index = obj.incrementalIndex();
-    if (index.size() > incrementalIndexSize) {
-      throw new ObjTooLargeException(index.size(), incrementalIndexSize);
-    }
-    bytesAttribute(i, COL_COMMIT_INCREMENTAL_INDEX, index);
+    private static final String COL_COMMIT_REFERENCE_INDEX = "x";
 
-    if (!obj.referenceIndexStripes().isEmpty()) {
-      i.put(COL_COMMIT_REFERENCE_INDEX_STRIPES, stripesAttrList(obj.referenceIndexStripes()));
+    private static final String COL_COMMIT_REFERENCE_INDEX_STRIPES = "r";
+
+    private static final String COL_COMMIT_TAIL = "t";
+
+    private static final String COL_COMMIT_SECONDARY_PARENTS = "s";
+
+    private static final String COL_COMMIT_INCREMENTAL_INDEX = "i";
+
+    private static final String COL_COMMIT_INCOMPLETE_INDEX = "n";
+
+    private static final String COL_COMMIT_TYPE = "y";
+
+    private CommitObjSerializer() {
     }
 
-    Map<String, AttributeValue> headerMap = new HashMap<>();
-    CommitHeaders headers = obj.headers();
-    for (String s : headers.keySet()) {
-      headerMap.put(
-          s,
-          fromL(
-              headers.getAll(s).stream().map(AttributeValue::fromS).collect(Collectors.toList())));
-    }
-    if (!headerMap.isEmpty()) {
-      i.put(COL_COMMIT_HEADERS, fromM(headerMap));
-    }
-    i.put(COL_COMMIT_INCOMPLETE_INDEX, fromBool(obj.incompleteIndex()));
-    i.put(COL_COMMIT_TYPE, fromS(obj.commitType().shortName()));
-  }
-
-  @Override
-  public CommitObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    CommitObj.Builder b =
-        commitBuilder()
-            .id(id)
-            .referenced(referenced)
-            .seq(Long.parseLong(requireNonNull(attributeToString(i, COL_COMMIT_SEQ))))
-            .created(Long.parseLong(requireNonNull(attributeToString(i, COL_COMMIT_CREATED))))
-            .message(attributeToString(i, COL_COMMIT_MESSAGE))
-            .incrementalIndex(attributeToBytes(i, COL_COMMIT_INCREMENTAL_INDEX))
-            .incompleteIndex(attributeToBool(i, COL_COMMIT_INCOMPLETE_INDEX))
-            .commitType(CommitType.fromShortName(attributeToString(i, COL_COMMIT_TYPE)));
-    AttributeValue v = i.get(COL_COMMIT_REFERENCE_INDEX);
-    if (v != null) {
-      b.referenceIndex(attributeToObjId(v));
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    fromStripesAttrList(i.get(COL_COMMIT_REFERENCE_INDEX_STRIPES), b::addReferenceIndexStripes);
-
-    attributeToObjIds(i, COL_COMMIT_TAIL, b::addTail);
-    attributeToObjIds(i, COL_COMMIT_SECONDARY_PARENTS, b::addSecondaryParents);
-
-    CommitHeaders.Builder headers = newCommitHeaders();
-    AttributeValue headerMap = i.get(COL_COMMIT_HEADERS);
-    if (headerMap != null) {
-      headerMap.m().forEach((k, l) -> l.l().forEach(hv -> headers.add(k, hv.s())));
+    @Override
+    public void toMap(CommitObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    b.headers(headers.build());
 
-    return b.build();
-  }
+    @Override
+    public CommitObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

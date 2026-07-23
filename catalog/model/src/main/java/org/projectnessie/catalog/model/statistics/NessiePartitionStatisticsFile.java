@@ -23,16 +23,14 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonSerialize(as = ImmutableNessiePartitionStatisticsFile.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableNessiePartitionStatisticsFile.class)
 @JsonDeserialize(as = ImmutableNessiePartitionStatisticsFile.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    as = ImmutableNessiePartitionStatisticsFile.class)
+@tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessiePartitionStatisticsFile.class)
 public interface NessiePartitionStatisticsFile {
 
-  static NessiePartitionStatisticsFile partitionStatisticsFile(
-      String statisticsPath, long fileSizeInBytes) {
-    return ImmutableNessiePartitionStatisticsFile.of(statisticsPath, fileSizeInBytes);
-  }
+    static NessiePartitionStatisticsFile partitionStatisticsFile(String statisticsPath, long fileSizeInBytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String statisticsPath();
+    String statisticsPath();
 
-  long fileSizeInBytes();
+    long fileSizeInBytes();
 }

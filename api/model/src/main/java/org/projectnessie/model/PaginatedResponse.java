@@ -22,33 +22,25 @@ import org.immutables.value.Value.Default;
 
 public interface PaginatedResponse {
 
-  /**
-   * Whether there are more result-items than returned by this response object.
-   *
-   * <p>If there are more result-items, the value returned by {@link #getToken()} can be used in the
-   * next invocation to get the next "page" of results.
-   *
-   * @return {@code true}, if there are more result items.
-   */
-  @Default
-  @JsonProperty(value = "hasMore")
-  default boolean isHasMore() {
-    return false;
-  }
+    @Default
+    @JsonProperty(value = "hasMore")
+    default boolean isHasMore() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Pass this value to the next invocation of the API function to get the next page of results.
-   *
-   * <p>Paging tokens are opaque and the structure may change without prior notice even in patch
-   * releases.
-   *
-   * @return paging continuation token for the next invocation of an API function supporting
-   *     pagination, if {@link #isHasMore()} is {@code true}. Undefined, if {@link #isHasMore()} is
-   *     {@code false}.
-   */
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Size
-  @jakarta.validation.constraints.Size(min = 1)
-  String getToken();
+    /**
+     * Pass this value to the next invocation of the API function to get the next page of results.
+     *
+     * <p>Paging tokens are opaque and the structure may change without prior notice even in patch
+     * releases.
+     *
+     * @return paging continuation token for the next invocation of an API function supporting
+     *     pagination, if {@link #isHasMore()} is {@code true}. Undefined, if {@link #isHasMore()} is
+     *     {@code false}.
+     */
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Size
+    @jakarta.validation.constraints.Size(min = 1)
+    String getToken();
 }

@@ -28,36 +28,30 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockPartitionSpec {
 
-  public static final MockPartitionSpec DEFAULT_EMPTY = MockTableMetadata.empty().partitionSpec(0);
+    public static final MockPartitionSpec DEFAULT_EMPTY = MockTableMetadata.empty().partitionSpec(0);
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("spec-id", specId());
-    fields(node.putArray("fields"));
-    return node;
-  }
-
-  @Value.Default
-  public List<MockPartitionSpecField> fields() {
-    return Collections.singletonList(ImmutableMockPartitionSpecField.builder().build());
-  }
-
-  private void fields(ArrayNode fields) {
-    for (MockPartitionSpecField field : fields()) {
-      fields.add(field.jsonNode());
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Value.Default
-  public int specId() {
-    return 0;
-  }
+    @Value.Default
+    public List<MockPartitionSpecField> fields() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public PartitionSpec toPartitionSpec(Schema schema) {
-    PartitionSpec.Builder partitionSpecBuilder =
-        PartitionSpec.builderFor(schema).withSpecId(specId());
-    fields().forEach(f -> partitionSpecBuilder.identity(f.name()));
-    return partitionSpecBuilder.build();
-  }
+    private void fields(ArrayNode fields) {
+        for (MockPartitionSpecField field : fields()) {
+            fields.add(field.jsonNode());
+        }
+    }
+
+    @Value.Default
+    public int specId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public PartitionSpec toPartitionSpec(Schema schema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

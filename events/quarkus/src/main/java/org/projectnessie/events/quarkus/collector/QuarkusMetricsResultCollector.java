@@ -24,40 +24,31 @@ import org.projectnessie.versioned.Result;
 
 public class QuarkusMetricsResultCollector extends QuarkusResultCollector {
 
-  /** The total number of results collected from the Version Store, exposed as a counter. */
-  public static final String NESSIE_RESULTS_TOTAL = "nessie.results.total";
+    /**
+     * The total number of results collected from the Version Store, exposed as a counter.
+     */
+    public static final String NESSIE_RESULTS_TOTAL = "nessie.results.total";
 
-  /**
-   * The total number of results rejected by the collector, based on the event type filters exposed
-   * by the subscribers.
-   */
-  public static final String NESSIE_RESULTS_REJECTED = "nessie.results.rejected";
+    /**
+     * The total number of results rejected by the collector, based on the event type filters exposed
+     * by the subscribers.
+     */
+    public static final String NESSIE_RESULTS_REJECTED = "nessie.results.rejected";
 
-  private final MeterRegistry registry;
+    private final MeterRegistry registry;
 
-  public QuarkusMetricsResultCollector(
-      EventSubscribers subscribers,
-      String repositoryId,
-      Principal principal,
-      EventBus bus,
-      DeliveryOptions options,
-      MeterRegistry registry) {
-    super(subscribers, repositoryId, principal, bus, options);
-    this.registry = registry;
-  }
-
-  @Override
-  public void accept(Result result) {
-    registry.counter(NESSIE_RESULTS_TOTAL).increment();
-    super.accept(result);
-  }
-
-  @Override
-  protected boolean shouldProcess(Result result) {
-    boolean shouldProcess = super.shouldProcess(result);
-    if (!shouldProcess) {
-      registry.counter(NESSIE_RESULTS_REJECTED).increment();
+    public QuarkusMetricsResultCollector(EventSubscribers subscribers, String repositoryId, Principal principal, EventBus bus, DeliveryOptions options, MeterRegistry registry) {
+        super(subscribers, repositoryId, principal, bus, options);
+        this.registry = registry;
     }
-    return shouldProcess;
-  }
+
+    @Override
+    public void accept(Result result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected boolean shouldProcess(Result result) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

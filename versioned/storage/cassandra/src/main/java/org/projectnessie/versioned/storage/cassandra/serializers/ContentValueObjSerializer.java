@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cassandra.serializers;
 
 import static org.projectnessie.versioned.storage.common.objtypes.ContentValueObj.contentValue;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -31,44 +30,28 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class ContentValueObjSerializer extends ObjSerializer<ContentValueObj> {
 
-  private static final CqlColumn COL_VALUE_CONTENT_ID =
-      new CqlColumn("v_content_id", CqlColumnType.NAME);
-  private static final CqlColumn COL_VALUE_PAYLOAD = new CqlColumn("v_payload", CqlColumnType.INT);
-  private static final CqlColumn COL_VALUE_DATA = new CqlColumn("v_data", CqlColumnType.VARBINARY);
+    private static final CqlColumn COL_VALUE_CONTENT_ID = new CqlColumn("v_content_id", CqlColumnType.NAME);
 
-  private static final Set<CqlColumn> COLS =
-      ImmutableSet.of(COL_VALUE_CONTENT_ID, COL_VALUE_PAYLOAD, COL_VALUE_DATA);
+    private static final CqlColumn COL_VALUE_PAYLOAD = new CqlColumn("v_payload", CqlColumnType.INT);
 
-  public static final ObjSerializer<ContentValueObj> INSTANCE = new ContentValueObjSerializer();
+    private static final CqlColumn COL_VALUE_DATA = new CqlColumn("v_data", CqlColumnType.VARBINARY);
 
-  private ContentValueObjSerializer() {
-    super(COLS);
-  }
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_VALUE_CONTENT_ID, COL_VALUE_PAYLOAD, COL_VALUE_DATA);
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      ContentValueObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize) {
-    stmt.setString(COL_VALUE_CONTENT_ID.name(), obj.contentId());
-    stmt.setInt(COL_VALUE_PAYLOAD.name(), obj.payload());
-    stmt.setByteBuffer(COL_VALUE_DATA.name(), obj.data().asReadOnlyByteBuffer());
-  }
+    public static final ObjSerializer<ContentValueObj> INSTANCE = new ContentValueObjSerializer();
 
-  @Override
-  public ContentValueObj deserialize(
-      Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    ByteString value = CassandraSerde.deserializeBytes(row, COL_VALUE_DATA.name());
-    if (value != null) {
-      return contentValue(
-          id,
-          referenced,
-          row.getString(COL_VALUE_CONTENT_ID.name()),
-          row.getInt(COL_VALUE_PAYLOAD.name()),
-          value);
+    private ContentValueObjSerializer() {
+        super(COLS);
     }
-    throw new IllegalStateException("Data value of obj " + id + " of type VALUE is null");
-  }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(ContentValueObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentValueObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

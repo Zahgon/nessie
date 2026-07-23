@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.docgen;
 
 import static javax.lang.model.element.ElementKind.FIELD;
-
 import com.sun.source.doctree.DocCommentTree;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -38,78 +37,29 @@ import org.projectnessie.nessie.docgen.annotations.ConfigDocs.ConfigItem;
 
 public class PropertiesConfigPageGroup {
 
-  public static final Set<Modifier> EXPECTED_FIELD_MODIFIERS =
-      Set.of(Modifier.FINAL, Modifier.STATIC);
+    public static final Set<Modifier> EXPECTED_FIELD_MODIFIERS = Set.of(Modifier.FINAL, Modifier.STATIC);
 
-  private final String name;
+    private final String name;
 
-  private final Map<String, List<PropertiesConfigItem>> items = new LinkedHashMap<>();
+    private final Map<String, List<PropertiesConfigItem>> items = new LinkedHashMap<>();
 
-  public PropertiesConfigPageGroup(String name) {
-    this.name = name;
-  }
-
-  public Map<String, Iterable<PropertiesConfigItem>> sectionItems() {
-    Map<String, Iterable<PropertiesConfigItem>> sections = new LinkedHashMap<>();
-    forEachSection(sections::put);
-    return sections;
-  }
-
-  public void forEachSection(BiConsumer<String, Iterable<PropertiesConfigItem>> consumer) {
-    Set<String> processedSections = new HashSet<>();
-
-    for (Map.Entry<String, List<PropertiesConfigItem>> e : items.entrySet()) {
-      String section = e.getKey();
-      if (processedSections.add(section)) {
-        consumer.accept(section, e.getValue());
-      }
+    public PropertiesConfigPageGroup(String name) {
+        this.name = name;
     }
-  }
 
-  public String name() {
-    return name;
-  }
+    public Map<String, Iterable<PropertiesConfigItem>> sectionItems() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  ElementVisitor<Void, DocletEnvironment> visitor() {
-    return new AbstractElementVisitor8<>() {
-      @Override
-      public Void visitPackage(PackageElement e, DocletEnvironment env) {
-        return null;
-      }
+    public void forEachSection(BiConsumer<String, Iterable<PropertiesConfigItem>> consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public Void visitType(TypeElement e, DocletEnvironment env) {
-        return e.accept(this, env);
-      }
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public Void visitVariable(VariableElement e, DocletEnvironment env) {
-        ConfigItem configItem = e.getAnnotation(ConfigItem.class);
-        if (configItem != null) {
-          Object propertyKey = e.getConstantValue();
-          if (e.getKind() == FIELD
-              && e.getModifiers().containsAll(EXPECTED_FIELD_MODIFIERS)
-              && propertyKey instanceof String) {
-            DocCommentTree docComment = env.getDocTrees().getDocCommentTree(e);
-
-            items
-                .computeIfAbsent(configItem.section(), g -> new ArrayList<>())
-                .add(new PropertiesConfigItem(e, docComment));
-          }
-          // else: @ConfigItem placed on something else than a constant String field.
-        }
-        return null;
-      }
-
-      @Override
-      public Void visitExecutable(ExecutableElement e, DocletEnvironment env) {
-        return null;
-      }
-
-      @Override
-      public Void visitTypeParameter(TypeParameterElement e, DocletEnvironment env) {
-        return null;
-      }
-    };
-  }
+    ElementVisitor<Void, DocletEnvironment> visitor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

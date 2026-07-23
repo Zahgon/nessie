@@ -24,20 +24,19 @@ import org.projectnessie.model.Tag;
 
 final class HttpDeleteTag extends BaseOnTagBuilder<DeleteTagBuilder> implements DeleteTagBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpDeleteTag(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpDeleteTag(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public void delete() throws NessieConflictException, NessieNotFoundException {
-    client.getTreeApi().deleteReference(Reference.ReferenceType.TAG, tagName, hash);
-  }
+    @Override
+    public void delete() throws NessieConflictException, NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Tag getAndDelete() {
-    throw new UnsupportedOperationException(
-        "The getAndDelete operation is not supported for tags in API v1");
-  }
+    @Override
+    public Tag getAndDelete() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

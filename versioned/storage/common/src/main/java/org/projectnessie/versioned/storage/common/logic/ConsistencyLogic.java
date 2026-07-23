@@ -23,36 +23,34 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public interface ConsistencyLogic {
 
-  <R> R checkReference(Reference reference, CommitStatusCallback<R> callback);
+    <R> R checkReference(Reference reference, CommitStatusCallback<R> callback);
 
-  <R> R checkCommit(ObjId commitId, CommitStatusCallback<R> callback);
+    <R> R checkCommit(ObjId commitId, CommitStatusCallback<R> callback);
 
-  @FunctionalInterface
-  interface CommitStatusCallback<R> {
-    R commitCallback(CommitStatus commitStatus);
-  }
+    @FunctionalInterface
+    interface CommitStatusCallback<R> {
 
-  @Value.Immutable
-  interface CommitStatus {
-    @Value.Parameter(order = 1)
-    ObjId id();
-
-    @Value.Parameter(order = 2)
-    @Nullable
-    CommitObj commit();
-
-    @Value.Parameter(order = 3)
-    boolean indexObjectsAvailable();
-
-    @Value.Parameter(order = 4)
-    boolean contentObjectsAvailable();
-
-    static CommitStatus commitStatus(
-        ObjId id,
-        CommitObj commit,
-        boolean indexObjectsAvailable,
-        boolean contentObjectsAvailable) {
-      return ImmutableCommitStatus.of(id, commit, indexObjectsAvailable, contentObjectsAvailable);
+        R commitCallback(CommitStatus commitStatus);
     }
-  }
+
+    @Value.Immutable
+    interface CommitStatus {
+
+        @Value.Parameter(order = 1)
+        ObjId id();
+
+        @Value.Parameter(order = 2)
+        @Nullable
+        CommitObj commit();
+
+        @Value.Parameter(order = 3)
+        boolean indexObjectsAvailable();
+
+        @Value.Parameter(order = 4)
+        boolean contentObjectsAvailable();
+
+        static CommitStatus commitStatus(ObjId id, CommitObj commit, boolean indexObjectsAvailable, boolean contentObjectsAvailable) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

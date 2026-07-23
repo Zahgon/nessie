@@ -40,71 +40,20 @@ import picocli.CommandLine.HelpCommand;
  * Standalone tool to perform a full {@link IdentifyLiveContents mark}-and-{@link
  * PerContentDeleteExpired sweep} Nessie GC cycle.
  */
-@CommandLine.Command(
-    name = "nessie-gc.jar",
-    mixinStandardHelpOptions = true,
-    versionProvider = NessieVersionProvider.class,
-    subcommands = {
-      HelpCommand.class,
-      MarkLive.class,
-      Sweep.class,
-      MarkAndSweep.class,
-      ListLiveSets.class,
-      DeleteLiveSets.class,
-      ListDeferredDeletions.class,
-      DeferredDeleteFiles.class,
-      ShowLiveSet.class,
-      JdbcDumpSchema.class,
-      JdbcCreateSchema.class,
-      CompletionScript.class,
-      ThirdPartyLicenses.class
-    })
+@CommandLine.Command(name = "nessie-gc.jar", mixinStandardHelpOptions = true, versionProvider = NessieVersionProvider.class, subcommands = { HelpCommand.class, MarkLive.class, Sweep.class, MarkAndSweep.class, ListLiveSets.class, DeleteLiveSets.class, ListDeferredDeletions.class, DeferredDeleteFiles.class, ShowLiveSet.class, JdbcDumpSchema.class, JdbcCreateSchema.class, CompletionScript.class, ThirdPartyLicenses.class })
 public class CLI {
 
-  public static void main(String... arguments) {
-
-    // There's no easy, better way :(
-    // Setting the usage-width to 100 chars so that URLs are not line-wrapped.
-    System.setProperty("picocli.usage.width", "100");
-
-    System.exit(runMain(arguments));
-  }
-
-  @VisibleForTesting
-  public static int runMain(String... arguments) {
-    return runMain(null, null, arguments);
-  }
-
-  @VisibleForTesting
-  public static int runMain(PrintWriter out, PrintWriter err, String... arguments) {
-    @SuppressWarnings("InstantiationOfUtilityClass")
-    CommandLine commandLine =
-        new CommandLine(new CLI())
-            .setExecutionExceptionHandler(
-                (ex, cmd, parseResult) -> {
-                  if (ex instanceof BaseNessieClientServerException
-                      || ex instanceof HttpClientException) {
-                    // Just print the exception w/o the stack trace for Nessie related exceptions
-                    cmd.getErr().println(cmd.getColorScheme().errorText(ex.toString()));
-                  } else {
-                    // Print the full stack trace in all other cases.
-                    cmd.getErr().println(cmd.getColorScheme().richStackTraceString(ex));
-                  }
-                  return cmd.getExitCodeExceptionMapper() != null
-                      ? cmd.getExitCodeExceptionMapper().getExitCode(ex)
-                      : cmd.getCommandSpec().exitCodeOnExecutionException();
-                });
-    if (null != out) {
-      commandLine = commandLine.setOut(out);
+    public static void main(String... arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (null != err) {
-      commandLine = commandLine.setErr(err);
+
+    @VisibleForTesting
+    public static int runMain(String... arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      return commandLine.execute(arguments);
-    } finally {
-      commandLine.getOut().flush();
-      commandLine.getErr().flush();
+
+    @VisibleForTesting
+    public static int runMain(PrintWriter out, PrintWriter err, String... arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

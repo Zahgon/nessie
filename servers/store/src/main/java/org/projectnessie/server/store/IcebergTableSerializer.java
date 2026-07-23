@@ -21,31 +21,23 @@ import org.projectnessie.server.store.proto.ObjectTypes;
 
 public final class IcebergTableSerializer extends BaseSerializer<IcebergTable> {
 
-  @Override
-  public Content.Type contentType() {
-    return Content.Type.ICEBERG_TABLE;
-  }
+    @Override
+    public Content.Type contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int payload() {
-    return 1;
-  }
+    @Override
+    public int payload() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected void toStoreOnRefState(IcebergTable table, ObjectTypes.Content.Builder builder) {
-    ObjectTypes.IcebergRefState.Builder stateBuilder =
-        ObjectTypes.IcebergRefState.newBuilder()
-            .setSnapshotId(table.getSnapshotId())
-            .setSchemaId(table.getSchemaId())
-            .setSpecId(table.getSpecId())
-            .setSortOrderId(table.getSortOrderId())
-            .setMetadataLocation(table.getMetadataLocation());
+    @Override
+    protected void toStoreOnRefState(IcebergTable table, ObjectTypes.Content.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    builder.setIcebergRefState(stateBuilder);
-  }
-
-  @Override
-  protected IcebergTable valueFromStore(ObjectTypes.Content content) {
-    return valueFromStoreIcebergTable(content);
-  }
+    @Override
+    protected IcebergTable valueFromStore(ObjectTypes.Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

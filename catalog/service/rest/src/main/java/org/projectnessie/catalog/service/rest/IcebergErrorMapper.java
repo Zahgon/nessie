@@ -21,7 +21,6 @@ import static org.projectnessie.catalog.formats.iceberg.nessie.NessieModelIceber
 import static org.projectnessie.catalog.formats.iceberg.rest.IcebergError.icebergError;
 import static org.projectnessie.catalog.formats.iceberg.rest.IcebergErrorResponse.icebergErrorResponse;
 import static org.projectnessie.model.Content.Type.ICEBERG_TABLE;
-
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import jakarta.ws.rs.core.Response;
@@ -54,217 +53,179 @@ import org.slf4j.LoggerFactory;
  */
 @Singleton
 public class IcebergErrorMapper {
-  private static final Logger LOGGER = LoggerFactory.getLogger(IcebergErrorMapper.class);
 
-  private final ExceptionConfig exceptionConfig;
-  private final BackendExceptionMapper backendExceptionMapper;
+    private static final Logger LOGGER = LoggerFactory.getLogger(IcebergErrorMapper.class);
 
-  @SuppressWarnings("CdiInjectionPointsInspection")
-  @Inject
-  public IcebergErrorMapper(
-      ExceptionConfig exceptionConfig, BackendExceptionMapper backendExceptionMapper) {
-    this.exceptionConfig = exceptionConfig;
-    this.backendExceptionMapper = backendExceptionMapper;
-  }
+    private final ExceptionConfig exceptionConfig;
 
-  public Response toResponse(Throwable ex, IcebergEntityKind kind) {
-    IcebergErrorResponse body = null;
-    Optional<BackendErrorStatus> status = backendExceptionMapper.analyze(ex);
-    if (status.isPresent()) {
-      body = mapStorageFailure(status.get(), ex, kind);
+    private final BackendExceptionMapper backendExceptionMapper;
+
+    @SuppressWarnings("CdiInjectionPointsInspection")
+    @Inject
+    public IcebergErrorMapper(ExceptionConfig exceptionConfig, BackendExceptionMapper backendExceptionMapper) {
+        this.exceptionConfig = exceptionConfig;
+        this.backendExceptionMapper = backendExceptionMapper;
     }
 
-    if (body == null) {
-      LOGGER.warn("Unhandled exception returned as HTTP/500: {}", ex, ex);
-      body = errorResponse(500, ex.getClass().getSimpleName(), ex.getMessage(), ex);
+    public Response toResponse(Throwable ex, IcebergEntityKind kind) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Integer code = body.error().code();
-    return Response.status(code == null ? 500 : code).entity(body).build();
-  }
-
-  private static String message(BackendErrorStatus status, Throwable ex) {
-    return String.format("%s (due to: %s)", ex.getMessage(), status.cause().toString());
-  }
-
-  private IcebergErrorResponse mapStorageFailure(
-      BackendErrorStatus status, Throwable ex, IcebergEntityKind kind) {
-    // Log full stack trace on the server side for troubleshooting
-    switch (status.statusCode()) {
-      case NESSIE_ERROR, ICEBERG_ERROR ->
-          LOGGER.debug("Propagating storage failure to client: {}", status, ex);
-      default -> LOGGER.info("Propagating storage failure to client: {}", status, ex);
+    private static String message(BackendErrorStatus status, Throwable ex) {
+        return String.format("%s (due to: %s)", ex.getMessage(), status.cause().toString());
     }
 
-    return switch (status.statusCode()) {
-      case NESSIE_ERROR -> {
-        if (status.cause() instanceof BaseNessieClientServerException e) {
-          yield mapNessieError(e, e.getErrorCode(), e.getErrorDetails(), kind);
+    private IcebergErrorResponse mapStorageFailure(BackendErrorStatus status, Throwable ex, IcebergEntityKind kind) {
+        // Log full stack trace on the server side for troubleshooting
+        switch(status.statusCode()) {
+            case NESSIE_ERROR, ICEBERG_ERROR ->
+                LOGGER.debug("Propagating storage failure to client: {}", status, ex);
+            default ->
+                LOGGER.info("Propagating storage failure to client: {}", status, ex);
         }
-        yield null;
-      }
-      case ICEBERG_ERROR -> {
-        if (status.cause() instanceof IcebergException) {
-          yield ((IcebergException) status.cause()).toErrorResponse();
-        }
-        yield null;
-      }
-      case BAD_REQUEST ->
-          errorResponse(400, "IllegalArgumentException", status.cause().getMessage(), ex);
-      case THROTTLED -> errorResponse(429, "TooManyRequestsException", message(status, ex), ex);
-      case UNAUTHORIZED -> errorResponse(401, "NotAuthorizedException", message(status, ex), ex);
-      case FORBIDDEN -> errorResponse(403, "ForbiddenException", message(status, ex), ex);
-      case NOT_FOUND ->
-          // Convert storage-side "not found" into `IllegalArgumentException`.
-          // In most cases this results from bad locations in Iceberg metadata.
-          errorResponse(400, "IllegalArgumentException", message(status, ex), ex);
-      case UNKNOWN -> null; // generic HTTP/500 error
-      default ->
-          errorResponse(
-              500,
-              "IllegalStateException",
-              message(
-                  status,
-                  new IllegalStateException(
-                      String.format(
-                          "Unhandled backend error status: %s: %s", status.statusCode(), ex))),
-              ex);
-    };
-  }
+        return switch(status.statusCode()) {
+            case NESSIE_ERROR ->
+                {
+                    if (status.cause() instanceof BaseNessieClientServerException e) {
+                        yield mapNessieError(e, e.getErrorCode(), e.getErrorDetails(), kind);
+                    }
+                    yield null;
+                }
+            case ICEBERG_ERROR ->
+                {
+                    if (status.cause() instanceof IcebergException) {
+                        yield ((IcebergException) status.cause()).toErrorResponse();
+                    }
+                    yield null;
+                }
+            case BAD_REQUEST ->
+                errorResponse(400, "IllegalArgumentException", status.cause().getMessage(), ex);
+            case THROTTLED ->
+                errorResponse(429, "TooManyRequestsException", message(status, ex), ex);
+            case UNAUTHORIZED ->
+                errorResponse(401, "NotAuthorizedException", message(status, ex), ex);
+            case FORBIDDEN ->
+                errorResponse(403, "ForbiddenException", message(status, ex), ex);
+            case NOT_FOUND ->
+                // Convert storage-side "not found" into `IllegalArgumentException`.
+                // In most cases this results from bad locations in Iceberg metadata.
+                errorResponse(400, "IllegalArgumentException", message(status, ex), ex);
+            // generic HTTP/500 error
+            case UNKNOWN ->
+                null;
+            default ->
+                errorResponse(500, "IllegalStateException", message(status, new IllegalStateException(String.format("Unhandled backend error status: %s: %s", status.statusCode(), ex))), ex);
+        };
+    }
 
-  private IcebergErrorResponse mapNessieError(
-      Exception ex, ErrorCode err, NessieErrorDetails errorDetails, IcebergEntityKind kind) {
-    return switch (err) {
-      case UNSUPPORTED_MEDIA_TYPE, BAD_REQUEST ->
-          errorResponse(400, "BadRequestException", ex.getMessage(), ex);
-      case FORBIDDEN -> errorResponse(403, "NotAuthorizedException", ex.getMessage(), ex);
-      case CONTENT_NOT_FOUND ->
-          errorResponse(
-              404,
-              kind.notFoundExceptionName(),
-              kind.entityName() + " does not exist: " + keyMessage(ex, errorDetails),
-              ex);
-      case NAMESPACE_ALREADY_EXISTS ->
-          errorResponse(
-              409,
-              "AlreadyExistsException",
-              "Namespace already exists: " + keyMessage(ex, errorDetails),
-              ex);
-      case NAMESPACE_NOT_EMPTY, REFERENCE_ALREADY_EXISTS ->
-          errorResponse(409, "", ex.getMessage(), ex);
-      case NAMESPACE_NOT_FOUND ->
-          errorResponse(
-              404,
-              "NoSuchNamespaceException",
-              "Namespace does not exist: " + keyMessage(ex, errorDetails),
-              ex);
-      case REFERENCE_CONFLICT -> {
-        if (ex instanceof NessieReferenceConflictException referenceConflictException) {
-          ReferenceConflicts referenceConflicts = referenceConflictException.getErrorDetails();
-          if (referenceConflicts != null) {
-            List<Conflict> conflicts = referenceConflicts.conflicts();
-            if (conflicts.size() == 1) {
-              Conflict conflict = conflicts.get(0);
-              IcebergErrorResponse mapped = mapConflict(conflict, referenceConflictException);
-              if (mapped != null) {
-                yield mapped;
-              }
+    private IcebergErrorResponse mapNessieError(Exception ex, ErrorCode err, NessieErrorDetails errorDetails, IcebergEntityKind kind) {
+        return switch(err) {
+            case UNSUPPORTED_MEDIA_TYPE, BAD_REQUEST ->
+                errorResponse(400, "BadRequestException", ex.getMessage(), ex);
+            case FORBIDDEN ->
+                errorResponse(403, "NotAuthorizedException", ex.getMessage(), ex);
+            case CONTENT_NOT_FOUND ->
+                errorResponse(404, kind.notFoundExceptionName(), kind.entityName() + " does not exist: " + keyMessage(ex, errorDetails), ex);
+            case NAMESPACE_ALREADY_EXISTS ->
+                errorResponse(409, "AlreadyExistsException", "Namespace already exists: " + keyMessage(ex, errorDetails), ex);
+            case NAMESPACE_NOT_EMPTY, REFERENCE_ALREADY_EXISTS ->
+                errorResponse(409, "", ex.getMessage(), ex);
+            case NAMESPACE_NOT_FOUND ->
+                errorResponse(404, "NoSuchNamespaceException", "Namespace does not exist: " + keyMessage(ex, errorDetails), ex);
+            case REFERENCE_CONFLICT ->
+                {
+                    if (ex instanceof NessieReferenceConflictException referenceConflictException) {
+                        ReferenceConflicts referenceConflicts = referenceConflictException.getErrorDetails();
+                        if (referenceConflicts != null) {
+                            List<Conflict> conflicts = referenceConflicts.conflicts();
+                            if (conflicts.size() == 1) {
+                                Conflict conflict = conflicts.get(0);
+                                IcebergErrorResponse mapped = mapConflict(conflict, referenceConflictException);
+                                if (mapped != null) {
+                                    yield mapped;
+                                }
+                            }
+                        }
+                    }
+                    yield errorResponse(409, "", ex.getMessage(), ex);
+                }
+            case REFERENCE_NOT_FOUND ->
+                errorResponse(400, "NoSuchReferenceException", ex.getMessage(), ex);
+            default ->
+                null;
+        };
+    }
+
+    private IcebergErrorResponse errorResponse(int code, String type, String message, Throwable ex) {
+        List<String> stack;
+        if (exceptionConfig.sendStacktraceToClient()) {
+            stack = Arrays.stream(ex.getStackTrace()).map(StackTraceElement::toString).collect(Collectors.toList());
+        } else {
+            stack = emptyList();
+        }
+        return icebergErrorResponse(icebergError(code, type, message, stack));
+    }
+
+    private static String keyMessage(Exception ex, NessieErrorDetails errorDetails) {
+        if (errorDetails instanceof ContentKeyErrorDetails contentKeyErrorDetails) {
+            ContentKey key = contentKeyErrorDetails.contentKey();
+            if (key != null) {
+                return key.toString();
             }
-          }
         }
-        yield errorResponse(409, "", ex.getMessage(), ex);
-      }
-      case REFERENCE_NOT_FOUND ->
-          errorResponse(400, "NoSuchReferenceException", ex.getMessage(), ex);
-      default -> null;
-    };
-  }
-
-  private IcebergErrorResponse errorResponse(int code, String type, String message, Throwable ex) {
-    List<String> stack;
-    if (exceptionConfig.sendStacktraceToClient()) {
-      stack =
-          Arrays.stream(ex.getStackTrace())
-              .map(StackTraceElement::toString)
-              .collect(Collectors.toList());
-    } else {
-      stack = emptyList();
+        return ex.getMessage();
     }
 
-    return icebergErrorResponse(icebergError(code, type, message, stack));
-  }
-
-  private static String keyMessage(Exception ex, NessieErrorDetails errorDetails) {
-    if (errorDetails instanceof ContentKeyErrorDetails contentKeyErrorDetails) {
-      ContentKey key = contentKeyErrorDetails.contentKey();
-      if (key != null) {
-        return key.toString();
-      }
+    private IcebergErrorResponse mapConflict(Conflict conflict, NessieReferenceConflictException ex) {
+        Conflict.ConflictType conflictType = conflict.conflictType();
+        return switch(conflictType) {
+            case NAMESPACE_ABSENT ->
+                errorResponse(404, "NoSuchNamespaceException", "Namespace does not exist: " + conflict.key(), ex);
+            case KEY_EXISTS ->
+                {
+                    if (ex instanceof CatalogEntityAlreadyExistsException e) {
+                        // Produces different messages depending on the target type - just to get the tests
+                        // passing :facepalm:
+                        String type = typeToEntityName(e.getExistingType());
+                        String msg;
+                        if (e.isRename()) {
+                            msg = format("Cannot rename %s to %s. %s already exists", e.getConflictingKey(), e.getExistingKey(), type);
+                        } else {
+                            String prefix = "";
+                            if (e.isRequirement() && e.getExistingType().equals(ICEBERG_TABLE)) {
+                                prefix = "Requirement failed: ";
+                                type = type.toLowerCase(Locale.ROOT);
+                            }
+                            msg = format("%s%s %salready exists: %s", prefix, type, e.getConflictingType().equals(e.getExistingType()) ? "" : "with same name ", e.getExistingKey());
+                        }
+                        yield errorResponse(409, "AlreadyExistsException", msg, ex);
+                    }
+                    yield null;
+                }
+            default ->
+                null;
+        };
     }
-    return ex.getMessage();
-  }
 
-  private IcebergErrorResponse mapConflict(Conflict conflict, NessieReferenceConflictException ex) {
-    Conflict.ConflictType conflictType = conflict.conflictType();
-    return switch (conflictType) {
-      case NAMESPACE_ABSENT ->
-          errorResponse(
-              404, "NoSuchNamespaceException", "Namespace does not exist: " + conflict.key(), ex);
-      case KEY_EXISTS -> {
-        if (ex instanceof CatalogEntityAlreadyExistsException e) {
-          // Produces different messages depending on the target type - just to get the tests
-          // passing :facepalm:
-          String type = typeToEntityName(e.getExistingType());
-          String msg;
-          if (e.isRename()) {
-            msg =
-                format(
-                    "Cannot rename %s to %s. %s already exists",
-                    e.getConflictingKey(), e.getExistingKey(), type);
-          } else {
-            String prefix = "";
-            if (e.isRequirement() && e.getExistingType().equals(ICEBERG_TABLE)) {
-              prefix = "Requirement failed: ";
-              type = type.toLowerCase(Locale.ROOT);
-            }
+    public enum IcebergEntityKind {
 
-            msg =
-                format(
-                    "%s%s %salready exists: %s",
-                    prefix,
-                    type,
-                    e.getConflictingType().equals(e.getExistingType()) ? "" : "with same name ",
-                    e.getExistingKey());
-          }
+        UNKNOWN("UnknownEntity", "NotFoundException"), NAMESPACE("Namespace", "NoSuchNamespaceException"), TABLE("Table", "NoSuchTableException"), VIEW("View", "NoSuchViewException");
 
-          yield errorResponse(409, "AlreadyExistsException", msg, ex);
+        private final String name;
+
+        private final String icebergNotFoundExceptionName;
+
+        IcebergEntityKind(String name, String icebergNotFoundExceptionName) {
+            this.name = name;
+            this.icebergNotFoundExceptionName = icebergNotFoundExceptionName;
         }
-        yield null;
-      }
-      default -> null;
-    };
-  }
 
-  public enum IcebergEntityKind {
-    UNKNOWN("UnknownEntity", "NotFoundException"),
-    NAMESPACE("Namespace", "NoSuchNamespaceException"),
-    TABLE("Table", "NoSuchTableException"),
-    VIEW("View", "NoSuchViewException");
+        private String entityName() {
+            return name;
+        }
 
-    private final String name;
-    private final String icebergNotFoundExceptionName;
-
-    IcebergEntityKind(String name, String icebergNotFoundExceptionName) {
-      this.name = name;
-      this.icebergNotFoundExceptionName = icebergNotFoundExceptionName;
+        private String notFoundExceptionName() {
+            return icebergNotFoundExceptionName;
+        }
     }
-
-    private String entityName() {
-      return name;
-    }
-
-    private String notFoundExceptionName() {
-      return icebergNotFoundExceptionName;
-    }
-  }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.files.s3;
 
 import static java.util.Collections.singletonList;
-
 import com.github.benmanes.caffeine.cache.stats.StatsCounter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Tag;
@@ -25,15 +24,7 @@ import java.util.Optional;
 
 final class CacheMetrics {
 
-  static StatsCounter statsCounter(
-      Optional<MeterRegistry> meterRegistry, String cacheName, int maxSize) {
-    if (meterRegistry.isPresent()) {
-      meterRegistry
-          .get()
-          .gauge("max_entries", singletonList(Tag.of("cache", cacheName)), "", x -> maxSize);
-
-      return new CaffeineStatsCounter(meterRegistry.get(), cacheName);
+    static StatsCounter statsCounter(Optional<MeterRegistry> meterRegistry, String cacheName, int maxSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return StatsCounter.disabledStatsCounter();
-  }
 }

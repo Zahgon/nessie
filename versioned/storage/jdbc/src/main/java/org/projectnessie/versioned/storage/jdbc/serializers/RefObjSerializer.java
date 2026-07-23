@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.jdbc.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.RefObj.ref;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeObjId;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeObjId;
-
 import com.google.common.collect.ImmutableMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -33,54 +32,33 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class RefObjSerializer implements ObjSerializer<RefObj> {
 
-  public static final ObjSerializer<RefObj> INSTANCE = new RefObjSerializer();
+    public static final ObjSerializer<RefObj> INSTANCE = new RefObjSerializer();
 
-  private static final String COL_REF_NAME = "r_name";
-  private static final String COL_REF_INITIAL_POINTER = "r_initial_pointer";
-  private static final String COL_REF_CREATED_AT = "r_created_at";
-  private static final String COL_REF_EXTENDED_INFO = "r_extended_info";
+    private static final String COL_REF_NAME = "r_name";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(
-          COL_REF_NAME, JdbcColumnType.NAME,
-          COL_REF_INITIAL_POINTER, JdbcColumnType.OBJ_ID,
-          COL_REF_CREATED_AT, JdbcColumnType.BIGINT,
-          COL_REF_EXTENDED_INFO, JdbcColumnType.OBJ_ID);
+    private static final String COL_REF_INITIAL_POINTER = "r_initial_pointer";
 
-  private RefObjSerializer() {}
+    private static final String COL_REF_CREATED_AT = "r_created_at";
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private static final String COL_REF_EXTENDED_INFO = "r_extended_info";
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      RefObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    ps.setString(nameToIdx.apply(COL_REF_NAME), obj.name());
-    serializeObjId(
-        ps, nameToIdx.apply(COL_REF_INITIAL_POINTER), obj.initialPointer(), databaseSpecific);
-    ps.setLong(nameToIdx.apply(COL_REF_CREATED_AT), obj.createdAtMicros());
-    serializeObjId(
-        ps, nameToIdx.apply(COL_REF_EXTENDED_INFO), obj.extendedInfoObj(), databaseSpecific);
-  }
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_REF_NAME, JdbcColumnType.NAME, COL_REF_INITIAL_POINTER, JdbcColumnType.OBJ_ID, COL_REF_CREATED_AT, JdbcColumnType.BIGINT, COL_REF_EXTENDED_INFO, JdbcColumnType.OBJ_ID);
 
-  @Override
-  public RefObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    return ref(
-        id,
-        referenced,
-        rs.getString(COL_REF_NAME),
-        deserializeObjId(rs, COL_REF_INITIAL_POINTER),
-        rs.getLong(COL_REF_CREATED_AT),
-        deserializeObjId(rs, COL_REF_EXTENDED_INFO));
-  }
+    private RefObjSerializer() {
+    }
+
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void serialize(PreparedStatement ps, RefObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RefObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

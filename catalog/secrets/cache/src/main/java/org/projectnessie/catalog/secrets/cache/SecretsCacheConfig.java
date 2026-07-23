@@ -25,34 +25,35 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface SecretsCacheConfig {
 
-  long maxElements();
+    long maxElements();
 
-  OptionalLong ttlMillis();
+    OptionalLong ttlMillis();
 
-  Optional<MeterRegistry> meterRegistry();
+    Optional<MeterRegistry> meterRegistry();
 
-  @Value.Default
-  default LongSupplier clockNanos() {
-    return System::nanoTime;
-  }
+    @Value.Default
+    default LongSupplier clockNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableSecretsCacheConfig.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder maxElements(long maxElements);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder ttlMillis(long ttlMillis);
+        @CanIgnoreReturnValue
+        Builder maxElements(long maxElements);
 
-    @CanIgnoreReturnValue
-    Builder meterRegistry(MeterRegistry meterRegistry);
+        @CanIgnoreReturnValue
+        Builder ttlMillis(long ttlMillis);
 
-    @CanIgnoreReturnValue
-    Builder clockNanos(LongSupplier clockNanos);
+        @CanIgnoreReturnValue
+        Builder meterRegistry(MeterRegistry meterRegistry);
 
-    SecretsCacheConfig build();
-  }
+        @CanIgnoreReturnValue
+        Builder clockNanos(LongSupplier clockNanos);
+
+        SecretsCacheConfig build();
+    }
 }

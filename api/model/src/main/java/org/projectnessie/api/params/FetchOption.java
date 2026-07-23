@@ -17,38 +17,23 @@ package org.projectnessie.api.params;
 
 import javax.annotation.Nullable;
 
-/** Legacy {@code FetchOption} enum. Use {@link org.projectnessie.model.FetchOption} instead. */
+/**
+ * Legacy {@code FetchOption} enum. Use {@link org.projectnessie.model.FetchOption} instead.
+ */
 @Deprecated
 public enum FetchOption {
-  MINIMAL,
-  ALL;
 
-  /**
-   * Will return <code>true</code> if the given <code>fetchOption</code> is {@link FetchOption#ALL},
-   * <code>false</code> otherwise.
-   *
-   * @param fetchOption the {@link FetchOption} to evaluate.
-   * @return <code>true</code> if the given <code>fetchOption</code> is {@link FetchOption#ALL},
-   *     <code>false</code> otherwise.
-   */
-  public static boolean isFetchAll(@Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    return ALL == fetchOption;
-  }
+    MINIMAL, ALL;
 
-  /**
-   * Will return the name from the given <code>fetchOption</code> or {@link FetchOption#MINIMAL} if
-   * the given <code>fetchOption</code> is <code>null</code>.
-   *
-   * @param fetchOption The {@link FetchOption} to evaluate and potentially return.
-   * @return The name of the given <code>fetchOption</code> or {@link FetchOption#MINIMAL} if the
-   *     given <code>fetchOption</code> is <code>null</code>
-   */
-  public static String getFetchOptionName(
-      @Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
-    return null == fetchOption ? FetchOption.MINIMAL.name() : fetchOption.name();
-  }
+    public static boolean isFetchAll(@Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public org.projectnessie.model.FetchOption toModel() {
-    return org.projectnessie.model.FetchOption.valueOf(name());
-  }
+    public static String getFetchOptionName(@Nullable @jakarta.annotation.Nullable FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public org.projectnessie.model.FetchOption toModel() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

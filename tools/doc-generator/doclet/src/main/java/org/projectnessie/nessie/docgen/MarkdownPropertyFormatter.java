@@ -17,22 +17,22 @@ package org.projectnessie.nessie.docgen;
 
 public class MarkdownPropertyFormatter extends MarkdownFormatter {
 
-  private final PropertyInfo propertyInfo;
+    private final PropertyInfo propertyInfo;
 
-  public MarkdownPropertyFormatter(PropertyInfo propertyInfo) {
-    super(propertyInfo.propertyElement(), propertyInfo.doc());
-    this.propertyInfo = propertyInfo;
-  }
+    public MarkdownPropertyFormatter(PropertyInfo propertyInfo) {
+        super(propertyInfo.propertyElement(), propertyInfo.doc());
+        this.propertyInfo = propertyInfo;
+    }
 
-  public String propertyName() {
-    return propertyInfo.propertyName();
-  }
+    public String propertyName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String propertySuffix() {
-    return propertyInfo.propertySuffix();
-  }
+    public String propertySuffix() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String propertyType() {
-    return '`' + propertyInfo.simplifiedTypeName() + '`';
-  }
+    public String propertyType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

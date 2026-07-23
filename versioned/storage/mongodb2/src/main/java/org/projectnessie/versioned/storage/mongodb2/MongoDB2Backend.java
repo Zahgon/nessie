@@ -19,7 +19,6 @@ import static com.mongodb.client.model.Filters.in;
 import static org.projectnessie.versioned.storage.mongodb2.MongoDB2Constants.ID_REPO_PATH;
 import static org.projectnessie.versioned.storage.mongodb2.MongoDB2Constants.TABLE_OBJS;
 import static org.projectnessie.versioned.storage.mongodb2.MongoDB2Constants.TABLE_REFS;
-
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
@@ -35,66 +34,59 @@ import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 public class MongoDB2Backend implements Backend {
 
-  private final MongoDB2BackendConfig config;
-  private final MongoClient client;
-  private final boolean closeClient;
-  private MongoCollection<Document> refs;
-  private MongoCollection<Document> objs;
+    private final MongoDB2BackendConfig config;
 
-  public MongoDB2Backend(@Nonnull MongoDB2BackendConfig config, boolean closeClient) {
-    this.config = config;
-    this.client = config.client();
-    this.closeClient = closeClient;
-  }
+    private final MongoClient client;
 
-  @Nonnull
-  MongoCollection<Document> refs() {
-    return refs;
-  }
+    private final boolean closeClient;
 
-  @Nonnull
-  MongoCollection<Document> objs() {
-    return objs;
-  }
+    private MongoCollection<Document> refs;
 
-  private synchronized void initialize() {
-    if (refs == null) {
-      String databaseName = config.databaseName();
-      MongoDatabase database =
-          client.getDatabase(Objects.requireNonNull(databaseName, "Database name must be set"));
+    private MongoCollection<Document> objs;
 
-      refs = database.getCollection(TABLE_REFS);
-      objs = database.getCollection(TABLE_OBJS);
-    }
-  }
-
-  @Override
-  @Nonnull
-  public PersistFactory createFactory() {
-    initialize();
-    return new MongoDB2PersistFactory(this);
-  }
-
-  @Override
-  public synchronized void close() {
-    if (closeClient) {
-      client.close();
-    }
-  }
-
-  @Override
-  public Optional<String> setupSchema() {
-    initialize();
-    return Optional.of("database name: " + config.databaseName());
-  }
-
-  @Override
-  public void eraseRepositories(Set<String> repositoryIds) {
-    if (repositoryIds == null || repositoryIds.isEmpty()) {
-      return;
+    public MongoDB2Backend(@Nonnull MongoDB2BackendConfig config, boolean closeClient) {
+        this.config = config;
+        this.client = config.client();
+        this.closeClient = closeClient;
     }
 
-    Bson repoIdFilter = in(ID_REPO_PATH, repositoryIds);
-    Stream.of(refs(), objs()).forEach(coll -> coll.deleteMany(repoIdFilter));
-  }
+    @Nonnull
+    MongoCollection<Document> refs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    MongoCollection<Document> objs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private synchronized void initialize() {
+        if (refs == null) {
+            String databaseName = config.databaseName();
+            MongoDatabase database = client.getDatabase(Objects.requireNonNull(databaseName, "Database name must be set"));
+            refs = database.getCollection(TABLE_REFS);
+            objs = database.getCollection(TABLE_OBJS);
+        }
+    }
+
+    @Override
+    @Nonnull
+    public PersistFactory createFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public synchronized void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Optional<String> setupSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void eraseRepositories(Set<String> repositoryIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

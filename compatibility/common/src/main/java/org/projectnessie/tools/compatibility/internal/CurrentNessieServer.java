@@ -19,7 +19,6 @@ import static org.projectnessie.tools.compatibility.internal.Configurations.back
 import static org.projectnessie.tools.compatibility.internal.Util.extensionStore;
 import static org.projectnessie.tools.compatibility.internal.Util.throwUnchecked;
 import static org.projectnessie.tools.compatibility.jersey.ServerConfigExtension.SERVER_CONFIG;
-
 import java.net.URI;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -38,113 +37,86 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 final class CurrentNessieServer implements NessieServer {
-  private static final Logger LOGGER = LoggerFactory.getLogger(CurrentNessieServer.class);
 
-  private final ServerKey serverKey;
-  private final JerseyServer jersey;
-  private final BooleanSupplier initializeRepository;
+    private static final Logger LOGGER = LoggerFactory.getLogger(CurrentNessieServer.class);
 
-  private Persist persist;
-  private AutoCloseable connectionProvider;
+    private final ServerKey serverKey;
 
-  static CurrentNessieServer currentNessieServer(
-      ExtensionContext extensionContext,
-      ServerKey serverKey,
-      BooleanSupplier initializeRepository,
-      Consumer<Object> backendConfigConsumer) {
-    return extensionStore(extensionContext)
-        .computeIfAbsent(
-            serverKey,
-            k -> new CurrentNessieServer(serverKey, initializeRepository, backendConfigConsumer),
-            CurrentNessieServer.class);
-  }
+    private final JerseyServer jersey;
 
-  @Override
-  public URI getUri(Class<? extends NessieApi> apiType) {
-    return Util.resolveNessieUri(jersey.getUri(), serverKey.getVersion(), apiType);
-  }
+    private final BooleanSupplier initializeRepository;
 
-  @Override
-  public void close() throws Exception {
-    try {
-      if (jersey != null) {
-        jersey.close();
-      }
-    } finally {
-      if (connectionProvider != null) {
-        LOGGER.info("Closing connection provider for current Nessie version");
-        connectionProvider.close();
-      }
-    }
-  }
+    private Persist persist;
 
-  private CurrentNessieServer(
-      ServerKey serverKey,
-      BooleanSupplier initializeRepository,
-      Consumer<Object> backendConfigConsumer) {
-    try {
-      this.serverKey = serverKey;
-      this.initializeRepository = initializeRepository;
-      this.jersey = new JerseyServer(() -> getOrCreatePersist(backendConfigConsumer));
+    private AutoCloseable connectionProvider;
 
-      LOGGER.info("Nessie Server started at {}", jersey.getUri());
-    } catch (Exception e) {
-      throw throwUnchecked(e);
-    }
-  }
-
-  private synchronized Persist getOrCreatePersist(Consumer<Object> backendConfigConsumer) {
-    if (persist == null) {
-      LOGGER.info("Creating Persist current Nessie version");
-      Backend backend =
-          createBackend(serverKey.getStorageName(), serverKey.getConfig(), backendConfigConsumer);
-      connectionProvider = backend;
-
-      persist = createPersist(backend, initializeRepository.getAsBoolean(), serverKey.getConfig());
-    }
-    return persist;
-  }
-
-  private static Persist createPersist(
-      Backend backend, boolean initializeRepository, Map<String, String> configuration) {
-    PersistFactory persistFactory = backend.createFactory();
-    StoreConfig.Adjustable storeConfig = StoreConfig.Adjustable.empty();
-    storeConfig = storeConfig.fromFunction(p -> configuration.get("nessie.store." + p));
-    Persist persist = persistFactory.newPersist(storeConfig);
-
-    if (initializeRepository) {
-      persist.erase();
-      Logics.repositoryLogic(persist).initialize(SERVER_CONFIG.getDefaultBranch());
+    static CurrentNessieServer currentNessieServer(ExtensionContext extensionContext, ServerKey serverKey, BooleanSupplier initializeRepository, Consumer<Object> backendConfigConsumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return persist;
-  }
-
-  /**
-   * Need to build the backend configuration and the backend here, because the originally intended
-   * way to use {@code BackendFactory.newConfigInstance()} does not work: for example {@code
-   * RocksDBBackendConfig} requires the {@code databasePath} attribute, but there is no way to
-   * create a database-config instance using supplied configuration properties.
-   */
-  @SuppressWarnings("unchecked")
-  private static <CONFIG> Backend createBackend(
-      String backendName, Map<String, String> config, Consumer<Object> backendConfigConsumer) {
-    BackendFactory<CONFIG> factory = PersistLoader.findFactoryByName(backendName);
-    CONFIG backendConfig;
-    try {
-      Object backendConfigBuilder =
-          Class.forName(factory.getClass().getName().replace("BackendFactory", "BackendConfig"))
-              .getDeclaredMethod("builder")
-              .invoke(null);
-      backendConfigBuilderApply(backendConfigBuilder.getClass(), backendConfigBuilder, config::get);
-      backendConfigConsumer.accept(backendConfigBuilder);
-      backendConfig =
-          (CONFIG) backendConfigBuilder.getClass().getMethod("build").invoke(backendConfigBuilder);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    @Override
+    public URI getUri(Class<? extends NessieApi> apiType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Backend backend = factory.buildBackend(backendConfig);
-    backend.setupSchema();
-    return backend;
-  }
+
+    @Override
+    public void close() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private CurrentNessieServer(ServerKey serverKey, BooleanSupplier initializeRepository, Consumer<Object> backendConfigConsumer) {
+        try {
+            this.serverKey = serverKey;
+            this.initializeRepository = initializeRepository;
+            this.jersey = new JerseyServer(() -> getOrCreatePersist(backendConfigConsumer));
+            LOGGER.info("Nessie Server started at {}", jersey.getUri());
+        } catch (Exception e) {
+            throw throwUnchecked(e);
+        }
+    }
+
+    private synchronized Persist getOrCreatePersist(Consumer<Object> backendConfigConsumer) {
+        if (persist == null) {
+            LOGGER.info("Creating Persist current Nessie version");
+            Backend backend = createBackend(serverKey.getStorageName(), serverKey.getConfig(), backendConfigConsumer);
+            connectionProvider = backend;
+            persist = createPersist(backend, initializeRepository.getAsBoolean(), serverKey.getConfig());
+        }
+        return persist;
+    }
+
+    private static Persist createPersist(Backend backend, boolean initializeRepository, Map<String, String> configuration) {
+        PersistFactory persistFactory = backend.createFactory();
+        StoreConfig.Adjustable storeConfig = StoreConfig.Adjustable.empty();
+        storeConfig = storeConfig.fromFunction(p -> configuration.get("nessie.store." + p));
+        Persist persist = persistFactory.newPersist(storeConfig);
+        if (initializeRepository) {
+            persist.erase();
+            Logics.repositoryLogic(persist).initialize(SERVER_CONFIG.getDefaultBranch());
+        }
+        return persist;
+    }
+
+    /**
+     * Need to build the backend configuration and the backend here, because the originally intended
+     * way to use {@code BackendFactory.newConfigInstance()} does not work: for example {@code
+     * RocksDBBackendConfig} requires the {@code databasePath} attribute, but there is no way to
+     * create a database-config instance using supplied configuration properties.
+     */
+    @SuppressWarnings("unchecked")
+    private static <CONFIG> Backend createBackend(String backendName, Map<String, String> config, Consumer<Object> backendConfigConsumer) {
+        BackendFactory<CONFIG> factory = PersistLoader.findFactoryByName(backendName);
+        CONFIG backendConfig;
+        try {
+            Object backendConfigBuilder = Class.forName(factory.getClass().getName().replace("BackendFactory", "BackendConfig")).getDeclaredMethod("builder").invoke(null);
+            backendConfigBuilderApply(backendConfigBuilder.getClass(), backendConfigBuilder, config::get);
+            backendConfigConsumer.accept(backendConfigBuilder);
+            backendConfig = (CONFIG) backendConfigBuilder.getClass().getMethod("build").invoke(backendConfigBuilder);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        Backend backend = factory.buildBackend(backendConfig);
+        backend.setupSchema();
+        return backend;
+    }
 }

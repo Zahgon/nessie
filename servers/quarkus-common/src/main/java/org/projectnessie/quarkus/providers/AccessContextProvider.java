@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers;
 
 import static java.util.Collections.emptySet;
-
 import io.quarkus.security.identity.SecurityIdentity;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.enterprise.inject.Instance;
@@ -28,25 +27,12 @@ import org.projectnessie.services.authz.AccessContext;
 
 @RequestScoped
 public class AccessContextProvider {
-  @Inject Instance<SecurityIdentity> securityIdentity;
 
-  @Produces
-  public AccessContext produceAccessContext() {
-    return new AccessContext() {
-      @Override
-      public Principal user() {
-        return securityIdentity.isResolvable() ? securityIdentity.get().getPrincipal() : () -> "";
-      }
+    @Inject
+    Instance<SecurityIdentity> securityIdentity;
 
-      @Override
-      public Set<String> roleIds() {
-        return securityIdentity.isResolvable() ? securityIdentity.get().getRoles() : emptySet();
-      }
-
-      @Override
-      public boolean isAnonymous() {
-        return !securityIdentity.isResolvable() || securityIdentity.get().isAnonymous();
-      }
-    };
-  }
+    @Produces
+    public AccessContext produceAccessContext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

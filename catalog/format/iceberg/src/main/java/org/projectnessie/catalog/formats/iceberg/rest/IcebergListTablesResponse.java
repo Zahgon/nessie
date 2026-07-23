@@ -33,40 +33,41 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergListTablesResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergListTablesResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergListTablesResponse {
-  @Nullable
-  String nextPageToken();
 
-  List<IcebergTableIdentifier> identifiers();
+    @Nullable
+    String nextPageToken();
 
-  static Builder builder() {
-    return ImmutableIcebergListTablesResponse.builder();
-  }
+    List<IcebergTableIdentifier> identifiers();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergListTablesResponse instance);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder nextPageToken(String nextPageToken);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addIdentifier(IcebergTableIdentifier element);
+        @CanIgnoreReturnValue
+        Builder from(IcebergListTablesResponse instance);
 
-    @CanIgnoreReturnValue
-    Builder addIdentifiers(IcebergTableIdentifier... elements);
+        @CanIgnoreReturnValue
+        Builder nextPageToken(String nextPageToken);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder identifiers(Iterable<? extends IcebergTableIdentifier> elements);
+        @CanIgnoreReturnValue
+        Builder addIdentifier(IcebergTableIdentifier element);
 
-    @CanIgnoreReturnValue
-    Builder addAllIdentifiers(Iterable<? extends IcebergTableIdentifier> elements);
+        @CanIgnoreReturnValue
+        Builder addIdentifiers(IcebergTableIdentifier... elements);
 
-    IcebergListTablesResponse build();
-  }
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder identifiers(Iterable<? extends IcebergTableIdentifier> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllIdentifiers(Iterable<? extends IcebergTableIdentifier> elements);
+
+        IcebergListTablesResponse build();
+    }
 }

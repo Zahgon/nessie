@@ -16,7 +16,6 @@
 package org.projectnessie.api.v1.params;
 
 import static org.projectnessie.model.Validation.validateHash;
-
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import javax.validation.constraints.NotBlank;
@@ -27,14 +26,8 @@ import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
 import org.immutables.value.Value;
 import org.projectnessie.model.Validation;
 
-@Schema(
-    type = SchemaType.OBJECT,
-    title = "Merge Operation",
-    // Smallrye does neither support JsonFormat nor javax.validation.constraints.Pattern :(
-    properties = {
-      @SchemaProperty(name = "fromRefName", pattern = Validation.REF_NAME_REGEX),
-      @SchemaProperty(name = "fromHash", pattern = Validation.HASH_REGEX)
-    })
+@Schema(type = SchemaType.OBJECT, title = "Merge Operation", // Smallrye does neither support JsonFormat nor javax.validation.constraints.Pattern :(
+properties = { @SchemaProperty(name = "fromRefName", pattern = Validation.REF_NAME_REGEX), @SchemaProperty(name = "fromHash", pattern = Validation.HASH_REGEX) })
 @Value.Immutable
 @JsonSerialize(as = ImmutableMerge.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableMerge.class)
@@ -42,23 +35,14 @@ import org.projectnessie.model.Validation;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableMerge.class)
 public interface Merge extends BaseMergeTransplant {
 
-  @NotBlank
-  @jakarta.validation.constraints.NotBlank
-  @Pattern(regexp = Validation.HASH_REGEX, message = Validation.HASH_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.HASH_REGEX,
-      message = Validation.HASH_MESSAGE)
-  String getFromHash();
+    @NotBlank
+    @jakarta.validation.constraints.NotBlank
+    @Pattern(regexp = Validation.HASH_REGEX, message = Validation.HASH_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.HASH_REGEX, message = Validation.HASH_MESSAGE)
+    String getFromHash();
 
-  /**
-   * Validation rule using {@link org.projectnessie.model.Validation#validateHash(String)}
-   * (String)}.
-   */
-  @Value.Check
-  default void checkHash() {
-    String hash = getFromHash();
-    if (hash != null) {
-      validateHash(hash);
+    @Value.Check
+    default void checkHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

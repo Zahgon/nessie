@@ -20,11 +20,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.iceberg.rest.RESTSerializers;
 
 final class IcebergMetadataJson {
-  private IcebergMetadataJson() {}
 
-  static String toPrettyJson(Object metadata) throws JsonProcessingException {
-    ObjectMapper mapper = new ObjectMapper();
-    RESTSerializers.registerAll(mapper);
-    return mapper.writerWithDefaultPrettyPrinter().writeValueAsString(metadata);
-  }
+    private IcebergMetadataJson() {
+    }
+
+    static String toPrettyJson(Object metadata) throws JsonProcessingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

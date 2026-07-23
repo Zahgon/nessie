@@ -15,11 +15,10 @@
  */
 package org.projectnessie.catalog.model.schema;
 
-public final class NessieFieldTransformDeserializer3
-    extends tools.jackson.databind.ValueDeserializer<NessieFieldTransform> {
-  @Override
-  public NessieFieldTransform deserialize(
-      tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) {
-    return NessieFieldTransform.fromString(p.getString());
-  }
+public final class NessieFieldTransformDeserializer3 extends tools.jackson.databind.ValueDeserializer<NessieFieldTransform> {
+
+    @Override
+    public NessieFieldTransform deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

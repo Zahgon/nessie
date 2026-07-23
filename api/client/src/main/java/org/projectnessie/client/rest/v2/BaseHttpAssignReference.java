@@ -22,30 +22,20 @@ import org.projectnessie.error.NessieNotFoundException;
 import org.projectnessie.model.Reference;
 import org.projectnessie.model.SingleReferenceResponse;
 
-abstract class BaseHttpAssignReference<T extends Reference, B>
-    extends BaseAssignReferenceBuilder<B> {
+abstract class BaseHttpAssignReference<T extends Reference, B> extends BaseAssignReferenceBuilder<B> {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  BaseHttpAssignReference(HttpClient client) {
-    this.client = client;
-  }
+    BaseHttpAssignReference(HttpClient client) {
+        this.client = client;
+    }
 
-  public void assign() throws NessieNotFoundException, NessieConflictException {
-    assignAndGet();
-  }
+    public void assign() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  public T assignAndGet() throws NessieNotFoundException, NessieConflictException {
-    return (T)
-        client
-            .newRequest()
-            .path("trees/{ref}")
-            .resolveTemplate("ref", Reference.toPathString(refName, expectedHash))
-            .queryParam("type", type != null ? type.name() : null)
-            .unwrap(NessieNotFoundException.class, NessieConflictException.class)
-            .put(assignTo)
-            .readEntity(SingleReferenceResponse.class)
-            .getReference();
-  }
+    @SuppressWarnings("unchecked")
+    public T assignAndGet() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

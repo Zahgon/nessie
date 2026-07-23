@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.model.schema.types;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import org.immutables.value.Value;
@@ -29,34 +28,28 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableNessieDecimalTypeSpec.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieDecimalTypeSpec.class)
 public interface NessieDecimalTypeSpec extends NessieTypeSpec {
-  int scale();
 
-  int precision();
+    int scale();
 
-  @Override
-  default NessieType type() {
-    return NessieType.DECIMAL;
-  }
+    int precision();
 
-  @Override
-  default void hash(NessieIdHasher idHasher) {
-    idHasher.hash(type().lowerCaseName()).hash(scale()).hash(precision());
-  }
+    @Override
+    default NessieType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default StringBuilder asString(StringBuilder targetBuffer) {
-    return targetBuffer
-        .append("decimal(")
-        .append(precision())
-        .append(",")
-        .append(scale())
-        .append(")");
-  }
+    @Override
+    default void hash(NessieIdHasher idHasher) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Check
-  default void check() {
-    checkState(scale() >= 0, "Invalid scale %s for %s", scale(), type().lowerCaseName());
-    checkState(
-        precision() >= 0, "Invalid precision %s for %s", precision(), type().lowerCaseName());
-  }
+    @Override
+    default StringBuilder asString(StringBuilder targetBuffer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

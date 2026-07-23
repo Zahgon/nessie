@@ -21,38 +21,20 @@ import picocli.CommandLine.Command;
 import picocli.CommandLine.HelpCommand;
 
 @TopCommand
-@Command(
-    name = "nessie-server-admin-tool-runner.jar",
-    mixinStandardHelpOptions = true,
-    versionProvider = NessieVersionProvider.class,
-    description = "Nessie Server Admin Tool",
-    subcommands = {
-      NessieInfo.class,
-      HelpCommand.class,
-      CleanupRepository.class,
-      CutHistory.class,
-      CheckContent.class,
-      DeleteCatalogTasks.class,
-      EraseRepository.class,
-      ExportRepository.class,
-      ImportRepository.class,
-      ThirdPartyLicenses.class
-    })
+@Command(name = "nessie-server-admin-tool-runner.jar", mixinStandardHelpOptions = true, versionProvider = NessieVersionProvider.class, description = "Nessie Server Admin Tool", subcommands = { NessieInfo.class, HelpCommand.class, CleanupRepository.class, CutHistory.class, CheckContent.class, DeleteCatalogTasks.class, EraseRepository.class, ExportRepository.class, ImportRepository.class, ThirdPartyLicenses.class })
 public class NessieServerAdminTool extends BaseCommand {
 
-  @Override
-  public Integer call() {
-    return info();
-  }
+    @Override
+    public Integer call() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private int info() {
-    warnOnInMemory();
-
-    PrintWriter out = spec.commandLine().getOut();
-
-    out.println("Nessie server information & maintenance tool.");
-    out.println("Use the 'help' command.");
-    out.println();
-    return 0;
-  }
+    private int info() {
+        warnOnInMemory();
+        PrintWriter out = spec.commandLine().getOut();
+        out.println("Nessie server information & maintenance tool.");
+        out.println("Use the 'help' command.");
+        out.println();
+        return 0;
+    }
 }

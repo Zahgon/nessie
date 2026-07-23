@@ -28,63 +28,54 @@ import picocli.CommandLine.ParameterException;
 
 public class LiveContentSetsStorageOptions {
 
-  @CommandLine.ArgGroup(multiplicity = "1")
-  ContentsStorageGroup contentsStorageOpts;
+    @CommandLine.ArgGroup(multiplicity = "1")
+    ContentsStorageGroup contentsStorageOpts;
 
-  static class ContentsStorageGroup {
-    @CommandLine.ArgGroup InMemoryContentsStorageOptions inmemory;
+    static class ContentsStorageGroup {
 
-    @CommandLine.ArgGroup(exclusive = false)
-    JdbcOptions jdbc;
+        @CommandLine.ArgGroup
+        InMemoryContentsStorageOptions inmemory;
 
-    static class InMemoryContentsStorageOptions {
-      @CommandLine.Option(
-          names = "--inmemory",
-          description =
-              "Flag whether to use the in-memory contents storage. Prefer a JDBC storage.")
-      boolean inmemory;
-    }
-  }
+        @CommandLine.ArgGroup(exclusive = false)
+        JdbcOptions jdbc;
 
-  public void assertNotInMemory(CommandSpec commandSpec) {
-    assertNotInMemory(commandSpec, commandSpec.name());
-  }
+        static class InMemoryContentsStorageOptions {
 
-  public void assertNotInMemory(CommandSpec commandSpec, String additionalMessage) {
-    if (contentsStorageOpts.inmemory != null) {
-      throw new ParameterException(
-          commandSpec.commandLine(),
-          "Must not use in-memory content-storage with " + additionalMessage);
-    }
-  }
-
-  public LiveContentSetsRepository createLiveContentSetsRepository(Closeables closeables)
-      throws Exception {
-    return LiveContentSetsRepository.builder()
-        .persistenceSpi(createPersistenceSpi(closeables))
-        .build();
-  }
-
-  private PersistenceSpi createPersistenceSpi(Closeables closeables) throws Exception {
-    if (contentsStorageOpts.inmemory != null) {
-      return new InMemoryPersistenceSpi();
-    }
-    if (contentsStorageOpts.jdbc != null) {
-      return createJdbcPersistenceSpi(closeables, contentsStorageOpts.jdbc);
+            @CommandLine.Option(names = "--inmemory", description = "Flag whether to use the in-memory contents storage. Prefer a JDBC storage.")
+            boolean inmemory;
+        }
     }
 
-    throw new IllegalStateException("No contents-storage configured");
-  }
-
-  private PersistenceSpi createJdbcPersistenceSpi(Closeables closeables, JdbcOptions jdbc)
-      throws Exception {
-    DataSource dataSource = closeables.maybeAdd(jdbc.createDataSource());
-    SchemaCreateStrategy schemaCreateStrategy = jdbc.getSchemaCreateStrategy();
-    if (schemaCreateStrategy != null) {
-      try (Connection conn = dataSource.getConnection()) {
-        schemaCreateStrategy.apply(conn);
-      }
+    public void assertNotInMemory(CommandSpec commandSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return JdbcPersistenceSpi.builder().dataSource(dataSource).fetchSize(jdbc.fetchSize).build();
-  }
+
+    public void assertNotInMemory(CommandSpec commandSpec, String additionalMessage) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public LiveContentSetsRepository createLiveContentSetsRepository(Closeables closeables) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private PersistenceSpi createPersistenceSpi(Closeables closeables) throws Exception {
+        if (contentsStorageOpts.inmemory != null) {
+            return new InMemoryPersistenceSpi();
+        }
+        if (contentsStorageOpts.jdbc != null) {
+            return createJdbcPersistenceSpi(closeables, contentsStorageOpts.jdbc);
+        }
+        throw new IllegalStateException("No contents-storage configured");
+    }
+
+    private PersistenceSpi createJdbcPersistenceSpi(Closeables closeables, JdbcOptions jdbc) throws Exception {
+        DataSource dataSource = closeables.maybeAdd(jdbc.createDataSource());
+        SchemaCreateStrategy schemaCreateStrategy = jdbc.getSchemaCreateStrategy();
+        if (schemaCreateStrategy != null) {
+            try (Connection conn = dataSource.getConnection()) {
+                schemaCreateStrategy.apply(conn);
+            }
+        }
+        return JdbcPersistenceSpi.builder().dataSource(dataSource).fetchSize(jdbc.fetchSize).build();
+    }
 }

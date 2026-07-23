@@ -26,15 +26,16 @@ import org.projectnessie.services.authz.BatchAccessChecker;
 @AuthorizerType("CEL")
 @Dependent
 public class CelAuthorizer implements Authorizer {
-  private final CompiledAuthorizationRules compiledRules;
 
-  @Inject
-  public CelAuthorizer(CompiledAuthorizationRules compiledRules) {
-    this.compiledRules = compiledRules;
-  }
+    private final CompiledAuthorizationRules compiledRules;
 
-  @Override
-  public BatchAccessChecker startAccessCheck(AccessContext context, ApiContext apiContext) {
-    return new CelBatchAccessChecker(compiledRules, context, apiContext);
-  }
+    @Inject
+    public CelAuthorizer(CompiledAuthorizationRules compiledRules) {
+        this.compiledRules = compiledRules;
+    }
+
+    @Override
+    public BatchAccessChecker startAccessCheck(AccessContext context, ApiContext apiContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -26,27 +26,25 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 @JsonSerialize(as = ImmutableIcebergUpdateNamespacePropertiesRequest.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    as = ImmutableIcebergUpdateNamespacePropertiesRequest.class)
+@tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergUpdateNamespacePropertiesRequest.class)
 @JsonDeserialize(as = ImmutableIcebergUpdateNamespacePropertiesRequest.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    as = ImmutableIcebergUpdateNamespacePropertiesRequest.class)
+@tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergUpdateNamespacePropertiesRequest.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergUpdateNamespacePropertiesRequest {
 
-  List<String> removals();
+    List<String> removals();
 
-  Map<String, String> updates();
+    Map<String, String> updates();
 
-  static Builder builder() {
-    return ImmutableIcebergUpdateNamespacePropertiesRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    IcebergUpdateNamespacePropertiesRequest build();
-  }
+    @SuppressWarnings("unused")
+    interface Builder {
+
+        IcebergUpdateNamespacePropertiesRequest build();
+    }
 }

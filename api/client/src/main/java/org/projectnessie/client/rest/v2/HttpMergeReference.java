@@ -25,47 +25,20 @@ import org.projectnessie.model.MergeResponse;
 import org.projectnessie.model.Reference;
 
 final class HttpMergeReference extends BaseMergeReferenceBuilder {
-  private final HttpClient client;
 
-  public HttpMergeReference(HttpClient client) {
-    this.client = client;
-  }
+    private final HttpClient client;
 
-  @Override
-  public MergeReferenceBuilder keepIndividualCommits(boolean keepIndividualCommits) {
-    if (keepIndividualCommits) {
-      throw new IllegalArgumentException("Commits are always squashed during merge operations.");
-    }
-    return this;
-  }
-
-  @Override
-  public MergeResponse merge() throws NessieNotFoundException, NessieConflictException {
-    @SuppressWarnings("deprecation")
-    ImmutableMerge.Builder merge =
-        ImmutableMerge.builder()
-            .fromHash(fromHash)
-            .fromRefName(fromRefName)
-            .message(message)
-            .commitMeta(commitMeta)
-            .isDryRun(dryRun)
-            .isFetchAdditionalInfo(fetchAdditionalInfo)
-            .isReturnConflictAsResult(returnConflictAsResult);
-
-    if (defaultMergeMode != null) {
-      merge.defaultKeyMergeMode(defaultMergeMode);
+    public HttpMergeReference(HttpClient client) {
+        this.client = client;
     }
 
-    if (mergeModes != null) {
-      merge.keyMergeModes(mergeModes.values());
+    @Override
+    public MergeReferenceBuilder keepIndividualCommits(boolean keepIndividualCommits) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return client
-        .newRequest()
-        .path("trees/{ref}/history/merge")
-        .resolveTemplate("ref", Reference.toPathString(branchName, hash))
-        .unwrap(NessieNotFoundException.class, NessieConflictException.class)
-        .post(merge.build())
-        .readEntity(MergeResponse.class);
-  }
+    @Override
+    public MergeResponse merge() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

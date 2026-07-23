@@ -21,17 +21,17 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 @Value.Immutable
 public interface HeadsAndForkPoints {
-  @Value.Parameter(order = 1)
-  Set<ObjId> getHeads();
 
-  @Value.Parameter(order = 2)
-  Set<ObjId> getForkPoints();
+    @Value.Parameter(order = 1)
+    Set<ObjId> getHeads();
 
-  @Value.Parameter(order = 3)
-  long getScanStartedAtInMicros();
+    @Value.Parameter(order = 2)
+    Set<ObjId> getForkPoints();
 
-  static HeadsAndForkPoints headsAndForkPoints(
-      Set<ObjId> heads, Set<ObjId> forkPoints, long scanStartedAtInMicros) {
-    return ImmutableHeadsAndForkPoints.of(heads, forkPoints, scanStartedAtInMicros);
-  }
+    @Value.Parameter(order = 3)
+    long getScanStartedAtInMicros();
+
+    static HeadsAndForkPoints headsAndForkPoints(Set<ObjId> heads, Set<ObjId> forkPoints, long scanStartedAtInMicros) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

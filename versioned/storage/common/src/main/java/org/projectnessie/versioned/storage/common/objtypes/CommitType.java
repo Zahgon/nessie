@@ -27,29 +27,29 @@ import org.projectnessie.versioned.storage.common.logic.InternalRef;
  * CommitLogic#identifyAllHeadsAndForkPoints(int, Consumer)}.
  */
 public enum CommitType {
-  /** Normal user commits. */
-  NORMAL("n"),
-  /** Commits against {@link InternalRef internal references}. */
-  INTERNAL("i");
 
-  private static final CommitType[] ALL_COMMIT_TYPES = CommitType.values();
+    /**
+     * Normal user commits.
+     */
+    NORMAL("n"),
+    /**
+     * Commits against {@link InternalRef internal references}.
+     */
+    INTERNAL("i");
 
-  private final String shortName;
+    private static final CommitType[] ALL_COMMIT_TYPES = CommitType.values();
 
-  CommitType(String shortName) {
-    this.shortName = shortName;
-  }
+    private final String shortName;
 
-  public static CommitType fromShortName(String shortName) {
-    for (CommitType type : ALL_COMMIT_TYPES) {
-      if (type.shortName().equals(shortName)) {
-        return type;
-      }
+    CommitType(String shortName) {
+        this.shortName = shortName;
     }
-    throw new IllegalStateException("Unknown commit short type name " + shortName);
-  }
 
-  public String shortName() {
-    return shortName;
-  }
+    public static CommitType fromShortName(String shortName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String shortName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

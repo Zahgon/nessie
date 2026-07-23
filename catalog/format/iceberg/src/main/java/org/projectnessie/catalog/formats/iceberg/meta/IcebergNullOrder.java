@@ -28,66 +28,52 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 @JsonSerialize(using = IcebergNullOrder.IcebergNullOrderSerializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = IcebergNullOrder.IcebergNullOrderSerializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = IcebergNullOrder.IcebergNullOrderSerializer3.class)
 @JsonDeserialize(using = IcebergNullOrder.IcebergNullOrderDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = IcebergNullOrder.IcebergNullOrderDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = IcebergNullOrder.IcebergNullOrderDeserializer3.class)
 public interface IcebergNullOrder {
-  String name();
 
-  String jsonValue();
+    String name();
 
-  String NULLS_FIRST_VALUE = "nulls-first";
-  String NULLS_LAST_VALUE = "nulls-last";
-  IcebergNullOrder NULLS_FIRST = ImmutableIcebergNullOrder.of("NULLS_FIRST", NULLS_FIRST_VALUE);
-  IcebergNullOrder NULLS_LAST = ImmutableIcebergNullOrder.of("NULLS_LAST", NULLS_LAST_VALUE);
+    String jsonValue();
 
-  class IcebergNullOrderSerializer extends JsonSerializer<IcebergNullOrder> {
-    @Override
-    public void serialize(IcebergNullOrder value, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeString(value.jsonValue());
+    String NULLS_FIRST_VALUE = "nulls-first";
+
+    String NULLS_LAST_VALUE = "nulls-last";
+
+    IcebergNullOrder NULLS_FIRST = ImmutableIcebergNullOrder.of("NULLS_FIRST", NULLS_FIRST_VALUE);
+
+    IcebergNullOrder NULLS_LAST = ImmutableIcebergNullOrder.of("NULLS_LAST", NULLS_LAST_VALUE);
+
+    class IcebergNullOrderSerializer extends JsonSerializer<IcebergNullOrder> {
+
+        @Override
+        public void serialize(IcebergNullOrder value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class IcebergNullOrderDeserializer extends JsonDeserializer<IcebergNullOrder> {
-    @Override
-    public IcebergNullOrder deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      String text = p.getText();
-      return switch (text) {
-        case NULLS_FIRST_VALUE -> NULLS_FIRST;
-        case NULLS_LAST_VALUE -> NULLS_LAST;
-        default -> ImmutableIcebergNullOrder.of(text, text);
-      };
-    }
-  }
+    class IcebergNullOrderDeserializer extends JsonDeserializer<IcebergNullOrder> {
 
-  class IcebergNullOrderSerializer3
-      extends tools.jackson.databind.ValueSerializer<IcebergNullOrder> {
-    @Override
-    public void serialize(
-        IcebergNullOrder value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers)
-        throws tools.jackson.core.JacksonException {
-      gen.writeString(value.jsonValue());
+        @Override
+        public IcebergNullOrder deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class IcebergNullOrderDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<IcebergNullOrder> {
-    @Override
-    public IcebergNullOrder deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      String text = p.getString();
-      return switch (text) {
-        case NULLS_FIRST_VALUE -> NULLS_FIRST;
-        case NULLS_LAST_VALUE -> NULLS_LAST;
-        default -> ImmutableIcebergNullOrder.of(text, text);
-      };
+    class IcebergNullOrderSerializer3 extends tools.jackson.databind.ValueSerializer<IcebergNullOrder> {
+
+        @Override
+        public void serialize(IcebergNullOrder value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    class IcebergNullOrderDeserializer3 extends tools.jackson.databind.ValueDeserializer<IcebergNullOrder> {
+
+        @Override
+        public IcebergNullOrder deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

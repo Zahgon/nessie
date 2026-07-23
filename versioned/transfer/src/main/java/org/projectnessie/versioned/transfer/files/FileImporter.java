@@ -17,7 +17,6 @@ package org.projectnessie.versioned.transfer.files;
 
 import static java.nio.file.Files.newInputStream;
 import static org.projectnessie.versioned.transfer.ExportImportConstants.DEFAULT_BUFFER_SIZE;
-
 import jakarta.annotation.Nonnull;
 import java.io.BufferedInputStream;
 import java.io.IOException;
@@ -26,39 +25,44 @@ import java.nio.file.Path;
 import org.immutables.value.Value;
 import org.projectnessie.versioned.transfer.ExportImportConstants;
 
-/** Nessie importer using data from directory. */
+/**
+ * Nessie importer using data from directory.
+ */
 @Value.Immutable
 public abstract class FileImporter implements ImportFileSupplier {
-  public static Builder builder() {
-    return ImmutableFileImporter.builder();
-  }
 
-  public interface Builder {
-    Builder sourceDirectory(Path sourceDirectory);
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    /**
-     * Optional, specify a different buffer size than the default value of {@value
-     * ExportImportConstants#DEFAULT_BUFFER_SIZE}.
-     */
-    Builder inputBufferSize(int inputBufferSize);
+    public interface Builder {
 
-    FileImporter build();
-  }
+        Builder sourceDirectory(Path sourceDirectory);
 
-  @Value.Default
-  int inputBufferSize() {
-    return DEFAULT_BUFFER_SIZE;
-  }
+        /**
+         * Optional, specify a different buffer size than the default value of {@value
+         * ExportImportConstants#DEFAULT_BUFFER_SIZE}.
+         */
+        Builder inputBufferSize(int inputBufferSize);
 
-  abstract Path sourceDirectory();
+        FileImporter build();
+    }
 
-  @Override
-  @Nonnull
-  public InputStream newFileInput(@Nonnull String fileName) throws IOException {
-    return new BufferedInputStream(
-        newInputStream(sourceDirectory().resolve(fileName)), inputBufferSize());
-  }
+    @Value.Default
+    int inputBufferSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() {}
+    abstract Path sourceDirectory();
+
+    @Override
+    @Nonnull
+    public InputStream newFileInput(@Nonnull String fileName) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

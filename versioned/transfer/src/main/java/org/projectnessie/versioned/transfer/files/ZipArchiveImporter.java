@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.transfer.files;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import jakarta.annotation.Nonnull;
 import java.io.BufferedInputStream;
 import java.io.FileNotFoundException;
@@ -27,41 +26,38 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.immutables.value.Value;
 
-/** Nessie importer using data from a ZIP file. */
+/**
+ * Nessie importer using data from a ZIP file.
+ */
 @Value.Immutable
 public abstract class ZipArchiveImporter implements ImportFileSupplier {
-  public static Builder builder() {
-    return ImmutableZipArchiveImporter.builder();
-  }
 
-  public interface Builder {
-    Builder sourceZipFile(Path sourceZipFile);
-
-    ZipArchiveImporter build();
-  }
-
-  abstract Path sourceZipFile();
-
-  @Value.Lazy
-  ZipFile zipFile() throws IOException {
-    return new ZipFile(sourceZipFile().toFile());
-  }
-
-  @Override
-  @Nonnull
-  public InputStream newFileInput(@Nonnull String fileName) throws IOException {
-    @SuppressWarnings("resource")
-    ZipFile zip = zipFile();
-    ZipEntry entry = zip.getEntry(fileName);
-    if (entry == null) {
-      throw new FileNotFoundException(fileName);
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    checkState(!entry.isDirectory(), "%s is a directory, expect a file", fileName);
-    return new BufferedInputStream(zip.getInputStream(entry));
-  }
 
-  @Override
-  public void close() throws IOException {
-    zipFile().close();
-  }
+    public interface Builder {
+
+        Builder sourceZipFile(Path sourceZipFile);
+
+        ZipArchiveImporter build();
+    }
+
+    abstract Path sourceZipFile();
+
+    @Value.Lazy
+    ZipFile zipFile() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public InputStream newFileInput(@Nonnull String fileName) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

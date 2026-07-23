@@ -30,65 +30,31 @@ import org.projectnessie.versioned.TagName;
 import org.projectnessie.versioned.WithHash;
 
 public final class RefUtil {
-  private RefUtil() {}
 
-  public static NamedRef toNamedRef(@Nonnull Reference reference) {
-    Objects.requireNonNull(reference, "reference must not be null");
-    if (reference instanceof Branch) {
-      return BranchName.of(reference.getName());
+    private RefUtil() {
     }
-    if (reference instanceof Tag) {
-      return TagName.of(reference.getName());
-    }
-    if (reference instanceof Detached) {
-      return DetachedRef.INSTANCE;
-    }
-    throw new IllegalArgumentException(String.format("Unsupported reference '%s'", reference));
-  }
 
-  public static NamedRef toNamedRef(
-      @Nonnull ReferenceType referenceType, @Nonnull String referenceName) {
-    Objects.requireNonNull(referenceType, "referenceType must not be null");
-    return switch (referenceType) {
-      case BRANCH -> BranchName.of(referenceName);
-      case TAG -> TagName.of(referenceName);
-      default ->
-          throw new IllegalArgumentException(
-              String.format("Invalid reference type '%s'", referenceType));
-    };
-  }
+    public static NamedRef toNamedRef(@Nonnull Reference reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Reference toReference(@Nonnull NamedRef namedRef, Hash hash) {
-    Objects.requireNonNull(namedRef, "namedRef must not be null");
-    return toReference(namedRef, hash != null ? hash.asString() : null);
-  }
+    public static NamedRef toNamedRef(@Nonnull ReferenceType referenceType, @Nonnull String referenceName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Reference toReference(@Nonnull NamedRef namedRef, String hash) {
-    Objects.requireNonNull(namedRef, "namedRef must not be null");
-    if (namedRef instanceof BranchName) {
-      return Branch.of(namedRef.getName(), hash);
+    public static Reference toReference(@Nonnull NamedRef namedRef, Hash hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (namedRef instanceof TagName) {
-      return Tag.of(namedRef.getName(), hash);
-    }
-    if (namedRef instanceof DetachedRef) {
-      return Detached.of(
-          Objects.requireNonNull(hash, "hash must not be null for detached references"));
-    }
-    throw new IllegalArgumentException(String.format("Unsupported named reference '%s'", namedRef));
-  }
 
-  public static Reference toReference(@Nonnull WithHash<NamedRef> hashWitRef) {
-    return toReference(hashWitRef.getValue(), hashWitRef.getHash());
-  }
+    public static Reference toReference(@Nonnull NamedRef namedRef, String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ReferenceType referenceType(@Nonnull NamedRef namedRef) {
-    if (namedRef instanceof BranchName) {
-      return ReferenceType.BRANCH;
+    public static Reference toReference(@Nonnull WithHash<NamedRef> hashWitRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (namedRef instanceof TagName) {
-      return ReferenceType.TAG;
+
+    public static ReferenceType referenceType(@Nonnull NamedRef namedRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalArgumentException(String.format("Not a branch or tag: %s", namedRef));
-  }
 }

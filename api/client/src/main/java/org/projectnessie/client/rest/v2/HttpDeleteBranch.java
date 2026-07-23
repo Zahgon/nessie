@@ -20,16 +20,15 @@ import org.projectnessie.client.http.HttpClient;
 import org.projectnessie.model.Branch;
 import org.projectnessie.model.Reference.ReferenceType;
 
-final class HttpDeleteBranch extends BaseHttpDeleteReference<Branch, DeleteBranchBuilder>
-    implements DeleteBranchBuilder {
+final class HttpDeleteBranch extends BaseHttpDeleteReference<Branch, DeleteBranchBuilder> implements DeleteBranchBuilder {
 
-  HttpDeleteBranch(HttpClient client) {
-    super(client);
-    refType(ReferenceType.BRANCH);
-  }
+    HttpDeleteBranch(HttpClient client) {
+        super(client);
+        refType(ReferenceType.BRANCH);
+    }
 
-  @Override
-  public DeleteBranchBuilder branchName(String branchName) {
-    return refName(branchName);
-  }
+    @Override
+    public DeleteBranchBuilder branchName(String branchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

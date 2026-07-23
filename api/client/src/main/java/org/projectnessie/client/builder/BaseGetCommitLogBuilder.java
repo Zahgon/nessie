@@ -23,64 +23,60 @@ import org.projectnessie.model.FetchOption;
 import org.projectnessie.model.LogResponse;
 import org.projectnessie.model.LogResponse.LogEntry;
 
-public abstract class BaseGetCommitLogBuilder<PARAMS>
-    extends BaseOnReferenceBuilder<GetCommitLogBuilder> implements GetCommitLogBuilder {
+public abstract class BaseGetCommitLogBuilder<PARAMS> extends BaseOnReferenceBuilder<GetCommitLogBuilder> implements GetCommitLogBuilder {
 
-  private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
-  private String pageToken;
+    private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
 
-  protected Integer maxRecords;
-  protected FetchOption fetchOption;
-  protected String filter;
-  protected String untilHash;
+    private String pageToken;
 
-  protected BaseGetCommitLogBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
-    this.paramsForPage = paramsForPage;
-  }
+    protected Integer maxRecords;
 
-  @Override
-  public GetCommitLogBuilder fetch(FetchOption fetchOption) {
-    this.fetchOption = fetchOption;
-    return this;
-  }
+    protected FetchOption fetchOption;
 
-  @Override
-  public GetCommitLogBuilder untilHash(String untilHash) {
-    this.untilHash = untilHash;
-    return this;
-  }
+    protected String filter;
 
-  @Override
-  public GetCommitLogBuilder maxRecords(int maxRecords) {
-    this.maxRecords = maxRecords;
-    return this;
-  }
+    protected String untilHash;
 
-  @Override
-  public GetCommitLogBuilder pageToken(String pageToken) {
-    this.pageToken = pageToken;
-    return this;
-  }
+    protected BaseGetCommitLogBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
+        this.paramsForPage = paramsForPage;
+    }
 
-  @Override
-  public GetCommitLogBuilder filter(String filter) {
-    this.filter = filter;
-    return this;
-  }
+    @Override
+    public GetCommitLogBuilder fetch(FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract PARAMS params();
+    @Override
+    public GetCommitLogBuilder untilHash(String untilHash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public LogResponse get() throws NessieNotFoundException {
-    return get(paramsForPage.apply(params(), pageToken));
-  }
+    @Override
+    public GetCommitLogBuilder maxRecords(int maxRecords) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract LogResponse get(PARAMS p) throws NessieNotFoundException;
+    @Override
+    public GetCommitLogBuilder pageToken(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Stream<LogEntry> stream() throws NessieNotFoundException {
-    PARAMS p = params();
-    return StreamingUtil.generateStream(
-        LogResponse::getLogEntries, pageToken -> get(paramsForPage.apply(p, pageToken)));
-  }
+    @Override
+    public GetCommitLogBuilder filter(String filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected abstract PARAMS params();
+
+    @Override
+    public LogResponse get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected abstract LogResponse get(PARAMS p) throws NessieNotFoundException;
+
+    @Override
+    public Stream<LogEntry> stream() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

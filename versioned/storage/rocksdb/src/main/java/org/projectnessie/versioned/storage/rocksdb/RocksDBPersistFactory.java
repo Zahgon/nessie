@@ -22,15 +22,15 @@ import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 final class RocksDBPersistFactory implements PersistFactory {
 
-  private final RocksDBBackend backend;
+    private final RocksDBBackend backend;
 
-  RocksDBPersistFactory(RocksDBBackend backend) {
-    this.backend = backend;
-  }
+    RocksDBPersistFactory(RocksDBBackend backend) {
+        this.backend = backend;
+    }
 
-  @Override
-  @Nonnull
-  public Persist newPersist(@Nonnull StoreConfig config) {
-    return new RocksDBPersist(backend, backend.repo(config), config);
-  }
+    @Override
+    @Nonnull
+    public Persist newPersist(@Nonnull StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

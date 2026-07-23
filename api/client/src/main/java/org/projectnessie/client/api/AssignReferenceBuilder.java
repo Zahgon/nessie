@@ -28,33 +28,30 @@ import org.projectnessie.model.Tag;
  *
  * @since {@link NessieApiV2}
  */
-public interface AssignReferenceBuilder<T extends Reference>
-    extends ChangeReferenceBuilder<AssignReferenceBuilder<Reference>> {
+public interface AssignReferenceBuilder<T extends Reference> extends ChangeReferenceBuilder<AssignReferenceBuilder<Reference>> {
 
-  @SuppressWarnings("unchecked")
-  default AssignReferenceBuilder<Branch> asBranch() {
-    refType(Reference.ReferenceType.BRANCH);
-    return (AssignReferenceBuilder<Branch>) this;
-  }
+    @SuppressWarnings("unchecked")
+    default AssignReferenceBuilder<Branch> asBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  default AssignReferenceBuilder<Tag> asTag() {
-    refType(Reference.ReferenceType.TAG);
-    return (AssignReferenceBuilder<Tag>) this;
-  }
+    @SuppressWarnings("unchecked")
+    default AssignReferenceBuilder<Tag> asTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unchecked")
-  @Override
-  default <R extends Reference> AssignReferenceBuilder<R> reference(R reference) {
-    return (AssignReferenceBuilder<R>) ChangeReferenceBuilder.super.reference(reference);
-  }
+    @SuppressWarnings("unchecked")
+    @Override
+    default <R extends Reference> AssignReferenceBuilder<R> reference(R reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  AssignReferenceBuilder<T> assignTo(
-      @Valid @jakarta.validation.Valid @NotNull @jakarta.validation.constraints.NotNull
-          Reference assignTo);
+    AssignReferenceBuilder<T> assignTo(@Valid @jakarta.validation.Valid @NotNull @jakarta.validation.constraints.NotNull Reference assignTo);
 
-  void assign() throws NessieNotFoundException, NessieConflictException;
+    void assign() throws NessieNotFoundException, NessieConflictException;
 
-  /** Assigns the reference to the specified hash and returns its updated information. */
-  T assignAndGet() throws NessieNotFoundException, NessieConflictException;
+    /**
+     * Assigns the reference to the specified hash and returns its updated information.
+     */
+    T assignAndGet() throws NessieNotFoundException, NessieConflictException;
 }

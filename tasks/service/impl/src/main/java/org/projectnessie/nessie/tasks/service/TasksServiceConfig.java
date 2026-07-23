@@ -16,38 +16,36 @@
 package org.projectnessie.nessie.tasks.service;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import org.immutables.value.Value;
 
 @Value.Immutable
 public interface TasksServiceConfig {
 
-  long DEFAULT_RACE_WAIT_MILLIS_MIN = 50L;
-  long DEFAULT_RACE_WAIT_MILLIS_MAX = 200L;
+    long DEFAULT_RACE_WAIT_MILLIS_MIN = 50L;
 
-  @Value.Parameter(order = 1)
-  String name();
+    long DEFAULT_RACE_WAIT_MILLIS_MAX = 200L;
 
-  @Value.Parameter(order = 2)
-  @Value.Default
-  default long raceWaitMillisMin() {
-    return DEFAULT_RACE_WAIT_MILLIS_MIN;
-  }
+    @Value.Parameter(order = 1)
+    String name();
 
-  @Value.Parameter(order = 3)
-  @Value.Default
-  default long raceWaitMillisMax() {
-    return DEFAULT_RACE_WAIT_MILLIS_MAX;
-  }
+    @Value.Parameter(order = 2)
+    @Value.Default
+    default long raceWaitMillisMin() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static TasksServiceConfig tasksServiceConfig(
-      String name, long raceWaitMillisMin, long raceWaitMillisMax) {
-    return ImmutableTasksServiceConfig.of(name, raceWaitMillisMin, raceWaitMillisMax);
-  }
+    @Value.Parameter(order = 3)
+    @Value.Default
+    default long raceWaitMillisMax() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Check
-  default void check() {
-    checkState(raceWaitMillisMin() < raceWaitMillisMax());
-    checkState(raceWaitMillisMin() > 0L);
-  }
+    static TasksServiceConfig tasksServiceConfig(String name, long raceWaitMillisMin, long raceWaitMillisMax) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.model;
 
 import static org.projectnessie.model.Validation.validateHashOrRelativeSpec;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -42,52 +41,45 @@ import org.immutables.value.Value;
 @JsonTypeName("DETACHED")
 public interface Detached extends Reference {
 
-  String REF_NAME = "DETACHED";
+    String REF_NAME = "DETACHED";
 
-  @Override
-  @Value.Redacted
-  @JsonIgnore
-  default String getName() {
-    return REF_NAME;
-  }
+    @Override
+    @Value.Redacted
+    @JsonIgnore
+    default String getName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @NotEmpty
-  @jakarta.validation.constraints.NotEmpty
-  @Value.Parameter(order = 1)
-  @Pattern(
-      regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX,
-      message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
-  String getHash();
+    @Override
+    @NotEmpty
+    @jakarta.validation.constraints.NotEmpty
+    @Value.Parameter(order = 1)
+    @Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_REGEX, message = Validation.HASH_OR_RELATIVE_COMMIT_SPEC_MESSAGE)
+    String getHash();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Override
-  @Value.Parameter(order = 2)
-  ReferenceMetadata getMetadata();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Override
+    @Value.Parameter(order = 2)
+    ReferenceMetadata getMetadata();
 
-  /** Validation rule using {@link Validation#validateHashOrRelativeSpec(String)}. */
-  @Value.Check
-  @Override
-  default void checkHash() {
-    // Note: a detached hash must have a start commit ID (absolute part); this is going to be
-    // checked by the service layer.
-    validateHashOrRelativeSpec(getHash());
-  }
+    @Value.Check
+    @Override
+    default void checkHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default ReferenceType getType() {
-    throw new UnsupportedOperationException("Illegal use of detached reference");
-  }
+    @Override
+    default ReferenceType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ImmutableDetached.Builder builder() {
-    return ImmutableDetached.builder();
-  }
+    static ImmutableDetached.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Detached of(String hash) {
-    return ImmutableDetached.of(hash, null);
-  }
+    static Detached of(String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

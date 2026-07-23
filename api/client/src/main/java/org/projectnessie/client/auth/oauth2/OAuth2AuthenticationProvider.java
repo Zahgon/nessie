@@ -25,98 +25,66 @@ import org.projectnessie.client.http.RequestContext;
 
 public class OAuth2AuthenticationProvider implements NessieAuthenticationProvider {
 
-  public static final String AUTH_TYPE_VALUE = "OAUTH2";
+    public static final String AUTH_TYPE_VALUE = "OAUTH2";
 
-  @Override
-  public String getAuthTypeValue() {
-    return AUTH_TYPE_VALUE;
-  }
-
-  @Override
-  public HttpAuthentication build(Function<String, String> configSupplier) {
-    return create(newAuthenticator(configSupplier));
-  }
-
-  /**
-   * Creates a new {@link OAuth2Authenticator} from the given config supplier.
-   *
-   * <p>The returned authenticator is not started yet.
-   */
-  public static OAuth2Authenticator newAuthenticator(Function<String, String> configSupplier) {
-    return newAuthenticator(OAuth2AuthenticatorConfig.fromConfigSupplier(configSupplier));
-  }
-
-  /**
-   * Creates a new {@link OAuth2Authenticator} from the given config.
-   *
-   * <p>The returned authenticator is not started yet.
-   */
-  public static OAuth2Authenticator newAuthenticator(OAuth2AuthenticatorConfig config) {
-    OAuth2ClientConfig clientConfig =
-        config instanceof OAuth2ClientConfig oAuth2ClientConfig
-            ? oAuth2ClientConfig
-            : OAuth2ClientConfig.builder().from(config).build();
-    return new OAuth2Client(clientConfig);
-  }
-
-  /**
-   * Creates a new {@link OAuth2Authenticator} from the given config.
-   *
-   * <p>The returned authentication is not started yet.
-   */
-  public static HttpAuthentication create(OAuth2AuthenticatorConfig config) {
-    return create(newAuthenticator(config));
-  }
-
-  /**
-   * Creates a new {@link OAuth2Authenticator} from the given authenticator.
-   *
-   * <p>The returned authentication is not started yet.
-   */
-  public static HttpAuthentication create(OAuth2Authenticator authenticator) {
-    return new OAuth2Authentication(authenticator);
-  }
-
-  static class OAuth2Authentication implements HttpAuthentication {
-
-    private final OAuth2Authenticator authenticator;
-
-    OAuth2Authentication(OAuth2Authenticator authenticator) {
-      Objects.requireNonNull(
-          authenticator,
-          "OAuth2Authenticator must not be null for authentication type " + AUTH_TYPE_VALUE);
-      this.authenticator = authenticator;
+    @Override
+    public String getAuthTypeValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void start() {
-      authenticator.start();
+    public HttpAuthentication build(Function<String, String> configSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public HttpAuthentication copy() {
-      return new OAuth2Authentication(authenticator.copy());
+    public static OAuth2Authenticator newAuthenticator(Function<String, String> configSupplier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public void applyToHttpClient(HttpClient.Builder client) {
-      client.addRequestFilter(this::applyToHttpRequest);
+    public static OAuth2Authenticator newAuthenticator(OAuth2AuthenticatorConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public void applyToHttpRequest(RequestContext context) {
-      AccessToken token = authenticator.authenticate();
-      if (!token.getTokenType().toLowerCase(Locale.ROOT).equals("bearer")) {
-        throw new IllegalArgumentException(
-            "OAuth2 token type returned from the authenticating server must be 'Bearer', but was: "
-                + token.getTokenType());
-      }
-      context.putHeader("Authorization", "Bearer " + token.getPayload());
+    public static HttpAuthentication create(OAuth2AuthenticatorConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public void close() {
-      authenticator.close();
+    public static HttpAuthentication create(OAuth2Authenticator authenticator) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    static class OAuth2Authentication implements HttpAuthentication {
+
+        private final OAuth2Authenticator authenticator;
+
+        OAuth2Authentication(OAuth2Authenticator authenticator) {
+            Objects.requireNonNull(authenticator, "OAuth2Authenticator must not be null for authentication type " + AUTH_TYPE_VALUE);
+            this.authenticator = authenticator;
+        }
+
+        @Override
+        public void start() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public HttpAuthentication copy() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void applyToHttpClient(HttpClient.Builder client) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void applyToHttpRequest(RequestContext context) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

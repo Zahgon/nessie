@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cassandra.serializers;
 
 import static org.projectnessie.versioned.storage.common.objtypes.TagObj.tag;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -36,66 +35,28 @@ import org.projectnessie.versioned.storage.common.proto.StorageTypes.Headers;
 
 public class TagObjSerializer extends ObjSerializer<TagObj> {
 
-  private static final CqlColumn COL_TAG_MESSAGE =
-      new CqlColumn("t_message", CqlColumnType.VARCHAR);
-  private static final CqlColumn COL_TAG_HEADERS =
-      new CqlColumn("t_headers", CqlColumnType.VARBINARY);
-  private static final CqlColumn COL_TAG_SIGNATURE =
-      new CqlColumn("t_signature", CqlColumnType.VARBINARY);
+    private static final CqlColumn COL_TAG_MESSAGE = new CqlColumn("t_message", CqlColumnType.VARCHAR);
 
-  private static final Set<CqlColumn> COLS =
-      ImmutableSet.of(COL_TAG_MESSAGE, COL_TAG_HEADERS, COL_TAG_SIGNATURE);
+    private static final CqlColumn COL_TAG_HEADERS = new CqlColumn("t_headers", CqlColumnType.VARBINARY);
 
-  public static final ObjSerializer<TagObj> INSTANCE = new TagObjSerializer();
+    private static final CqlColumn COL_TAG_SIGNATURE = new CqlColumn("t_signature", CqlColumnType.VARBINARY);
 
-  private TagObjSerializer() {
-    super(COLS);
-  }
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_TAG_MESSAGE, COL_TAG_HEADERS, COL_TAG_SIGNATURE);
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      TagObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize) {
-    stmt.setString(COL_TAG_MESSAGE.name(), obj.message());
-    Headers.Builder hb = Headers.newBuilder();
-    CommitHeaders headers = obj.headers();
-    if (headers != null) {
-      for (String h : headers.keySet()) {
-        hb.addHeaders(HeaderEntry.newBuilder().setName(h).addAllValues(headers.getAll(h)));
-      }
-    }
-    stmt.setByteBuffer(COL_TAG_HEADERS.name(), ByteBuffer.wrap(hb.build().toByteArray()));
-    ByteString signature = obj.signature();
-    stmt.setByteBuffer(
-        COL_TAG_SIGNATURE.name(), signature != null ? signature.asReadOnlyByteBuffer() : null);
-  }
+    public static final ObjSerializer<TagObj> INSTANCE = new TagObjSerializer();
 
-  @Override
-  public TagObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    CommitHeaders tagHeaders = null;
-    try {
-      Headers headers = Headers.parseFrom(row.getByteBuffer(COL_TAG_HEADERS.name()));
-      if (headers.getHeadersCount() > 0) {
-        CommitHeaders.Builder h = CommitHeaders.newCommitHeaders();
-        for (HeaderEntry e : headers.getHeadersList()) {
-          for (String v : e.getValuesList()) {
-            h.add(e.getName(), v);
-          }
-        }
-        tagHeaders = h.build();
-      }
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    private TagObjSerializer() {
+        super(COLS);
     }
 
-    return tag(
-        id,
-        referenced,
-        row.getString(COL_TAG_MESSAGE.name()),
-        tagHeaders,
-        CassandraSerde.deserializeBytes(row, COL_TAG_SIGNATURE.name()));
-  }
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(TagObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public TagObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

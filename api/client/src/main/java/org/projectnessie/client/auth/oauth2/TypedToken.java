@@ -18,40 +18,56 @@ package org.projectnessie.client.auth.oauth2;
 import java.net.URI;
 import org.immutables.value.Value;
 
-/** Represents a token with a specific type URI. Such tokens are used in the Token Exchange flow. */
+/**
+ * Represents a token with a specific type URI. Such tokens are used in the Token Exchange flow.
+ */
 @Value.Immutable
 public interface TypedToken extends Token {
 
-  /** Indicates that the token is an OAuth 2.0 access token. */
-  URI URN_ACCESS_TOKEN = URI.create("urn:ietf:params:oauth:token-type:access_token");
+    /**
+     * Indicates that the token is an OAuth 2.0 access token.
+     */
+    URI URN_ACCESS_TOKEN = URI.create("urn:ietf:params:oauth:token-type:access_token");
 
-  /** Indicates that the token is an OAuth 2.0 refresh token. */
-  URI URN_REFRESH_TOKEN = URI.create("urn:ietf:params:oauth:token-type:refresh_token");
+    /**
+     * Indicates that the token is an OAuth 2.0 refresh token.
+     */
+    URI URN_REFRESH_TOKEN = URI.create("urn:ietf:params:oauth:token-type:refresh_token");
 
-  /** Indicates that the token is an OpenID Core ID Token. */
-  URI URN_ID_TOKEN = URI.create("urn:ietf:params:oauth:token-type:id_token");
+    /**
+     * Indicates that the token is an OpenID Core ID Token.
+     */
+    URI URN_ID_TOKEN = URI.create("urn:ietf:params:oauth:token-type:id_token");
 
-  /** Indicates that the token is a base64url-encoded SAML 1.1 assertion. */
-  URI URN_SAML1 = URI.create("urn:ietf:params:oauth:token-type:saml1");
+    /**
+     * Indicates that the token is a base64url-encoded SAML 1.1 assertion.
+     */
+    URI URN_SAML1 = URI.create("urn:ietf:params:oauth:token-type:saml1");
 
-  /** Indicates that the token is a base64url-encoded SAML 2.0 assertion. */
-  URI URN_SAML2 = URI.create("urn:ietf:params:oauth:token-type:saml2");
+    /**
+     * Indicates that the token is a base64url-encoded SAML 2.0 assertion.
+     */
+    URI URN_SAML2 = URI.create("urn:ietf:params:oauth:token-type:saml2");
 
-  /** Indicates that the token is a JWT. */
-  URI URN_JWT = URI.create("urn:ietf:params:oauth:token-type:jwt");
+    /**
+     * Indicates that the token is a JWT.
+     */
+    URI URN_JWT = URI.create("urn:ietf:params:oauth:token-type:jwt");
 
-  /** The type of the token. */
-  URI getTokenType();
+    /**
+     * The type of the token.
+     */
+    URI getTokenType();
 
-  static TypedToken of(String payload, URI type) {
-    return ImmutableTypedToken.builder().payload(payload).tokenType(type).build();
-  }
+    static TypedToken of(String payload, URI type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static TypedToken of(Token token, URI type) {
-    return ImmutableTypedToken.builder().from(token).tokenType(type).build();
-  }
+    static TypedToken of(Token token, URI type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static TypedToken of(AccessToken accessToken) {
-    return of(accessToken, URN_ACCESS_TOKEN);
-  }
+    static TypedToken of(AccessToken accessToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

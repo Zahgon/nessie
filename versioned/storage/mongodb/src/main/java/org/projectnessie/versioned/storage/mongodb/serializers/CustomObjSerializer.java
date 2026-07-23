@@ -24,34 +24,29 @@ import org.projectnessie.versioned.storage.serialize.SmileSerialization;
 
 public class CustomObjSerializer implements ObjSerializer<Obj> {
 
-  public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
+    public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
 
-  private static final String COL_CUSTOM = "x";
+    private static final String COL_CUSTOM = "x";
 
-  private static final String COL_CUSTOM_DATA = "xd";
-  private static final String COL_CUSTOM_COMPRESSION = "xC";
+    private static final String COL_CUSTOM_DATA = "xd";
 
-  private CustomObjSerializer() {}
+    private static final String COL_CUSTOM_COMPRESSION = "xC";
 
-  @Override
-  public String fieldName() {
-    return COL_CUSTOM;
-  }
+    private CustomObjSerializer() {
+    }
 
-  @Override
-  public void objToDoc(
-      Obj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    doc.put(
-        COL_CUSTOM_DATA,
-        new Binary(
-            SmileSerialization.serializeObj(
-                obj, compression -> doc.put(COL_CUSTOM_COMPRESSION, compression.valueString()))));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Obj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    byte[] data = doc.get(COL_CUSTOM_DATA, Binary.class).getData();
-    return SmileSerialization.deserializeObj(
-        id, versionToken, data, type, referenced, doc.getString(COL_CUSTOM_COMPRESSION));
-  }
+    @Override
+    public void objToDoc(Obj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Obj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

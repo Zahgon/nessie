@@ -16,41 +16,45 @@
 package org.projectnessie.nessie.tasks.api;
 
 public enum TaskStatus {
-  /** The task is currently running. */
-  RUNNING(false, false, true),
-  /** The task has finished successfully. */
-  SUCCESS(true, false, false),
-  /** The task has failed and can be retried. */
-  ERROR_RETRY(false, true, true),
-  /** The task has failed without a way to recover. */
-  FAILURE(true, true, false),
-  ;
 
-  private final boolean finalState;
-  private final boolean error;
-  private final boolean retryable;
+    /**
+     * The task is currently running.
+     */
+    RUNNING(false, false, true),
+    /**
+     * The task has finished successfully.
+     */
+    SUCCESS(true, false, false),
+    /**
+     * The task has failed and can be retried.
+     */
+    ERROR_RETRY(false, true, true),
+    /**
+     * The task has failed without a way to recover.
+     */
+    FAILURE(true, true, false);
 
-  TaskStatus(boolean finalState, boolean error, boolean retryable) {
-    this.finalState = finalState;
-    this.error = error;
-    this.retryable = retryable;
-  }
+    private final boolean finalState;
 
-  /**
-   * Whether the status represents a final state, which will never be updated.
-   *
-   * <p>Final states are never retried and can be unconditionally cached.
-   */
-  public boolean isFinal() {
-    return finalState;
-  }
+    private final boolean error;
 
-  /** Whether the status represents an error. */
-  public boolean isError() {
-    return error;
-  }
+    private final boolean retryable;
 
-  public boolean isRetryable() {
-    return retryable;
-  }
+    TaskStatus(boolean finalState, boolean error, boolean retryable) {
+        this.finalState = finalState;
+        this.error = error;
+        this.retryable = retryable;
+    }
+
+    public boolean isFinal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isRetryable() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

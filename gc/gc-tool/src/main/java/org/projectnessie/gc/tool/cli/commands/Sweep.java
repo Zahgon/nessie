@@ -22,25 +22,17 @@ import org.projectnessie.gc.tool.cli.options.IcebergOptions;
 import org.projectnessie.gc.tool.cli.options.SweepOptions;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-    name = "sweep",
-    aliases = {"expire"},
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description =
-        "Run expire-files + delete-orphan-files phase of Nessie GC using a live-contents-set "
-            + "stored by a previous run of the mark-live command, "
-            + "must not be used with the in-memory contents-storage.")
+@CommandLine.Command(name = "sweep", aliases = { "expire" }, mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "Run expire-files + delete-orphan-files phase of Nessie GC using a live-contents-set " + "stored by a previous run of the mark-live command, " + "must not be used with the in-memory contents-storage.")
 public class Sweep extends BaseLiveSetCommand {
 
-  @CommandLine.Mixin SweepOptions sweepOptions;
+    @CommandLine.Mixin
+    SweepOptions sweepOptions;
 
-  @CommandLine.Mixin IcebergOptions icebergOptions;
+    @CommandLine.Mixin
+    IcebergOptions icebergOptions;
 
-  @Override
-  protected Integer call(
-      LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
-    return expire(
-        liveContentSetsRepository, liveContentSet, sweepOptions, icebergOptions, commandSpec);
-  }
+    @Override
+    protected Integer call(LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

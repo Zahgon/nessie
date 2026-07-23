@@ -32,21 +32,20 @@ import org.projectnessie.model.ContentKey;
 @JsonTypeName(ContentKeyErrorDetails.TYPE)
 public interface ContentKeyErrorDetails extends NessieErrorDetails {
 
-  String TYPE = "CONTENT_KEY";
+    String TYPE = "CONTENT_KEY";
 
-  @Override
-  default String getType() {
-    return TYPE;
-  }
+    @Override
+    default String getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @JsonInclude(Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Value.Parameter(order = 1)
-  ContentKey contentKey();
+    @JsonInclude(Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Value.Parameter(order = 1)
+    ContentKey contentKey();
 
-  static ContentKeyErrorDetails contentKeyErrorDetails(
-      @Nullable @jakarta.annotation.Nullable ContentKey contentKey) {
-    return ImmutableContentKeyErrorDetails.of(contentKey);
-  }
+    static ContentKeyErrorDetails contentKeyErrorDetails(@Nullable @jakarta.annotation.Nullable ContentKey contentKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

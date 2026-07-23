@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.serialize;
 import static org.projectnessie.versioned.storage.common.json.ObjIdHelper.contextualReader;
 import static org.projectnessie.versioned.storage.common.util.Compressions.compressDefault;
 import static org.projectnessie.versioned.storage.common.util.Compressions.uncompress;
-
 import java.nio.ByteBuffer;
 import java.util.function.Consumer;
 import org.projectnessie.versioned.storage.common.objtypes.Compression;
@@ -34,65 +33,30 @@ import tools.jackson.dataformat.smile.SmileMapper;
 
 public final class SmileSerialization {
 
-  private static final ObjectMapper SMILE_MAPPER =
-      SmileMapper.builder()
-          .enable(MapperFeature.DEFAULT_VIEW_INCLUSION)
-          .polymorphicTypeValidator(
-              BasicPolymorphicTypeValidator.builder().allowIfBaseType(Object.class).build())
-          .findAndAddModules()
-          .build();
-  private static final ObjectWriter SMILE_WRITER = SMILE_MAPPER.writerWithView(StorageView.class);
+    private static final ObjectMapper SMILE_MAPPER = SmileMapper.builder().enable(MapperFeature.DEFAULT_VIEW_INCLUSION).polymorphicTypeValidator(BasicPolymorphicTypeValidator.builder().allowIfBaseType(Object.class).build()).findAndAddModules().build();
 
-  private SmileSerialization() {}
+    private static final ObjectWriter SMILE_WRITER = SMILE_MAPPER.writerWithView(StorageView.class);
 
-  public static Obj deserializeObj(
-      ObjId id,
-      String versionToken,
-      byte[] data,
-      ObjType type,
-      long referenced,
-      Compression compression) {
-    ObjectReader reader = contextualReader(SMILE_MAPPER, type, id, versionToken, referenced);
-    data = uncompress(compression, data);
-    return reader.readValue(data);
-  }
+    private SmileSerialization() {
+    }
 
-  public static Obj deserializeObj(
-      ObjId id,
-      String versionToken,
-      byte[] data,
-      ObjType type,
-      long referenced,
-      String compression) {
-    return deserializeObj(
-        id, versionToken, data, type, referenced, Compression.fromValue(compression));
-  }
+    public static Obj deserializeObj(ObjId id, String versionToken, byte[] data, ObjType type, long referenced, Compression compression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Obj deserializeObj(
-      ObjId id,
-      String versionToken,
-      ByteBuffer data,
-      ObjType type,
-      long referenced,
-      Compression compression) {
-    byte[] bytes = new byte[data.remaining()];
-    data.get(bytes);
-    return deserializeObj(id, versionToken, bytes, type, referenced, compression);
-  }
+    public static Obj deserializeObj(ObjId id, String versionToken, byte[] data, ObjType type, long referenced, String compression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static Obj deserializeObj(
-      ObjId id,
-      String versionToken,
-      ByteBuffer data,
-      ObjType type,
-      long referenced,
-      String compression) {
-    byte[] bytes = new byte[data.remaining()];
-    data.get(bytes);
-    return deserializeObj(id, versionToken, bytes, type, referenced, compression);
-  }
+    public static Obj deserializeObj(ObjId id, String versionToken, ByteBuffer data, ObjType type, long referenced, Compression compression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static byte[] serializeObj(Obj obj, Consumer<Compression> compression) {
-    return compressDefault(SMILE_WRITER.writeValueAsBytes(obj), compression);
-  }
+    public static Obj deserializeObj(ObjId id, String versionToken, ByteBuffer data, ObjType type, long referenced, String compression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static byte[] serializeObj(Obj obj, Consumer<Compression> compression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

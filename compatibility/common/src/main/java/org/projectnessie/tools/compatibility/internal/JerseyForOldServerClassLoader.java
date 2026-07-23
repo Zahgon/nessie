@@ -32,46 +32,23 @@ import org.slf4j.LoggerFactory;
  * class loader for old Nessie server versions.
  */
 final class JerseyForOldServerClassLoader extends ClassLoader {
-  private static final Logger LOGGER = LoggerFactory.getLogger(JerseyForOldServerClassLoader.class);
 
-  static final String CLASS_PREFIX = "org.projectnessie.tools.compatibility.jersey.";
-  private final ClassLoader currentVersionClassLoader;
-  private final Version version;
+    private static final Logger LOGGER = LoggerFactory.getLogger(JerseyForOldServerClassLoader.class);
 
-  JerseyForOldServerClassLoader(
-      Version version, ClassLoader parent, ClassLoader currentVersionClassLoader) {
-    super(parent);
-    this.version = version;
-    this.currentVersionClassLoader = currentVersionClassLoader;
-  }
+    static final String CLASS_PREFIX = "org.projectnessie.tools.compatibility.jersey.";
 
-  @Override
-  protected Class<?> findClass(String name) throws ClassNotFoundException {
-    if (!name.startsWith(CLASS_PREFIX)) {
-      return super.findClass(name);
+    private final ClassLoader currentVersionClassLoader;
+
+    private final Version version;
+
+    JerseyForOldServerClassLoader(Version version, ClassLoader parent, ClassLoader currentVersionClassLoader) {
+        super(parent);
+        this.version = version;
+        this.currentVersionClassLoader = currentVersionClassLoader;
     }
 
-    String path = name.replace('.', '/') + ".class";
-
-    URL url = currentVersionClassLoader.getResource(path);
-    if (url == null) {
-      throw new ClassNotFoundException(name);
+    @Override
+    protected Class<?> findClass(String name) throws ClassNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    LOGGER.debug("Loading class {}' for Nessie server version '{}'", name, version);
-
-    try (InputStream in = url.openConnection().getInputStream()) {
-      ByteArrayOutputStream out = new ByteArrayOutputStream();
-      byte[] buf = new byte[4096];
-      int rd;
-      while ((rd = in.read(buf)) >= 0) {
-        out.write(buf, 0, rd);
-      }
-
-      byte[] bytes = out.toByteArray();
-      return defineClass(name, bytes, 0, bytes.length);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
-    }
-  }
 }

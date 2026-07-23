@@ -45,26 +45,25 @@ import org.immutables.value.Value;
 @JsonTypeName(GrantType.Constants.REFRESH_TOKEN)
 interface RefreshTokenRequest extends TokenRequestBase, PublicClientRequest {
 
-  /** REQUIRED. Value MUST be set to "refresh_token". */
-  @Value.Derived
-  @Override
-  default GrantType getGrantType() {
-    return GrantType.REFRESH_TOKEN;
-  }
+    @Value.Derived
+    @Override
+    default GrantType getGrantType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** REQUIRED. The refresh token issued to the client. */
-  @JsonProperty("refresh_token")
-  String getRefreshToken();
+    /**
+     * REQUIRED. The refresh token issued to the client.
+     */
+    @JsonProperty("refresh_token")
+    String getRefreshToken();
 
-  static Builder builder() {
-    return ImmutableRefreshTokenRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder
-      extends TokenRequestBase.Builder<RefreshTokenRequest>,
-          PublicClientRequest.Builder<RefreshTokenRequest> {
+    interface Builder extends TokenRequestBase.Builder<RefreshTokenRequest>, PublicClientRequest.Builder<RefreshTokenRequest> {
 
-    @CanIgnoreReturnValue
-    Builder refreshToken(String refreshToken);
-  }
+        @CanIgnoreReturnValue
+        Builder refreshToken(String refreshToken);
+    }
 }

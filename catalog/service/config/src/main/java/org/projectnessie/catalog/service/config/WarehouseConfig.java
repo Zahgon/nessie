@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.service.config;
 
 import static org.projectnessie.catalog.service.config.CatalogConfig.removeTrailingSlash;
-
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.smallrye.config.WithConverter;
@@ -33,33 +32,32 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableWarehouseConfig.class)
 public interface WarehouseConfig {
 
-  /**
-   * Iceberg config defaults specific to this warehouse, potentially overriding any defaults
-   * specified in {@code iceberg-config-defaults} in <a href="#warehouse-defaults">Warehouse
-   * defaults</a>.
-   */
-  @ConfigPropertyName("iceberg-property")
-  @WithName("iceberg-config-defaults")
-  Map<String, String> icebergConfigDefaults();
+    /**
+     * Iceberg config defaults specific to this warehouse, potentially overriding any defaults
+     * specified in {@code iceberg-config-defaults} in <a href="#warehouse-defaults">Warehouse
+     * defaults</a>.
+     */
+    @ConfigPropertyName("iceberg-property")
+    @WithName("iceberg-config-defaults")
+    Map<String, String> icebergConfigDefaults();
 
-  /**
-   * Iceberg config overrides specific to this warehouse. They override any overrides specified in
-   * {@code iceberg-config-overrides} in <a href="#warehouse-defaults">Warehouse defaults</a>.
-   */
-  @ConfigPropertyName("iceberg-property")
-  @WithName("iceberg-config-overrides")
-  Map<String, String> icebergConfigOverrides();
+    /**
+     * Iceberg config overrides specific to this warehouse. They override any overrides specified in
+     * {@code iceberg-config-overrides} in <a href="#warehouse-defaults">Warehouse defaults</a>.
+     */
+    @ConfigPropertyName("iceberg-property")
+    @WithName("iceberg-config-overrides")
+    Map<String, String> icebergConfigOverrides();
 
-  /** Location of the warehouse. Used to determine the base location of a table. */
-  @WithConverter(TrimTrailingSlash.class)
-  @WithName("location")
-  String location();
+    /**
+     * Location of the warehouse. Used to determine the base location of a table.
+     */
+    @WithConverter(TrimTrailingSlash.class)
+    @WithName("location")
+    String location();
 
-  @Value.Check
-  default WarehouseConfig normalize() {
-    String removed = removeTrailingSlash(location());
-    return removed.equals(location())
-        ? this
-        : ImmutableWarehouseConfig.builder().from(this).location(removed).build();
-  }
+    @Value.Check
+    default WarehouseConfig normalize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

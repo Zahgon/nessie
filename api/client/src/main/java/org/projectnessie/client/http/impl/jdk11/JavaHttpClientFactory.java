@@ -20,28 +20,24 @@ import org.projectnessie.client.http.impl.HttpClientFactory;
 import org.projectnessie.client.http.impl.HttpRuntimeConfig;
 
 public class JavaHttpClientFactory implements HttpClientFactory {
-  @Override
-  public HttpClient buildClient(HttpRuntimeConfig config) {
-    return new JavaHttpClient(config);
-  }
 
-  @Override
-  public boolean available() {
-    try {
-      Class.forName("java.net.http.HttpClient");
-      return true;
-    } catch (ClassNotFoundException e) {
-      return false;
+    @Override
+    public HttpClient buildClient(HttpRuntimeConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public int priority() {
-    return 80;
-  }
+    @Override
+    public boolean available() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "JavaHttp";
-  }
+    @Override
+    public int priority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

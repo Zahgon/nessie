@@ -16,7 +16,6 @@
 package org.projectnessie.client.http.impl.jdk11;
 
 import static java.lang.Thread.currentThread;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -39,92 +38,67 @@ import org.projectnessie.client.http.impl.HttpRuntimeConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Implements Nessie HTTP request processing using Java's new {@link HttpClient}. */
+/**
+ * Implements Nessie HTTP request processing using Java's new {@link HttpClient}.
+ */
 final class JavaRequest extends BaseHttpRequest {
 
-  /**
-   * A functional interface that is used to send an {@link HttpRequest} and return an {@link
-   * HttpResponse} without leaking the {@link HttpClient} instance.
-   */
-  @FunctionalInterface
-  interface HttpExchange<T> {
-
     /**
-     * Sends the given request using the underlying client, blocking if necessary to get the
-     * response. The returned {@link HttpResponse}{@code <T>} contains the response status, headers,
-     * and body (as handled by given response body handler).
-     *
-     * @see HttpClient#send(HttpRequest, HttpResponse.BodyHandler)
+     * A functional interface that is used to send an {@link HttpRequest} and return an {@link
+     * HttpResponse} without leaking the {@link HttpClient} instance.
      */
-    HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler)
-        throws IOException, InterruptedException;
-  }
+    @FunctionalInterface
+    interface HttpExchange<T> {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(JavaRequest.class);
-
-  private final HttpExchange<InputStream> exchange;
-  private final Executor writerPool;
-
-  JavaRequest(
-      HttpRuntimeConfig config,
-      URI baseUri,
-      HttpExchange<InputStream> exchange,
-      Executor writerPool) {
-    super(config, baseUri);
-    this.exchange = exchange;
-    this.writerPool = writerPool;
-  }
-
-  @Override
-  protected ResponseContext sendAndReceive(
-      URI uri, Method method, Object body, RequestContext requestContext)
-      throws IOException, InterruptedException {
-
-    HttpRequest.Builder request =
-        HttpRequest.newBuilder().uri(uri).timeout(Duration.ofMillis(config.getReadTimeoutMillis()));
-
-    for (HttpHeader header : headers.allHeaders()) {
-      for (String value : header.getValues()) {
-        request = request.header(header.getName(), value);
-      }
+        /**
+         * Sends the given request using the underlying client, blocking if necessary to get the
+         * response. The returned {@link HttpResponse}{@code <T>} contains the response status, headers,
+         * and body (as handled by given response body handler).
+         *
+         * @see HttpClient#send(HttpRequest, HttpResponse.BodyHandler)
+         */
+        HttpResponse<T> send(HttpRequest request, HttpResponse.BodyHandler<T> responseBodyHandler) throws IOException, InterruptedException;
     }
 
-    BodyPublisher bodyPublisher =
-        requestContext.doesOutput() ? bodyPublisher(requestContext) : BodyPublishers.noBody();
-    request = request.method(method.name(), bodyPublisher);
+    private static final Logger LOGGER = LoggerFactory.getLogger(JavaRequest.class);
 
-    LOGGER.debug("Sending {} request to {} ...", method, uri);
-    HttpResponse<InputStream> response =
-        exchange.send(request.build(), BodyHandlers.ofInputStream());
-    return new JavaResponseContext(response);
-  }
+    private final HttpExchange<InputStream> exchange;
 
-  private BodyPublisher bodyPublisher(RequestContext context) {
-    ClassLoader cl = getClass().getClassLoader();
-    return BodyPublishers.ofInputStream(
-        () -> {
-          try {
-            Pipe pipe = Pipe.open();
+    private final Executor writerPool;
 
-            writerPool.execute(
-                () -> {
-                  ClassLoader restore = currentThread().getContextClassLoader();
-                  try {
-                    // Okay - this is weird - but it is necessary when running tests with Quarkus
-                    // via `./gradlew :nessie-quarkus:test`.
-                    currentThread().setContextClassLoader(cl);
+    JavaRequest(HttpRuntimeConfig config, URI baseUri, HttpExchange<InputStream> exchange, Executor writerPool) {
+        super(config, baseUri);
+        this.exchange = exchange;
+        this.writerPool = writerPool;
+    }
 
-                    writeToOutputStream(context, Channels.newOutputStream(pipe.sink()));
-                  } catch (Exception e) {
-                    throw new RuntimeException(e);
-                  } finally {
-                    currentThread().setContextClassLoader(restore);
-                  }
+    @Override
+    protected ResponseContext sendAndReceive(URI uri, Method method, Object body, RequestContext requestContext) throws IOException, InterruptedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private BodyPublisher bodyPublisher(RequestContext context) {
+        ClassLoader cl = getClass().getClassLoader();
+        return BodyPublishers.ofInputStream(() -> {
+            try {
+                Pipe pipe = Pipe.open();
+                writerPool.execute(() -> {
+                    ClassLoader restore = currentThread().getContextClassLoader();
+                    try {
+                        // Okay - this is weird - but it is necessary when running tests with Quarkus
+                        // via `./gradlew :nessie-quarkus:test`.
+                        currentThread().setContextClassLoader(cl);
+                        writeToOutputStream(context, Channels.newOutputStream(pipe.sink()));
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    } finally {
+                        currentThread().setContextClassLoader(restore);
+                    }
                 });
-            return Channels.newInputStream(pipe.source());
-          } catch (IOException e) {
-            throw new RuntimeException(e);
-          }
+                return Channels.newInputStream(pipe.source());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         });
-  }
+    }
 }

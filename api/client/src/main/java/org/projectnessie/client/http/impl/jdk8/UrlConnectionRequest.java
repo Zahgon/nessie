@@ -16,7 +16,6 @@
 package org.projectnessie.client.http.impl.jdk8;
 
 import static org.projectnessie.client.http.impl.HttpUtils.applyHeaders;
-
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
@@ -28,32 +27,17 @@ import org.projectnessie.client.http.Status;
 import org.projectnessie.client.http.impl.BaseHttpRequest;
 import org.projectnessie.client.http.impl.HttpRuntimeConfig;
 
-/** Class to hold an ongoing HTTP request and its parameters/filters. */
+/**
+ * Class to hold an ongoing HTTP request and its parameters/filters.
+ */
 final class UrlConnectionRequest extends BaseHttpRequest {
 
-  UrlConnectionRequest(HttpRuntimeConfig config, URI baseUri) {
-    super(config, baseUri);
-  }
-
-  @Override
-  protected ResponseContext sendAndReceive(
-      URI uri, Method method, Object body, RequestContext requestContext) throws IOException {
-    HttpURLConnection con = (HttpURLConnection) uri.toURL().openConnection();
-    con.setReadTimeout(config.getReadTimeoutMillis());
-    con.setConnectTimeout(config.getConnectionTimeoutMillis());
-    if (con instanceof HttpsURLConnection httpsURLConnection) {
-      httpsURLConnection.setSSLSocketFactory(config.getSslContext().getSocketFactory());
+    UrlConnectionRequest(HttpRuntimeConfig config, URI baseUri) {
+        super(config, baseUri);
     }
 
-    applyHeaders(headers, con);
-    con.setRequestMethod(method.name());
-
-    if (requestContext.doesOutput()) {
-      con.setDoOutput(true);
-      writeToOutputStream(requestContext, con.getOutputStream());
+    @Override
+    protected ResponseContext sendAndReceive(URI uri, Method method, Object body, RequestContext requestContext) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    con.connect();
-    Status status = Status.fromCode(con.getResponseCode());
-    return new UrlConnectionResponseContext(con, uri, status);
-  }
 }

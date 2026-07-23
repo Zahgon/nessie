@@ -22,15 +22,15 @@ import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 final class MongoDB2PersistFactory implements PersistFactory {
 
-  private final MongoDB2Backend backend;
+    private final MongoDB2Backend backend;
 
-  MongoDB2PersistFactory(MongoDB2Backend backend) {
-    this.backend = backend;
-  }
+    MongoDB2PersistFactory(MongoDB2Backend backend) {
+        this.backend = backend;
+    }
 
-  @Override
-  @Nonnull
-  public Persist newPersist(@Nonnull StoreConfig config) {
-    return new MongoDB2Persist(backend, config);
-  }
+    @Override
+    @Nonnull
+    public Persist newPersist(@Nonnull StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

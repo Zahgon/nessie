@@ -17,7 +17,6 @@ package org.projectnessie.tools.contentgenerator.keygen;
 
 import static java.util.Collections.unmodifiableList;
 import static org.projectnessie.tools.contentgenerator.keygen.Functions.resolveFunction;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,125 +25,68 @@ import org.projectnessie.tools.contentgenerator.keygen.KeyGenerator.Func;
 
 class PatternParser {
 
-  private final String pattern;
-  private final ArrayList<Func> generators = new ArrayList<>();
+    private final String pattern;
 
-  PatternParser(String pattern) {
-    this.pattern = pattern;
-  }
+    private final ArrayList<Func> generators = new ArrayList<>();
 
-  enum State {
-    CONST,
-    DOLLAR,
-    FUNC
-  }
+    PatternParser(String pattern) {
+        this.pattern = pattern;
+    }
 
-  IllegalArgumentException parseError(int i, String msg) {
-    return new IllegalArgumentException(
-        "Failure parsing pattern '" + pattern + "' at col #" + i + ": " + msg);
-  }
+    enum State {
 
-  IllegalArgumentException parseError(int i, String msg, Exception e) {
-    return new IllegalArgumentException(
-        "Failure parsing pattern '" + pattern + "' at col #" + i + ": " + msg, e);
-  }
+        CONST, DOLLAR, FUNC
+    }
 
-  List<Func> parse() {
-    StringBuilder currentConstant = new StringBuilder();
-    StringBuilder currentFunc = new StringBuilder();
-    String p = pattern;
-    int l = p.length();
-    State state = State.CONST;
-    for (int i = 0; i < l; i++) {
-      char c = p.charAt(i);
+    IllegalArgumentException parseError(int i, String msg) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      switch (state) {
-        case CONST -> {
-          if (c == '$') {
-            maybeAddConstant(currentConstant);
-            state = State.DOLLAR;
-          } else {
-            currentConstant.append(c);
-          }
-        }
-        case DOLLAR -> {
-          if (c == '{') {
-            state = State.FUNC;
-          } else if (c == '$') {
-            currentConstant.append('$');
-            state = State.CONST;
-          } else {
-            throw parseError(i, "illegal function declaration");
-          }
-        }
-        case FUNC -> {
-          if (c == '}') {
-            try {
-              parseFuncPattern(currentFunc);
-              state = State.CONST;
-            } catch (Exception e) {
-              throw parseError(i, "failure parsing function declaration: " + e.getMessage(), e);
+    IllegalArgumentException parseError(int i, String msg, Exception e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    List<Func> parse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private void parseFuncPattern(StringBuilder currentFunc) {
+        parseFuncPattern(currentFunc.toString());
+        currentFunc.setLength(0);
+    }
+
+    private void parseFuncPattern(String func) {
+        func = func.trim();
+        int i = func.indexOf(',');
+        String name;
+        List<String> args = new ArrayList<>();
+        if (i == -1) {
+            name = func;
+        } else {
+            name = func.substring(0, i).trim();
+            while (true) {
+                i++;
+                if (i >= func.length()) {
+                    break;
+                }
+                int next = func.indexOf(',', i);
+                if (next == -1) {
+                    args.add(func.substring(i).trim());
+                    break;
+                }
+                args.add(func.substring(i, next).trim());
+                i = next;
             }
-          } else {
-            currentFunc.append(c);
-          }
         }
-        default -> {}
-      }
+        Queue<String> params = new ArrayDeque<>(args);
+        generators.add(resolveFunction(name).generate(params));
     }
 
-    switch (state) {
-      case DOLLAR, FUNC ->
-          throw parseError(l, "unclosed function pattern at the end of the pattern");
-      default -> {}
-    }
-
-    maybeAddConstant(currentConstant);
-
-    generators.trimToSize();
-    return unmodifiableList(generators);
-  }
-
-  private void parseFuncPattern(StringBuilder currentFunc) {
-    parseFuncPattern(currentFunc.toString());
-    currentFunc.setLength(0);
-  }
-
-  private void parseFuncPattern(String func) {
-    func = func.trim();
-
-    int i = func.indexOf(',');
-    String name;
-    List<String> args = new ArrayList<>();
-    if (i == -1) {
-      name = func;
-    } else {
-      name = func.substring(0, i).trim();
-      while (true) {
-        i++;
-        if (i >= func.length()) {
-          break;
+    private void maybeAddConstant(StringBuilder currentConstant) {
+        if (currentConstant.length() > 0) {
+            String c = currentConstant.toString();
+            currentConstant.setLength(0);
+            generators.add((r, sb) -> sb.append(c));
         }
-
-        int next = func.indexOf(',', i);
-        if (next == -1) {
-          args.add(func.substring(i).trim());
-          break;
-        }
-        args.add(func.substring(i, next).trim());
-        i = next;
-      }
     }
-
-    Queue<String> params = new ArrayDeque<>(args);
-    generators.add(resolveFunction(name).generate(params));
-  }
-
-  private void maybeAddConstant(StringBuilder currentConstant) {
-    if (currentConstant.length() > 0) {
-      String c = currentConstant.toString();
-      currentConstant.setLength(0);
-      generators.add((r, sb) -> sb.append(c));
-    }
-  }
 }

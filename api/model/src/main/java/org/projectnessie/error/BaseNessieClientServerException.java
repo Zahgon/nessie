@@ -17,53 +17,54 @@ package org.projectnessie.error;
 
 import java.io.IOException;
 
-/** A caught exception that is thrown on the server and caught in the client. */
-public abstract class BaseNessieClientServerException extends IOException
-    implements ErrorCodeAware {
+/**
+ * A caught exception that is thrown on the server and caught in the client.
+ */
+public abstract class BaseNessieClientServerException extends IOException implements ErrorCodeAware {
 
-  private final String serverStackTrace;
+    private final String serverStackTrace;
 
-  /**
-   * Server-side constructor.
-   *
-   * @param message Message
-   * @param cause The underlying cause.
-   */
-  protected BaseNessieClientServerException(String message, Throwable cause) {
-    super(message, cause);
-    this.serverStackTrace = null;
-  }
+    /**
+     * Server-side constructor.
+     *
+     * @param message Message
+     * @param cause The underlying cause.
+     */
+    protected BaseNessieClientServerException(String message, Throwable cause) {
+        super(message, cause);
+        this.serverStackTrace = null;
+    }
 
-  /**
-   * Server-side constructor.
-   *
-   * @param message Message
-   */
-  protected BaseNessieClientServerException(String message) {
-    super(message);
-    this.serverStackTrace = null;
-  }
+    /**
+     * Server-side constructor.
+     *
+     * @param message Message
+     */
+    protected BaseNessieClientServerException(String message) {
+        super(message);
+        this.serverStackTrace = null;
+    }
 
-  /**
-   * Client-side constructor.
-   *
-   * @param error The deserialized error object from the server.
-   */
-  protected BaseNessieClientServerException(NessieError error) {
-    super(error.getMessage());
-    this.serverStackTrace = error.getServerStackTrace();
-  }
+    /**
+     * Client-side constructor.
+     *
+     * @param error The deserialized error object from the server.
+     */
+    protected BaseNessieClientServerException(NessieError error) {
+        super(error.getMessage());
+        this.serverStackTrace = error.getServerStackTrace();
+    }
 
-  public int getStatus() {
-    return getErrorCode().httpStatus();
-  }
+    public int getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.UNKNOWN;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getServerStackTrace() {
-    return serverStackTrace;
-  }
+    public String getServerStackTrace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

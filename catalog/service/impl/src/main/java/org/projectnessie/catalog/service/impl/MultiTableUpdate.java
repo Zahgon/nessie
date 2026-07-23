@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.service.impl;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -35,112 +34,81 @@ import org.projectnessie.model.Operation;
 import org.projectnessie.services.spi.TreeService;
 import org.projectnessie.versioned.RequestMeta.RequestMetaBuilder;
 
-/** Maintains state across all individual updates of a commit. */
+/**
+ * Maintains state across all individual updates of a commit.
+ */
 final class MultiTableUpdate {
-  private final TreeService treeService;
-  private final ImmutableOperations.Builder operations;
-  private final List<SingleTableUpdate> tableUpdates = new ArrayList<>();
-  private final List<String> storedLocations = new ArrayList<>();
-  private Map<ContentKey, String> addedContentsMap;
-  private Branch targetBranch;
-  private boolean committed;
-  private final RequestMetaBuilder requestMeta;
 
-  MultiTableUpdate(TreeService treeService, Branch target, RequestMetaBuilder requestMeta) {
-    this.treeService = treeService;
-    this.operations = ImmutableOperations.builder();
-    this.targetBranch = target;
-    this.requestMeta = requestMeta;
-  }
+    private final TreeService treeService;
 
-  ImmutableOperations.Builder operations() {
-    return operations;
-  }
+    private final ImmutableOperations.Builder operations;
 
-  MultiTableUpdate commit() throws NessieConflictException, NessieNotFoundException {
-    synchronized (this) {
-      committed = true;
-      if (!tableUpdates.isEmpty()) {
-        RequestMetaBuilder checkMeta = requestMeta;
-        for (SingleTableUpdate update : tableUpdates) {
-          checkMeta.addKeyActions(
-              update.key,
-              update.catalogOps.stream()
-                  .map(CatalogOps::name)
-                  .collect(Collectors.toUnmodifiableSet()));
+    private final List<SingleTableUpdate> tableUpdates = new ArrayList<>();
+
+    private final List<String> storedLocations = new ArrayList<>();
+
+    private Map<ContentKey, String> addedContentsMap;
+
+    private Branch targetBranch;
+
+    private boolean committed;
+
+    private final RequestMetaBuilder requestMeta;
+
+    MultiTableUpdate(TreeService treeService, Branch target, RequestMetaBuilder requestMeta) {
+        this.treeService = treeService;
+        this.operations = ImmutableOperations.builder();
+        this.targetBranch = target;
+        this.requestMeta = requestMeta;
+    }
+
+    ImmutableOperations.Builder operations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    MultiTableUpdate commit() throws NessieConflictException, NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Branch targetBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Map<ContentKey, String> addedContentsMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    List<SingleTableUpdate> tableUpdates() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    List<String> storedLocations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void addUpdate(ContentKey key, SingleTableUpdate singleTableUpdate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void addStoredLocation(String location) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static final class SingleTableUpdate {
+
+        final NessieEntitySnapshot<?> snapshot;
+
+        final Content content;
+
+        final ContentKey key;
+
+        final Set<CatalogOps> catalogOps;
+
+        SingleTableUpdate(NessieEntitySnapshot<?> snapshot, Content content, ContentKey key, Set<CatalogOps> catalogOps) {
+            this.snapshot = snapshot;
+            this.content = content;
+            this.key = key;
+            this.catalogOps = catalogOps;
         }
-
-        CommitResponse commitResponse =
-            treeService.commitMultipleOperations(
-                targetBranch().getName(),
-                targetBranch.getHash(),
-                operations.build(),
-                checkMeta.build());
-
-        addedContentsMap =
-            commitResponse.getAddedContents() != null
-                ? commitResponse.toAddedContentsMap()
-                : Map.of();
-        targetBranch = commitResponse.getTargetBranch();
-      }
-      return this;
     }
-  }
-
-  Branch targetBranch() {
-    synchronized (this) {
-      return targetBranch;
-    }
-  }
-
-  Map<ContentKey, String> addedContentsMap() {
-    synchronized (this) {
-      return addedContentsMap != null ? addedContentsMap : Map.of();
-    }
-  }
-
-  List<SingleTableUpdate> tableUpdates() {
-    synchronized (this) {
-      return tableUpdates;
-    }
-  }
-
-  List<String> storedLocations() {
-    synchronized (this) {
-      return storedLocations;
-    }
-  }
-
-  void addUpdate(ContentKey key, SingleTableUpdate singleTableUpdate) {
-    checkState(!committed, "Already committed");
-    synchronized (this) {
-      tableUpdates.add(singleTableUpdate);
-      operations.addOperations(Operation.Put.of(key, singleTableUpdate.content));
-    }
-  }
-
-  void addStoredLocation(String location) {
-    checkState(!committed, "Already committed");
-    synchronized (this) {
-      storedLocations.add(location);
-    }
-  }
-
-  static final class SingleTableUpdate {
-    final NessieEntitySnapshot<?> snapshot;
-    final Content content;
-    final ContentKey key;
-    final Set<CatalogOps> catalogOps;
-
-    SingleTableUpdate(
-        NessieEntitySnapshot<?> snapshot,
-        Content content,
-        ContentKey key,
-        Set<CatalogOps> catalogOps) {
-      this.snapshot = snapshot;
-      this.content = content;
-      this.key = key;
-      this.catalogOps = catalogOps;
-    }
-  }
 }

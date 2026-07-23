@@ -21,57 +21,48 @@ import java.util.Arrays;
 import java.util.List;
 import org.projectnessie.gc.tool.cli.CLI;
 
-/** Helper class for tests. */
+/**
+ * Helper class for tests.
+ */
 public final class RunCLI {
 
-  private final String[] args;
-  private final int exitCode;
-  private final String out;
-  private final String err;
+    private final String[] args;
 
-  public RunCLI(int exitCode, String out, String err, String[] args) {
-    this.args = args;
-    this.exitCode = exitCode;
-    this.out = out;
-    this.err = err;
-  }
+    private final int exitCode;
 
-  public int getExitCode() {
-    return exitCode;
-  }
+    private final String out;
 
-  public String getOut() {
-    return out;
-  }
+    private final String err;
 
-  public String getErr() {
-    return err;
-  }
-
-  @Override
-  public String toString() {
-    return "RunCLI{"
-        + "args="
-        + Arrays.toString(args)
-        + "\nexitCode="
-        + exitCode
-        + "\n\nstdout:\n"
-        + out
-        + "\n\nstderr:\n"
-        + err;
-  }
-
-  public static RunCLI run(List<String> args) throws Exception {
-    return run(args.toArray(new String[0]));
-  }
-
-  public static RunCLI run(String... args) throws Exception {
-    try (StringWriter out = new StringWriter();
-        PrintWriter outWriter = new PrintWriter(out);
-        StringWriter err = new StringWriter();
-        PrintWriter errWriter = new PrintWriter(err)) {
-      int exitCode = CLI.runMain(outWriter, errWriter, args);
-      return new RunCLI(exitCode, out.toString(), err.toString(), args);
+    public RunCLI(int exitCode, String out, String err, String[] args) {
+        this.args = args;
+        this.exitCode = exitCode;
+        this.out = out;
+        this.err = err;
     }
-  }
+
+    public int getExitCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getOut() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getErr() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static RunCLI run(List<String> args) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static RunCLI run(String... args) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

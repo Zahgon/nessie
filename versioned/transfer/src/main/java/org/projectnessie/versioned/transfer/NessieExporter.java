@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.transfer;
 
 import static org.projectnessie.versioned.transfer.ExportImportConstants.DEFAULT_BUFFER_SIZE;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import jakarta.annotation.Nullable;
 import java.io.IOException;
@@ -42,201 +41,194 @@ import tools.jackson.databind.json.JsonMapper;
 @Value.Immutable
 public abstract class NessieExporter {
 
-  public static final String NAMED_REFS_PREFIX = "named-refs";
-  public static final String COMMITS_PREFIX = "commits";
-  public static final String CUSTOM_PREFIX = "custom";
+    public static final String NAMED_REFS_PREFIX = "named-refs";
 
-  public static Builder builder() {
-    return ImmutableNessieExporter.builder();
-  }
+    public static final String COMMITS_PREFIX = "commits";
 
-  public interface Builder {
-    /** Specify the {@code Persist} to use. */
-    @CanIgnoreReturnValue
-    Builder persist(Persist persist);
+    public static final String CUSTOM_PREFIX = "custom";
 
-    @CanIgnoreReturnValue
-    Builder commitLogic(CommitLogic commitLogic);
-
-    @CanIgnoreReturnValue
-    Builder referenceLogic(ReferenceLogic referenceLogic);
-
-    @CanIgnoreReturnValue
-    Builder repositoryLogic(RepositoryLogic repositoryLogic);
-
-    @CanIgnoreReturnValue
-    Builder indexesLogic(IndexesLogic indexesLogic);
-
-    @CanIgnoreReturnValue
-    Builder versionStore(VersionStore store);
-
-    /** Optional, specify a custom {@link ObjectMapper}. */
-    @CanIgnoreReturnValue
-    Builder objectMapper(ObjectMapper objectMapper);
-
-    /** Optional, specify a custom {@link StoreWorker}. */
-    @CanIgnoreReturnValue
-    Builder storeWorker(StoreWorker storeWorker);
-
-    /**
-     * Optional, specify a different buffer size than the default value of {@value
-     * ExportImportConstants#DEFAULT_BUFFER_SIZE}.
-     */
-    @CanIgnoreReturnValue
-    Builder outputBufferSize(int outputBufferSize);
-
-    /**
-     * Maximum size of a file containing commits or named references. Default is to write everything
-     * into a single file.
-     */
-    @CanIgnoreReturnValue
-    Builder maxFileSize(long maxFileSize);
-
-    /**
-     * The expected number of commits in the Nessie repository, default is {@value
-     * ExportImportConstants#DEFAULT_EXPECTED_COMMIT_COUNT}.
-     */
-    @CanIgnoreReturnValue
-    Builder expectedCommitCount(int expectedCommitCount);
-
-    @CanIgnoreReturnValue
-    Builder progressListener(ProgressListener progressListener);
-
-    @CanIgnoreReturnValue
-    Builder exportFileSupplier(ExportFileSupplier exportFileSupplier);
-
-    @CanIgnoreReturnValue
-    Builder fullScan(boolean fullScan);
-
-    @CanIgnoreReturnValue
-    Builder contentsFromBranch(String branchName);
-
-    @CanIgnoreReturnValue
-    Builder contentsBatchSize(int batchSize);
-
-    /**
-     * Optional, specify the number of commit log entries to be written at once, defaults to {@value
-     * ExportImportConstants#DEFAULT_COMMIT_BATCH_SIZE}.
-     */
-    @CanIgnoreReturnValue
-    Builder commitBatchSize(int commitBatchSize);
-
-    @CanIgnoreReturnValue
-    Builder exportVersion(int exportVersion);
-
-    @CanIgnoreReturnValue
-    Builder addGenericObjectResolvers(URL element);
-
-    NessieExporter build();
-  }
-
-  abstract Persist persist();
-
-  @Value.Default
-  CommitLogic commitLogic() {
-    return Logics.commitLogic(persist());
-  }
-
-  @Value.Default
-  ReferenceLogic referenceLogic() {
-    return Logics.referenceLogic(persist());
-  }
-
-  @Value.Default
-  RepositoryLogic repositoryLogic() {
-    return Logics.repositoryLogic(persist());
-  }
-
-  @Value.Default
-  IndexesLogic indexesLogic() {
-    return Logics.indexesLogic(persist());
-  }
-
-  @Nullable
-  abstract VersionStore versionStore();
-
-  @Value.Lazy
-  Clock clock() {
-    Persist persist = persist();
-    return persist.config().clock();
-  }
-
-  /**
-   * Flag whether to do an expensive scan the database for all commits, when set to {@code true},
-   * compared to the default behavior to scan only named references via commit-log retrieval (if
-   * {@code false}).
-   */
-  @Value.Default
-  boolean fullScan() {
-    return false;
-  }
-
-  @Value.Default
-  @Nullable
-  String contentsFromBranch() {
-    return null;
-  }
-
-  @Value.Default
-  int contentsBatchSize() {
-    return 100;
-  }
-
-  @Value.Default
-  ObjectMapper objectMapper() {
-    return JsonMapper.shared();
-  }
-
-  @Value.Default
-  StoreWorker storeWorker() {
-    return DefaultStoreWorker.instance();
-  }
-
-  @Value.Default
-  int outputBufferSize() {
-    return DEFAULT_BUFFER_SIZE;
-  }
-
-  @Value.Default
-  long maxFileSize() {
-    return Long.MAX_VALUE;
-  }
-
-  @Value.Default
-  int expectedCommitCount() {
-    return ExportImportConstants.DEFAULT_EXPECTED_COMMIT_COUNT;
-  }
-
-  @Value.Default
-  int commitBatchSize() {
-    return ExportImportConstants.DEFAULT_COMMIT_BATCH_SIZE;
-  }
-
-  @Value.Default
-  int exportVersion() {
-    return ExportImportConstants.DEFAULT_EXPORT_VERSION;
-  }
-
-  abstract List<URL> genericObjectResolvers();
-
-  abstract ExportFileSupplier exportFileSupplier();
-
-  @Value.Default
-  ProgressListener progressListener() {
-    return (x, y) -> {};
-  }
-
-  public ExportMeta exportNessieRepository() throws IOException {
-    ExportFileSupplier exportFiles = exportFileSupplier();
-
-    exportFiles.preValidate();
-
-    ExportVersion ver = ExportVersion.forNumber(exportVersion());
-
-    if (contentsFromBranch() != null) {
-      return new ExportContents(exportFiles, this, ver).exportRepo();
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return new ExportPersist(exportFiles, this, ver).exportRepo();
-  }
+    public interface Builder {
+
+        /**
+         * Specify the {@code Persist} to use.
+         */
+        @CanIgnoreReturnValue
+        Builder persist(Persist persist);
+
+        @CanIgnoreReturnValue
+        Builder commitLogic(CommitLogic commitLogic);
+
+        @CanIgnoreReturnValue
+        Builder referenceLogic(ReferenceLogic referenceLogic);
+
+        @CanIgnoreReturnValue
+        Builder repositoryLogic(RepositoryLogic repositoryLogic);
+
+        @CanIgnoreReturnValue
+        Builder indexesLogic(IndexesLogic indexesLogic);
+
+        @CanIgnoreReturnValue
+        Builder versionStore(VersionStore store);
+
+        /**
+         * Optional, specify a custom {@link ObjectMapper}.
+         */
+        @CanIgnoreReturnValue
+        Builder objectMapper(ObjectMapper objectMapper);
+
+        /**
+         * Optional, specify a custom {@link StoreWorker}.
+         */
+        @CanIgnoreReturnValue
+        Builder storeWorker(StoreWorker storeWorker);
+
+        /**
+         * Optional, specify a different buffer size than the default value of {@value
+         * ExportImportConstants#DEFAULT_BUFFER_SIZE}.
+         */
+        @CanIgnoreReturnValue
+        Builder outputBufferSize(int outputBufferSize);
+
+        /**
+         * Maximum size of a file containing commits or named references. Default is to write everything
+         * into a single file.
+         */
+        @CanIgnoreReturnValue
+        Builder maxFileSize(long maxFileSize);
+
+        /**
+         * The expected number of commits in the Nessie repository, default is {@value
+         * ExportImportConstants#DEFAULT_EXPECTED_COMMIT_COUNT}.
+         */
+        @CanIgnoreReturnValue
+        Builder expectedCommitCount(int expectedCommitCount);
+
+        @CanIgnoreReturnValue
+        Builder progressListener(ProgressListener progressListener);
+
+        @CanIgnoreReturnValue
+        Builder exportFileSupplier(ExportFileSupplier exportFileSupplier);
+
+        @CanIgnoreReturnValue
+        Builder fullScan(boolean fullScan);
+
+        @CanIgnoreReturnValue
+        Builder contentsFromBranch(String branchName);
+
+        @CanIgnoreReturnValue
+        Builder contentsBatchSize(int batchSize);
+
+        /**
+         * Optional, specify the number of commit log entries to be written at once, defaults to {@value
+         * ExportImportConstants#DEFAULT_COMMIT_BATCH_SIZE}.
+         */
+        @CanIgnoreReturnValue
+        Builder commitBatchSize(int commitBatchSize);
+
+        @CanIgnoreReturnValue
+        Builder exportVersion(int exportVersion);
+
+        @CanIgnoreReturnValue
+        Builder addGenericObjectResolvers(URL element);
+
+        NessieExporter build();
+    }
+
+    abstract Persist persist();
+
+    @Value.Default
+    CommitLogic commitLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    ReferenceLogic referenceLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    RepositoryLogic repositoryLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    IndexesLogic indexesLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nullable
+    abstract VersionStore versionStore();
+
+    @Value.Lazy
+    Clock clock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    boolean fullScan() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @Nullable
+    String contentsFromBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int contentsBatchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    ObjectMapper objectMapper() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    StoreWorker storeWorker() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int outputBufferSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    long maxFileSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int expectedCommitCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int commitBatchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int exportVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    abstract List<URL> genericObjectResolvers();
+
+    abstract ExportFileSupplier exportFileSupplier();
+
+    @Value.Default
+    ProgressListener progressListener() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ExportMeta exportNessieRepository() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

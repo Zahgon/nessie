@@ -24,60 +24,38 @@ import org.projectnessie.versioned.transfer.serialize.TransferTypes.RelatedObj;
 
 final class ExportContext {
 
-  private final ExportMeta.Builder exportMeta;
+    private final ExportMeta.Builder exportMeta;
 
-  final SizeLimitedOutput namedReferenceOutput;
-  final SizeLimitedOutput commitOutput;
-  final SizeLimitedOutput genericOutput;
+    final SizeLimitedOutput namedReferenceOutput;
 
-  ExportContext(
-      ExportFileSupplier exportFiles, NessieExporter exporter, ExportMeta.Builder exportMeta) {
-    this.exportMeta = exportMeta;
-    namedReferenceOutput =
-        new SizeLimitedOutput(
-            exportFiles,
-            exporter,
-            NessieExporter.NAMED_REFS_PREFIX,
-            exportMeta::addNamedReferencesFiles,
-            exportMeta::setNamedReferencesCount);
-    commitOutput =
-        new SizeLimitedOutput(
-            exportFiles,
-            exporter,
-            NessieExporter.COMMITS_PREFIX,
-            exportMeta::addCommitsFiles,
-            exportMeta::setCommitCount);
-    genericOutput =
-        new SizeLimitedOutput(
-            exportFiles,
-            exporter,
-            NessieExporter.CUSTOM_PREFIX,
-            exportMeta::addGenericObjFiles,
-            exportMeta::setGenericObjCount);
-  }
+    final SizeLimitedOutput commitOutput;
 
-  public void writeRef(Ref ref) {
-    namedReferenceOutput.writeEntity(ref);
-  }
+    final SizeLimitedOutput genericOutput;
 
-  void writeCommit(Commit commit) {
-    commitOutput.writeEntity(commit);
-  }
+    ExportContext(ExportFileSupplier exportFiles, NessieExporter exporter, ExportMeta.Builder exportMeta) {
+        this.exportMeta = exportMeta;
+        namedReferenceOutput = new SizeLimitedOutput(exportFiles, exporter, NessieExporter.NAMED_REFS_PREFIX, exportMeta::addNamedReferencesFiles, exportMeta::setNamedReferencesCount);
+        commitOutput = new SizeLimitedOutput(exportFiles, exporter, NessieExporter.COMMITS_PREFIX, exportMeta::addCommitsFiles, exportMeta::setCommitCount);
+        genericOutput = new SizeLimitedOutput(exportFiles, exporter, NessieExporter.CUSTOM_PREFIX, exportMeta::addGenericObjFiles, exportMeta::setGenericObjCount);
+    }
 
-  void writeGeneric(RelatedObj custom) {
-    genericOutput.writeEntity(custom);
-  }
+    public void writeRef(Ref ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  ExportMeta finish() throws IOException {
-    namedReferenceOutput.finish();
-    commitOutput.finish();
-    genericOutput.finish();
-    return exportMeta.build();
-  }
+    void writeCommit(Commit commit) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  void closeSilently() {
-    namedReferenceOutput.closeSilently();
-    commitOutput.closeSilently();
-    genericOutput.closeSilently();
-  }
+    void writeGeneric(RelatedObj custom) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    ExportMeta finish() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void closeSilently() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

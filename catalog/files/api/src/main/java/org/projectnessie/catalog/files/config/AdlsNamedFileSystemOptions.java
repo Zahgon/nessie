@@ -28,15 +28,10 @@ import org.immutables.value.Value;
 @SuppressWarnings("immutables:subtype")
 public interface AdlsNamedFileSystemOptions extends AdlsFileSystemOptions, PerBucket {
 
-  @Value.NonAttribute
-  @JsonIgnore
-  @Override
-  default AdlsNamedFileSystemOptions deepClone() {
-    return ImmutableAdlsNamedFileSystemOptions.builder()
-        .from(AdlsFileSystemOptions.super.deepClone())
-        .name(name())
-        .authority(authority())
-        .pathPrefix(pathPrefix())
-        .build();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    @Override
+    default AdlsNamedFileSystemOptions deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

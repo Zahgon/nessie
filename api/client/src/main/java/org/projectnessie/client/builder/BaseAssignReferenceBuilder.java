@@ -19,11 +19,10 @@ import org.projectnessie.model.Reference;
 
 public abstract class BaseAssignReferenceBuilder<R> extends BaseChangeReferenceBuilder<R> {
 
-  protected Reference assignTo;
+    protected Reference assignTo;
 
-  @SuppressWarnings("unchecked")
-  public R assignTo(Reference assignTo) {
-    this.assignTo = assignTo;
-    return (R) this;
-  }
+    @SuppressWarnings("unchecked")
+    public R assignTo(Reference assignTo) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

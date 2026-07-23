@@ -21,26 +21,19 @@ import static org.projectnessie.catalog.model.id.NessieId.nessieIdFromLongs;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteAccessor;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromLongs;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.zeroLengthObjId;
-
 import org.projectnessie.catalog.model.id.NessieId;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 final class Util {
-  private Util() {}
 
-  static ObjId nessieIdToObjId(NessieId id) {
-    return switch (id.size()) {
-      case 32 -> objIdFromLongs(id.longAt(0), id.longAt(1), id.longAt(2), id.longAt(3));
-      case 0 -> zeroLengthObjId();
-      default -> objIdFromByteAccessor(id.size(), id::byteAt);
-    };
-  }
+    private Util() {
+    }
 
-  static NessieId objIdToNessieId(ObjId id) {
-    return switch (id.size()) {
-      case 32 -> nessieIdFromLongs(id.longAt(0), id.longAt(1), id.longAt(2), id.longAt(3));
-      case 0 -> emptyNessieId();
-      default -> nessieIdFromByteAccessor(id.size(), id::byteAt);
-    };
-  }
+    static ObjId nessieIdToObjId(NessieId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static NessieId objIdToNessieId(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

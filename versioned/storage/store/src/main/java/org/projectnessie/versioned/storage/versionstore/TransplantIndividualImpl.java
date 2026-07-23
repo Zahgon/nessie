@@ -28,7 +28,6 @@ import static org.projectnessie.versioned.storage.versionstore.RefMapping.refere
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.fromCommitMeta;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objIdToHash;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.toCommitMeta;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.ArrayList;
@@ -63,160 +62,34 @@ import org.projectnessie.versioned.storage.common.persist.StoredObjResult;
 
 final class TransplantIndividualImpl extends BaseCommitHelper implements Transplant {
 
-  TransplantIndividualImpl(
-      @Nonnull BranchName branch,
-      @Nonnull Optional<Hash> referenceHash,
-      @Nonnull Persist persist,
-      @Nonnull Reference reference,
-      @Nullable CommitObj head)
-      throws ReferenceNotFoundException {
-    super(branch, referenceHash, persist, reference, head);
-  }
+    TransplantIndividualImpl(@Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull Persist persist, @Nonnull Reference reference, @Nullable CommitObj head) throws ReferenceNotFoundException {
+        super(branch, referenceHash, persist, reference, head);
+    }
 
-  @Override
-  public TransplantResult transplant(Optional<?> retryState, TransplantOp transplantOp)
-      throws ReferenceNotFoundException, RetryException, ReferenceConflictException {
-    MergeTransplantContext mergeTransplantContext = loadSourceCommitsForTransplant(transplantOp);
+    @Override
+    public TransplantResult transplant(Optional<?> retryState, TransplantOp transplantOp) throws ReferenceNotFoundException, RetryException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    TransplantResult.Builder transplantResult =
-        TransplantResult.builder()
-            .targetBranch(branch)
-            .effectiveTargetHash(objIdToHash(headId()))
-            .sourceRef(transplantOp.fromRef());
-
-    referenceHash.ifPresent(transplantResult::expectedHash);
-
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    StoreIndex<CommitOp> sourceParentIndex =
-        indexesLogic.buildCompleteIndexOrEmpty(mergeTransplantContext.baseCommit());
-    StoreIndex<CommitOp> targetParentIndex = indexesLogic.buildCompleteIndexOrEmpty(head);
-
-    MergeBehaviors mergeBehaviors = new MergeBehaviors(transplantOp);
-
-    CommitLogic commitLogic = commitLogic(persist);
-    ObjId newHead = headId();
-    boolean empty = true;
-    @SuppressWarnings("NonCanonicalType")
-    Map<ContentKey, MergeResult.KeyDetails> keyDetailsMap = new HashMap<>();
-    for (CommitObj sourceCommit : mergeTransplantContext.sourceCommits()) {
-      CreateCommit createCommit =
-          cloneCommit(
-              transplantOp.updateCommitMetadata(), sourceCommit, sourceParentIndex, newHead);
-
-      validateMergeTransplantCommit(createCommit, transplantOp.validator(), targetParentIndex);
-
-      verifyMergeTransplantCommitPolicies(targetParentIndex, sourceCommit);
-
-      List<Obj> objsToStore = new ArrayList<>();
-      CommitObj newCommit =
-          createMergeTransplantCommit(
-              mergeBehaviors, keyDetailsMap, createCommit, objsToStore::add);
-
-      if (!indexesLogic.commitOperations(newCommit).iterator().hasNext()) {
-        // No operations in this commit, skip it.
-        continue;
-      }
-
-      empty = false;
-      if (!transplantOp.dryRun()) {
-        newHead = newCommit.id();
-        StoredObjResult<CommitObj> committed = commitLogic.storeCommit(newCommit, objsToStore);
-        // Here we have to know whether "our" 'newCommit' object has been persisted or not.
-        // If not equal, we have to assume that the commit already existed - aka a "fast-forward
-        // transplant". This is only to maintain compatibility with (pre-)existing behavior.
-        // (This .equals has been introduced with https://github.com/projectnessie/nessie/pull/8533)
-        if (committed.stored()) {
-          newCommit = committed.obj().orElseThrow();
-          transplantResult.addCreatedCommits(commitObjToCommit(newCommit));
+    private CreateCommit cloneCommit(MetadataRewriter<CommitMeta> updateCommitMetadata, CommitObj sourceCommit, StoreIndex<CommitOp> sourceParentIndex, ObjId newHead) {
+        CreateCommit.Builder createCommitBuilder = newCommitBuilder().parentCommitId(newHead);
+        CommitMeta commitMeta = toCommitMeta(sourceCommit);
+        CommitMeta updatedMeta = updateCommitMetadata.rewriteSingle(commitMeta);
+        fromCommitMeta(updatedMeta, createCommitBuilder);
+        IndexesLogic indexesLogic = indexesLogic(persist);
+        for (StoreIndexElement<CommitOp> el : indexesLogic.commitOperations(sourceCommit)) {
+            ObjId expectedId = idForExpectedContent(el.key(), sourceParentIndex);
+            CommitOp op = el.content();
+            if (op.action().exists()) {
+                createCommitBuilder.addAdds(commitAdd(el.key(), op.payload(), requireNonNull(op.value()), expectedId, op.contentId()));
+            } else {
+                createCommitBuilder.addRemoves(commitRemove(el.key(), op.payload(), requireNonNull(expectedId, "expectedId"), op.contentId()));
+            }
         }
-      }
-
-      sourceParentIndex = indexesLogic.buildCompleteIndex(sourceCommit, Optional.empty());
-      targetParentIndex = indexesLogic.buildCompleteIndex(newCommit, Optional.empty());
+        return createCommitBuilder.build();
     }
 
-    boolean hasConflicts = recordKeyDetailsAndCheckConflicts(transplantResult, keyDetailsMap);
-
-    return finishMergeTransplant(
-        empty, transplantResult, newHead, transplantOp.dryRun(), hasConflicts);
-  }
-
-  private CreateCommit cloneCommit(
-      MetadataRewriter<CommitMeta> updateCommitMetadata,
-      CommitObj sourceCommit,
-      StoreIndex<CommitOp> sourceParentIndex,
-      ObjId newHead) {
-    CreateCommit.Builder createCommitBuilder = newCommitBuilder().parentCommitId(newHead);
-
-    CommitMeta commitMeta = toCommitMeta(sourceCommit);
-    CommitMeta updatedMeta = updateCommitMetadata.rewriteSingle(commitMeta);
-    fromCommitMeta(updatedMeta, createCommitBuilder);
-
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    for (StoreIndexElement<CommitOp> el : indexesLogic.commitOperations(sourceCommit)) {
-      ObjId expectedId = idForExpectedContent(el.key(), sourceParentIndex);
-      CommitOp op = el.content();
-      if (op.action().exists()) {
-        createCommitBuilder.addAdds(
-            commitAdd(
-                el.key(), op.payload(), requireNonNull(op.value()), expectedId, op.contentId()));
-      } else {
-        createCommitBuilder.addRemoves(
-            commitRemove(
-                el.key(), op.payload(), requireNonNull(expectedId, "expectedId"), op.contentId()));
-      }
+    MergeTransplantContext loadSourceCommitsForTransplant(TransplantOp transplantOp) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return createCommitBuilder.build();
-  }
-
-  MergeTransplantContext loadSourceCommitsForTransplant(TransplantOp transplantOp)
-      throws ReferenceNotFoundException {
-    List<Hash> commitHashes = transplantOp.sequenceToTransplant();
-
-    checkArgument(
-        !commitHashes.isEmpty(),
-        "No hashes to transplant onto %s @ %s, expected commit ID from request was %s.",
-        head != null ? head.id() : EMPTY_OBJ_ID,
-        branch.getName(),
-        referenceHash.map(Hash::asString).orElse("not specified"));
-
-    CommitObj[] objs;
-    try {
-      objs =
-          persist.fetchTypedObjs(
-              commitHashes.stream().map(TypeMapping::hashToObjId).toArray(ObjId[]::new),
-              COMMIT,
-              CommitObj.class);
-    } catch (ObjNotFoundException e) {
-      throw referenceNotFound(e);
-    }
-    List<CommitObj> commits = new ArrayList<>(commitHashes.size());
-    CommitObj parent = null;
-    CommitLogic commitLogic = commitLogic(persist);
-    for (int i = 0; i < objs.length; i++) {
-      CommitObj commit = objs[i];
-      if (i > 0) {
-        if (!commit.directParent().equals(commits.get(i - 1).id())) {
-          throw new IllegalArgumentException("Sequence of hashes is not contiguous.");
-        }
-      } else {
-        try {
-          parent = commitLogic.fetchCommit(commit.directParent());
-        } catch (ObjNotFoundException e) {
-          throw referenceNotFound(e);
-        }
-      }
-      commits.add(commit);
-    }
-
-    List<CommitMeta> commitsMetadata = new ArrayList<>(commits.size());
-    for (CommitObj sourceCommit : commits) {
-      commitsMetadata.add(toCommitMeta(sourceCommit));
-    }
-    CommitMeta metadata =
-        transplantOp.updateCommitMetadata().squash(commitsMetadata, commits.size());
-
-    return new MergeTransplantContext(commits, parent, metadata);
-  }
 }

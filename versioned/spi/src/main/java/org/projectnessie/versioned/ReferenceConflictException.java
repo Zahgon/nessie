@@ -17,7 +17,6 @@ package org.projectnessie.versioned;
 
 import static java.util.Collections.singletonList;
 import static org.projectnessie.error.ReferenceConflicts.referenceConflicts;
-
 import java.util.Collection;
 import java.util.stream.Collectors;
 import org.projectnessie.error.ReferenceConflicts;
@@ -28,43 +27,42 @@ import org.projectnessie.model.Conflict;
  * provided by the caller.
  */
 public class ReferenceConflictException extends VersionStoreException {
-  private static final long serialVersionUID = 4381980193289615523L;
 
-  private final ReferenceConflicts referenceConflicts;
+    private static final long serialVersionUID = 4381980193289615523L;
 
-  public ReferenceConflictException(String message) {
-    this(null, message);
-  }
+    private final ReferenceConflicts referenceConflicts;
 
-  public ReferenceConflictException(Conflict conflict) {
-    this(singletonList(conflict));
-  }
-
-  public ReferenceConflictException(Collection<Conflict> conflicts) {
-    this(referenceConflicts(conflicts), buildMessage(conflicts));
-  }
-
-  private static String buildMessage(Collection<Conflict> conflicts) {
-    if (conflicts.size() == 1) {
-      String msg = conflicts.iterator().next().message();
-      return Character.toUpperCase(msg.charAt(0)) + msg.substring(1) + '.';
+    public ReferenceConflictException(String message) {
+        this(null, message);
     }
-    return "There are multiple conflicts that prevent committing the provided operations: "
-        + conflicts.stream().map(Conflict::message).collect(Collectors.joining(", "))
-        + ".";
-  }
 
-  public ReferenceConflictException(ReferenceConflicts referenceConflicts, String message) {
-    super(message);
-    this.referenceConflicts = referenceConflicts;
-  }
+    public ReferenceConflictException(Conflict conflict) {
+        this(singletonList(conflict));
+    }
 
-  public ReferenceConflictException(String message, Throwable t) {
-    super(message, t);
-    this.referenceConflicts = null;
-  }
+    public ReferenceConflictException(Collection<Conflict> conflicts) {
+        this(referenceConflicts(conflicts), buildMessage(conflicts));
+    }
 
-  public ReferenceConflicts getReferenceConflicts() {
-    return referenceConflicts;
-  }
+    private static String buildMessage(Collection<Conflict> conflicts) {
+        if (conflicts.size() == 1) {
+            String msg = conflicts.iterator().next().message();
+            return Character.toUpperCase(msg.charAt(0)) + msg.substring(1) + '.';
+        }
+        return "There are multiple conflicts that prevent committing the provided operations: " + conflicts.stream().map(Conflict::message).collect(Collectors.joining(", ")) + ".";
+    }
+
+    public ReferenceConflictException(ReferenceConflicts referenceConflicts, String message) {
+        super(message);
+        this.referenceConflicts = referenceConflicts;
+    }
+
+    public ReferenceConflictException(String message, Throwable t) {
+        super(message, t);
+        this.referenceConflicts = null;
+    }
+
+    public ReferenceConflicts getReferenceConflicts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

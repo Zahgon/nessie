@@ -27,109 +27,105 @@ import org.projectnessie.model.DiffResponse;
 
 public abstract class BaseGetDiffBuilder<PARAMS> implements GetDiffBuilder {
 
-  private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
-  private String pageToken;
+    private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
 
-  protected Integer maxRecords;
-  protected String fromRefName;
-  protected String fromHashOnRef;
-  protected String toRefName;
-  protected String toHashOnRef;
-  protected final List<ContentKey> keys = new ArrayList<>();
-  protected ContentKey minKey;
-  protected ContentKey maxKey;
-  protected ContentKey prefixKey;
-  protected String filter;
+    private String pageToken;
 
-  protected BaseGetDiffBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
-    this.paramsForPage = paramsForPage;
-  }
+    protected Integer maxRecords;
 
-  @Override
-  public GetDiffBuilder fromRefName(String fromRefName) {
-    this.fromRefName = fromRefName;
-    return this;
-  }
+    protected String fromRefName;
 
-  @Override
-  public GetDiffBuilder fromHashOnRef(String fromHashOnRef) {
-    this.fromHashOnRef = fromHashOnRef;
-    return this;
-  }
+    protected String fromHashOnRef;
 
-  @Override
-  public GetDiffBuilder toRefName(String toRefName) {
-    this.toRefName = toRefName;
-    return this;
-  }
+    protected String toRefName;
 
-  @Override
-  public GetDiffBuilder toHashOnRef(String toHashOnRef) {
-    this.toHashOnRef = toHashOnRef;
-    return this;
-  }
+    protected String toHashOnRef;
 
-  @Override
-  public GetDiffBuilder maxRecords(int maxRecords) {
-    this.maxRecords = maxRecords;
-    return this;
-  }
+    protected final List<ContentKey> keys = new ArrayList<>();
 
-  @Override
-  public GetDiffBuilder pageToken(String pageToken) {
-    this.pageToken = pageToken;
-    return this;
-  }
+    protected ContentKey minKey;
 
-  @Override
-  public GetDiffBuilder key(ContentKey key) {
-    this.keys.add(key);
-    return this;
-  }
+    protected ContentKey maxKey;
 
-  @Override
-  public GetDiffBuilder keys(Collection<ContentKey> keys) {
-    this.keys.addAll(keys);
-    return this;
-  }
+    protected ContentKey prefixKey;
 
-  @Override
-  public GetDiffBuilder minKey(ContentKey minKey) {
-    this.minKey = minKey;
-    return this;
-  }
+    protected String filter;
 
-  @Override
-  public GetDiffBuilder maxKey(ContentKey maxKey) {
-    this.maxKey = maxKey;
-    return this;
-  }
+    protected BaseGetDiffBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
+        this.paramsForPage = paramsForPage;
+    }
 
-  @Override
-  public GetDiffBuilder prefixKey(ContentKey prefixKey) {
-    this.prefixKey = prefixKey;
-    return this;
-  }
+    @Override
+    public GetDiffBuilder fromRefName(String fromRefName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder filter(String filter) {
-    this.filter = filter;
-    return this;
-  }
+    @Override
+    public GetDiffBuilder fromHashOnRef(String fromHashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public DiffResponse get() throws NessieNotFoundException {
-    return get(paramsForPage.apply(params(), pageToken));
-  }
+    @Override
+    public GetDiffBuilder toRefName(String toRefName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract PARAMS params();
+    @Override
+    public GetDiffBuilder toHashOnRef(String toHashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract DiffResponse get(PARAMS p) throws NessieNotFoundException;
+    @Override
+    public GetDiffBuilder maxRecords(int maxRecords) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Stream<DiffResponse.DiffEntry> stream() throws NessieNotFoundException {
-    PARAMS p = params();
-    return StreamingUtil.generateStream(
-        DiffResponse::getDiffs, pageToken -> get(paramsForPage.apply(p, pageToken)));
-  }
+    @Override
+    public GetDiffBuilder pageToken(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder key(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder keys(Collection<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder minKey(ContentKey minKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder maxKey(ContentKey maxKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder prefixKey(ContentKey prefixKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder filter(String filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DiffResponse get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected abstract PARAMS params();
+
+    protected abstract DiffResponse get(PARAMS p) throws NessieNotFoundException;
+
+    @Override
+    public Stream<DiffResponse.DiffEntry> stream() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

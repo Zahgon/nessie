@@ -22,58 +22,40 @@ import com.fasterxml.jackson.databind.jsontype.impl.TypeIdResolverBase;
 
 public class NessieErrorDetailsTypeIdResolver extends TypeIdResolverBase {
 
-  private JavaType baseType;
+    private JavaType baseType;
 
-  public NessieErrorDetailsTypeIdResolver() {}
-
-  @Override
-  public void init(JavaType bt) {
-    baseType = bt;
-  }
-
-  @Override
-  public String idFromValue(Object value) {
-    return getId(value);
-  }
-
-  @Override
-  public String idFromValueAndType(Object value, Class<?> suggestedType) {
-    return getId(value);
-  }
-
-  @Override
-  public JsonTypeInfo.Id getMechanism() {
-    return JsonTypeInfo.Id.CUSTOM;
-  }
-
-  private String getId(Object value) {
-    if (value instanceof NessieErrorDetails details) {
-      return details.getType();
+    public NessieErrorDetailsTypeIdResolver() {
     }
 
-    return null;
-  }
-
-  @Override
-  public JavaType typeFromId(DatabindContext context, String id) {
-    Class<? extends NessieErrorDetails> asType =
-        switch (id) {
-          case ReferenceConflicts.TYPE -> ReferenceConflicts.class;
-          case ContentKeyErrorDetails.TYPE -> ContentKeyErrorDetails.class;
-          default -> GenericErrorDetails.class;
-        };
-    if (baseType.getRawClass().isAssignableFrom(asType)) {
-      return context.constructSpecializedType(baseType, asType);
+    @Override
+    public void init(JavaType bt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // This is rather a "test-only" code path, but it might happen in real life as well, when
-    // calling the ObjectMapper with a "too specific" type and not just NessieErrorDetails.class.
-    // So we can get here for example, if the baseType (induced by the type passed to ObjectMapper),
-    // is GenericErrorDetails.class, but the type is a "well known" type like
-    // ReferenceConflicts.class.
-    @SuppressWarnings("unchecked")
-    Class<? extends NessieErrorDetails> concrete =
-        (Class<? extends NessieErrorDetails>) baseType.getRawClass();
-    return context.constructSpecializedType(baseType, concrete);
-  }
+    @Override
+    public String idFromValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String idFromValueAndType(Object value, Class<?> suggestedType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JsonTypeInfo.Id getMechanism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String getId(Object value) {
+        if (value instanceof NessieErrorDetails details) {
+            return details.getType();
+        }
+        return null;
+    }
+
+    @Override
+    public JavaType typeFromId(DatabindContext context, String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

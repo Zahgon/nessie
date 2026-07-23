@@ -18,23 +18,26 @@ package org.projectnessie.client.auth.oauth2;
 import org.projectnessie.client.http.HttpClientResponseException;
 import org.projectnessie.client.http.Status;
 
-/** An exception thrown when the server replies with an OAuth2 error. */
+/**
+ * An exception thrown when the server replies with an OAuth2 error.
+ */
 public class OAuth2Exception extends HttpClientResponseException {
 
-  private final String errorCode;
-  private final String errorDescription;
+    private final String errorCode;
 
-  OAuth2Exception(String message, Status status, ErrorResponse errorResponse) {
-    super(message, status);
-    this.errorCode = errorResponse.getErrorCode();
-    this.errorDescription = errorResponse.getErrorDescription();
-  }
+    private final String errorDescription;
 
-  public String getErrorCode() {
-    return errorCode;
-  }
+    OAuth2Exception(String message, Status status, ErrorResponse errorResponse) {
+        super(message, status);
+        this.errorCode = errorResponse.getErrorCode();
+        this.errorDescription = errorResponse.getErrorDescription();
+    }
 
-  public String getErrorDescription() {
-    return errorDescription;
-  }
+    public String getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String getErrorDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

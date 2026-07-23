@@ -27,12 +27,8 @@ import org.projectnessie.model.UDF;
  */
 public final class MainContentTypeBundle implements ContentTypeBundle {
 
-  @Override
-  public void register(ContentTypeRegistry contentTypeRegistry) {
-    contentTypeRegistry.register(IcebergTable.class);
-    contentTypeRegistry.register(DeltaLakeTable.class);
-    contentTypeRegistry.register(IcebergView.class);
-    contentTypeRegistry.register(Namespace.class);
-    contentTypeRegistry.register(UDF.class);
-  }
+    @Override
+    public void register(ContentTypeRegistry contentTypeRegistry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -44,32 +44,34 @@ import org.immutables.value.Value;
 @JsonTypeName(GrantType.Constants.AUTHORIZATION_CODE)
 interface AuthorizationCodeTokenRequest extends TokenRequestBase, PublicClientRequest {
 
-  /** REQUIRED. Value MUST be set to "authorization_code". */
-  @Value.Derived
-  @Override
-  default GrantType getGrantType() {
-    return GrantType.AUTHORIZATION_CODE;
-  }
+    @Value.Derived
+    @Override
+    default GrantType getGrantType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** REQUIRED. The authorization code received from the authorization server. */
-  @JsonProperty("code")
-  String getCode();
+    /**
+     * REQUIRED. The authorization code received from the authorization server.
+     */
+    @JsonProperty("code")
+    String getCode();
 
-  /** REQUIRED. The redirect URI used in the initial request. */
-  @JsonProperty("redirect_uri")
-  String getRedirectUri();
+    /**
+     * REQUIRED. The redirect URI used in the initial request.
+     */
+    @JsonProperty("redirect_uri")
+    String getRedirectUri();
 
-  static Builder builder() {
-    return ImmutableAuthorizationCodeTokenRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder
-      extends TokenRequestBase.Builder<AuthorizationCodeTokenRequest>,
-          PublicClientRequest.Builder<AuthorizationCodeTokenRequest> {
-    @CanIgnoreReturnValue
-    Builder code(String code);
+    interface Builder extends TokenRequestBase.Builder<AuthorizationCodeTokenRequest>, PublicClientRequest.Builder<AuthorizationCodeTokenRequest> {
 
-    @CanIgnoreReturnValue
-    Builder redirectUri(String redirectUri);
-  }
+        @CanIgnoreReturnValue
+        Builder code(String code);
+
+        @CanIgnoreReturnValue
+        Builder redirectUri(String redirectUri);
+    }
 }

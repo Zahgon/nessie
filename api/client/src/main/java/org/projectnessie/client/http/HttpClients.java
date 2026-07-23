@@ -21,24 +21,20 @@ import org.slf4j.LoggerFactory;
 
 final class HttpClients {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(HttpClients.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(HttpClients.class);
 
-  private HttpClients() {}
-
-  static HttpClient buildClient(boolean enableTracing, HttpClient.Builder clientBuilder) {
-    if (enableTracing) {
-      addTracing(clientBuilder);
+    private HttpClients() {
     }
-    clientBuilder.addResponseFilter(new NessieHttpResponseFilter());
-    return clientBuilder.build();
-  }
 
-  private static void addTracing(HttpClient.Builder httpClient) {
-    try {
-      OpentelemetryTracing.addTracing(httpClient);
-    } catch (NoClassDefFoundError e) {
-      LOGGER.warn(
-          "Failed to initialize tracing, the opentracing libraries are probably missing.", e);
+    static HttpClient buildClient(boolean enableTracing, HttpClient.Builder clientBuilder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    private static void addTracing(HttpClient.Builder httpClient) {
+        try {
+            OpentelemetryTracing.addTracing(httpClient);
+        } catch (NoClassDefFoundError e) {
+            LOGGER.warn("Failed to initialize tracing, the opentracing libraries are probably missing.", e);
+        }
+    }
 }

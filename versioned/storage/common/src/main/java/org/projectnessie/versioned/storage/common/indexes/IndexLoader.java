@@ -19,20 +19,19 @@ import jakarta.annotation.Nonnull;
 
 @FunctionalInterface
 public interface IndexLoader<V> {
-  static <V> IndexLoader<V> notLoading() {
-    return indexes -> {
-      throw new UnsupportedOperationException("not loading");
-    };
-  }
 
-  /**
-   * Load the given indexes, {@code null} elements might be present in the {@code indexes}
-   * parameters.
-   *
-   * @return a new array of the same length as the input array, with the non-{@code null} elements
-   *     of the input parameter set to the loaded indexes. Loaded indexes may or may not be the same
-   *     (input) instance.
-   */
-  @Nonnull
-  StoreIndex<V>[] loadIndexes(@Nonnull StoreIndex<V>[] indexes);
+    static <V> IndexLoader<V> notLoading() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Load the given indexes, {@code null} elements might be present in the {@code indexes}
+     * parameters.
+     *
+     * @return a new array of the same length as the input array, with the non-{@code null} elements
+     *     of the input parameter set to the loaded indexes. Loaded indexes may or may not be the same
+     *     (input) instance.
+     */
+    @Nonnull
+    StoreIndex<V>[] loadIndexes(@Nonnull StoreIndex<V>[] indexes);
 }

@@ -18,25 +18,26 @@ package org.projectnessie.catalog.formats.iceberg.types;
 import org.apache.avro.Schema;
 
 public final class IcebergDoubleType extends IcebergPrimitiveType {
-  private static final Schema DOUBLE_SCHEMA = Schema.create(Schema.Type.DOUBLE);
 
-  @Override
-  public String type() {
-    return TYPE_DOUBLE;
-  }
+    private static final Schema DOUBLE_SCHEMA = Schema.create(Schema.Type.DOUBLE);
 
-  @Override
-  public Schema avroSchema(int fieldId) {
-    return DOUBLE_SCHEMA;
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return IcebergLongType.serializeLong(Double.doubleToLongBits((Double) value));
-  }
+    @Override
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return Double.longBitsToDouble(IcebergLongType.deserializeLong(value));
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

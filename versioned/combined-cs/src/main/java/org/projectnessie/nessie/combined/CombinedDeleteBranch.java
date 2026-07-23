@@ -20,16 +20,15 @@ import org.projectnessie.client.api.DeleteBranchBuilder;
 import org.projectnessie.model.Branch;
 import org.projectnessie.model.Reference.ReferenceType;
 
-final class CombinedDeleteBranch extends BaseCombinedDeleteReference<Branch, DeleteBranchBuilder>
-    implements DeleteBranchBuilder {
+final class CombinedDeleteBranch extends BaseCombinedDeleteReference<Branch, DeleteBranchBuilder> implements DeleteBranchBuilder {
 
-  CombinedDeleteBranch(TreeApi treeApi) {
-    super(treeApi);
-    refType(ReferenceType.BRANCH);
-  }
+    CombinedDeleteBranch(TreeApi treeApi) {
+        super(treeApi);
+        refType(ReferenceType.BRANCH);
+    }
 
-  @Override
-  public DeleteBranchBuilder branchName(String branchName) {
-    return refName(branchName);
-  }
+    @Override
+    public DeleteBranchBuilder branchName(String branchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

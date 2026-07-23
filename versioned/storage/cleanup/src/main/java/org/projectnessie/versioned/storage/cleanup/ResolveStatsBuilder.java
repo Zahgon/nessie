@@ -19,34 +19,32 @@ import java.time.Instant;
 import java.util.Optional;
 
 final class ResolveStatsBuilder {
-  Instant started;
-  Instant ended;
 
-  boolean mustRestart;
-  Exception failure;
+    Instant started;
 
-  long numReferences;
-  long numCommitChainHeads;
-  long numCommits;
-  long numUniqueCommits;
-  long numObjs;
-  long numContents;
-  long numQueuedObjs;
-  long numQueuedObjsBulkFetches;
+    Instant ended;
 
-  ResolveStats build() {
-    return ImmutableResolveStats.of(
-        started,
-        ended,
-        mustRestart,
-        numReferences,
-        numCommitChainHeads,
-        numCommits,
-        numUniqueCommits,
-        numObjs,
-        numContents,
-        numQueuedObjs,
-        numQueuedObjsBulkFetches,
-        Optional.ofNullable(failure));
-  }
+    boolean mustRestart;
+
+    Exception failure;
+
+    long numReferences;
+
+    long numCommitChainHeads;
+
+    long numCommits;
+
+    long numUniqueCommits;
+
+    long numObjs;
+
+    long numContents;
+
+    long numQueuedObjs;
+
+    long numQueuedObjsBulkFetches;
+
+    ResolveStats build() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

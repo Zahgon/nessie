@@ -26,22 +26,19 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 public class MeterFilterProvider {
 
-  @Inject
-  @ConfigProperty(name = "nessie.metrics.tags")
-  Map<String, String> tags;
+    @Inject
+    @ConfigProperty(name = "nessie.metrics.tags")
+    Map<String, String> tags;
 
-  @Produces
-  @Singleton
-  public MeterFilter produceGlobalMeterFilter() {
-    return MeterFilter.commonTags(
-        this.tags.entrySet().stream()
-            .map(e -> Tag.of(e.getKey(), e.getValue()))
-            .collect(Collectors.toSet()));
-  }
+    @Produces
+    @Singleton
+    public MeterFilter produceGlobalMeterFilter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Produces
-  @Singleton
-  public MeterFilter ignoreServerPortTag() {
-    return MeterFilter.ignoreTags("server.port");
-  }
+    @Produces
+    @Singleton
+    public MeterFilter ignoreServerPortTag() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

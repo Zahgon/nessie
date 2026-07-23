@@ -24,33 +24,22 @@ import org.projectnessie.model.UpdateRepositoryConfigRequest;
 import org.projectnessie.model.UpdateRepositoryConfigResponse;
 
 final class CombinedUpdateRepositoryConfig implements UpdateRepositoryConfigBuilder {
-  private final ConfigApi configApi;
-  private RepositoryConfig update;
 
-  CombinedUpdateRepositoryConfig(ConfigApi configApi) {
-    this.configApi = configApi;
-  }
+    private final ConfigApi configApi;
 
-  @Override
-  public UpdateRepositoryConfigBuilder repositoryConfig(RepositoryConfig update) {
-    if (this.update != null) {
-      throw new IllegalStateException("repository config to update has already been set");
-    }
-    this.update = update;
-    return this;
-  }
+    private RepositoryConfig update;
 
-  @Override
-  public UpdateRepositoryConfigResponse update() throws NessieConflictException {
-    if (this.update == null) {
-      throw new IllegalStateException("repository config to update must be set");
+    CombinedUpdateRepositoryConfig(ConfigApi configApi) {
+        this.configApi = configApi;
     }
-    UpdateRepositoryConfigRequest req =
-        ImmutableUpdateRepositoryConfigRequest.builder().config(update).build();
-    try {
-      return configApi.updateRepositoryConfig(req);
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+
+    @Override
+    public UpdateRepositoryConfigBuilder repositoryConfig(RepositoryConfig update) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public UpdateRepositoryConfigResponse update() throws NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

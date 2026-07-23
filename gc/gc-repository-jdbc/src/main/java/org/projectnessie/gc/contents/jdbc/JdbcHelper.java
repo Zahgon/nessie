@@ -30,151 +30,101 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public final class JdbcHelper {
-  private JdbcHelper() {}
 
-  @SuppressWarnings("SqlSourceToSinkFlow")
-  public static void createTables(Connection connection, boolean ifNotExists) throws SQLException {
-    try (Statement st = connection.createStatement()) {
-      Map<String, String> createTableStatements = getCreateTableStatements();
-      for (String tableName : createTableStatements.keySet()) {
-        if (!ifNotExists || !tableExists(connection, tableName)) {
-          st.execute(createTableStatements.get(tableName));
+    private JdbcHelper() {
+    }
+
+    @SuppressWarnings("SqlSourceToSinkFlow")
+    public static void createTables(Connection connection, boolean ifNotExists) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings({ "SqlSourceToSinkFlow", "SqlDialectInspection", "SqlNoDataSourceInspection" })
+    public static void dropTables(Connection connection) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static boolean tableExists(Connection connection, String tableName) throws SQLException {
+        DatabaseMetaData meta = connection.getMetaData();
+        if (meta.storesUpperCaseIdentifiers()) {
+            tableName = tableName.toUpperCase(Locale.ROOT);
         }
-      }
-    }
-  }
-
-  @SuppressWarnings({"SqlSourceToSinkFlow", "SqlDialectInspection", "SqlNoDataSourceInspection"})
-  public static void dropTables(Connection connection) throws SQLException {
-    try (Statement st = connection.createStatement()) {
-      for (String tableName : SqlDmlDdl.ALL_CREATES.keySet()) {
-        if (tableExists(connection, tableName)) {
-          st.execute("DROP TABLE " + tableName);
+        String catalog = connection.getCatalog();
+        String schema = connection.getSchema();
+        try (ResultSet rs = meta.getTables(catalog, schema, tableName, new String[] { "TABLE" })) {
+            return rs.next();
         }
-      }
-    }
-  }
-
-  private static boolean tableExists(Connection connection, String tableName) throws SQLException {
-    DatabaseMetaData meta = connection.getMetaData();
-    if (meta.storesUpperCaseIdentifiers()) {
-      tableName = tableName.toUpperCase(Locale.ROOT);
-    }
-    String catalog = connection.getCatalog();
-    String schema = connection.getSchema();
-    try (ResultSet rs = meta.getTables(catalog, schema, tableName, new String[] {"TABLE"})) {
-      return rs.next();
-    }
-  }
-
-  public static Map<String, String> getCreateTableStatements() {
-    return SqlDmlDdl.ALL_CREATES;
-  }
-
-  static Exception forClose(List<AutoCloseable> closeables) {
-    Exception e = null;
-    for (int i = closeables.size() - 1; i >= 0; i--) {
-      try {
-        closeables.get(i).close();
-      } catch (Exception ex) {
-        if (e != null) {
-          e.addSuppressed(ex);
-        } else {
-          e = ex;
-        }
-      }
-    }
-    return e;
-  }
-
-  @FunctionalInterface
-  interface WithStatement<R> {
-    R withStatement(Connection connection, PreparedStatement preparedStatement) throws SQLException;
-  }
-
-  @FunctionalInterface
-  interface Prepare {
-    void prepare(PreparedStatement preparedStatement) throws SQLException;
-  }
-
-  @FunctionalInterface
-  interface FromRow<R> {
-    R fromRow(ResultSet resultSet) throws SQLException;
-  }
-
-  static final class ResultSetSplit<R> extends AbstractSpliterator<R> {
-    private final Supplier<Connection> connectionSupplier;
-    private final int fetchSize;
-    private final Consumer<AutoCloseable> closeables;
-    private final String sql;
-    private final Prepare prepare;
-    private final FromRow<R> fromRow;
-    private ResultSet resultSet;
-
-    ResultSetSplit(
-        Supplier<Connection> connectionSupplier,
-        int fetchSize,
-        Consumer<AutoCloseable> closeables,
-        String sql,
-        Prepare prepare,
-        FromRow<R> fromRow) {
-      super(Long.MAX_VALUE, 0);
-      this.connectionSupplier = connectionSupplier;
-      this.fetchSize = fetchSize;
-      this.closeables = closeables;
-      this.sql = sql;
-      this.prepare = prepare;
-      this.fromRow = fromRow;
     }
 
-    @Override
-    public boolean tryAdvance(Consumer<? super R> action) {
-      try {
-        if (resultSet == null) {
-          Connection conn = connectionSupplier.get();
-          closeables.accept(conn);
-          PreparedStatement stmt = conn.prepareStatement(sql);
-          stmt.setFetchSize(fetchSize);
-          closeables.accept(stmt);
-          prepare.prepare(stmt);
-          resultSet = stmt.executeQuery();
-          resultSet.setFetchSize(fetchSize);
-          closeables.accept(resultSet);
+    public static Map<String, String> getCreateTableStatements() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Exception forClose(List<AutoCloseable> closeables) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @FunctionalInterface
+    interface WithStatement<R> {
+
+        R withStatement(Connection connection, PreparedStatement preparedStatement) throws SQLException;
+    }
+
+    @FunctionalInterface
+    interface Prepare {
+
+        void prepare(PreparedStatement preparedStatement) throws SQLException;
+    }
+
+    @FunctionalInterface
+    interface FromRow<R> {
+
+        R fromRow(ResultSet resultSet) throws SQLException;
+    }
+
+    static final class ResultSetSplit<R> extends AbstractSpliterator<R> {
+
+        private final Supplier<Connection> connectionSupplier;
+
+        private final int fetchSize;
+
+        private final Consumer<AutoCloseable> closeables;
+
+        private final String sql;
+
+        private final Prepare prepare;
+
+        private final FromRow<R> fromRow;
+
+        private ResultSet resultSet;
+
+        ResultSetSplit(Supplier<Connection> connectionSupplier, int fetchSize, Consumer<AutoCloseable> closeables, String sql, Prepare prepare, FromRow<R> fromRow) {
+            super(Long.MAX_VALUE, 0);
+            this.connectionSupplier = connectionSupplier;
+            this.fetchSize = fetchSize;
+            this.closeables = closeables;
+            this.sql = sql;
+            this.prepare = prepare;
+            this.fromRow = fromRow;
         }
 
-        if (!resultSet.next()) {
-          return false;
+        @Override
+        public boolean tryAdvance(Consumer<? super R> action) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
-        R value = fromRow.fromRow(resultSet);
-
-        action.accept(value);
-
-        return true;
-      } catch (SQLException e) {
-        throw new RuntimeException(e);
-      }
     }
-  }
 
-  /**
-   * Check whether the given {@link Throwable} represents an exception that indicates an
-   * integrity-constraint-violation.
-   */
-  static boolean isIntegrityConstraintViolation(Throwable e) {
-    if (e instanceof SQLException sqlException) {
-      return sqlException instanceof SQLIntegrityConstraintViolationException
-          // e.g. H2
-          || CONSTRAINT_VIOLATION_SQL_CODE == sqlException.getErrorCode()
-          // e.g. Postgres & Cockroach
-          || CONSTRAINT_VIOLATION_SQL_STATE.equals(sqlException.getSQLState());
+    static boolean isIntegrityConstraintViolation(Throwable e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return false;
-  }
 
-  /** Postgres &amp; Cockroach integrity constraint violation. */
-  static final String CONSTRAINT_VIOLATION_SQL_STATE = "23505";
+    /**
+     * Postgres &amp; Cockroach integrity constraint violation.
+     */
+    static final String CONSTRAINT_VIOLATION_SQL_STATE = "23505";
 
-  /** H2 integrity constraint violation. */
-  static final int CONSTRAINT_VIOLATION_SQL_CODE = 23505;
+    /**
+     * H2 integrity constraint violation.
+     */
+    static final int CONSTRAINT_VIOLATION_SQL_CODE = 23505;
 }

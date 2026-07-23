@@ -19,18 +19,19 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import org.immutables.value.Value;
 
-/** Event that is emitted after a reference is updated. */
+/**
+ * Event that is emitted after a reference is updated.
+ */
 @Value.Immutable
 @JsonSerialize(as = ImmutableReferenceUpdatedEvent.class)
 @JsonDeserialize(as = ImmutableReferenceUpdatedEvent.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableReferenceUpdatedEvent.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceUpdatedEvent.class)
-public interface ReferenceUpdatedEvent
-    extends ReferenceEvent, WithHashBeforeEvent, WithHashAfterEvent {
+public interface ReferenceUpdatedEvent extends ReferenceEvent, WithHashBeforeEvent, WithHashAfterEvent {
 
-  @Value.Default
-  @Override
-  default EventType getType() {
-    return EventType.REFERENCE_UPDATED;
-  }
+    @Value.Default
+    @Override
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -20,21 +20,21 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface CommitResult extends Result {
 
-  @Override
-  default ResultType getResultType() {
-    return ResultType.COMMIT;
-  }
+    @Override
+    default ResultType getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  Commit getCommit();
+    Commit getCommit();
 
-  BranchName getTargetBranch();
+    BranchName getTargetBranch();
 
-  @Value.Derived
-  default Hash getCommitHash() {
-    return getCommit().getHash();
-  }
+    @Value.Derived
+    default Hash getCommitHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ImmutableCommitResult.Builder builder() {
-    return ImmutableCommitResult.builder();
-  }
+    static ImmutableCommitResult.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

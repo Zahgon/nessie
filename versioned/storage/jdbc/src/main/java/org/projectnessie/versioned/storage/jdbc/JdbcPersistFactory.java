@@ -22,15 +22,15 @@ import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 final class JdbcPersistFactory implements PersistFactory {
 
-  private final JdbcBackend backend;
+    private final JdbcBackend backend;
 
-  JdbcPersistFactory(JdbcBackend backend) {
-    this.backend = backend;
-  }
+    JdbcPersistFactory(JdbcBackend backend) {
+        this.backend = backend;
+    }
 
-  @Override
-  @Nonnull
-  public Persist newPersist(@Nonnull StoreConfig config) {
-    return new JdbcPersist(backend, config);
-  }
+    @Override
+    @Nonnull
+    public Persist newPersist(@Nonnull StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

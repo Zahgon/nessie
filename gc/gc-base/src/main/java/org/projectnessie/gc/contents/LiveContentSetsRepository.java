@@ -50,104 +50,43 @@ import org.projectnessie.gc.identify.IdentifyLiveContents;
 @Value.Immutable
 public abstract class LiveContentSetsRepository {
 
-  public static Builder builder() {
-    return ImmutableLiveContentSetsRepository.builder();
-  }
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public interface Builder {
-    @CanIgnoreReturnValue
-    Builder persistenceSpi(PersistenceSpi persistenceSpi);
+    public interface Builder {
 
-    LiveContentSetsRepository build();
-  }
+        @CanIgnoreReturnValue
+        Builder persistenceSpi(PersistenceSpi persistenceSpi);
 
-  /**
-   * Retrieve an existing live-content-set, created via a previous invocation of {@link
-   * #newAddContents()}.
-   */
-  public LiveContentSet getLiveContentSet(UUID id) throws LiveContentSetNotFoundException {
-    return persistenceSpi().getLiveContentSet(id);
-  }
+        LiveContentSetsRepository build();
+    }
 
-  @MustBeClosed
-  public Stream<LiveContentSet> getAllLiveContents() {
-    return persistenceSpi().getAllLiveContents();
-  }
+    public LiveContentSet getLiveContentSet(UUID id) throws LiveContentSetNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Provides the interface used by {@link IdentifyLiveContents} to persist information about live
-   * content.
-   */
-  @MustBeClosed
-  public AddContents newAddContents() {
-    return new AddContents() {
-      private final UUID id = idGenerator().get();
-      private final Instant created = clock().instant();
-      private volatile boolean closed;
-      private boolean finished;
-      private Throwable failure;
+    @MustBeClosed
+    public Stream<LiveContentSet> getAllLiveContents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      {
-        persistenceSpi().startIdentifyLiveContents(id, created);
-      }
+    @MustBeClosed
+    public AddContents newAddContents() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public UUID id() {
-        return id;
-      }
+    abstract PersistenceSpi persistenceSpi();
 
-      @Override
-      public Instant created() {
-        return created;
-      }
+    @Value.Default
+    @VisibleForTesting
+    Clock clock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      @Override
-      public void finished() {
-        Preconditions.checkState(!finished, "AddContents instance is already in finished state.");
-        finished = true;
-      }
-
-      @Override
-      public void finishedExceptionally(@NotNull Throwable e) {
-        if (failure == null) {
-          failure = e;
-        } else {
-          failure.addSuppressed(e);
-        }
-        finished = true;
-      }
-
-      @Override
-      public long addLiveContent(@NotNull Stream<ContentReference> contentReference) {
-        Preconditions.checkState(!closed, "AddContents instance already closed.");
-        return persistenceSpi().addIdentifiedLiveContent(id, contentReference);
-      }
-
-      @Override
-      public void close() {
-        if (!finished) {
-          failure = new IllegalStateException("AddContents instance has not been finished.");
-        }
-        if (closed) {
-          return;
-        }
-        closed = true;
-        persistenceSpi().finishedIdentifyLiveContents(id, clock().instant(), failure);
-      }
-    };
-  }
-
-  abstract PersistenceSpi persistenceSpi();
-
-  @Value.Default
-  @VisibleForTesting
-  Clock clock() {
-    return Clock.systemUTC();
-  }
-
-  @Value.Default
-  @VisibleForTesting
-  Supplier<UUID> idGenerator() {
-    return UUID::randomUUID;
-  }
+    @Value.Default
+    @VisibleForTesting
+    Supplier<UUID> idGenerator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -26,36 +26,28 @@ import org.projectnessie.model.Reference.ReferenceType;
  */
 @Value.Immutable
 public interface ParsedReference {
-  @Value.Parameter(order = 1)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String name();
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String hashWithRelativeSpec();
+    @Value.Parameter(order = 1)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String name();
 
-  @Value.Parameter(order = 3)
-  @Nullable
-  @jakarta.annotation.Nullable
-  ReferenceType type();
+    @Value.Parameter(order = 2)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String hashWithRelativeSpec();
 
-  @Value.Check
-  default void check() {
-    if (hashWithRelativeSpec() == null && name() == null) {
-      throw new IllegalStateException(
-          "Either name or commit ID with optional relative commit spec or both must be supplied");
+    @Value.Parameter(order = 3)
+    @Nullable
+    @jakarta.annotation.Nullable
+    ReferenceType type();
+
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static ParsedReference parsedReference(
-      @Nullable @jakarta.annotation.Nullable String name,
-      @Nullable @jakarta.annotation.Nullable String hashWithRelativeSpec,
-      @Nullable @jakarta.annotation.Nullable ReferenceType type) {
-    if (hashWithRelativeSpec != null && name == null) {
-      name = Detached.REF_NAME;
+    static ParsedReference parsedReference(@Nullable @jakarta.annotation.Nullable String name, @Nullable @jakarta.annotation.Nullable String hashWithRelativeSpec, @Nullable @jakarta.annotation.Nullable ReferenceType type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return ImmutableParsedReference.of(name, hashWithRelativeSpec, type);
-  }
 }

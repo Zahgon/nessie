@@ -21,22 +21,14 @@ import org.projectnessie.gc.tool.cli.options.EnvironmentDefaultProvider;
 import org.projectnessie.gc.tool.cli.options.MarkOptions;
 import picocli.CommandLine;
 
-@CommandLine.Command(
-    name = "mark-live",
-    aliases = {"identify", "mark"},
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description =
-        "Run identify-live-content phase of Nessie GC, "
-            + "must not be used with the in-memory contents-storage.")
+@CommandLine.Command(name = "mark-live", aliases = { "identify", "mark" }, mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "Run identify-live-content phase of Nessie GC, " + "must not be used with the in-memory contents-storage.")
 public class MarkLive extends BaseRepositoryCommand {
 
-  @CommandLine.Mixin MarkOptions markOptions;
+    @CommandLine.Mixin
+    MarkOptions markOptions;
 
-  @Override
-  protected Integer call(
-      Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
-    identify(closeables, liveContentSetsRepository, markOptions, commandSpec);
-    return 0;
-  }
+    @Override
+    protected Integer call(Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

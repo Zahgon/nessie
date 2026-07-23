@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.extension.ConditionEvaluationResult.enabled;
 import static org.junit.platform.commons.support.AnnotationSupport.findAnnotation;
 import static org.projectnessie.tools.compatibility.api.Version.parseVersion;
 import static org.projectnessie.tools.compatibility.internal.AnnotatedFields.populateAnnotatedFields;
-
 import java.lang.reflect.AnnotatedElement;
 import java.util.Arrays;
 import java.util.Collections;
@@ -49,134 +48,58 @@ import org.projectnessie.tools.compatibility.api.VersionCondition;
  *
  * <p>Implements extension to handle {@link VersionCondition}.
  */
-abstract class AbstractMultiVersionExtension
-    implements BeforeAllCallback, BeforeEachCallback, ExecutionCondition, MultiEnvTestExtension {
+abstract class AbstractMultiVersionExtension implements BeforeAllCallback, BeforeEachCallback, ExecutionCondition, MultiEnvTestExtension {
 
-  private static final String NESSIE_VERSION_SEGMENT_TYPE = "nessie-version";
+    private static final String NESSIE_VERSION_SEGMENT_TYPE = "nessie-version";
 
-  private static final ConditionEvaluationResult PASS = enabled(null);
+    private static final ConditionEvaluationResult PASS = enabled(null);
 
-  @Override
-  public String segmentType() {
-    return NESSIE_VERSION_SEGMENT_TYPE;
-  }
-
-  @Override
-  public List<String> allEnvironmentIds(ConfigurationParameters configuration) {
-    try {
-      return VersionsToExercise.versionsForEngine(configuration).stream()
-          .map(Objects::toString)
-          .collect(Collectors.toList());
-    } catch (IllegalStateException e) {
-      // No versions to test found - return early
-      return Collections.emptyList();
-    }
-  }
-
-  private void checkExtensions(Class<?> testClass) {
-    long count = multiVersionExtensionsForTestClass(Stream.of(testClass)).count();
-    if (count > 1) {
-      // Sanity check, it's illegal to have multiple nessie-compatibility extensions on one test
-      // class
-      throw new IllegalStateException(
-          String.format(
-              "Test class %s contains more than one Nessie multi-version extension",
-              testClass.getName()));
-    }
-  }
-
-  @Override
-  public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
-    Optional<Version> version = nessieVersionFromContext(context);
-    if (version.isEmpty()) {
-      if (isNessieMultiVersionTest(context)) {
-        return disabled("(not running via multi-nessie-version engine)");
-      }
-
-      return enabled("(not running via multi-nessie-versions engine)");
+    @Override
+    public String segmentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ConditionEvaluationResult classResult =
-        context.getTestClass().map(c -> conditionCheck(version.get(), c)).orElse(PASS);
-    if (classResult.isDisabled()) {
-      return classResult;
+    @Override
+    public List<String> allEnvironmentIds(ConfigurationParameters configuration) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ConditionEvaluationResult methodResult =
-        context.getTestMethod().map(m -> conditionCheck(version.get(), m)).orElse(PASS);
-    if (methodResult.isDisabled()) {
-      return methodResult;
+    private void checkExtensions(Class<?> testClass) {
+        long count = multiVersionExtensionsForTestClass(Stream.of(testClass)).count();
+        if (count > 1) {
+            // Sanity check, it's illegal to have multiple nessie-compatibility extensions on one test
+            // class
+            throw new IllegalStateException(String.format("Test class %s contains more than one Nessie multi-version extension", testClass.getName()));
+        }
     }
 
-    return PASS;
-  }
-
-  static boolean isNessieMultiVersionTest(ExtensionContext context) {
-    return multiVersionExtensionsForTestClass(Stream.of(context.getTestClass().orElse(null)))
-        .findAny()
-        .isPresent();
-  }
-
-  /**
-   * Retrieve a stream of JUnit extension classes that are assignable to {@link
-   * AbstractMultiVersionExtension}.
-   */
-  @SuppressWarnings("unchecked")
-  static Stream<Class<? extends AbstractMultiVersionExtension>> multiVersionExtensionsForTestClass(
-      Stream<Class<?>> classStream) {
-    return classStream
-        .filter(Objects::nonNull)
-        .flatMap(c -> AnnotationUtils.findRepeatableAnnotations(c, ExtendWith.class).stream())
-        .flatMap(e -> Arrays.stream(e.value()))
-        .filter(AbstractMultiVersionExtension.class::isAssignableFrom)
-        .map(c -> (Class<? extends AbstractMultiVersionExtension>) c);
-  }
-
-  static ConditionEvaluationResult conditionCheck(Version version, AnnotatedElement annotated) {
-    Optional<VersionCondition> cond = findAnnotation(annotated, VersionCondition.class);
-    if (cond.isPresent()) {
-      VersionCondition versionCondition = cond.get();
-      if (!versionCondition.minVersion().isEmpty()
-          && parseVersion(versionCondition.minVersion()).isGreaterThan(version)) {
-        return disabled(
-            String.format(
-                "%s requires minimum Nessie version '%s', but current Nessie version is '%s'",
-                annotated, versionCondition.minVersion(), version));
-      }
-      if (!versionCondition.maxVersion().isEmpty()
-          && parseVersion(versionCondition.maxVersion()).isLessThan(version)) {
-        return disabled(
-            String.format(
-                "%s requires maximum Nessie version '%s', but current Nessie version is '%s'",
-                annotated, versionCondition.maxVersion(), version));
-      }
+    @Override
+    public ConditionEvaluationResult evaluateExecutionCondition(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return PASS;
-  }
 
-  Version populateNessieVersionAnnotatedFields(ExtensionContext context, Object instance) {
-    checkExtensions(context.getRequiredTestClass());
-
-    Optional<Version> nessieVersion = nessieVersionFromContext(context);
-    if (nessieVersion.isEmpty()) {
-      return null;
+    static boolean isNessieMultiVersionTest(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Version version = nessieVersion.get();
 
-    populateAnnotatedFields(context, instance, NessieVersion.class, a -> true, f -> version);
+    @SuppressWarnings("unchecked")
+    static Stream<Class<? extends AbstractMultiVersionExtension>> multiVersionExtensionsForTestClass(Stream<Class<?>> classStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return version;
-  }
+    static ConditionEvaluationResult conditionCheck(Version version, AnnotatedElement annotated) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Optional<Version> nessieVersionFromContext(ExtensionContext context) {
-    return nessieVersionFromContext(UniqueId.parse(context.getUniqueId()));
-  }
+    Version populateNessieVersionAnnotatedFields(ExtensionContext context, Object instance) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Optional<Version> nessieVersionFromContext(UniqueId uniqueId) {
-    return uniqueId.getSegments().stream()
-        .filter(s -> NESSIE_VERSION_SEGMENT_TYPE.equals(s.getType()))
-        .map(Segment::getValue)
-        .map(Version::parseVersion)
-        .findFirst();
-  }
+    static Optional<Version> nessieVersionFromContext(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Optional<Version> nessieVersionFromContext(UniqueId uniqueId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

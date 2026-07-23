@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.common.persist;
 
 import static java.util.Collections.emptyList;
-
 import jakarta.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,92 +39,64 @@ import org.projectnessie.versioned.storage.common.objtypes.StandardObjType;
 @Value.Immutable
 public interface Reference {
 
-  String INTERNAL_PREFIX = "int/";
-
-  @Value.Parameter(order = 2)
-  String name();
-
-  @Value.Parameter(order = 3)
-  ObjId pointer();
-
-  @Value.Parameter(order = 4)
-  boolean deleted();
-
-  @Value.Parameter(order = 5)
-  long createdAtMicros();
-
-  @Value.Parameter(order = 6)
-  @Nullable
-  ObjId extendedInfoObj();
-
-  // Not included in .equals/.hashCode to avoid having separate equals() implementation that does
-  // not consider this attribute (esp. for in-memory and rocks-db backends).
-  @Value.Auxiliary
-  @Value.Parameter(order = 7)
-  List<PreviousPointer> previousPointers();
-
-  default Reference forNewPointer(ObjId newPointer, StoreConfig config) {
-    List<PreviousPointer> previous = new ArrayList<>();
-
-    long now = config.currentTimeMicros();
-    int sizeLimit = config.referencePreviousHeadCount();
-    long timeLimit = now - TimeUnit.SECONDS.toMicros(config.referencePreviousHeadTimeSpanSeconds());
-
-    if (!newPointer.equals(pointer())) {
-      previous.add(PreviousPointer.previousPointer(pointer(), now));
-    }
-    for (PreviousPointer previousPointer : previousPointers()) {
-      if (previous.size() == sizeLimit || (previousPointer.timestamp() - timeLimit < 0L)) {
-        break;
-      }
-      previous.add(previousPointer);
-    }
-
-    return ImmutableReference.builder()
-        .from(this)
-        .deleted(false)
-        .pointer(newPointer)
-        .previousPointers(previous)
-        .build();
-  }
-
-  Reference withDeleted(boolean deleted);
-
-  static Reference reference(
-      String name, ObjId pointer, boolean deleted, long createdAtMicros, ObjId extendedInfoObj) {
-    return reference(name, pointer, deleted, createdAtMicros, extendedInfoObj, emptyList());
-  }
-
-  static Reference reference(
-      String name,
-      ObjId pointer,
-      boolean deleted,
-      long createdAtMicros,
-      ObjId extendedInfoObj,
-      List<PreviousPointer> previousPointers) {
-    return ImmutableReference.of(
-        name, pointer, deleted, createdAtMicros, extendedInfoObj, previousPointers);
-  }
-
-  @Value.NonAttribute
-  default boolean isInternal() {
-    return name().startsWith(INTERNAL_PREFIX);
-  }
-
-  static boolean isInternalReferenceName(String name) {
-    return name.startsWith(INTERNAL_PREFIX);
-  }
-
-  @Value.Immutable
-  interface PreviousPointer {
-    @Value.Parameter(order = 1)
-    ObjId pointer();
+    String INTERNAL_PREFIX = "int/";
 
     @Value.Parameter(order = 2)
-    long timestamp();
+    String name();
 
-    static PreviousPointer previousPointer(ObjId pointer, long timestamp) {
-      return ImmutablePreviousPointer.of(pointer, timestamp);
+    @Value.Parameter(order = 3)
+    ObjId pointer();
+
+    @Value.Parameter(order = 4)
+    boolean deleted();
+
+    @Value.Parameter(order = 5)
+    long createdAtMicros();
+
+    @Value.Parameter(order = 6)
+    @Nullable
+    ObjId extendedInfoObj();
+
+    // Not included in .equals/.hashCode to avoid having separate equals() implementation that does
+    // not consider this attribute (esp. for in-memory and rocks-db backends).
+    @Value.Auxiliary
+    @Value.Parameter(order = 7)
+    List<PreviousPointer> previousPointers();
+
+    default Reference forNewPointer(ObjId newPointer, StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    Reference withDeleted(boolean deleted);
+
+    static Reference reference(String name, ObjId pointer, boolean deleted, long createdAtMicros, ObjId extendedInfoObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Reference reference(String name, ObjId pointer, boolean deleted, long createdAtMicros, ObjId extendedInfoObj, List<PreviousPointer> previousPointers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.NonAttribute
+    default boolean isInternal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static boolean isInternalReferenceName(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Immutable
+    interface PreviousPointer {
+
+        @Value.Parameter(order = 1)
+        ObjId pointer();
+
+        @Value.Parameter(order = 2)
+        long timestamp();
+
+        static PreviousPointer previousPointer(ObjId pointer, long timestamp) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

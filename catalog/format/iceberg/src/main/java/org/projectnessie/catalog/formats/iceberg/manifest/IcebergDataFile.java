@@ -26,254 +26,253 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public interface IcebergDataFile {
 
-  static Builder builder() {
-    return ImmutableIcebergDataFile.builder();
-  }
-
-  @Value.Default
-  default IcebergDataContent content() {
-    return IcebergDataContent.DATA;
-  }
-
-  String filePath();
-
-  IcebergFileFormat fileFormat();
-
-  long recordCount();
-
-  long fileSizeInBytes();
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  @Value.Default
-  // Iceberg spec V1 only (not in V2)
-  default Long blockSizeInBytes() {
-    return 67108864L;
-  }
-
-  // TODO Iceberg uses the option 'write.metadata.metrics.max-inferred-column-defaults' (default:
-  //  100), see org.apache.iceberg.TableProperties.METRICS_MAX_INFERRED_COLUMN_DEFAULTS, to limit
-  //  statistics to that amount of columns (first columns by iteration order)
-  // TODO Iceberg has a couple of metrics modes (org.apache.iceberg.MetricsModes):
-  //  `full` (all stats, no min/max truncation), `truncate(N)` (all stats, min/max truncated),
-  //  `counts` (all but min/max), `none` (no stats). Those are applied when writing data files
-  //  (stats from data files go into the stats in a manifest file/manifest list).
-  //  DEFAULT: See org.apache.iceberg.TableProperties#DEFAULT_WRITE_METRICS_MODE_DEFAULT
-  // (`truncate(16)`)
-  //  Configurable via:
-  //   write.metadata.metrics.column.<COL_NAME>
-  //   write.metadata.metrics.default
-
-  // TODO Use Agrona-Collections
-  Map<Integer, Long> columnSizes();
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    default IcebergDataContent content() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    String filePath();
+
+    IcebergFileFormat fileFormat();
+
+    long recordCount();
+
+    long fileSizeInBytes();
+
+    @Nullable
+    @jakarta.annotation.Nullable
+    @Value.Default
+    default // Iceberg spec V1 only (not in V2)
+    Long blockSizeInBytes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // TODO Iceberg uses the option 'write.metadata.metrics.max-inferred-column-defaults' (default:
+    //  100), see org.apache.iceberg.TableProperties.METRICS_MAX_INFERRED_COLUMN_DEFAULTS, to limit
+    //  statistics to that amount of columns (first columns by iteration order)
+    // TODO Iceberg has a couple of metrics modes (org.apache.iceberg.MetricsModes):
+    //  `full` (all stats, no min/max truncation), `truncate(N)` (all stats, min/max truncated),
+    //  `counts` (all but min/max), `none` (no stats). Those are applied when writing data files
+    //  (stats from data files go into the stats in a manifest file/manifest list).
+    //  DEFAULT: See org.apache.iceberg.TableProperties#DEFAULT_WRITE_METRICS_MODE_DEFAULT
+    // (`truncate(16)`)
+    //  Configurable via:
+    //   write.metadata.metrics.column.<COL_NAME>
+    //   write.metadata.metrics.default
+    // TODO Use Agrona-Collections
+    Map<Integer, Long> columnSizes();
+
+    // TODO Use Agrona-Collections
+    Map<Integer, Long> valueCounts();
+
+    // TODO Use Agrona-Collections
+    Map<Integer, Long> nullValueCounts();
+
+    // TODO Use Agrona-Collections
+    Map<Integer, Long> nanValueCounts();
 
-  // TODO Use Agrona-Collections
-  Map<Integer, Long> valueCounts();
+    // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
+    //  Default is 'truncate(16)', see
+    //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
+    // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
+    // TODO Use Agrona-Collections
+    Map<Integer, byte[]> lowerBounds();
 
-  // TODO Use Agrona-Collections
-  Map<Integer, Long> nullValueCounts();
+    // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
+    //  Default is 'truncate(16)', see
+    //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
+    // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
+    // TODO Iceberg does not add some suffix like Delta does ("tie breaker") for the max value, but
+    //  uses Parquet's functionality, see
+    //  org.apache.parquet.internal.column.columnindex.BinaryTruncator.truncateMax?
+    // TODO Use Agrona-Collections
+    Map<Integer, byte[]> upperBounds();
 
-  // TODO Use Agrona-Collections
-  Map<Integer, Long> nanValueCounts();
+    @Nullable
+    @jakarta.annotation.Nullable
+    byte[] keyMetadata();
 
-  // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
-  //  Default is 'truncate(16)', see
-  //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
-  // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
-  // TODO Use Agrona-Collections
-  Map<Integer, byte[]> lowerBounds();
+    // TODO Use Agrona-Collections
+    @Nullable
+    @jakarta.annotation.Nullable
+    List<Long> splitOffsets();
 
-  // TODO subject to write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
-  //  Default is 'truncate(16)', see
-  //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
-  // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
-  // TODO Iceberg does not add some suffix like Delta does ("tie breaker") for the max value, but
-  //  uses Parquet's functionality, see
-  //  org.apache.parquet.internal.column.columnindex.BinaryTruncator.truncateMax?
-  // TODO Use Agrona-Collections
-  Map<Integer, byte[]> upperBounds();
+    // TODO Use Agrona-Collections
+    @Nullable
+    @jakarta.annotation.Nullable
+    List<Integer> equalityIds();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  byte[] keyMetadata();
+    @Value.Default
+    default int sortOrderId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  // TODO Use Agrona-Collections
-  @Nullable
-  @jakarta.annotation.Nullable
-  List<Long> splitOffsets();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer specId();
 
-  // TODO Use Agrona-Collections
-  @Nullable
-  @jakarta.annotation.Nullable
-  List<Integer> equalityIds();
+    @Nullable
+    @jakarta.annotation.Nullable
+    String referencedDataFile();
 
-  @Value.Default
-  default int sortOrderId() {
-    return 0;
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long contentOffset();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer specId();
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long contentSize();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  String referencedDataFile();
+    GenericData.Record partition();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long contentOffset();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long contentSize();
+        @CanIgnoreReturnValue
+        Builder clear();
 
-  GenericData.Record partition();
+        @CanIgnoreReturnValue
+        Builder from(IcebergDataFile dataFile);
 
-  @SuppressWarnings("unused")
-  interface Builder {
+        @CanIgnoreReturnValue
+        Builder content(@Nullable IcebergDataContent content);
 
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder filePath(String filePath);
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergDataFile dataFile);
+        @CanIgnoreReturnValue
+        Builder fileFormat(IcebergFileFormat fileFormat);
 
-    @CanIgnoreReturnValue
-    Builder content(@Nullable IcebergDataContent content);
+        @CanIgnoreReturnValue
+        Builder recordCount(long recordCount);
 
-    @CanIgnoreReturnValue
-    Builder filePath(String filePath);
+        @CanIgnoreReturnValue
+        Builder fileSizeInBytes(long fileSizeInBytes);
 
-    @CanIgnoreReturnValue
-    Builder fileFormat(IcebergFileFormat fileFormat);
+        @CanIgnoreReturnValue
+        Builder blockSizeInBytes(@Nullable Long blockSizeInBytes);
 
-    @CanIgnoreReturnValue
-    Builder recordCount(long recordCount);
+        @CanIgnoreReturnValue
+        Builder putColumnSize(int key, long value);
 
-    @CanIgnoreReturnValue
-    Builder fileSizeInBytes(long fileSizeInBytes);
+        @CanIgnoreReturnValue
+        Builder putColumnSize(Map.Entry<Integer, ? extends Long> entry);
 
-    @CanIgnoreReturnValue
-    Builder blockSizeInBytes(@Nullable Long blockSizeInBytes);
+        @CanIgnoreReturnValue
+        Builder columnSizes(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putColumnSize(int key, long value);
+        @CanIgnoreReturnValue
+        Builder putAllColumnSizes(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putColumnSize(Map.Entry<Integer, ? extends Long> entry);
+        @CanIgnoreReturnValue
+        Builder putValueCount(int key, long value);
 
-    @CanIgnoreReturnValue
-    Builder columnSizes(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder putValueCount(Map.Entry<Integer, ? extends Long> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllColumnSizes(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder valueCounts(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putValueCount(int key, long value);
+        @CanIgnoreReturnValue
+        Builder putAllValueCounts(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putValueCount(Map.Entry<Integer, ? extends Long> entry);
+        @CanIgnoreReturnValue
+        Builder putNullValueCount(int key, long value);
 
-    @CanIgnoreReturnValue
-    Builder valueCounts(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder putNullValueCount(Map.Entry<Integer, ? extends Long> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllValueCounts(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder nullValueCounts(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putNullValueCount(int key, long value);
+        @CanIgnoreReturnValue
+        Builder putAllNullValueCounts(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putNullValueCount(Map.Entry<Integer, ? extends Long> entry);
+        @CanIgnoreReturnValue
+        Builder putNanValueCount(int key, long value);
 
-    @CanIgnoreReturnValue
-    Builder nullValueCounts(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder putNanValueCount(Map.Entry<Integer, ? extends Long> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllNullValueCounts(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder nanValueCounts(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putNanValueCount(int key, long value);
+        @CanIgnoreReturnValue
+        Builder putAllNanValueCounts(Map<Integer, ? extends Long> entries);
 
-    @CanIgnoreReturnValue
-    Builder putNanValueCount(Map.Entry<Integer, ? extends Long> entry);
+        @CanIgnoreReturnValue
+        Builder putLowerBound(int key, byte[] value);
 
-    @CanIgnoreReturnValue
-    Builder nanValueCounts(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder putLowerBound(Map.Entry<Integer, ? extends byte[]> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllNanValueCounts(Map<Integer, ? extends Long> entries);
+        @CanIgnoreReturnValue
+        Builder lowerBounds(Map<Integer, ? extends byte[]> entries);
 
-    @CanIgnoreReturnValue
-    Builder putLowerBound(int key, byte[] value);
+        @CanIgnoreReturnValue
+        Builder putAllLowerBounds(Map<Integer, ? extends byte[]> entries);
 
-    @CanIgnoreReturnValue
-    Builder putLowerBound(Map.Entry<Integer, ? extends byte[]> entry);
+        @CanIgnoreReturnValue
+        Builder putUpperBound(int key, byte[] value);
 
-    @CanIgnoreReturnValue
-    Builder lowerBounds(Map<Integer, ? extends byte[]> entries);
+        @CanIgnoreReturnValue
+        Builder putUpperBound(Map.Entry<Integer, ? extends byte[]> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllLowerBounds(Map<Integer, ? extends byte[]> entries);
+        @CanIgnoreReturnValue
+        Builder upperBounds(Map<Integer, ? extends byte[]> entries);
 
-    @CanIgnoreReturnValue
-    Builder putUpperBound(int key, byte[] value);
+        @CanIgnoreReturnValue
+        Builder putAllUpperBounds(Map<Integer, ? extends byte[]> entries);
 
-    @CanIgnoreReturnValue
-    Builder putUpperBound(Map.Entry<Integer, ? extends byte[]> entry);
+        @CanIgnoreReturnValue
+        Builder keyMetadata(@Nullable byte[] keyMetadata);
 
-    @CanIgnoreReturnValue
-    Builder upperBounds(Map<Integer, ? extends byte[]> entries);
+        @CanIgnoreReturnValue
+        Builder addSplitOffset(long element);
 
-    @CanIgnoreReturnValue
-    Builder putAllUpperBounds(Map<Integer, ? extends byte[]> entries);
+        @CanIgnoreReturnValue
+        Builder addSplitOffsets(long... elements);
 
-    @CanIgnoreReturnValue
-    Builder keyMetadata(@Nullable byte[] keyMetadata);
+        @CanIgnoreReturnValue
+        Builder splitOffsets(Iterable<Long> elements);
 
-    @CanIgnoreReturnValue
-    Builder addSplitOffset(long element);
+        @CanIgnoreReturnValue
+        Builder addAllSplitOffsets(Iterable<Long> elements);
 
-    @CanIgnoreReturnValue
-    Builder addSplitOffsets(long... elements);
+        @CanIgnoreReturnValue
+        Builder addEqualityId(int element);
 
-    @CanIgnoreReturnValue
-    Builder splitOffsets(Iterable<Long> elements);
+        @CanIgnoreReturnValue
+        Builder addEqualityIds(int... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllSplitOffsets(Iterable<Long> elements);
+        @CanIgnoreReturnValue
+        Builder equalityIds(Iterable<Integer> elements);
 
-    @CanIgnoreReturnValue
-    Builder addEqualityId(int element);
+        @CanIgnoreReturnValue
+        Builder addAllEqualityIds(Iterable<Integer> elements);
 
-    @CanIgnoreReturnValue
-    Builder addEqualityIds(int... elements);
+        @CanIgnoreReturnValue
+        Builder sortOrderId(int sortOrderId);
 
-    @CanIgnoreReturnValue
-    Builder equalityIds(Iterable<Integer> elements);
+        @CanIgnoreReturnValue
+        Builder specId(@Nullable Integer specId);
 
-    @CanIgnoreReturnValue
-    Builder addAllEqualityIds(Iterable<Integer> elements);
+        @CanIgnoreReturnValue
+        Builder referencedDataFile(@Nullable String referencedDataFile);
 
-    @CanIgnoreReturnValue
-    Builder sortOrderId(int sortOrderId);
+        @CanIgnoreReturnValue
+        Builder contentOffset(@Nullable Long contentOffset);
 
-    @CanIgnoreReturnValue
-    Builder specId(@Nullable Integer specId);
+        @CanIgnoreReturnValue
+        Builder contentSize(@Nullable Long contentSize);
 
-    @CanIgnoreReturnValue
-    Builder referencedDataFile(@Nullable String referencedDataFile);
+        @CanIgnoreReturnValue
+        Builder partition(GenericData.Record partition);
 
-    @CanIgnoreReturnValue
-    Builder contentOffset(@Nullable Long contentOffset);
-
-    @CanIgnoreReturnValue
-    Builder contentSize(@Nullable Long contentSize);
-
-    @CanIgnoreReturnValue
-    Builder partition(GenericData.Record partition);
-
-    IcebergDataFile build();
-  }
+        IcebergDataFile build();
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.rest;
 
 import static com.google.common.hash.Hashing.hmacSha256;
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.common.hash.Hasher;
@@ -35,64 +34,32 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableSignerSignature.class)
 public abstract class SignerSignature {
 
-  public abstract String prefix();
+    public abstract String prefix();
 
-  public abstract String identifier();
+    public abstract String identifier();
 
-  public abstract String warehouseLocation();
+    public abstract String warehouseLocation();
 
-  public abstract List<String> writeLocations();
+    public abstract List<String> writeLocations();
 
-  public abstract List<String> readLocations();
+    public abstract List<String> readLocations();
 
-  public abstract long expirationTimestamp();
+    public abstract long expirationTimestamp();
 
-  @SuppressWarnings("UnstableApiUsage")
-  public String sign(SignerKey signerKey) {
-    Hasher hasher = hmacSha256(signerKey.secretKeySpec()).newHasher();
-    hasher.putLong(expirationTimestamp());
-    hasher.putString("prefix=" + prefix(), UTF_8);
-    hasher.putString("identifier=" + identifier(), UTF_8);
-    hasher.putString("b=" + warehouseLocation(), UTF_8);
-    for (String writeLocation : writeLocations()) {
-      hasher.putString("w=" + writeLocation, UTF_8);
-    }
-    for (String readLocation : readLocations()) {
-      hasher.putString("r=" + readLocation, UTF_8);
-    }
-    return hasher.hash().toString();
-  }
-
-  public String toPathParam(SignerKey signerKey) {
-    String signature = sign(signerKey);
-    return SignerParams.builder()
-        .keyName(signerKey.name())
-        .signature(signature)
-        .signerSignature(this)
-        .build()
-        .toPathParam();
-  }
-
-  public Optional<String> verify(
-      SignerKey signerKey, @NotNull String signature, @NotNull Instant now) {
-    if (signerKey == null) {
-      return Optional.of("Could not find signingKey");
+    @SuppressWarnings("UnstableApiUsage")
+    public String sign(SignerKey signerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String computed = sign(signerKey);
-
-    if (!computed.equals(signature)) {
-      return Optional.of("Got invalid signature");
+    public String toPathParam(SignerKey signerKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (expirationTimestamp() <= now.getEpochSecond()) {
-      return Optional.of("Got expired signature");
+    public Optional<String> verify(SignerKey signerKey, @NotNull String signature, @NotNull Instant now) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return Optional.empty();
-  }
-
-  static ImmutableSignerSignature.Builder builder() {
-    return ImmutableSignerSignature.builder();
-  }
+    static ImmutableSignerSignature.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -19,7 +19,6 @@ import static com.google.common.base.Preconditions.checkState;
 import static java.util.Collections.emptyList;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergNestedField.nestedField;
 import static org.projectnessie.catalog.formats.iceberg.types.IcebergType.structType;
-
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -39,126 +38,69 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergPartitionSpec.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergPartitionSpec.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergPartitionSpec {
-  int INITIAL_SPEC_ID = 0;
-  int MIN_PARTITION_ID = 1000;
 
-  static Builder builder() {
-    return ImmutableIcebergPartitionSpec.builder();
-  }
+    int INITIAL_SPEC_ID = 0;
 
-  static IcebergPartitionSpec partitionSpec(int specId, List<IcebergPartitionField> fields) {
-    return ImmutableIcebergPartitionSpec.of(specId, fields);
-  }
+    int MIN_PARTITION_ID = 1000;
 
-  IcebergPartitionSpec UNPARTITIONED_SPEC = partitionSpec(0, emptyList());
-
-  static IcebergPartitionSpec unpartitioned() {
-    return UNPARTITIONED_SPEC;
-  }
-
-  int specId();
-
-  IcebergPartitionSpec withSpecId(int specId);
-
-  List<IcebergPartitionField> fields();
-
-  // TODO move this elsewhere and memoize the constructed Avro-Schemas, at least temporarily, which
-  //  is useful when generating many manifest-files. See IcebergManifestFileWriter &
-  //  IcebergManifestListWriter
-  default Schema avroSchema(IcebergSchema schema, String recordName) {
-    List<IcebergNestedField> partitionFields = new ArrayList<>(fields().size());
-    for (IcebergPartitionField partitionField : fields()) {
-      IcebergNestedField schemaField = null;
-      int sourceId = partitionField.sourceId();
-      for (IcebergNestedField field : schema.fields()) {
-        if (field.id() == sourceId) {
-          schemaField = field;
-          break;
-        }
-      }
-
-      checkState(schemaField != null, "No field with ID %s in schema", sourceId);
-
-      // TODO need ability to find fields in schema (nested?) by field id
-      // TODO since partition field IDs are assigned starting at 1000, those could collide with
-      //  column-IDs
-      //  - can there be duplicates?
-      //  - what happens if there is a collision?
-      // TODO does iceberg allow these:
-      //  - dropping a column that's used in a partition-spec or sort-order?
-      //  - changing the type of a column that's used in a partition-spec or sort-order?
-      //  - removing a field from a struct (nested field) that's used in a partition-spec or
-      //    sort-order?
-      //  - changing the type of a a field from a struct (nested field) that's used in a
-      //    partition-spec or sort-order?
-      //  - is it possible to chain a partition fields?
-      //    for example:
-      //      PartitionField(source-id=3, field-id=4, transform=...) -->
-      //      PartitionField(source-id=2, field-id=3, transform=...) -->
-      //      PartitionField(source-id=1, field-id=2, transform=...)
-
-      // TODO use transformed type
-      IcebergType partitionFieldType = partitionField.type(schema);
-
-      IcebergNestedField asNestedField =
-          nestedField(
-              partitionField.fieldId(), partitionField.name(), false, partitionFieldType, null);
-      partitionFields.add(asNestedField);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    IcebergStructType struct = structType(partitionFields, recordName);
-    return struct.avroSchema(102);
-  }
-
-  default boolean compatibleWith(IcebergPartitionSpec other) {
-    if (equals(other)) {
-      return true;
+    static IcebergPartitionSpec partitionSpec(int specId, List<IcebergPartitionField> fields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (fields().size() != other.fields().size()) {
-      return false;
+    IcebergPartitionSpec UNPARTITIONED_SPEC = partitionSpec(0, emptyList());
+
+    static IcebergPartitionSpec unpartitioned() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    for (int i = 0; i < fields().size(); i += 1) {
-      IcebergPartitionField thisField = fields().get(i);
-      IcebergPartitionField thatField = other.fields().get(i);
-      if (thisField.sourceId() != thatField.sourceId()
-          || !thisField.transform().equals(thatField.transform())
-          || !thisField.name().equals(thatField.name())) {
-        return false;
-      }
+    int specId();
+
+    IcebergPartitionSpec withSpecId(int specId);
+
+    List<IcebergPartitionField> fields();
+
+    // TODO move this elsewhere and memoize the constructed Avro-Schemas, at least temporarily, which
+    //  is useful when generating many manifest-files. See IcebergManifestFileWriter &
+    //  IcebergManifestListWriter
+    default Schema avroSchema(IcebergSchema schema, String recordName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return true;
-  }
+    default boolean compatibleWith(IcebergPartitionSpec other) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergPartitionSpec instance);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder specId(int specId);
+        @CanIgnoreReturnValue
+        Builder from(IcebergPartitionSpec instance);
 
-    @CanIgnoreReturnValue
-    Builder addField(IcebergPartitionField element);
+        @CanIgnoreReturnValue
+        Builder specId(int specId);
 
-    @CanIgnoreReturnValue
-    Builder addFields(IcebergPartitionField... elements);
+        @CanIgnoreReturnValue
+        Builder addField(IcebergPartitionField element);
 
-    @CanIgnoreReturnValue
-    Builder fields(Iterable<? extends IcebergPartitionField> elements);
+        @CanIgnoreReturnValue
+        Builder addFields(IcebergPartitionField... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllFields(Iterable<? extends IcebergPartitionField> elements);
+        @CanIgnoreReturnValue
+        Builder fields(Iterable<? extends IcebergPartitionField> elements);
 
-    IcebergPartitionSpec build();
-  }
+        @CanIgnoreReturnValue
+        Builder addAllFields(Iterable<? extends IcebergPartitionField> elements);
+
+        IcebergPartitionSpec build();
+    }
 }

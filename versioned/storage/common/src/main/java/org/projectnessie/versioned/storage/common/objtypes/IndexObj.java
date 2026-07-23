@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.common.objtypes;
 
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.INDEX;
 import static org.projectnessie.versioned.storage.common.persist.ObjIdHasher.objIdHasher;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import org.immutables.value.Value;
@@ -29,31 +28,31 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 @Value.Immutable
 public interface IndexObj extends Obj {
 
-  @Override
-  default ObjType type() {
-    return INDEX;
-  }
+    @Override
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Nullable
-  ObjId id();
+    @Override
+    @Value.Parameter(order = 1)
+    @Nullable
+    ObjId id();
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Value.Auxiliary
-  long referenced();
+    @Override
+    @Value.Parameter(order = 1)
+    @Value.Auxiliary
+    long referenced();
 
-  @Value.Parameter(order = 1)
-  ByteString index();
+    @Value.Parameter(order = 1)
+    ByteString index();
 
-  @Nonnull
-  static IndexObj index(@Nullable ObjId id, long referenced, @Nonnull ByteString index) {
-    return ImmutableIndexObj.of(id, referenced, index);
-  }
+    @Nonnull
+    static IndexObj index(@Nullable ObjId id, long referenced, @Nonnull ByteString index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nonnull
-  static IndexObj index(@Nonnull ByteString index) {
-    return index(objIdHasher(INDEX).hash(index.asReadOnlyByteBuffer()).generate(), 0L, index);
-  }
+    @Nonnull
+    static IndexObj index(@Nonnull ByteString index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

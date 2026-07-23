@@ -33,81 +33,69 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergSortOrder.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSortOrder.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergSortOrder {
 
-  int INITIAL_SORT_ORDER_ID = 1;
+    int INITIAL_SORT_ORDER_ID = 1;
 
-  static Builder builder() {
-    return ImmutableIcebergSortOrder.builder();
-  }
-
-  static IcebergSortOrder sortOrder(int orderId, List<IcebergSortField> fields) {
-    return ImmutableIcebergSortOrder.of(orderId, fields);
-  }
-
-  IcebergSortOrder UNSORTED_ORDER = sortOrder(0, Collections.emptyList());
-
-  static IcebergSortOrder unsorted() {
-    return UNSORTED_ORDER;
-  }
-
-  int orderId();
-
-  IcebergSortOrder withOrderId(int orderId);
-
-  List<IcebergSortField> fields();
-
-  @JsonIgnore
-  default boolean isUnsorted() {
-    return fields().isEmpty();
-  }
-
-  default boolean sameOrder(IcebergSortOrder anotherSortOrder) {
-    return fields().equals(anotherSortOrder.fields());
-  }
-
-  default boolean satisfies(IcebergSortOrder anotherSortOrder) {
-    // any ordering satisfies an unsorted ordering
-    if (anotherSortOrder.isUnsorted()) {
-      return true;
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // this ordering cannot satisfy an ordering with more sort fields
-    if (anotherSortOrder.fields().size() > fields().size()) {
-      return false;
+    static IcebergSortOrder sortOrder(int orderId, List<IcebergSortField> fields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // this ordering has either more or the same number of sort fields
-    return IntStream.range(0, anotherSortOrder.fields().size())
-        .allMatch(index -> fields().get(index).satisfies(anotherSortOrder.fields().get(index)));
-  }
+    IcebergSortOrder UNSORTED_ORDER = sortOrder(0, Collections.emptyList());
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder clear();
+    static IcebergSortOrder unsorted() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder from(IcebergSortOrder sortOrder);
+    int orderId();
 
-    @CanIgnoreReturnValue
-    Builder orderId(int orderId);
+    IcebergSortOrder withOrderId(int orderId);
 
-    @CanIgnoreReturnValue
-    Builder addField(IcebergSortField element);
+    List<IcebergSortField> fields();
 
-    @CanIgnoreReturnValue
-    Builder addFields(IcebergSortField... elements);
+    @JsonIgnore
+    default boolean isUnsorted() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder fields(Iterable<? extends IcebergSortField> elements);
+    default boolean sameOrder(IcebergSortOrder anotherSortOrder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder addAllFields(Iterable<? extends IcebergSortField> elements);
+    default boolean satisfies(IcebergSortOrder anotherSortOrder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    IcebergSortOrder build();
-  }
+    @SuppressWarnings("unused")
+    interface Builder {
+
+        @CanIgnoreReturnValue
+        Builder clear();
+
+        @CanIgnoreReturnValue
+        Builder from(IcebergSortOrder sortOrder);
+
+        @CanIgnoreReturnValue
+        Builder orderId(int orderId);
+
+        @CanIgnoreReturnValue
+        Builder addField(IcebergSortField element);
+
+        @CanIgnoreReturnValue
+        Builder addFields(IcebergSortField... elements);
+
+        @CanIgnoreReturnValue
+        Builder fields(Iterable<? extends IcebergSortField> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllFields(Iterable<? extends IcebergSortField> elements);
+
+        IcebergSortOrder build();
+    }
 }

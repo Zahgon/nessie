@@ -23,77 +23,34 @@ import org.slf4j.LoggerFactory;
 
 public class NessieApiCompatibilityFilter implements RequestFilter {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(NessieApiCompatibilityFilter.class);
-  private static final String MIN_API_VERSION = "minSupportedApiVersion";
-  private static final String MAX_API_VERSION = "maxSupportedApiVersion";
-  private static final String ACTUAL_API_VERSION = "actualApiVersion";
+    private static final Logger LOGGER = LoggerFactory.getLogger(NessieApiCompatibilityFilter.class);
 
-  private final int clientApiVersion;
-  private final AtomicBoolean checkDone = new AtomicBoolean(false);
+    private static final String MIN_API_VERSION = "minSupportedApiVersion";
 
-  private HttpClient httpClient;
+    private static final String MAX_API_VERSION = "maxSupportedApiVersion";
 
-  NessieApiCompatibilityFilter(int clientApiVersion) {
-    this.clientApiVersion = clientApiVersion;
-  }
+    private static final String ACTUAL_API_VERSION = "actualApiVersion";
 
-  void setHttpClient(HttpClient httpClient) {
-    this.httpClient = httpClient;
-  }
+    private final int clientApiVersion;
 
-  @Override
-  public void filter(RequestContext context) {
-    if (httpClient != null) {
-      if (checkDone.compareAndSet(false, true)) {
-        check(clientApiVersion, httpClient);
-      }
+    private final AtomicBoolean checkDone = new AtomicBoolean(false);
+
+    private HttpClient httpClient;
+
+    NessieApiCompatibilityFilter(int clientApiVersion) {
+        this.clientApiVersion = clientApiVersion;
     }
-  }
 
-  /**
-   * Checks if the API version of the client is compatible with the server's.
-   *
-   * @param clientApiVersion the API version of the client
-   * @param httpClient the underlying HTTP client.
-   * @throws NessieApiCompatibilityException if the API version is not compatible.
-   */
-  static void check(int clientApiVersion, HttpClient httpClient)
-      throws NessieApiCompatibilityException {
-    JsonNode config;
-    try {
-      HttpResponse response = httpClient.newRequest().bypassFilters().path("config").get();
-      if (response.getStatus().getCode() != Status.OK.getCode()) {
-        LOGGER.warn(
-            "API compatibility check: config endpoint replied with status {}, proceeding without check",
-            response.getStatus());
-        return;
-      }
-      config = response.readEntity(JsonNode.class);
-    } catch (HttpClientException e) {
-      LOGGER.warn(
-          "API compatibility check: failed to contact config endpoint, proceeding without check: {}",
-          e.toString());
-      return;
-    } catch (CancellationException e) {
-      return;
-    } catch (Exception e) {
-      LOGGER.warn(
-          "API compatibility check: failed to contact config endpoint, proceeding without check",
-          e);
-      return;
+    void setHttpClient(HttpClient httpClient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    int minServerApiVersion =
-        config.hasNonNull(MIN_API_VERSION) ? config.get(MIN_API_VERSION).asInt() : 1;
-    int maxServerApiVersion = config.get(MAX_API_VERSION).asInt();
-    // Note: assuming v1 here will cause troubles for Nessie versions between [0.47.0,0.59.0[,
-    // since v2 only accurately reports its actual version starting with 0.59.0.
-    int actualServerApiVersion =
-        config.hasNonNull(ACTUAL_API_VERSION) ? config.get(ACTUAL_API_VERSION).asInt() : 1;
-    if (clientApiVersion < minServerApiVersion
-        || clientApiVersion > maxServerApiVersion
-        || clientApiVersion != actualServerApiVersion) {
-      throw new NessieApiCompatibilityException(
-          clientApiVersion, minServerApiVersion, maxServerApiVersion, actualServerApiVersion);
+
+    @Override
+    public void filter(RequestContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    static void check(int clientApiVersion, HttpClient httpClient) throws NessieApiCompatibilityException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

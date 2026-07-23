@@ -21,7 +21,6 @@ import static org.projectnessie.versioned.storage.common.logic.Logics.commitLogi
 import static org.projectnessie.versioned.storage.common.logic.Logics.indexesLogic;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.fromCommitMeta;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.storeKeyToKey;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.ArrayList;
@@ -60,114 +59,32 @@ import org.projectnessie.versioned.storage.common.persist.StoredObjResult;
 
 class BaseMergeTransplantSquash extends BaseCommitHelper {
 
-  BaseMergeTransplantSquash(
-      @Nonnull BranchName branch,
-      @Nonnull Optional<Hash> referenceHash,
-      @Nonnull Persist persist,
-      @Nonnull Reference reference,
-      @Nullable CommitObj head)
-      throws ReferenceNotFoundException {
-    super(branch, referenceHash, persist, reference, head);
-  }
-
-  MergeResult squash(
-      MergeTransplantOpBase mergeTransplantOpBase,
-      MergeResult.Builder mergeResult,
-      MergeTransplantContext mergeTransplantContext,
-      @Nullable ObjId mergeFromId)
-      throws RetryException, ReferenceNotFoundException, ReferenceConflictException {
-
-    Map<ContentKey, KeyDetails> keyDetailsMap = new HashMap<>();
-
-    MergeBehaviors mergeBehaviors = new MergeBehaviors(mergeTransplantOpBase);
-
-    CreateCommit createCommit =
-        createSquashCommit(
-            mergeBehaviors,
-            keyDetailsMap,
-            mergeTransplantOpBase.updateCommitMetadata(),
-            mergeTransplantContext,
-            mergeFromId);
-
-    List<Obj> objsToStore = new ArrayList<>();
-    CommitObj mergeCommit =
-        createMergeTransplantCommit(mergeBehaviors, keyDetailsMap, createCommit, objsToStore::add);
-
-    // It's okay to do the fetchCommit() here and not complicate the surrounding logic (think:
-    // local cache)
-    StoreIndex<CommitOp> headIndex = indexesLogic(persist).buildCompleteIndexOrEmpty(head);
-
-    validateMergeTransplantCommit(createCommit, mergeTransplantOpBase.validator(), headIndex);
-
-    verifyMergeTransplantCommitPolicies(headIndex, mergeCommit);
-
-    mergeBehaviors.postValidate();
-
-    boolean hasConflicts = recordKeyDetailsAndCheckConflicts(mergeResult, keyDetailsMap);
-
-    IndexesLogic indexesLogic = indexesLogic(persist);
-    if (!indexesLogic.commitOperations(mergeCommit).iterator().hasNext()) {
-      // The squashed commit is empty, i.e. it doesn't contain any operations: don't persist it.
-      return finishMergeTransplant(
-          true, mergeResult, headId(), mergeTransplantOpBase.dryRun(), hasConflicts);
+    BaseMergeTransplantSquash(@Nonnull BranchName branch, @Nonnull Optional<Hash> referenceHash, @Nonnull Persist persist, @Nonnull Reference reference, @Nullable CommitObj head) throws ReferenceNotFoundException {
+        super(branch, referenceHash, persist, reference, head);
     }
 
-    ObjId newHead;
-    if (mergeTransplantOpBase.dryRun() || hasConflicts) {
-      newHead = headId();
-    } else {
-      CommitLogic commitLogic = commitLogic(persist);
-      newHead = mergeCommit.id();
-      StoredObjResult<CommitObj> committed = commitLogic.storeCommit(mergeCommit, objsToStore);
-      if (committed.stored()) {
-        mergeCommit = committed.obj().orElseThrow();
-        mergeResult.addCreatedCommits(commitObjToCommit(mergeCommit));
-      }
+    MergeResult squash(MergeTransplantOpBase mergeTransplantOpBase, MergeResult.Builder mergeResult, MergeTransplantContext mergeTransplantContext, @Nullable ObjId mergeFromId) throws RetryException, ReferenceNotFoundException, ReferenceConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return finishMergeTransplant(
-        false, mergeResult, newHead, mergeTransplantOpBase.dryRun(), hasConflicts);
-  }
-
-  private CreateCommit createSquashCommit(
-      MergeBehaviors mergeBehaviors,
-      Map<ContentKey, KeyDetails> keyDetailsMap,
-      MetadataRewriter<CommitMeta> updateCommitMetadata,
-      MergeTransplantContext mergeTransplantContext,
-      @Nullable ObjId mergeFromId) {
-    CreateCommit.Builder commitBuilder = newCommitBuilder().parentCommitId(headId());
-
-    fromCommitMeta(
-        updateCommitMetadata.squash(
-            Collections.singletonList(mergeTransplantContext.metadata()),
-            mergeTransplantContext.numCommits()),
-        commitBuilder);
-
-    if (mergeFromId != null) {
-      commitBuilder.addSecondaryParents(mergeFromId);
-    }
-
-    Predicate<StoreKey> filter =
-        storeKey -> {
-          ContentKey key = storeKeyToKey(storeKey);
-          MergeBehavior behavior = mergeBehaviors.mergeBehavior(key);
-          if (behavior != MergeBehavior.DROP) {
-            return true;
-          }
-          mergeBehaviors.useKey(false, key);
-          keyDetailsMap.put(key, KeyDetails.keyDetails(MergeBehavior.DROP, null));
-          return false;
+    private CreateCommit createSquashCommit(MergeBehaviors mergeBehaviors, Map<ContentKey, KeyDetails> keyDetailsMap, MetadataRewriter<CommitMeta> updateCommitMetadata, MergeTransplantContext mergeTransplantContext, @Nullable ObjId mergeFromId) {
+        CreateCommit.Builder commitBuilder = newCommitBuilder().parentCommitId(headId());
+        fromCommitMeta(updateCommitMetadata.squash(Collections.singletonList(mergeTransplantContext.metadata()), mergeTransplantContext.numCommits()), commitBuilder);
+        if (mergeFromId != null) {
+            commitBuilder.addSecondaryParents(mergeFromId);
+        }
+        Predicate<StoreKey> filter = storeKey -> {
+            ContentKey key = storeKeyToKey(storeKey);
+            MergeBehavior behavior = mergeBehaviors.mergeBehavior(key);
+            if (behavior != MergeBehavior.DROP) {
+                return true;
+            }
+            mergeBehaviors.useKey(false, key);
+            keyDetailsMap.put(key, KeyDetails.keyDetails(MergeBehavior.DROP, null));
+            return false;
         };
-
-    CommitLogic commitLogic = commitLogic(persist);
-    PagedResult<DiffEntry, StoreKey> diff =
-        commitLogic.diff(
-            diffQuery(
-                mergeTransplantContext.baseCommit(),
-                mergeTransplantContext.headCommit(),
-                true,
-                filter));
-
-    return commitLogic.diffToCreateCommit(diff, commitBuilder).build();
-  }
+        CommitLogic commitLogic = commitLogic(persist);
+        PagedResult<DiffEntry, StoreKey> diff = commitLogic.diff(diffQuery(mergeTransplantContext.baseCommit(), mergeTransplantContext.headCommit(), true, filter));
+        return commitLogic.diffToCreateCommit(diff, commitBuilder).build();
+    }
 }

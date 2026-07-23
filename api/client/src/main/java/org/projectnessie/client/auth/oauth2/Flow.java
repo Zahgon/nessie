@@ -19,8 +19,10 @@ import javax.annotation.Nullable;
 
 interface Flow extends AutoCloseable {
 
-  Tokens fetchNewTokens(@Nullable Tokens currentTokens);
+    Tokens fetchNewTokens(@Nullable Tokens currentTokens);
 
-  @Override
-  default void close() {}
+    @Override
+    default void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

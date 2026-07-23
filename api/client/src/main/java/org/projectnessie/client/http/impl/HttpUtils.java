@@ -16,7 +16,6 @@
 package org.projectnessie.client.http.impl;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-
 import com.google.errorprone.annotations.FormatMethod;
 import com.google.errorprone.annotations.FormatString;
 import java.net.URI;
@@ -33,74 +32,41 @@ import org.projectnessie.client.http.impl.HttpHeaders.HttpHeader;
  */
 public final class HttpUtils {
 
-  public static final String GZIP = "gzip";
-  public static final String DEFLATE = "deflate";
-  public static final String GZIP_DEFLATE = GZIP + ";q=1.0, " + DEFLATE + ";q=0.9";
-  public static final String HEADER_ACCEPT = "Accept";
-  public static final String HEADER_ACCEPT_ENCODING = "Accept-Encoding";
-  public static final String HEADER_CONTENT_ENCODING = "Content-Encoding";
-  public static final String HEADER_CONTENT_TYPE = "Content-Type";
+    public static final String GZIP = "gzip";
 
-  private HttpUtils() {}
+    public static final String DEFLATE = "deflate";
 
-  /**
-   * Check if argument is false. If false throw formatted error.
-   *
-   * @param expression expression which should be true
-   * @param msg message with formatting
-   * @param vars string format args
-   */
-  @FormatMethod
-  public static void checkArgument(boolean expression, @FormatString String msg, Object... vars) {
-    if (!expression) {
-      throw new IllegalArgumentException(String.format(msg, vars));
+    public static final String GZIP_DEFLATE = GZIP + ";q=1.0, " + DEFLATE + ";q=0.9";
+
+    public static final String HEADER_ACCEPT = "Accept";
+
+    public static final String HEADER_ACCEPT_ENCODING = "Accept-Encoding";
+
+    public static final String HEADER_CONTENT_ENCODING = "Content-Encoding";
+
+    public static final String HEADER_CONTENT_TYPE = "Content-Type";
+
+    private HttpUtils() {
     }
-  }
 
-  /**
-   * check if base is null and if not trim any whitespace.
-   *
-   * @param str string to check if null
-   * @return trimmed str
-   */
-  public static String checkNonNullTrim(String str) {
-    return str.trim();
-  }
-
-  public static void applyHeaders(HttpHeaders headers, URLConnection con) {
-    for (HttpHeader header : headers.allHeaders()) {
-      for (String value : header.getValues()) {
-        con.addRequestProperty(header.getName(), value);
-      }
+    @FormatMethod
+    public static void checkArgument(boolean expression, @FormatString String msg, Object... vars) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Parse query parameters from URI. This method cannot handle multiple values for the same
-   * parameter.
-   *
-   * @param query They query string to parse
-   * @return map of query parameters
-   */
-  public static Map<String, String> parseQueryString(String query) {
-    if (query == null) {
-      throw new IllegalArgumentException("Missing query string");
+    public static String checkNonNullTrim(String str) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Map<String, String> params = new HashMap<>();
-    @SuppressWarnings("StringSplitter")
-    String[] pairs = query.split("&");
-    for (String pair : pairs) {
-      int idx = pair.indexOf("=");
-      String name;
-      String value;
-      name = URLDecoder.decode(pair.substring(0, idx), UTF_8);
-      value = URLDecoder.decode(pair.substring(idx + 1), UTF_8);
-      params.put(name, value);
-    }
-    return params;
-  }
 
-  public static boolean isHttpUri(URI uri) {
-    return "http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme());
-  }
+    public static void applyHeaders(HttpHeaders headers, URLConnection con) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static Map<String, String> parseQueryString(String query) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static boolean isHttpUri(URI uri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

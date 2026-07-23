@@ -25,46 +25,40 @@ import org.projectnessie.client.http.HttpAuthentication;
  */
 class ImpersonationFlow extends TokenExchangeFlow {
 
-  private final ImpersonationConfig impersonationConfig;
+    private final ImpersonationConfig impersonationConfig;
 
-  ImpersonationFlow(OAuth2ClientConfig config) {
-    super(config);
-    impersonationConfig = config.getImpersonationConfig();
-  }
-
-  @Override
-  public Tokens fetchNewTokens(Tokens currentTokens) {
-    Tokens newTokens = super.fetchNewTokens(currentTokens);
-    return Tokens.of(newTokens.getAccessToken(), currentTokens.getRefreshToken());
-  }
-
-  @Override
-  Optional<String> getScope() {
-    if (!impersonationConfig.getScopes().equals(ImpersonationConfig.SCOPES_INHERIT)) {
-      return impersonationConfig.getScopes().stream().reduce((a, b) -> a + " " + b);
+    ImpersonationFlow(OAuth2ClientConfig config) {
+        super(config);
+        impersonationConfig = config.getImpersonationConfig();
     }
-    return super.getScope();
-  }
 
-  @Override
-  URI getResolvedTokenEndpoint() {
-    return config
-        .getResolvedImpersonationTokenEndpoint()
-        .orElseGet(super::getResolvedTokenEndpoint);
-  }
+    @Override
+    public Tokens fetchNewTokens(Tokens currentTokens) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  String getClientId() {
-    return impersonationConfig.getClientId().orElseGet(super::getClientId);
-  }
+    @Override
+    Optional<String> getScope() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  boolean isPublicClient() {
-    return config.isImpersonationPublicClient().orElseGet(super::isPublicClient);
-  }
+    @Override
+    URI getResolvedTokenEndpoint() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  Optional<HttpAuthentication> getBasicAuthentication() {
-    return config.getImpersonationBasicAuthentication().or(super::getBasicAuthentication);
-  }
+    @Override
+    String getClientId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    boolean isPublicClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    Optional<HttpAuthentication> getBasicAuthentication() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

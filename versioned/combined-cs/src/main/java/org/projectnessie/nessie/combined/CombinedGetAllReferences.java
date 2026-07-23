@@ -22,28 +22,20 @@ import org.projectnessie.model.ReferencesResponse;
 
 final class CombinedGetAllReferences extends BaseGetAllReferencesBuilder<ReferencesParams> {
 
-  private final TreeApi treeApi;
+    private final TreeApi treeApi;
 
-  CombinedGetAllReferences(TreeApi treeApi) {
-    super(ReferencesParams::forNextPage);
-    this.treeApi = treeApi;
-  }
-
-  @Override
-  protected ReferencesParams params() {
-    return ReferencesParams.builder()
-        .fetchOption(fetchOption)
-        .filter(filter)
-        .maxRecords(maxRecords)
-        .build();
-  }
-
-  @Override
-  protected ReferencesResponse get(ReferencesParams p) {
-    try {
-      return treeApi.getAllReferences(p);
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    CombinedGetAllReferences(TreeApi treeApi) {
+        super(ReferencesParams::forNextPage);
+        this.treeApi = treeApi;
     }
-  }
+
+    @Override
+    protected ReferencesParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected ReferencesResponse get(ReferencesParams p) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

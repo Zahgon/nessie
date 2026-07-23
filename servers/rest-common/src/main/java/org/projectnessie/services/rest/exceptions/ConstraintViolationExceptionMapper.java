@@ -31,29 +31,15 @@ import org.projectnessie.error.ErrorCode;
  */
 @Provider
 @ApplicationScoped
-public class ConstraintViolationExceptionMapper
-    extends BaseExceptionMapper<ConstraintViolationException> {
+public class ConstraintViolationExceptionMapper extends BaseExceptionMapper<ConstraintViolationException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public ConstraintViolationExceptionMapper() {}
-
-  @Override
-  public Response toResponse(ConstraintViolationException exception) {
-    ErrorCode errorCode = ErrorCode.BAD_REQUEST;
-    for (ConstraintViolation<?> violation : exception.getConstraintViolations()) {
-      for (final Path.Node node : violation.getPropertyPath()) {
-        if (ElementKind.RETURN_VALUE == node.getKind()) {
-          errorCode = ErrorCode.UNKNOWN; // translates to "internal server error"
-        }
-      }
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public ConstraintViolationExceptionMapper() {
     }
 
-    // Construct the user-level message the same way for all validator implementations.
-    ConstraintViolationException canonical =
-        new ConstraintViolationException(exception.getConstraintViolations());
-
-    return buildExceptionResponse(
-        errorCode, canonical.getMessage(), exception, false, header -> {});
-  }
+    @Override
+    public Response toResponse(ConstraintViolationException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -20,36 +20,11 @@ import java.util.Optional;
 import org.projectnessie.storage.uri.StorageUri;
 
 final class OptionsUtil {
-  private OptionsUtil() {}
 
-  static <B extends PerBucket> Optional<B> resolveSpecializedBucket(
-      StorageUri uri, Map<String, B> buckets) {
-    String bucketName = uri.requiredAuthority();
-    String path = uri.pathWithoutLeadingTrailingSlash();
-
-    B specific = null;
-    int matchLen = -1;
-    for (Map.Entry<String, B> entry : buckets.entrySet()) {
-      String key = entry.getKey();
-      B bucket = entry.getValue();
-
-      String authority =
-          bucket.authority().isPresent() ? bucket.authority().get() : bucket.name().orElse(key);
-
-      if (!authority.equals(bucketName)) {
-        continue;
-      }
-      String bucketPathPrefix = bucket.pathPrefix().orElse("");
-      if (!path.startsWith(bucketPathPrefix)) {
-        continue;
-      }
-      int len = bucketPathPrefix.length();
-      if (matchLen == -1 || matchLen < len) {
-        matchLen = len;
-        specific = bucket;
-      }
+    private OptionsUtil() {
     }
 
-    return Optional.ofNullable(specific);
-  }
+    static <B extends PerBucket> Optional<B> resolveSpecializedBucket(StorageUri uri, Map<String, B> buckets) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

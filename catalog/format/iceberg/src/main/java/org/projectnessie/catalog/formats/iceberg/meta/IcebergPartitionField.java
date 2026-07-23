@@ -18,7 +18,6 @@ package org.projectnessie.catalog.formats.iceberg.meta;
 import static com.google.common.base.Preconditions.checkState;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergPartitionSpec.MIN_PARTITION_ID;
 import static org.projectnessie.catalog.formats.iceberg.meta.IcebergSchema.INITIAL_COLUMN_ID;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
@@ -36,84 +35,69 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergPartitionField.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergPartitionField.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergPartitionField {
 
-  static Builder builder() {
-    return ImmutableIcebergPartitionField.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergPartitionField partitionField(
-      String name, String transform, int sourceId, int fieldId) {
-    return ImmutableIcebergPartitionField.of(name, transform, sourceId, fieldId);
-  }
+    static IcebergPartitionField partitionField(String name, String transform, int sourceId, int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String name();
+    String name();
 
-  @Value.Lazy
-  @JsonIgnore
-  default IcebergTransform transformInstance() {
-    return IcebergTransform.fromString(transform());
-  }
+    @Value.Lazy
+    @JsonIgnore
+    default IcebergTransform transformInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default IcebergType type(IcebergSchema schema) {
-    return schema.fields().stream()
-        .filter(f -> f.id() == sourceId())
-        .findFirst()
-        .map(f -> transformInstance().transformedType(f.type()))
-        .orElseThrow(
-            () ->
-                new IllegalArgumentException(
-                    "Partition field source ID "
-                        + sourceId()
-                        + " is not contained in the given schema"));
-  }
+    default IcebergType type(IcebergSchema schema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String transform();
+    String transform();
 
-  /** Refers to a {@link IcebergNestedField#id()}. */
-  int sourceId();
+    /**
+     * Refers to a {@link IcebergNestedField#id()}.
+     */
+    int sourceId();
 
-  /**
-   * Partition-field-IDs start at {@code 1000} and can technically "collide" with {@link
-   * IcebergNestedField#id() column/nested-field} {@link #sourceId() IDs}.
-   */
-  int fieldId();
+    /**
+     * Partition-field-IDs start at {@code 1000} and can technically "collide" with {@link
+     * IcebergNestedField#id() column/nested-field} {@link #sourceId() IDs}.
+     */
+    int fieldId();
 
-  @Value.Check
-  default void check() {
-    checkState(
-        fieldId() >= MIN_PARTITION_ID,
-        "Partition field IDs must be greater than or equal to %s",
-        MIN_PARTITION_ID);
-    checkState(
-        sourceId() >= INITIAL_COLUMN_ID,
-        "Partition source IDs must be greater than or equal to %s",
-        INITIAL_COLUMN_ID);
-  }
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergPartitionField field);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder name(String name);
+        @CanIgnoreReturnValue
+        Builder from(IcebergPartitionField field);
 
-    @CanIgnoreReturnValue
-    Builder transform(String transform);
+        @CanIgnoreReturnValue
+        Builder name(String name);
 
-    @CanIgnoreReturnValue
-    Builder sourceId(int sourceId);
+        @CanIgnoreReturnValue
+        Builder transform(String transform);
 
-    @CanIgnoreReturnValue
-    Builder fieldId(int fieldId);
+        @CanIgnoreReturnValue
+        Builder sourceId(int sourceId);
 
-    @CanIgnoreReturnValue
-    Builder clear();
+        @CanIgnoreReturnValue
+        Builder fieldId(int fieldId);
 
-    IcebergPartitionField build();
-  }
+        @CanIgnoreReturnValue
+        Builder clear();
+
+        IcebergPartitionField build();
+    }
 }

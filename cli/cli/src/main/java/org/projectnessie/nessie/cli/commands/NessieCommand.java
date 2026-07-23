@@ -29,52 +29,24 @@ import org.projectnessie.nessie.cli.cmdspec.RefWithHashCommandSpec;
 import org.projectnessie.nessie.cli.grammar.Node;
 
 public abstract class NessieCommand<SPEC extends CommandSpec> {
-  protected NessieCommand() {}
 
-  public abstract void execute(@Nonnull BaseNessieCli cli, SPEC spec) throws Exception;
-
-  public abstract String name();
-
-  public abstract String description();
-
-  public abstract List<List<Node.NodeType>> matchesNodeTypes();
-
-  public <B extends OnReferenceBuilder<B>> B applyReference(
-      BaseNessieCli nessieCli, SPEC commandSpec, B onReferenceBuilder) {
-    String refName = null;
-    String hash = null;
-    if (commandSpec instanceof RefCommandSpec refCommandSpec) {
-      refName = refCommandSpec.getRef();
-    }
-    if (commandSpec instanceof RefWithHashCommandSpec refWithHashCommandSpec) {
-      hash = hashOrTimestamp(refWithHashCommandSpec);
-    }
-    if (refName == null) {
-      refName = nessieCli.getCurrentReference().getName();
+    protected NessieCommand() {
     }
 
-    return onReferenceBuilder.refName(refName).hashOnRef(hash);
-  }
+    public abstract void execute(@Nonnull BaseNessieCli cli, SPEC spec) throws Exception;
 
-  @SuppressWarnings("JavaInstantGetSecondsGetNano")
-  protected String hashOrTimestamp(RefWithHashCommandSpec commandSpec) {
-    String hash = commandSpec.getRefTimestampOrHash();
-    if (hash == null) {
-      return null;
+    public abstract String name();
+
+    public abstract String description();
+
+    public abstract List<List<Node.NodeType>> matchesNodeTypes();
+
+    public <B extends OnReferenceBuilder<B>> B applyReference(BaseNessieCli nessieCli, SPEC commandSpec, B onReferenceBuilder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    try {
-      Instant instant = ZonedDateTime.parse(hash).toInstant();
-      long millis = ZonedDateTime.parse(hash).toInstant().toEpochMilli();
-      // Silently add one millisecond if a fraction of a millisecond has been specified, because
-      // we can only use millisecond precision via
-      // org.projectnessie.client.api.OnReferenceBuilder.hashOnRef.
-      if (instant.getNano() % TimeUnit.MILLISECONDS.toNanos(1) != 0) {
-        millis++;
-      }
-      hash = "*" + millis;
-    } catch (DateTimeParseException x) {
-      // ignore
+
+    @SuppressWarnings("JavaInstantGetSecondsGetNano")
+    protected String hashOrTimestamp(RefWithHashCommandSpec commandSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return hash;
-  }
 }

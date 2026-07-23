@@ -43,32 +43,34 @@ import org.immutables.value.Value;
 @JsonTypeName(GrantType.Constants.PASSWORD)
 interface PasswordTokenRequest extends TokenRequestBase, PublicClientRequest {
 
-  /** REQUIRED. Value MUST be set to "password". */
-  @Value.Derived
-  @Override
-  default GrantType getGrantType() {
-    return GrantType.PASSWORD;
-  }
+    @Value.Derived
+    @Override
+    default GrantType getGrantType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** REQUIRED. The resource owner username. */
-  @JsonProperty("username")
-  String getUsername();
+    /**
+     * REQUIRED. The resource owner username.
+     */
+    @JsonProperty("username")
+    String getUsername();
 
-  /** REQUIRED. The resource owner password. */
-  @JsonProperty("password")
-  String getPassword();
+    /**
+     * REQUIRED. The resource owner password.
+     */
+    @JsonProperty("password")
+    String getPassword();
 
-  static Builder builder() {
-    return ImmutablePasswordTokenRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder
-      extends TokenRequestBase.Builder<PasswordTokenRequest>,
-          PublicClientRequest.Builder<PasswordTokenRequest> {
-    @CanIgnoreReturnValue
-    Builder username(String username);
+    interface Builder extends TokenRequestBase.Builder<PasswordTokenRequest>, PublicClientRequest.Builder<PasswordTokenRequest> {
 
-    @CanIgnoreReturnValue
-    Builder password(String password);
-  }
+        @CanIgnoreReturnValue
+        Builder username(String username);
+
+        @CanIgnoreReturnValue
+        Builder password(String password);
+    }
 }

@@ -47,22 +47,9 @@ import org.projectnessie.services.rest.exceptions.BaseExceptionMapper;
 @Provider
 @ApplicationScoped
 public class WebApplicationExceptionRemapper extends BaseExceptionMapper<WebApplicationException> {
-  @Override
-  public Response toResponse(WebApplicationException exception) {
-    Response response = exception.getResponse();
-    if (response.getStatus() != ErrorCode.BAD_REQUEST.httpStatus()
-        || response.getEntity() != null) {
-      return exception.getResponse();
+
+    @Override
+    public Response toResponse(WebApplicationException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    Throwable cause = exception.getCause();
-    String message = cause != null ? cause.getMessage() : exception.getMessage();
-
-    return buildExceptionResponse(
-        ErrorCode.BAD_REQUEST,
-        message,
-        exception,
-        false, // no need to send the stack trace for a validation-error
-        b -> {});
-  }
 }

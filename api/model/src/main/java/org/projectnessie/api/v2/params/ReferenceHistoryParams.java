@@ -16,7 +16,6 @@
 package org.projectnessie.api.v2.params;
 
 import static org.projectnessie.api.v2.doc.ApiDoc.REF_GET_PARAMETER_DESCRIPTION;
-
 import javax.annotation.Nullable;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Pattern;
@@ -29,51 +28,42 @@ import org.projectnessie.model.Validation;
 
 public class ReferenceHistoryParams {
 
-  @Parameter(
-      description = REF_GET_PARAMETER_DESCRIPTION,
-      examples = {@ExampleObject(ref = "ref"), @ExampleObject(ref = "refDefault")})
-  @PathParam("ref")
-  @jakarta.ws.rs.PathParam("ref")
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_MESSAGE)
-  @jakarta.validation.constraints.Pattern(
-      regexp = Validation.REF_NAME_PATH_REGEX,
-      message = Validation.REF_NAME_MESSAGE)
-  private String ref;
+    @Parameter(description = REF_GET_PARAMETER_DESCRIPTION, examples = { @ExampleObject(ref = "ref"), @ExampleObject(ref = "refDefault") })
+    @PathParam("ref")
+    @jakarta.ws.rs.PathParam("ref")
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_MESSAGE)
+    @jakarta.validation.constraints.Pattern(regexp = Validation.REF_NAME_PATH_REGEX, message = Validation.REF_NAME_MESSAGE)
+    private String ref;
 
-  @Parameter(
-      description =
-          "Optional parameter, specifies the number of commits to scan from the reference's current HEAD, "
-              + "limited to the given amount of commits. Default is to not scan the commit log. The server "
-              + "may impose a hard limit on the amount of commits from the commit log.")
-  @QueryParam("scan-commits")
-  @jakarta.ws.rs.QueryParam("scan-commits")
-  @Nullable
-  @jakarta.annotation.Nullable
-  private Integer headCommitsToScan;
+    @Parameter(description = "Optional parameter, specifies the number of commits to scan from the reference's current HEAD, " + "limited to the given amount of commits. Default is to not scan the commit log. The server " + "may impose a hard limit on the amount of commits from the commit log.")
+    @QueryParam("scan-commits")
+    @jakarta.ws.rs.QueryParam("scan-commits")
+    @Nullable
+    @jakarta.annotation.Nullable
+    private Integer headCommitsToScan;
 
-  public ReferenceHistoryParams() {}
+    public ReferenceHistoryParams() {
+    }
 
-  @Constructor
-  ReferenceHistoryParams(
-      @NotNull @jakarta.validation.constraints.NotNull String ref,
-      @Nullable @jakarta.annotation.Nullable Integer headCommitsToScan) {
-    this.ref = ref;
-    this.headCommitsToScan = headCommitsToScan;
-  }
+    @Constructor
+    ReferenceHistoryParams(@NotNull @jakarta.validation.constraints.NotNull String ref, @Nullable @jakarta.annotation.Nullable Integer headCommitsToScan) {
+        this.ref = ref;
+        this.headCommitsToScan = headCommitsToScan;
+    }
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  public Integer headCommitsToScan() {
-    return headCommitsToScan;
-  }
+    @Nullable
+    @jakarta.annotation.Nullable
+    public Integer headCommitsToScan() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String getRef() {
-    return ref;
-  }
+    public String getRef() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ReferenceHistoryParamsBuilder builder() {
-    return new ReferenceHistoryParamsBuilder();
-  }
+    public static ReferenceHistoryParamsBuilder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

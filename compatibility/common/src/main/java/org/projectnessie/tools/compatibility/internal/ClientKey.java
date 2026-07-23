@@ -16,77 +16,60 @@
 package org.projectnessie.tools.compatibility.internal;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 import org.projectnessie.client.api.NessieApi;
 import org.projectnessie.tools.compatibility.api.Version;
 
-/** Value object representing the version, type and configuration of a {@link NessieApi}. */
+/**
+ * Value object representing the version, type and configuration of a {@link NessieApi}.
+ */
 final class ClientKey {
 
-  private final Version version;
-  private final String builderClass;
-  private final Class<? extends NessieApi> type;
-  private final Map<String, String> configs;
+    private final Version version;
 
-  ClientKey(
-      Version version,
-      String builderClass,
-      Class<? extends NessieApi> type,
-      Map<String, String> configs) {
-    this.version = requireNonNull(version, "version");
-    this.builderClass = requireNonNull(builderClass, "builderClass");
-    this.type = requireNonNull(type, "type");
-    this.configs = requireNonNull(configs, "configs");
-  }
+    private final String builderClass;
 
-  Version getVersion() {
-    return version;
-  }
+    private final Class<? extends NessieApi> type;
 
-  String getBuilderClass() {
-    return builderClass;
-  }
+    private final Map<String, String> configs;
 
-  Class<? extends NessieApi> getType() {
-    return type;
-  }
-
-  Map<String, String> getConfigs() {
-    return configs;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
+    ClientKey(Version version, String builderClass, Class<? extends NessieApi> type, Map<String, String> configs) {
+        this.version = requireNonNull(version, "version");
+        this.builderClass = requireNonNull(builderClass, "builderClass");
+        this.type = requireNonNull(type, "type");
+        this.configs = requireNonNull(configs, "configs");
     }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
+
+    Version getVersion() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ClientKey clientKey = (ClientKey) o;
-    return Objects.equals(version, clientKey.version)
-        && Objects.equals(builderClass, clientKey.builderClass)
-        && Objects.equals(type, clientKey.type)
-        && Objects.equals(configs, clientKey.configs);
-  }
 
-  @Override
-  public int hashCode() {
-    return Objects.hash(version, builderClass, type, configs);
-  }
+    String getBuilderClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String toString() {
-    return String.format(
-        "client-%s-%s-%s-%s",
-        getVersion(),
-        type.getName(),
-        builderClass,
-        configs.entrySet().stream()
-            .map(e -> e.getKey() + '=' + e.getValue())
-            .collect(Collectors.joining("_")));
-  }
+    Class<? extends NessieApi> getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    Map<String, String> getConfigs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -25,23 +25,13 @@ import picocli.CommandLine.PicocliException;
 
 public abstract class BaseLiveSetCommand extends BaseRepositoryCommand {
 
-  @CommandLine.ArgGroup(multiplicity = "1")
-  LiveSetIdOptions liveSetIdOptions;
+    @CommandLine.ArgGroup(multiplicity = "1")
+    LiveSetIdOptions liveSetIdOptions;
 
-  @Override
-  protected Integer call(
-      Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
-    LiveContentSet liveContentSet;
-    try {
-      liveContentSet =
-          liveContentSetsRepository.getLiveContentSet(liveSetIdOptions.getLiveSetId(commandSpec));
-    } catch (LiveContentSetNotFoundException e) {
-      throw new PicocliException(e.getMessage());
+    @Override
+    protected Integer call(Closeables closeables, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return call(liveContentSet, liveContentSetsRepository);
-  }
-
-  protected abstract Integer call(
-      LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository);
+    protected abstract Integer call(LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository);
 }

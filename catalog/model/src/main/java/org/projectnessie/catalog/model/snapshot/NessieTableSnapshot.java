@@ -19,7 +19,6 @@ import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Function.identity;
 import static org.projectnessie.catalog.model.schema.NessiePartitionDefinition.NO_PARTITION_SPEC_ID;
 import static org.projectnessie.catalog.model.schema.NessieSortDefinition.NO_SORT_ORDER_ID;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonTypeName;
@@ -63,270 +62,252 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @SuppressWarnings("immutables:subtype")
 public interface NessieTableSnapshot extends NessieEntitySnapshot<NessieTable> {
 
-  @Override
-  NessieTableSnapshot withId(NessieId id);
+    @Override
+    NessieTableSnapshot withId(NessieId id);
 
-  @Override
-  @Value.NonAttribute
-  default String type() {
-    return "TABLE";
-  }
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  NessieId currentPartitionDefinitionId();
-
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessiePartitionDefinition> partitionDefinitions();
-
-  @Value.Lazy
-  default Map<Integer, NessiePartitionDefinition> partitionDefinitionByIcebergId() {
-    return partitionDefinitions().stream()
-        .filter(p -> p.icebergId() != NO_PARTITION_SPEC_ID)
-        .collect(Collectors.toMap(NessiePartitionDefinition::icebergId, identity()));
-  }
-
-  default Optional<NessiePartitionDefinition> partitionDefinitionByIcebergId(int specId) {
-    return partitionDefinitions().stream().filter(p -> p.icebergId() == specId).findFirst();
-  }
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  NessieId currentSortDefinitionId();
-
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessieSortDefinition> sortDefinitions();
-
-  @Value.Lazy
-  default Map<Integer, NessieSortDefinition> sortDefinitionByIcebergId() {
-    return sortDefinitions().stream()
-        .filter(s -> s.icebergSortOrderId() != NO_SORT_ORDER_ID)
-        .collect(Collectors.toMap(NessieSortDefinition::icebergSortOrderId, identity()));
-  }
-
-  default Optional<NessieSortDefinition> sortDefinitionByIcebergId(int orderId) {
-    return sortDefinitions().stream().filter(s -> s.icebergSortOrderId() == orderId).findFirst();
-  }
-
-  @Override
-  NessieTable entity();
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long icebergSnapshotId();
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long icebergLastSequenceNumber();
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Long icebergSnapshotSequenceNumber();
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer icebergSnapshotSchemaId();
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer icebergLastColumnId();
-
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  Integer icebergLastPartitionId();
-
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Map<String, String> icebergSnapshotSummary();
-
-  /**
-   * Corresponds to the {@code manifest-list} field in Iceberg snapshots.
-   *
-   * <p>When importing an Iceberg snapshot without a {@code manifest-list} but with the {@code
-   * manifests} field populated, both {@link #icebergManifestFileLocations()} <em>and</em> this
-   * field are populated, the manifest-list is generated from the manifest files referenced by this
-   * list.
-   *
-   * <p>Iceberg table-metadata/snapshots generated from {@link NessieTableSnapshot} will always have
-   * the {@code manifest-list} field populated and no {@code manifests} field.
-   */
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String icebergManifestListLocation();
-
-  /**
-   * Corresponds to the {@code manifests} field in Iceberg snapshots.
-   *
-   * <p>When importing an Iceberg snapshot without a {@code manifest-list} but with the {@code
-   * manifests} field populated, both this list <em>and</em> {@link #icebergManifestListLocation()}
-   * are populated, the latter contains the location of the manifest-list, which is generated from
-   * the manifest files referenced by this list.
-   *
-   * <p>Iceberg table-metadata/snapshots generated from {@link NessieTableSnapshot} will always have
-   * the {@code manifest-list} field populated and no {@code manifests} field.
-   */
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<String> icebergManifestFileLocations();
-
-  // TODO Iceberg external name mapping (see org.apache.iceberg.mapping.NameMappingParser +
-  //  org.apache.iceberg.TableProperties.DEFAULT_NAME_MAPPING)
-
-  @Value.Lazy
-  @JsonIgnore
-  default Optional<NessiePartitionDefinition> currentPartitionDefinitionObject() {
-    for (NessiePartitionDefinition partitionDefinition : partitionDefinitions()) {
-      if (partitionDefinition.id().equals(currentPartitionDefinitionId())) {
-        return Optional.of(partitionDefinition);
-      }
+    @Override
+    @Value.NonAttribute
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Optional.empty();
-  }
 
-  @Value.Lazy
-  @JsonIgnore
-  default Optional<NessieSortDefinition> currentSortDefinitionObject() {
-    for (NessieSortDefinition sortDefinition : sortDefinitions()) {
-      if (sortDefinition.id().equals(currentSortDefinitionId())) {
-        return Optional.of(sortDefinition);
-      }
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    NessieId currentPartitionDefinitionId();
+
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessiePartitionDefinition> partitionDefinitions();
+
+    @Value.Lazy
+    default Map<Integer, NessiePartitionDefinition> partitionDefinitionByIcebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return Optional.empty();
-  }
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessieStatisticsFile> statisticsFiles();
+    default Optional<NessiePartitionDefinition> partitionDefinitionByIcebergId(int specId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessiePartitionStatisticsFile> partitionStatisticsFiles();
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    NessieId currentSortDefinitionId();
 
-  @Value.Check
-  default void check() {
-    // 0 or 1 in icebergLastPartitionId() will cause duplicate field IDs in Avro files!
-    Integer i = icebergLastPartitionId();
-    checkState(
-        i == null || i >= 999, "Iceberg lastPartitionId, if present, must be >= 999, but is %s", i);
-  }
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessieSortDefinition> sortDefinitions();
 
-  static Builder builder() {
-    return ImmutableNessieTableSnapshot.builder();
-  }
+    @Value.Lazy
+    default Map<Integer, NessieSortDefinition> sortDefinitionByIcebergId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder extends NessieEntitySnapshot.Builder<Builder> {
-    @CanIgnoreReturnValue
-    Builder from(NessieTableSnapshot instance);
+    default Optional<NessieSortDefinition> sortDefinitionByIcebergId(int orderId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder entity(NessieTable entity);
+    @Override
+    NessieTable entity();
 
-    @CanIgnoreReturnValue
-    Builder currentPartitionDefinitionId(@Nullable NessieId currentPartitionDefinitionId);
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long icebergSnapshotId();
 
-    @CanIgnoreReturnValue
-    Builder currentSortDefinitionId(@Nullable NessieId currentSortDefinitionId);
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long icebergLastSequenceNumber();
 
-    @CanIgnoreReturnValue
-    Builder addPartitionDefinition(NessiePartitionDefinition element);
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Long icebergSnapshotSequenceNumber();
 
-    @CanIgnoreReturnValue
-    Builder addPartitionDefinitions(NessiePartitionDefinition... elements);
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer icebergSnapshotSchemaId();
 
-    @CanIgnoreReturnValue
-    Builder partitionDefinitions(Iterable<? extends NessiePartitionDefinition> elements);
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer icebergLastColumnId();
 
-    @CanIgnoreReturnValue
-    Builder addAllPartitionDefinitions(Iterable<? extends NessiePartitionDefinition> elements);
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    Integer icebergLastPartitionId();
 
-    @CanIgnoreReturnValue
-    Builder addSortDefinition(NessieSortDefinition element);
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Map<String, String> icebergSnapshotSummary();
 
-    @CanIgnoreReturnValue
-    Builder addSortDefinitions(NessieSortDefinition... elements);
+    /**
+     * Corresponds to the {@code manifest-list} field in Iceberg snapshots.
+     *
+     * <p>When importing an Iceberg snapshot without a {@code manifest-list} but with the {@code
+     * manifests} field populated, both {@link #icebergManifestFileLocations()} <em>and</em> this
+     * field are populated, the manifest-list is generated from the manifest files referenced by this
+     * list.
+     *
+     * <p>Iceberg table-metadata/snapshots generated from {@link NessieTableSnapshot} will always have
+     * the {@code manifest-list} field populated and no {@code manifests} field.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String icebergManifestListLocation();
 
-    @CanIgnoreReturnValue
-    Builder sortDefinitions(Iterable<? extends NessieSortDefinition> elements);
+    /**
+     * Corresponds to the {@code manifests} field in Iceberg snapshots.
+     *
+     * <p>When importing an Iceberg snapshot without a {@code manifest-list} but with the {@code
+     * manifests} field populated, both this list <em>and</em> {@link #icebergManifestListLocation()}
+     * are populated, the latter contains the location of the manifest-list, which is generated from
+     * the manifest files referenced by this list.
+     *
+     * <p>Iceberg table-metadata/snapshots generated from {@link NessieTableSnapshot} will always have
+     * the {@code manifest-list} field populated and no {@code manifests} field.
+     */
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<String> icebergManifestFileLocations();
 
-    @CanIgnoreReturnValue
-    Builder addAllSortDefinitions(Iterable<? extends NessieSortDefinition> elements);
+    // TODO Iceberg external name mapping (see org.apache.iceberg.mapping.NameMappingParser +
+    //  org.apache.iceberg.TableProperties.DEFAULT_NAME_MAPPING)
+    @Value.Lazy
+    @JsonIgnore
+    default Optional<NessiePartitionDefinition> currentPartitionDefinitionObject() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder icebergSnapshotId(@Nullable Long icebergSnapshotId);
+    @Value.Lazy
+    @JsonIgnore
+    default Optional<NessieSortDefinition> currentSortDefinitionObject() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder icebergLastSequenceNumber(@Nullable Long icebergLastSequenceNumber);
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessieStatisticsFile> statisticsFiles();
 
-    @CanIgnoreReturnValue
-    Builder icebergSnapshotSequenceNumber(@Nullable Long icebergSnapshotSequenceNumber);
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessiePartitionStatisticsFile> partitionStatisticsFiles();
 
-    @CanIgnoreReturnValue
-    Builder icebergSnapshotSchemaId(@Nullable Integer icebergSnapshotSchemaId);
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder icebergLastColumnId(@Nullable Integer icebergLastColumnId);
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder icebergLastPartitionId(@Nullable Integer icebergLastPartitionId);
+    @SuppressWarnings("unused")
+    interface Builder extends NessieEntitySnapshot.Builder<Builder> {
 
-    @CanIgnoreReturnValue
-    Builder putIcebergSnapshotSummary(String key, String value);
+        @CanIgnoreReturnValue
+        Builder from(NessieTableSnapshot instance);
 
-    @CanIgnoreReturnValue
-    Builder putIcebergSnapshotSummary(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder entity(NessieTable entity);
 
-    @CanIgnoreReturnValue
-    Builder icebergSnapshotSummary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder currentPartitionDefinitionId(@Nullable NessieId currentPartitionDefinitionId);
 
-    @CanIgnoreReturnValue
-    Builder putAllIcebergSnapshotSummary(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder currentSortDefinitionId(@Nullable NessieId currentSortDefinitionId);
 
-    @CanIgnoreReturnValue
-    Builder icebergManifestListLocation(String icebergManifestListLocation);
+        @CanIgnoreReturnValue
+        Builder addPartitionDefinition(NessiePartitionDefinition element);
 
-    @CanIgnoreReturnValue
-    Builder addIcebergManifestFileLocation(String element);
+        @CanIgnoreReturnValue
+        Builder addPartitionDefinitions(NessiePartitionDefinition... elements);
 
-    @CanIgnoreReturnValue
-    Builder addIcebergManifestFileLocations(String... elements);
+        @CanIgnoreReturnValue
+        Builder partitionDefinitions(Iterable<? extends NessiePartitionDefinition> elements);
 
-    @CanIgnoreReturnValue
-    Builder icebergManifestFileLocations(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addAllPartitionDefinitions(Iterable<? extends NessiePartitionDefinition> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllIcebergManifestFileLocations(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addSortDefinition(NessieSortDefinition element);
 
-    @CanIgnoreReturnValue
-    Builder addStatisticsFile(NessieStatisticsFile element);
+        @CanIgnoreReturnValue
+        Builder addSortDefinitions(NessieSortDefinition... elements);
 
-    @CanIgnoreReturnValue
-    Builder addStatisticsFiles(NessieStatisticsFile... elements);
+        @CanIgnoreReturnValue
+        Builder sortDefinitions(Iterable<? extends NessieSortDefinition> elements);
 
-    @CanIgnoreReturnValue
-    Builder statisticsFiles(Iterable<? extends NessieStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder addAllSortDefinitions(Iterable<? extends NessieSortDefinition> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllStatisticsFiles(Iterable<? extends NessieStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder icebergSnapshotId(@Nullable Long icebergSnapshotId);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionStatisticsFile(NessiePartitionStatisticsFile element);
+        @CanIgnoreReturnValue
+        Builder icebergLastSequenceNumber(@Nullable Long icebergLastSequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder addPartitionStatisticsFiles(NessiePartitionStatisticsFile... elements);
+        @CanIgnoreReturnValue
+        Builder icebergSnapshotSequenceNumber(@Nullable Long icebergSnapshotSequenceNumber);
 
-    @CanIgnoreReturnValue
-    Builder partitionStatisticsFiles(Iterable<? extends NessiePartitionStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder icebergSnapshotSchemaId(@Nullable Integer icebergSnapshotSchemaId);
 
-    @CanIgnoreReturnValue
-    Builder addAllPartitionStatisticsFiles(
-        Iterable<? extends NessiePartitionStatisticsFile> elements);
+        @CanIgnoreReturnValue
+        Builder icebergLastColumnId(@Nullable Integer icebergLastColumnId);
 
-    NessieTableSnapshot build();
-  }
+        @CanIgnoreReturnValue
+        Builder icebergLastPartitionId(@Nullable Integer icebergLastPartitionId);
+
+        @CanIgnoreReturnValue
+        Builder putIcebergSnapshotSummary(String key, String value);
+
+        @CanIgnoreReturnValue
+        Builder putIcebergSnapshotSummary(Map.Entry<String, ? extends String> entry);
+
+        @CanIgnoreReturnValue
+        Builder icebergSnapshotSummary(Map<String, ? extends String> entries);
+
+        @CanIgnoreReturnValue
+        Builder putAllIcebergSnapshotSummary(Map<String, ? extends String> entries);
+
+        @CanIgnoreReturnValue
+        Builder icebergManifestListLocation(String icebergManifestListLocation);
+
+        @CanIgnoreReturnValue
+        Builder addIcebergManifestFileLocation(String element);
+
+        @CanIgnoreReturnValue
+        Builder addIcebergManifestFileLocations(String... elements);
+
+        @CanIgnoreReturnValue
+        Builder icebergManifestFileLocations(Iterable<String> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllIcebergManifestFileLocations(Iterable<String> elements);
+
+        @CanIgnoreReturnValue
+        Builder addStatisticsFile(NessieStatisticsFile element);
+
+        @CanIgnoreReturnValue
+        Builder addStatisticsFiles(NessieStatisticsFile... elements);
+
+        @CanIgnoreReturnValue
+        Builder statisticsFiles(Iterable<? extends NessieStatisticsFile> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllStatisticsFiles(Iterable<? extends NessieStatisticsFile> elements);
+
+        @CanIgnoreReturnValue
+        Builder addPartitionStatisticsFile(NessiePartitionStatisticsFile element);
+
+        @CanIgnoreReturnValue
+        Builder addPartitionStatisticsFiles(NessiePartitionStatisticsFile... elements);
+
+        @CanIgnoreReturnValue
+        Builder partitionStatisticsFiles(Iterable<? extends NessiePartitionStatisticsFile> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllPartitionStatisticsFiles(Iterable<? extends NessiePartitionStatisticsFile> elements);
+
+        NessieTableSnapshot build();
+    }
 }

@@ -22,15 +22,11 @@ import org.projectnessie.catalog.files.api.ObjectIO;
 import org.projectnessie.storage.uri.StorageUri;
 
 public final class MetadataUtil {
-  private MetadataUtil() {}
 
-  public static InputStream readMetadata(ObjectIO io, StorageUri uri) throws IOException {
-    boolean compressed =
-        uri.requiredPath().endsWith(".gz") || uri.requiredPath().endsWith(".gz.metadata.json");
-    final InputStream input = io.readObject(uri);
-    if (compressed) {
-      return new GZIPInputStream(input);
+    private MetadataUtil() {
     }
-    return input;
-  }
+
+    public static InputStream readMetadata(ObjectIO io, StorageUri uri) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -21,23 +21,23 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface MergeResult extends MergeTransplantResultBase {
 
-  @Override
-  default ResultType getResultType() {
-    return ResultType.MERGE;
-  }
-
-  Hash getSourceHash();
-
-  interface Builder extends MergeTransplantResultBase.Builder<MergeResult, Builder> {
-
-    @CanIgnoreReturnValue
-    Builder sourceHash(Hash sourceHash);
-
     @Override
-    MergeResult build();
-  }
+    default ResultType getResultType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static MergeResult.Builder builder() {
-    return ImmutableMergeResult.builder();
-  }
+    Hash getSourceHash();
+
+    interface Builder extends MergeTransplantResultBase.Builder<MergeResult, Builder> {
+
+        @CanIgnoreReturnValue
+        Builder sourceHash(Hash sourceHash);
+
+        @Override
+        MergeResult build();
+    }
+
+    static MergeResult.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

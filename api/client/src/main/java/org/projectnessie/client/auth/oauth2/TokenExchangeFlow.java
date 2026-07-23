@@ -23,35 +23,12 @@ import java.util.Objects;
  */
 class TokenExchangeFlow extends AbstractFlow {
 
-  TokenExchangeFlow(OAuth2ClientConfig config) {
-    super(config);
-  }
+    TokenExchangeFlow(OAuth2ClientConfig config) {
+        super(config);
+    }
 
-  @Override
-  public Tokens fetchNewTokens(Tokens currentTokens) {
-    TokenExchangeConfig tokenExchangeConfig = config.getTokenExchangeConfig();
-
-    AccessToken accessToken = currentTokens == null ? null : currentTokens.getAccessToken();
-    RefreshToken refreshToken = currentTokens == null ? null : currentTokens.getRefreshToken();
-
-    TypedToken subjectToken =
-        tokenExchangeConfig.getSubjectTokenProvider().apply(accessToken, refreshToken);
-    TypedToken actorToken =
-        tokenExchangeConfig.getActorTokenProvider().apply(accessToken, refreshToken);
-
-    Objects.requireNonNull(
-        subjectToken, "Cannot execute token exchange: missing required subject token");
-
-    TokenExchangeRequest.Builder request =
-        TokenExchangeRequest.builder()
-            .subjectToken(subjectToken.getPayload())
-            .subjectTokenType(subjectToken.getTokenType())
-            .actorToken(actorToken == null ? null : actorToken.getPayload())
-            .actorTokenType(actorToken == null ? null : actorToken.getTokenType())
-            .resource(tokenExchangeConfig.getResource().orElse(null))
-            .audience(tokenExchangeConfig.getAudience().orElse(null))
-            .requestedTokenType(tokenExchangeConfig.getRequestedTokenType());
-
-    return invokeTokenEndpoint(request, TokenExchangeResponse.class);
-  }
+    @Override
+    public Tokens fetchNewTokens(Tokens currentTokens) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

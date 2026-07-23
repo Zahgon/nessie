@@ -35,62 +35,53 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
 
 public class ConfigProducers {
 
-  @Produces
-  @Singleton
-  public LakehouseConfigManagement lakehouseConfigProvider(
-      SmallryeConfigs smallryeConfigs, Persist persist) {
-    boolean dynamic = smallryeConfigs.usePersistedLakehouseConfig();
-    return new LakehouseConfigManagementImpl(
-        persist, dynamic, staticLakehouseConfig(smallryeConfigs));
-  }
+    @Produces
+    @Singleton
+    public LakehouseConfigManagement lakehouseConfigProvider(SmallryeConfigs smallryeConfigs, Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static LakehouseConfig staticLakehouseConfig(SmallryeConfigs smallryeConfigs) {
-    CatalogConfig catalogConfig = smallryeConfigs.catalog().validate();
-    AdlsOptions adlsOptions = smallryeConfigs.adls().validate().validate();
-    GcsOptions gcsOptions = smallryeConfigs.gcs().validate();
-    S3Options s3Options = smallryeConfigs.s3().validate();
+    private static LakehouseConfig staticLakehouseConfig(SmallryeConfigs smallryeConfigs) {
+        CatalogConfig catalogConfig = smallryeConfigs.catalog().validate();
+        AdlsOptions adlsOptions = smallryeConfigs.adls().validate().validate();
+        GcsOptions gcsOptions = smallryeConfigs.gcs().validate();
+        S3Options s3Options = smallryeConfigs.s3().validate();
+        return ImmutableLakehouseConfig.builder().catalog(catalogConfig.deepClone()).s3(s3Options.deepClone()).gcs(gcsOptions.deepClone()).adls(adlsOptions.deepClone()).build();
+    }
 
-    return ImmutableLakehouseConfig.builder()
-        .catalog(catalogConfig.deepClone())
-        .s3(s3Options.deepClone())
-        .gcs(gcsOptions.deepClone())
-        .adls(adlsOptions.deepClone())
-        .build();
-  }
+    @Produces
+    @RequestScoped
+    public LakehouseConfig lakehouseConfig(LakehouseConfigManagement lakehouseConfigManagement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Produces
-  @RequestScoped
-  public LakehouseConfig lakehouseConfig(LakehouseConfigManagement lakehouseConfigManagement) {
-    return lakehouseConfigManagement.currentConfig();
-  }
+    @Produces
+    @Singleton
+    public S3StsCache s3sts(SmallryeConfigs smallryeConfigs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Produces
-  @Singleton
-  public S3StsCache s3sts(SmallryeConfigs smallryeConfigs) {
-    return smallryeConfigs.effectiveS3StsCache();
-  }
+    @Produces
+    @Singleton
+    public S3Config s3Config(SmallryeConfigs smallryeConfigs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Produces
-  @Singleton
-  public S3Config s3Config(SmallryeConfigs smallryeConfigs) {
-    return smallryeConfigs.s3config();
-  }
+    @Produces
+    @Singleton
+    public AdlsConfig adlsConfig(SmallryeConfigs smallryeConfigs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Produces
-  @Singleton
-  public AdlsConfig adlsConfig(SmallryeConfigs smallryeConfigs) {
-    return smallryeConfigs.adlsconfig();
-  }
+    @Produces
+    @Singleton
+    public GcsConfig gcsConfig(SmallryeConfigs smallryeConfigs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Produces
-  @Singleton
-  public GcsConfig gcsConfig(SmallryeConfigs smallryeConfigs) {
-    return smallryeConfigs.gcsConfig();
-  }
-
-  @Produces
-  @Singleton
-  public ServiceConfig serviceConfig(SmallryeConfigs smallryeConfigs) {
-    return smallryeConfigs.serviceConfig();
-  }
+    @Produces
+    @Singleton
+    public ServiceConfig serviceConfig(SmallryeConfigs smallryeConfigs) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

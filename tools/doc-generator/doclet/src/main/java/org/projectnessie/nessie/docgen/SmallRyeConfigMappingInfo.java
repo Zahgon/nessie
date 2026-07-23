@@ -42,148 +42,97 @@ import javax.lang.model.util.AbstractElementVisitor8;
 import jdk.javadoc.doclet.DocletEnvironment;
 
 public final class SmallRyeConfigMappingInfo {
-  private final String prefix;
-  private final List<ConfigMappingInterface> configMappingInterfaces = new ArrayList<>();
-  private final Map<String, List<ExecutableElement>> methodExecutables = new HashMap<>();
-  private final Set<String> propertiesMethodNameOrder = new LinkedHashSet<>();
-  private final Map<String, ConfigMappingInterface.Property> methodNameToProperty =
-      new LinkedHashMap<>();
-  private DocCommentTree typeComment;
-  private TypeElement element;
 
-  SmallRyeConfigMappingInfo(String prefix) {
-    this.prefix = prefix;
-  }
+    private final String prefix;
 
-  public Stream<SmallRyeConfigPropertyInfo> properties(DocletEnvironment env) {
-    for (ConfigMappingInterface configMappingInterface : configMappingInterfaces) {
-      for (ConfigMappingInterface.Property property : configMappingInterface.getProperties()) {
-        String methodName = property.getMethod().getName();
-        methodNameToProperty.putIfAbsent(methodName, property);
-      }
+    private final List<ConfigMappingInterface> configMappingInterfaces = new ArrayList<>();
+
+    private final Map<String, List<ExecutableElement>> methodExecutables = new HashMap<>();
+
+    private final Set<String> propertiesMethodNameOrder = new LinkedHashSet<>();
+
+    private final Map<String, ConfigMappingInterface.Property> methodNameToProperty = new LinkedHashMap<>();
+
+    private DocCommentTree typeComment;
+
+    private TypeElement element;
+
+    SmallRyeConfigMappingInfo(String prefix) {
+        this.prefix = prefix;
     }
 
-    return propertiesMethodNameOrder.stream()
-        .map(name -> buildPropertyInfo(env, name))
-        .filter(Objects::nonNull);
-  }
-
-  String prefix() {
-    return prefix;
-  }
-
-  TypeElement element() {
-    return element;
-  }
-
-  DocCommentTree typeComment() {
-    return typeComment;
-  }
-
-  private SmallRyeConfigPropertyInfo buildPropertyInfo(DocletEnvironment env, String methodName) {
-    ConfigMappingInterface.Property property = methodNameToProperty.get(methodName);
-    if (property == null) {
-      return null;
+    public Stream<SmallRyeConfigPropertyInfo> properties(DocletEnvironment env) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    DocCommentTree doc = null;
-
-    List<ExecutableElement> executables = methodExecutables.get(methodName);
-    if (executables == null) {
-      return null;
+    String prefix() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ExecutableElement docExec = null;
+    TypeElement element() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    for (ExecutableElement executable : executables) {
-      if (doc == null) {
-        doc = env.getDocTrees().getDocCommentTree(executable);
-        if (doc != null) {
-          docExec = executable;
+    DocCommentTree typeComment() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private SmallRyeConfigPropertyInfo buildPropertyInfo(DocletEnvironment env, String methodName) {
+        ConfigMappingInterface.Property property = methodNameToProperty.get(methodName);
+        if (property == null) {
+            return null;
         }
-      }
+        DocCommentTree doc = null;
+        List<ExecutableElement> executables = methodExecutables.get(methodName);
+        if (executables == null) {
+            return null;
+        }
+        ExecutableElement docExec = null;
+        for (ExecutableElement executable : executables) {
+            if (doc == null) {
+                doc = env.getDocTrees().getDocCommentTree(executable);
+                if (doc != null) {
+                    docExec = executable;
+                }
+            }
+        }
+        if (docExec == null) {
+            docExec = executables.get(0);
+        }
+        NamingStrategy namingStrategy = configMappingInterfaces.isEmpty() ? NamingStrategy.KEBAB_CASE : configMappingInterfaces.get(0).getNamingStrategy();
+        String propertyName = property.getPropertyName(namingStrategy);
+        return new SmallRyeConfigPropertyInfo(docExec, property, propertyName, doc);
     }
 
-    if (docExec == null) {
-      docExec = executables.get(0);
+    void processType(DocletEnvironment env, ConfigMappingInterface configMappingInterface, TypeElement typeElement) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    NamingStrategy namingStrategy =
-        configMappingInterfaces.isEmpty()
-            ? NamingStrategy.KEBAB_CASE
-            : configMappingInterfaces.get(0).getNamingStrategy();
-    String propertyName = property.getPropertyName(namingStrategy);
-
-    return new SmallRyeConfigPropertyInfo(docExec, property, propertyName, doc);
-  }
-
-  void processType(
-      DocletEnvironment env,
-      ConfigMappingInterface configMappingInterface,
-      TypeElement typeElement) {
-    configMappingInterfaces.add(configMappingInterface);
-
-    // TODO use the order of the properties as in the source file? or define another annotation?
-
-    // Collect properties defined by the current type-element (type that declares a
-    // `@ConfigMapping`)
-    for (ConfigMappingInterface.Property property : configMappingInterface.getProperties()) {
-      Method method = property.getMethod();
-      methodExecutables.putIfAbsent(method.getName(), new ArrayList<>());
-    }
-
-    typeElement.accept(executablesVisitor, null);
-    if (typeComment == null) {
-      typeComment = env.getDocTrees().getDocCommentTree(typeElement);
-      if (typeComment != null) {
-        this.element = typeElement;
-      }
-    }
-  }
-
-  final ElementVisitor<Void, Void> executablesVisitor =
-      new AbstractElementVisitor8<>() {
+    final ElementVisitor<Void, Void> executablesVisitor = new AbstractElementVisitor8<>() {
 
         @Override
         public Void visitType(TypeElement e, Void unused) {
-          for (Element enclosedElement : e.getEnclosedElements()) {
-            if (enclosedElement.asType().getKind() == TypeKind.EXECUTABLE) {
-              enclosedElement.accept(this, null);
-            }
-          }
-          return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Void visitExecutable(ExecutableElement e, Void unused) {
-          if (e.getKind() == ElementKind.METHOD
-              && (e.getModifiers().contains(Modifier.ABSTRACT)
-                  || e.getModifiers().contains(Modifier.DEFAULT))
-              && e.getParameters().isEmpty()
-              && e.getReturnType().getKind() != TypeKind.VOID) {
-            String methodName = e.getSimpleName().toString();
-            propertiesMethodNameOrder.add(methodName);
-            List<ExecutableElement> methodList = methodExecutables.get(methodName);
-            if (methodList != null) {
-              methodList.add(e);
-            }
-          }
-          return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Void visitPackage(PackageElement e, Void unused) {
-          return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Void visitVariable(VariableElement e, Void unused) {
-          return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Void visitTypeParameter(TypeParameterElement e, Void unused) {
-          return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 }

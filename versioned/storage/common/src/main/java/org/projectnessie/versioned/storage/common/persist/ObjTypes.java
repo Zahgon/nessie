@@ -27,78 +27,65 @@ import org.projectnessie.versioned.storage.common.objtypes.GenericObjTypeMapper;
 
 public final class ObjTypes {
 
-  /** Returns all registered {@link ObjType}s. */
-  @Nonnull
-  public static Set<ObjType> allObjTypes() {
-    return Registry.OBJ_TYPES;
-  }
-
-  @Nonnull
-  public static ObjType objTypeByName(@Nonnull String name) {
-    ObjType type = Registry.BY_ANY_NAME.get(name);
-    if (type == null) {
-      type = Registry.maybeMapped(name);
-    }
-    return type;
-  }
-
-  @Nonnull
-  @Deprecated(forRemoval = true)
-  @SuppressWarnings("InlineMeSuggester")
-  @InlineMe(
-      replacement = "ObjTypes.objTypeByName(name)",
-      imports = "org.projectnessie.versioned.storage.common.persist.ObjTypes")
-  public static ObjType forName(@Nonnull String name) {
-    return objTypeByName(name);
-  }
-
-  @Nonnull
-  @Deprecated(forRemoval = true)
-  @InlineMe(
-      replacement = "ObjTypes.objTypeByName(shortName)",
-      imports = "org.projectnessie.versioned.storage.common.persist.ObjTypes")
-  public static ObjType forShortName(@Nonnull String shortName) {
-    return objTypeByName(shortName);
-  }
-
-  private static final class Registry {
-    private static final Map<String, ObjType> BY_ANY_NAME;
-    private static final Set<ObjType> OBJ_TYPES;
-    private static final GenericObjTypeMapper OBJ_TYPE_MAPPER;
-
-    static ObjType maybeMapped(String name) {
-      return OBJ_TYPE_MAPPER.mapGenericObjType(name);
+    @Nonnull
+    public static Set<ObjType> allObjTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static {
-      Map<String, ObjType> byAnyName = new TreeMap<>();
-      Map<String, ObjType> byName = new TreeMap<>();
-      Map<String, ObjType> byShortName = new HashMap<>();
-      for (ObjTypeBundle bundle : ServiceLoader.load(ObjTypeBundle.class)) {
-        bundle.register(
-            objType -> {
-              if (byName.put(objType.name(), objType) != null) {
-                throw new IllegalStateException("Duplicate object type name: " + objType.name());
-              }
-              if (byShortName.put(objType.shortName(), objType) != null) {
-                throw new IllegalStateException(
-                    "Duplicate object type short name: " + objType.shortName());
-              }
-              if (byAnyName.containsKey(objType.name())
-                  || byAnyName.containsKey(objType.shortName())) {
-                throw new IllegalStateException(
-                    "Duplicate object type name/short name: "
-                        + objType.name()
-                        + "/"
-                        + objType.shortName());
-              }
-              byAnyName.put(objType.name(), objType);
-              byAnyName.put(objType.shortName(), objType);
-            });
-      }
-      BY_ANY_NAME = Collections.unmodifiableMap(byAnyName);
-      OBJ_TYPES = Set.copyOf(byName.values());
-      OBJ_TYPE_MAPPER = new GenericObjTypeMapper();
+    @Nonnull
+    public static ObjType objTypeByName(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Nonnull
+    @Deprecated(forRemoval = true)
+    @SuppressWarnings("InlineMeSuggester")
+    @InlineMe(replacement = "ObjTypes.objTypeByName(name)", imports = "org.projectnessie.versioned.storage.common.persist.ObjTypes")
+    public static ObjType forName(@Nonnull String name) {
+        return objTypeByName(name);
+    }
+
+    @Nonnull
+    @Deprecated(forRemoval = true)
+    @InlineMe(replacement = "ObjTypes.objTypeByName(shortName)", imports = "org.projectnessie.versioned.storage.common.persist.ObjTypes")
+    public static ObjType forShortName(@Nonnull String shortName) {
+        return objTypeByName(shortName);
+    }
+
+    private static final class Registry {
+
+        private static final Map<String, ObjType> BY_ANY_NAME;
+
+        private static final Set<ObjType> OBJ_TYPES;
+
+        private static final GenericObjTypeMapper OBJ_TYPE_MAPPER;
+
+        static ObjType maybeMapped(String name) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static {
+            Map<String, ObjType> byAnyName = new TreeMap<>();
+            Map<String, ObjType> byName = new TreeMap<>();
+            Map<String, ObjType> byShortName = new HashMap<>();
+            for (ObjTypeBundle bundle : ServiceLoader.load(ObjTypeBundle.class)) {
+                bundle.register(objType -> {
+                    if (byName.put(objType.name(), objType) != null) {
+                        throw new IllegalStateException("Duplicate object type name: " + objType.name());
+                    }
+                    if (byShortName.put(objType.shortName(), objType) != null) {
+                        throw new IllegalStateException("Duplicate object type short name: " + objType.shortName());
+                    }
+                    if (byAnyName.containsKey(objType.name()) || byAnyName.containsKey(objType.shortName())) {
+                        throw new IllegalStateException("Duplicate object type name/short name: " + objType.name() + "/" + objType.shortName());
+                    }
+                    byAnyName.put(objType.name(), objType);
+                    byAnyName.put(objType.shortName(), objType);
+                });
+            }
+            BY_ANY_NAME = Collections.unmodifiableMap(byAnyName);
+            OBJ_TYPES = Set.copyOf(byName.values());
+            OBJ_TYPE_MAPPER = new GenericObjTypeMapper();
+        }
+    }
 }

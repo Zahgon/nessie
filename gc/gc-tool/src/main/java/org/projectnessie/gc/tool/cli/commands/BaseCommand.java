@@ -20,12 +20,10 @@ import org.projectnessie.gc.tool.cli.Closeables;
 
 public abstract class BaseCommand implements Callable<Integer> {
 
-  @Override
-  public Integer call() throws Exception {
-    try (Closeables closeables = new Closeables()) {
-      return call(closeables);
+    @Override
+    public Integer call() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  protected abstract Integer call(Closeables closeables) throws Exception;
+    protected abstract Integer call(Closeables closeables) throws Exception;
 }

@@ -33,58 +33,58 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergError.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergError.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergError {
 
-  @Nullable
-  String message();
+    @Nullable
+    String message();
 
-  @Nullable
-  String type();
+    @Nullable
+    String type();
 
-  @Nullable
-  Integer code();
+    @Nullable
+    Integer code();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<String> stack();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<String> stack();
 
-  static Builder builder() {
-    return ImmutableIcebergError.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static IcebergError icebergError(int code, String type, String message, List<String> stack) {
-    return ImmutableIcebergError.of(message, type, code, stack);
-  }
+    static IcebergError icebergError(int code, String type, String message, List<String> stack) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergError instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder code(Integer code);
+        @CanIgnoreReturnValue
+        Builder from(IcebergError instance);
 
-    @CanIgnoreReturnValue
-    Builder message(String message);
+        @CanIgnoreReturnValue
+        Builder code(Integer code);
 
-    @CanIgnoreReturnValue
-    Builder type(String type);
+        @CanIgnoreReturnValue
+        Builder message(String message);
 
-    @CanIgnoreReturnValue
-    Builder addStack(String element);
+        @CanIgnoreReturnValue
+        Builder type(String type);
 
-    @CanIgnoreReturnValue
-    Builder addStack(String... elements);
+        @CanIgnoreReturnValue
+        Builder addStack(String element);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder stack(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        Builder addStack(String... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllStack(Iterable<String> elements);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder stack(Iterable<String> elements);
 
-    IcebergError build();
-  }
+        @CanIgnoreReturnValue
+        Builder addAllStack(Iterable<String> elements);
+
+        IcebergError build();
+    }
 }

@@ -25,63 +25,54 @@ import org.projectnessie.model.EntriesResponse;
 
 final class HttpGetEntries extends BaseGetEntriesBuilder<EntriesParams> {
 
-  private final NessieApiClient client;
-  private Integer namespaceDepth;
+    private final NessieApiClient client;
 
-  HttpGetEntries(NessieApiClient client) {
-    super(EntriesParams::forNextPage);
-    this.client = client;
-  }
+    private Integer namespaceDepth;
 
-  @Override
-  @Deprecated
-  public GetEntriesBuilder namespaceDepth(Integer namespaceDepth) {
-    this.namespaceDepth = namespaceDepth;
-    return this;
-  }
-
-  @Override
-  protected EntriesParams params() {
-    return EntriesParams.builder()
-        .namespaceDepth(namespaceDepth)
-        .filter(filter)
-        .maxRecords(maxRecords)
-        .hashOnRef(hashOnRef)
-        .build();
-  }
-
-  @Override
-  public HttpGetEntries key(ContentKey key) {
-    throw new UnsupportedOperationException(
-        "Requesting individual keys is not supported in API v1.");
-  }
-
-  @Override
-  public HttpGetEntries keys(Collection<ContentKey> keys) {
-    throw new UnsupportedOperationException(
-        "Requesting individual keys is not supported in API v1.");
-  }
-
-  @Override
-  public HttpGetEntries minKey(ContentKey minKey) {
-    throw new UnsupportedOperationException("Requesting key ranges is not supported in API v1.");
-  }
-
-  @Override
-  public HttpGetEntries maxKey(ContentKey maxKey) {
-    throw new UnsupportedOperationException("Requesting key ranges is not supported in API v1.");
-  }
-
-  @Override
-  public GetEntriesBuilder prefixKey(ContentKey prefixKey) {
-    throw new UnsupportedOperationException("Requesting key ranges is not supported in API v1.");
-  }
-
-  @Override
-  protected EntriesResponse get(EntriesParams p) throws NessieNotFoundException {
-    if (withContent) {
-      throw new IllegalArgumentException("'withContent' is not available with REST API v1");
+    HttpGetEntries(NessieApiClient client) {
+        super(EntriesParams::forNextPage);
+        this.client = client;
     }
-    return client.getTreeApi().getEntries(refName, p);
-  }
+
+    @Override
+    @Deprecated
+    public GetEntriesBuilder namespaceDepth(Integer namespaceDepth) {
+        this.namespaceDepth = namespaceDepth;
+        return this;
+    }
+
+    @Override
+    protected EntriesParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public HttpGetEntries key(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public HttpGetEntries keys(Collection<ContentKey> keys) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public HttpGetEntries minKey(ContentKey minKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public HttpGetEntries maxKey(ContentKey maxKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetEntriesBuilder prefixKey(ContentKey prefixKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected EntriesResponse get(EntriesParams p) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

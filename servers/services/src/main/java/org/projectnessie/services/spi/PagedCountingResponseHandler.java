@@ -16,28 +16,23 @@
 package org.projectnessie.services.spi;
 
 public abstract class PagedCountingResponseHandler<R, E> implements PagedResponseHandler<R, E> {
-  private final int max;
-  private int cnt;
 
-  public PagedCountingResponseHandler(Integer maxRecords) {
-    this.max = maxRecords != null ? maxRecords : Integer.MAX_VALUE;
-  }
+    private final int max;
 
-  public PagedCountingResponseHandler(Integer maxRecords, int strictMax) {
-    this.max = Math.min(maxRecords != null ? Math.max(maxRecords, 0) : strictMax, strictMax);
-  }
+    private int cnt;
 
-  protected abstract boolean doAddEntry(E entry);
-
-  @Override
-  public final boolean addEntry(E entry) {
-    if (max > 0 && cnt >= max) {
-      return false;
+    public PagedCountingResponseHandler(Integer maxRecords) {
+        this.max = maxRecords != null ? maxRecords : Integer.MAX_VALUE;
     }
-    if (doAddEntry(entry)) {
-      cnt++;
-      return true;
+
+    public PagedCountingResponseHandler(Integer maxRecords, int strictMax) {
+        this.max = Math.min(maxRecords != null ? Math.max(maxRecords, 0) : strictMax, strictMax);
     }
-    return false;
-  }
+
+    protected abstract boolean doAddEntry(E entry);
+
+    @Override
+    public final boolean addEntry(E entry) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

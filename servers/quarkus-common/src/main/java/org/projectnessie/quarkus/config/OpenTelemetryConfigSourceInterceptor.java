@@ -25,68 +25,54 @@ import org.slf4j.LoggerFactory;
 
 public class OpenTelemetryConfigSourceInterceptor implements ConfigSourceInterceptor {
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(OpenTelemetryConfigSourceInterceptor.class);
-  private static final int APPLICATION_PROPERTIES_CLASSPATH_ORDINAL = 250;
-  private static final AtomicBoolean LOGGED = new AtomicBoolean(false);
+    private static final Logger LOGGER = LoggerFactory.getLogger(OpenTelemetryConfigSourceInterceptor.class);
 
-  @Override
-  public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
-    ConfigValue configValue = context.proceed(name);
-    if (configValue == null || configValue.getValue() == null) {
-      return null;
-    }
-    if (name.equals("quarkus.otel.sdk.disabled") && configValue.getValue().equals("false")) {
-      if (shouldForciblyDisableOpenTelemetry(context, configValue)) {
-        configValue = configValue.withValue("true");
-      }
-    }
-    return configValue;
-  }
+    private static final int APPLICATION_PROPERTIES_CLASSPATH_ORDINAL = 250;
 
-  private boolean shouldForciblyDisableOpenTelemetry(
-      ConfigSourceInterceptorContext context, ConfigValue sdkDisabled) {
-    if (isUserDefined(sdkDisabled)) {
-      return false;
-    }
-    // Check for a user-configured endpoint URL. If none is found, disable OpenTelemetry.
-    ConfigValue tracesEndpoint = context.proceed("quarkus.otel.exporter.otlp.traces.endpoint");
-    if (isUserDefined(tracesEndpoint)) {
-      logUserDefinedEndpoint(tracesEndpoint);
-      return false;
-    }
-    // See io.quarkus.opentelemetry.runtime.exporter.otlp.OTelExporterRecorder.resolveEndpoint()
-    // If *.traces.endpoint has its default value, *.endpoint is used instead.
-    if (tracesEndpoint.getValue().equals(OtlpExporterRuntimeConfig.DEFAULT_GRPC_BASE_URI)) {
-      tracesEndpoint = context.proceed("quarkus.otel.exporter.otlp.endpoint");
-    }
-    if (isUserDefined(tracesEndpoint)) {
-      logUserDefinedEndpoint(tracesEndpoint);
-      return false;
-    }
-    logTelemetryDisabled();
-    return true;
-  }
+    private static final AtomicBoolean LOGGED = new AtomicBoolean(false);
 
-  private static void logUserDefinedEndpoint(ConfigValue tracesEndpoint) {
-    if (LOGGED.compareAndSet(false, true)) {
-      LOGGER.info(
-          "Found OpenTelemetry collector endpoint URL: {} (from property: {}); enabling OpenTelemetry",
-          tracesEndpoint.getValue(),
-          tracesEndpoint.getName());
+    @Override
+    public ConfigValue getValue(ConfigSourceInterceptorContext context, String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static void logTelemetryDisabled() {
-    if (LOGGED.compareAndSet(false, true)) {
-      LOGGER.info("No OpenTelemetry endpoint configured, disabling OpenTelemetry");
-      LOGGER.info(
-          "To enable OpenTelemetry, define a traces collector endpoint URL "
-              + "using the property: quarkus.otel.exporter.otlp.traces.endpoint");
+    private boolean shouldForciblyDisableOpenTelemetry(ConfigSourceInterceptorContext context, ConfigValue sdkDisabled) {
+        if (isUserDefined(sdkDisabled)) {
+            return false;
+        }
+        // Check for a user-configured endpoint URL. If none is found, disable OpenTelemetry.
+        ConfigValue tracesEndpoint = context.proceed("quarkus.otel.exporter.otlp.traces.endpoint");
+        if (isUserDefined(tracesEndpoint)) {
+            logUserDefinedEndpoint(tracesEndpoint);
+            return false;
+        }
+        // See io.quarkus.opentelemetry.runtime.exporter.otlp.OTelExporterRecorder.resolveEndpoint()
+        // If *.traces.endpoint has its default value, *.endpoint is used instead.
+        if (tracesEndpoint.getValue().equals(OtlpExporterRuntimeConfig.DEFAULT_GRPC_BASE_URI)) {
+            tracesEndpoint = context.proceed("quarkus.otel.exporter.otlp.endpoint");
+        }
+        if (isUserDefined(tracesEndpoint)) {
+            logUserDefinedEndpoint(tracesEndpoint);
+            return false;
+        }
+        logTelemetryDisabled();
+        return true;
     }
-  }
 
-  private static boolean isUserDefined(ConfigValue configValue) {
-    return configValue.getConfigSourceOrdinal() > APPLICATION_PROPERTIES_CLASSPATH_ORDINAL;
-  }
+    private static void logUserDefinedEndpoint(ConfigValue tracesEndpoint) {
+        if (LOGGED.compareAndSet(false, true)) {
+            LOGGER.info("Found OpenTelemetry collector endpoint URL: {} (from property: {}); enabling OpenTelemetry", tracesEndpoint.getValue(), tracesEndpoint.getName());
+        }
+    }
+
+    private static void logTelemetryDisabled() {
+        if (LOGGED.compareAndSet(false, true)) {
+            LOGGER.info("No OpenTelemetry endpoint configured, disabling OpenTelemetry");
+            LOGGER.info("To enable OpenTelemetry, define a traces collector endpoint URL " + "using the property: quarkus.otel.exporter.otlp.traces.endpoint");
+        }
+    }
+
+    private static boolean isUserDefined(ConfigValue configValue) {
+        return configValue.getConfigSourceOrdinal() > APPLICATION_PROPERTIES_CLASSPATH_ORDINAL;
+    }
 }

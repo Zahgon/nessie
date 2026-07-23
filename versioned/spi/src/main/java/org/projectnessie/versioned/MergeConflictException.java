@@ -16,7 +16,6 @@
 package org.projectnessie.versioned;
 
 import static org.projectnessie.error.ReferenceConflicts.referenceConflicts;
-
 import java.util.List;
 import java.util.stream.Collectors;
 import org.projectnessie.model.Conflict;
@@ -29,27 +28,22 @@ import org.projectnessie.versioned.MergeTransplantResultBase.KeyDetails;
  */
 public class MergeConflictException extends ReferenceConflictException {
 
-  private final MergeTransplantResultBase mergeResult;
+    private final MergeTransplantResultBase mergeResult;
 
-  public MergeConflictException(String message, MergeTransplantResultBase mergeResult) {
-    super(referenceConflicts(asReferenceConflicts(mergeResult)), message);
-    this.mergeResult = mergeResult;
-  }
+    public MergeConflictException(String message, MergeTransplantResultBase mergeResult) {
+        super(referenceConflicts(asReferenceConflicts(mergeResult)), message);
+        this.mergeResult = mergeResult;
+    }
 
-  private static List<Conflict> asReferenceConflicts(MergeTransplantResultBase mergeResult) {
-    return mergeResult.getDetails().entrySet().stream()
-        .map(
-            e -> {
-              KeyDetails keyDetails = e.getValue();
-              Conflict conflict = keyDetails.getConflict();
-              return conflict != null
-                  ? conflict
-                  : Conflict.conflict(ConflictType.KEY_CONFLICT, e.getKey(), "UNKNOWN");
-            })
-        .collect(Collectors.toList());
-  }
+    private static List<Conflict> asReferenceConflicts(MergeTransplantResultBase mergeResult) {
+        return mergeResult.getDetails().entrySet().stream().map(e -> {
+            KeyDetails keyDetails = e.getValue();
+            Conflict conflict = keyDetails.getConflict();
+            return conflict != null ? conflict : Conflict.conflict(ConflictType.KEY_CONFLICT, e.getKey(), "UNKNOWN");
+        }).collect(Collectors.toList());
+    }
 
-  public MergeTransplantResultBase getMergeResult() {
-    return mergeResult;
-  }
+    public MergeTransplantResultBase getMergeResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

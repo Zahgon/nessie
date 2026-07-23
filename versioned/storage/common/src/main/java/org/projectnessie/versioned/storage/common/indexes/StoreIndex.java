@@ -33,113 +33,113 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
  */
 public interface StoreIndex<V> extends Iterable<StoreIndexElement<V>> {
 
-  boolean isModified();
+    boolean isModified();
 
-  default ObjId getObjId() {
-    throw new UnsupportedOperationException();
-  }
+    default ObjId getObjId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default StoreIndex<V> setObjId(ObjId objId) {
-    throw new UnsupportedOperationException();
-  }
+    default StoreIndex<V> setObjId(ObjId objId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Load the index, if this instance represents a lazily loaded index instance.
-   *
-   * @return the non-lazy instance
-   */
-  StoreIndex<V> loadIfNecessary(Set<StoreKey> keys);
+    /**
+     * Load the index, if this instance represents a lazily loaded index instance.
+     *
+     * @return the non-lazy instance
+     */
+    StoreIndex<V> loadIfNecessary(Set<StoreKey> keys);
 
-  boolean isLoaded();
+    boolean isLoaded();
 
-  StoreIndex<V> asMutableIndex();
+    StoreIndex<V> asMutableIndex();
 
-  boolean isMutable();
+    boolean isMutable();
 
-  List<StoreIndex<V>> divide(int parts);
+    List<StoreIndex<V>> divide(int parts);
 
-  List<StoreIndex<V>> stripes();
+    List<StoreIndex<V>> stripes();
 
-  /**
-   * Returns the number of elements in this index - <em>do not use this method</em> in production
-   * code against lazy or striped or layered indexes, because it will trigger index load operations.
-   */
-  int elementCount();
+    /**
+     * Returns the number of elements in this index - <em>do not use this method</em> in production
+     * code against lazy or striped or layered indexes, because it will trigger index load operations.
+     */
+    int elementCount();
 
-  /**
-   * Get the <em>estimated</em> serialized size of this structure. The returned value is likely
-   * higher than the real serialized size, as produced by {@link #serialize()}, but the returned
-   * value must never be smaller than the real required serialized size.
-   */
-  int estimatedSerializedSize();
+    /**
+     * Get the <em>estimated</em> serialized size of this structure. The returned value is likely
+     * higher than the real serialized size, as produced by {@link #serialize()}, but the returned
+     * value must never be smaller than the real required serialized size.
+     */
+    int estimatedSerializedSize();
 
-  /**
-   * Adds the given key element or updates the {@link ObjId} if the {@link StoreKey} already
-   * existed.
-   *
-   * @return {@code true} if the {@link StoreKey} didn't exist or {@code false} if the key was
-   *     already present and the operation only updated the {@link ObjId}.
-   */
-  boolean add(@Nonnull StoreIndexElement<V> element);
+    /**
+     * Adds the given key element or updates the {@link ObjId} if the {@link StoreKey} already
+     * existed.
+     *
+     * @return {@code true} if the {@link StoreKey} didn't exist or {@code false} if the key was
+     *     already present and the operation only updated the {@link ObjId}.
+     */
+    boolean add(@Nonnull StoreIndexElement<V> element);
 
-  /**
-   * Functionality to update all element values in this data structure.
-   *
-   * @param updater called to update a value. If {@code updater} returns the same object as {@link
-   *     StoreIndexElement#content()}, no change happens. If {@code updater} returns {@code null},
-   *     the element will be removed. If {@code updater} returns another value, the value of the
-   *     element will be updated to that value.
-   */
-  void updateAll(Function<StoreIndexElement<V>, V> updater);
+    /**
+     * Functionality to update all element values in this data structure.
+     *
+     * @param updater called to update a value. If {@code updater} returns the same object as {@link
+     *     StoreIndexElement#content()}, no change happens. If {@code updater} returns {@code null},
+     *     the element will be removed. If {@code updater} returns another value, the value of the
+     *     element will be updated to that value.
+     */
+    void updateAll(Function<StoreIndexElement<V>, V> updater);
 
-  /**
-   * Removes the index element for the given key.
-   *
-   * @return {@code true} if the {@link StoreKey} did exist and was removed, {@code false}
-   *     otherwise.
-   */
-  boolean remove(@Nonnull StoreKey key);
+    /**
+     * Removes the index element for the given key.
+     *
+     * @return {@code true} if the {@link StoreKey} did exist and was removed, {@code false}
+     *     otherwise.
+     */
+    boolean remove(@Nonnull StoreKey key);
 
-  boolean contains(@Nonnull StoreKey key);
+    boolean contains(@Nonnull StoreKey key);
 
-  @Nullable
-  StoreIndexElement<V> get(@Nonnull StoreKey key);
+    @Nullable
+    StoreIndexElement<V> get(@Nonnull StoreKey key);
 
-  @Nullable
-  StoreKey first();
+    @Nullable
+    StoreKey first();
 
-  @Nullable
-  StoreKey last();
+    @Nullable
+    StoreKey last();
 
-  /** A read-only view to the {@link StoreKey}s in this data structure. */
-  List<StoreKey> asKeyList();
+    /**
+     * A read-only view to the {@link StoreKey}s in this data structure.
+     */
+    List<StoreKey> asKeyList();
 
-  /** Convenience for {@link #iterator(StoreKey, StoreKey, boolean) iterator(null, null, false)}. */
-  @Override
-  default Iterator<StoreIndexElement<V>> iterator() {
-    return iterator(null, null, false);
-  }
+    @Override
+    default Iterator<StoreIndexElement<V>> iterator() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Iterate over the elements in this index, with optional begin/end or prefix restrictions.
-   *
-   * <p><em>Prefix queries: </em> {@code begin} and {@code end} must be equal and not {@code null},
-   * only elements that start with the given key value will be returned.
-   *
-   * <p><em>Start at queries: </em>Start at {@code begin} (inclusive)
-   *
-   * <p><em>End at queries: </em>End at {@code end} (inclusive if exact match) restrictions
-   *
-   * <p><em>Range queries: </em>{@code begin} (inclusive) and {@code end} (inclusive if exact match)
-   * restrictions
-   *
-   * @param prefetch Enables eager prefetch of all potentially required indexes. Set to {@code
-   *     false}, when using result paging.
-   */
-  @Nonnull
-  Iterator<StoreIndexElement<V>> iterator(
-      @Nullable StoreKey begin, @Nullable StoreKey end, boolean prefetch);
+    /**
+     * Iterate over the elements in this index, with optional begin/end or prefix restrictions.
+     *
+     * <p><em>Prefix queries: </em> {@code begin} and {@code end} must be equal and not {@code null},
+     * only elements that start with the given key value will be returned.
+     *
+     * <p><em>Start at queries: </em>Start at {@code begin} (inclusive)
+     *
+     * <p><em>End at queries: </em>End at {@code end} (inclusive if exact match) restrictions
+     *
+     * <p><em>Range queries: </em>{@code begin} (inclusive) and {@code end} (inclusive if exact match)
+     * restrictions
+     *
+     * @param prefetch Enables eager prefetch of all potentially required indexes. Set to {@code
+     *     false}, when using result paging.
+     */
+    @Nonnull
+    Iterator<StoreIndexElement<V>> iterator(@Nullable StoreKey begin, @Nullable StoreKey end, boolean prefetch);
 
-  @Nonnull
-  ByteString serialize();
+    @Nonnull
+    ByteString serialize();
 }

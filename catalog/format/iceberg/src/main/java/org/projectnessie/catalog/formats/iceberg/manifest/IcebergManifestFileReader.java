@@ -32,138 +32,93 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.type.TypeReference;
 
-public abstract class IcebergManifestFileReader
-    implements AutoCloseable, Iterator<IcebergManifestEntry> {
-  public abstract IcebergSpec spec();
+public abstract class IcebergManifestFileReader implements AutoCloseable, Iterator<IcebergManifestEntry> {
 
-  public abstract IcebergSchema schema();
+    public abstract IcebergSpec spec();
 
-  public abstract IcebergPartitionSpec partitionSpec();
+    public abstract IcebergSchema schema();
 
-  public abstract IcebergManifestContent content();
+    public abstract IcebergPartitionSpec partitionSpec();
 
-  private IcebergManifestFileReader() {}
+    public abstract IcebergManifestContent content();
 
-  public static IcebergManifestFileReader openManifestReader(SeekableInput input) {
+    private IcebergManifestFileReader() {
+    }
 
-    try {
-      DataFileReader<IcebergManifestEntry> reader = null;
-      try {
-        FileEntryReader datumReader = new FileEntryReader();
+    public static IcebergManifestFileReader openManifestReader(SeekableInput input) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-        reader = new DataFileReader<>(input, datumReader);
+    private static final class FileEntryReader implements DatumReader<IcebergManifestEntry> {
 
-        String schemaJson = reader.getMetaString("schema");
-        String specJson = reader.getMetaString("partition-spec");
-        int specId = Integer.parseInt(reader.getMetaString("partition-spec-id"));
-        int formatVersion = Integer.parseInt(reader.getMetaString("format-version"));
-        IcebergManifestContent content =
-            formatVersion >= 2
-                ? IcebergManifestContent.fromStringValue(reader.getMetaString("content"))
-                : IcebergManifestContent.DATA;
+        private Schema readSchema;
 
-        IcebergSpec spec = IcebergSpec.forVersion(formatVersion);
-        datumReader.avroSchema = spec.avroBundle().schemaManifestEntry();
-        IcebergSchema schema = spec.jsonReader().forType(IcebergSchema.class).readValue(schemaJson);
-        IcebergPartitionSpec partitionSpec;
-        try (JsonParser parser = spec.jsonReader().createParser(specJson)) {
-          try {
-            List<IcebergPartitionField> partitionFields =
-                spec.jsonReader()
-                    .forType(new TypeReference<List<IcebergPartitionField>>() {})
-                    .readValue(parser);
-            partitionSpec = IcebergPartitionSpec.partitionSpec(specId, partitionFields);
-          } catch (JacksonException e) {
-            // workaround for https://github.com/apache/iceberg-python/pull/846
-            partitionSpec =
-                spec.jsonReader().forType(IcebergPartitionSpec.class).readValue(specJson);
-          }
+        private AvroTyped<IcebergManifestEntry> avroSchema;
+
+        @Override
+        public void setSchema(Schema schema) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        try {
-          return new ManifestFileEntryReaderImpl(reader, spec, schema, partitionSpec, content);
-        } finally {
-          reader = null;
+        @Override
+        public IcebergManifestEntry read(IcebergManifestEntry reuse, Decoder in) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      } finally {
-        if (reader != null) {
-          reader.close();
+    }
+
+    private static final class ManifestFileEntryReaderImpl extends IcebergManifestFileReader {
+
+        private final DataFileReader<IcebergManifestEntry> reader;
+
+        private final IcebergSpec spec;
+
+        private final IcebergSchema schema;
+
+        private final IcebergPartitionSpec partitionSpec;
+
+        private final IcebergManifestContent content;
+
+        private ManifestFileEntryReaderImpl(DataFileReader<IcebergManifestEntry> reader, IcebergSpec spec, IcebergSchema schema, IcebergPartitionSpec partitionSpec, IcebergManifestContent content) {
+            this.reader = reader;
+            this.spec = spec;
+            this.schema = schema;
+            this.partitionSpec = partitionSpec;
+            this.content = content;
         }
-      }
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+
+        @Override
+        public IcebergSpec spec() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public IcebergSchema schema() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public IcebergPartitionSpec partitionSpec() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public IcebergManifestContent content() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public boolean hasNext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public IcebergManifestEntry next() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void close() throws Exception {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
-
-  private static final class FileEntryReader implements DatumReader<IcebergManifestEntry> {
-    private Schema readSchema;
-    private AvroTyped<IcebergManifestEntry> avroSchema;
-
-    @Override
-    public void setSchema(Schema schema) {
-      this.readSchema = schema;
-    }
-
-    @Override
-    public IcebergManifestEntry read(IcebergManifestEntry reuse, Decoder in) throws IOException {
-      return avroSchema.read(in, readSchema);
-    }
-  }
-
-  private static final class ManifestFileEntryReaderImpl extends IcebergManifestFileReader {
-
-    private final DataFileReader<IcebergManifestEntry> reader;
-    private final IcebergSpec spec;
-    private final IcebergSchema schema;
-    private final IcebergPartitionSpec partitionSpec;
-    private final IcebergManifestContent content;
-
-    private ManifestFileEntryReaderImpl(
-        DataFileReader<IcebergManifestEntry> reader,
-        IcebergSpec spec,
-        IcebergSchema schema,
-        IcebergPartitionSpec partitionSpec,
-        IcebergManifestContent content) {
-      this.reader = reader;
-      this.spec = spec;
-      this.schema = schema;
-      this.partitionSpec = partitionSpec;
-      this.content = content;
-    }
-
-    @Override
-    public IcebergSpec spec() {
-      return spec;
-    }
-
-    @Override
-    public IcebergSchema schema() {
-      return schema;
-    }
-
-    @Override
-    public IcebergPartitionSpec partitionSpec() {
-      return partitionSpec;
-    }
-
-    @Override
-    public IcebergManifestContent content() {
-      return content;
-    }
-
-    @Override
-    public boolean hasNext() {
-      return reader.hasNext();
-    }
-
-    @Override
-    public IcebergManifestEntry next() {
-      return reader.next();
-    }
-
-    @Override
-    public void close() throws Exception {
-      reader.close();
-    }
-  }
 }

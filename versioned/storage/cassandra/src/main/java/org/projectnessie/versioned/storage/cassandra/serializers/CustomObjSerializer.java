@@ -30,37 +30,27 @@ import org.projectnessie.versioned.storage.serialize.SmileSerialization;
 
 public class CustomObjSerializer extends ObjSerializer<Obj> {
 
-  // Do not reuse 'x_class' column name
-  private static final CqlColumn COL_CUSTOM_DATA = new CqlColumn("x_data", CqlColumnType.VARBINARY);
-  private static final CqlColumn COL_CUSTOM_COMPRESSION =
-      new CqlColumn("x_compress", CqlColumnType.NAME);
+    // Do not reuse 'x_class' column name
+    private static final CqlColumn COL_CUSTOM_DATA = new CqlColumn("x_data", CqlColumnType.VARBINARY);
 
-  private static final Set<CqlColumn> COLS =
-      ImmutableSet.of(COL_CUSTOM_DATA, COL_CUSTOM_COMPRESSION);
+    private static final CqlColumn COL_CUSTOM_COMPRESSION = new CqlColumn("x_compress", CqlColumnType.NAME);
 
-  public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_CUSTOM_DATA, COL_CUSTOM_COMPRESSION);
 
-  private CustomObjSerializer() {
-    super(COLS);
-  }
+    public static final ObjSerializer<?> INSTANCE = new CustomObjSerializer();
 
-  @SuppressWarnings("ResultOfMethodCallIgnored")
-  @Override
-  public void serialize(
-      Obj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    stmt.setByteBuffer(
-        COL_CUSTOM_DATA.name(),
-        ByteBuffer.wrap(
-            SmileSerialization.serializeObj(
-                obj,
-                compression ->
-                    stmt.setString(COL_CUSTOM_COMPRESSION.name(), compression.valueString()))));
-  }
+    private CustomObjSerializer() {
+        super(COLS);
+    }
 
-  @Override
-  public Obj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    ByteBuffer buffer = Objects.requireNonNull(row.getByteBuffer(COL_CUSTOM_DATA.name()));
-    return SmileSerialization.deserializeObj(
-        id, versionToken, buffer, type, referenced, row.getString(COL_CUSTOM_COMPRESSION.name()));
-  }
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    @Override
+    public void serialize(Obj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Obj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

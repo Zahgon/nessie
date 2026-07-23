@@ -33,113 +33,104 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieFieldsSummary.class)
 public interface NessieFieldsSummary {
 
-  // Only for Iceberg
-  // TODO store the NessieId or both?
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  int[] fieldIds();
+    // Only for Iceberg
+    // TODO store the NessieId or both?
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    int[] fieldIds();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  // Present for manifest file entries
-  // Only for Iceberg
-  // -1 means not present
-  long[] columnSizes();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    long[] columnSizes();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  // Present for manifest file entries
-  BooleanArray containsNull();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    // Present for manifest file entries
+    BooleanArray containsNull();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  // Present for manifest file entries
-  // Only for Iceberg
-  BooleanArray containsNan();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    // Present for manifest file entries
+    // Only for Iceberg
+    BooleanArray containsNan();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  // Present for data file entries
-  // -1 means not present
-  long[] nullValueCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    long[] nullValueCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  // Present for data file entries
-  // Only for Iceberg
-  // -1 means not present
-  long[] nanValueCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    long[] nanValueCount();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  // Present for data file entries
-  // -1 means not present
-  long[] valueCount();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    long[] valueCount();
 
-  // TODO In Iceberg, the partition-field statistics in a manifest-list entry are subject to
-  //  write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
-  //  Default is 'truncate(16)', see
-  //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
-  // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  byte[][] lowerBound();
+    // TODO In Iceberg, the partition-field statistics in a manifest-list entry are subject to
+    //  write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
+    //  Default is 'truncate(16)', see
+    //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
+    // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    byte[][] lowerBound();
 
-  // TODO In Iceberg, the partition-field statistics in a manifest-list entry are subject to
-  //  write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
-  //  Default is 'truncate(16)', see
-  //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
-  // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
-  // TODO Iceberg does not add some suffix like Delta does ("tie breaker") for the max value, but
-  //  uses Parquet's functionality, see
-  //  org.apache.parquet.internal.column.columnindex.BinaryTruncator.truncateMax?
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  byte[][] upperBound();
+    // TODO In Iceberg, the partition-field statistics in a manifest-list entry are subject to
+    //  write.metadata.metrics.default / write.metadata.metrics.column.* settings !!
+    //  Default is 'truncate(16)', see
+    //  https://iceberg.apache.org/docs/1.3.0/configuration/#write-properties
+    // TODO how is this encoded?? in IJ's Avro/Parquet viewer string values appear "interesting"
+    // TODO Iceberg does not add some suffix like Delta does ("tie breaker") for the max value, but
+    //  uses Parquet's functionality, see
+    //  org.apache.parquet.internal.column.columnindex.BinaryTruncator.truncateMax?
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    byte[][] upperBound();
 
-  static Builder builder() {
-    return ImmutableNessieFieldsSummary.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(NessieFieldsSummary instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder fieldIds(int... fieldIds);
+        @CanIgnoreReturnValue
+        Builder from(NessieFieldsSummary instance);
 
-    @CanIgnoreReturnValue
-    Builder columnSizes(long... columnSizes);
+        @CanIgnoreReturnValue
+        Builder fieldIds(int... fieldIds);
 
-    @CanIgnoreReturnValue
-    Builder containsNull(BooleanArray containsNull);
+        @CanIgnoreReturnValue
+        Builder columnSizes(long... columnSizes);
 
-    @CanIgnoreReturnValue
-    Builder containsNan(BooleanArray containsNan);
+        @CanIgnoreReturnValue
+        Builder containsNull(BooleanArray containsNull);
 
-    @CanIgnoreReturnValue
-    Builder nullValueCount(long... nullValueCount);
+        @CanIgnoreReturnValue
+        Builder containsNan(BooleanArray containsNan);
 
-    @CanIgnoreReturnValue
-    Builder nanValueCount(long... nanValueCount);
+        @CanIgnoreReturnValue
+        Builder nullValueCount(long... nullValueCount);
 
-    @CanIgnoreReturnValue
-    Builder valueCount(long... valueCount);
+        @CanIgnoreReturnValue
+        Builder nanValueCount(long... nanValueCount);
 
-    @CanIgnoreReturnValue
-    Builder lowerBound(byte[]... lowerBound);
+        @CanIgnoreReturnValue
+        Builder valueCount(long... valueCount);
 
-    @CanIgnoreReturnValue
-    Builder upperBound(byte[]... upperBound);
+        @CanIgnoreReturnValue
+        Builder lowerBound(byte[]... lowerBound);
 
-    NessieFieldsSummary build();
-  }
+        @CanIgnoreReturnValue
+        Builder upperBound(byte[]... upperBound);
+
+        NessieFieldsSummary build();
+    }
 }

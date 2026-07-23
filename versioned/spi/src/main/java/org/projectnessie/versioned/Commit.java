@@ -23,17 +23,18 @@ import org.projectnessie.model.Operation;
 
 @Value.Immutable
 public interface Commit {
-  static ImmutableCommit.Builder builder() {
-    return ImmutableCommit.builder();
-  }
 
-  Hash getHash();
+    static ImmutableCommit.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  CommitMeta getCommitMeta();
+    Hash getHash();
 
-  @Nullable
-  Hash getParentHash();
+    CommitMeta getCommitMeta();
 
-  @Nullable
-  List<Operation> getOperations();
+    @Nullable
+    Hash getParentHash();
+
+    @Nullable
+    List<Operation> getOperations();
 }

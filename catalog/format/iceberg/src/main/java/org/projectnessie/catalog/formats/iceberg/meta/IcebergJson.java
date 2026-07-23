@@ -19,9 +19,11 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 public final class IcebergJson {
-  private IcebergJson() {}
 
-  public static ObjectMapper objectMapper() {
-    return JsonMapper.shared();
-  }
+    private IcebergJson() {
+    }
+
+    public static ObjectMapper objectMapper() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

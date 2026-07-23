@@ -27,58 +27,29 @@ import org.projectnessie.model.Reference;
 
 final class HttpGetEntries extends BaseGetEntriesBuilder<EntriesParams> {
 
-  private final HttpClient client;
-  private final HttpApiV2 api;
+    private final HttpClient client;
 
-  HttpGetEntries(HttpClient client, HttpApiV2 api) {
-    super(EntriesParams::forNextPage);
-    this.client = client;
-    this.api = api;
-  }
+    private final HttpApiV2 api;
 
-  @Override
-  @Deprecated
-  public GetEntriesBuilder namespaceDepth(Integer namespaceDepth) {
-    throw new UnsupportedOperationException("namespaceDepth is not supported for Nessie API v2");
-  }
-
-  @Override
-  protected EntriesParams params() {
-    return EntriesParams.builder() // TODO: namespace, derive prefix
-        .filter(filter)
-        .minKey(minKey)
-        .maxKey(maxKey)
-        .prefixKey(prefixKey)
-        .requestedKeys(keys)
-        .maxRecords(maxRecords)
-        .withContent(withContent)
-        .build();
-  }
-
-  @Override
-  protected EntriesResponse get(EntriesParams p) throws NessieNotFoundException {
-    HttpRequest req =
-        client
-            .newRequest()
-            .path("trees/{ref}/entries")
-            .resolveTemplate("ref", Reference.toPathString(refName, hashOnRef))
-            .queryParam("filter", p.filter())
-            .queryParam("content", p.withContent() ? "true" : null)
-            .queryParam("page-token", p.pageToken())
-            .queryParam("max-records", p.maxRecords());
-    p.getRequestedKeys().forEach(k -> req.queryParam("key", api.toPathString(k)));
-    ContentKey k = p.minKey();
-    if (k != null) {
-      req.queryParam("min-key", api.toPathString(k));
+    HttpGetEntries(HttpClient client, HttpApiV2 api) {
+        super(EntriesParams::forNextPage);
+        this.client = client;
+        this.api = api;
     }
-    k = p.maxKey();
-    if (k != null) {
-      req.queryParam("max-key", api.toPathString(k));
+
+    @Override
+    @Deprecated
+    public GetEntriesBuilder namespaceDepth(Integer namespaceDepth) {
+        throw new UnsupportedOperationException("namespaceDepth is not supported for Nessie API v2");
     }
-    k = p.prefixKey();
-    if (k != null) {
-      req.queryParam("prefix-key", api.toPathString(k));
+
+    @Override
+    protected EntriesParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return req.unwrap(NessieNotFoundException.class).get().readEntity(EntriesResponse.class);
-  }
+
+    @Override
+    protected EntriesResponse get(EntriesParams p) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -38,88 +38,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class DropContentCommand extends NessieCommittingCommand<DropContentCommandSpec> {
-  public DropContentCommand() {}
 
-  @Override
-  protected CommitResponse executeCommitting(
-      @Nonnull BaseNessieCli cli,
-      DropContentCommandSpec spec,
-      Branch branch,
-      CommitMultipleOperationsBuilder commit)
-      throws Exception {
-    ContentKey contentKey = ContentKey.fromPathString(spec.getContentKey());
-
-    @SuppressWarnings("resource")
-    Content content =
-        applyReference(cli, spec, cli.mandatoryNessieApi().getContent())
-            .getSingle(contentKey)
-            .getContent();
-
-    switch (spec.getContentKind()) {
-      case "TABLE" -> {
-        if (!(content instanceof IcebergTable) && !(content instanceof DeltaLakeTable)) {
-          throw new IllegalArgumentException(
-              "Key " + contentKey + " is not a table, but a " + content.getType());
-        }
-      }
-      case "VIEW" -> {
-        if (!(content instanceof IcebergView)) {
-          throw new IllegalArgumentException(
-              "Key " + contentKey + " is not a view, but a " + content.getType());
-        }
-      }
-      case "NAMESPACE" -> {
-        if (!(content instanceof Namespace)) {
-          throw new IllegalArgumentException(
-              "Key " + contentKey + " is not a namespace, but a " + content.getType());
-        }
-      }
-      default ->
-          throw new UnsupportedOperationException(
-              "Content kind not supported: " + spec.getContentKind());
+    public DropContentCommand() {
     }
 
-    String kind = spec.getContentKind().toLowerCase(Locale.ROOT);
-    CommitResponse committed =
-        commit
-            .commitMeta(CommitMeta.fromMessage("Drop " + kind + " " + contentKey))
-            .operation(Operation.Delete.of(contentKey))
-            .commitWithResponse();
+    @Override
+    protected CommitResponse executeCommitting(@Nonnull BaseNessieCli cli, DropContentCommandSpec spec, Branch branch, CommitMultipleOperationsBuilder commit) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Dropped ")
-            .append(kind)
-            .append(" ")
-            .append(contentKey.toPathString(), AttributedStyle.BOLD));
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return committed;
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.DROP
-        + " "
-        + Token.TokenType.TABLE
-        + "/"
-        + Token.TokenType.VIEW
-        + "/"
-        + Token.TokenType.NAMESPACE;
-  }
-
-  @Override
-  public String description() {
-    return "Drops a table or view.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.DROP),
-        List.of(Token.TokenType.DROP, Token.TokenType.TABLE),
-        List.of(Token.TokenType.DROP, Token.TokenType.VIEW),
-        List.of(Token.TokenType.DROP, Token.TokenType.NAMESPACE));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

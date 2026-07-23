@@ -29,76 +29,72 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @JsonSerialize(as = ImmutableCacheInvalidations.class)
 @JsonDeserialize(as = ImmutableCacheInvalidations.class)
 public interface CacheInvalidations {
-  @Value.Parameter(order = 1)
-  List<CacheInvalidation> invalidations();
-
-  static CacheInvalidations cacheInvalidations(List<CacheInvalidation> invalidations) {
-    return ImmutableCacheInvalidations.of(invalidations);
-  }
-
-  @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "t")
-  @JsonSubTypes({
-    @JsonSubTypes.Type(
-        value = CacheInvalidationEvictObj.class,
-        name = CacheInvalidationEvictObj.TYPE),
-    @JsonSubTypes.Type(
-        value = CacheInvalidationEvictReference.class,
-        name = CacheInvalidationEvictReference.TYPE),
-  })
-  interface CacheInvalidation {
-    String type();
-
-    @JsonProperty("r")
-    String repoId();
-  }
-
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableCacheInvalidationEvictObj.class)
-  @JsonDeserialize(as = ImmutableCacheInvalidationEvictObj.class)
-  @JsonTypeName(value = CacheInvalidationEvictObj.TYPE)
-  interface CacheInvalidationEvictObj extends CacheInvalidation {
-    String TYPE = "obj";
-
-    @Override
-    default String type() {
-      return TYPE;
-    }
 
     @Value.Parameter(order = 1)
-    @Override
-    String repoId();
+    List<CacheInvalidation> invalidations();
 
-    @Value.Parameter(order = 2)
-    byte[] id();
-
-    static CacheInvalidationEvictObj cacheInvalidationEvictObj(String repoId, byte[] id) {
-      return ImmutableCacheInvalidationEvictObj.of(repoId, id);
-    }
-  }
-
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableCacheInvalidationEvictReference.class)
-  @JsonDeserialize(as = ImmutableCacheInvalidationEvictReference.class)
-  @JsonTypeName(value = CacheInvalidationEvictReference.TYPE)
-  interface CacheInvalidationEvictReference extends CacheInvalidation {
-    String TYPE = "ref";
-
-    @Override
-    default String type() {
-      return TYPE;
+    static CacheInvalidations cacheInvalidations(List<CacheInvalidation> invalidations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Value.Parameter(order = 1)
-    @Override
-    String repoId();
+    @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "t")
+    @JsonSubTypes({ @JsonSubTypes.Type(value = CacheInvalidationEvictObj.class, name = CacheInvalidationEvictObj.TYPE), @JsonSubTypes.Type(value = CacheInvalidationEvictReference.class, name = CacheInvalidationEvictReference.TYPE) })
+    interface CacheInvalidation {
 
-    @Value.Parameter(order = 2)
-    @JsonProperty("ref")
-    String refName();
+        String type();
 
-    static CacheInvalidationEvictReference cacheInvalidationEvictReference(
-        String repoId, String refName) {
-      return ImmutableCacheInvalidationEvictReference.of(repoId, refName);
+        @JsonProperty("r")
+        String repoId();
     }
-  }
+
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableCacheInvalidationEvictObj.class)
+    @JsonDeserialize(as = ImmutableCacheInvalidationEvictObj.class)
+    @JsonTypeName(value = CacheInvalidationEvictObj.TYPE)
+    interface CacheInvalidationEvictObj extends CacheInvalidation {
+
+        String TYPE = "obj";
+
+        @Override
+        default String type() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Value.Parameter(order = 1)
+        @Override
+        String repoId();
+
+        @Value.Parameter(order = 2)
+        byte[] id();
+
+        static CacheInvalidationEvictObj cacheInvalidationEvictObj(String repoId, byte[] id) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableCacheInvalidationEvictReference.class)
+    @JsonDeserialize(as = ImmutableCacheInvalidationEvictReference.class)
+    @JsonTypeName(value = CacheInvalidationEvictReference.TYPE)
+    interface CacheInvalidationEvictReference extends CacheInvalidation {
+
+        String TYPE = "ref";
+
+        @Override
+        default String type() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Value.Parameter(order = 1)
+        @Override
+        String repoId();
+
+        @Value.Parameter(order = 2)
+        @JsonProperty("ref")
+        String refName();
+
+        static CacheInvalidationEvictReference cacheInvalidationEvictReference(String repoId, String refName) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

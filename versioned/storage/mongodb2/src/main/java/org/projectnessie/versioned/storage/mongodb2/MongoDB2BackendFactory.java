@@ -20,23 +20,23 @@ import org.projectnessie.versioned.storage.common.persist.BackendFactory;
 
 public class MongoDB2BackendFactory implements BackendFactory<MongoDB2BackendConfig> {
 
-  public static final String NAME = "MongoDB2";
+    public static final String NAME = "MongoDB2";
 
-  @Override
-  @Nonnull
-  public String name() {
-    return NAME;
-  }
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public MongoDB2BackendConfig newConfigInstance() {
-    return MongoDB2BackendConfig.builder().build();
-  }
+    @Override
+    @Nonnull
+    public MongoDB2BackendConfig newConfigInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Nonnull
-  public MongoDB2Backend buildBackend(@Nonnull MongoDB2BackendConfig config) {
-    return new MongoDB2Backend(config, false);
-  }
+    @Override
+    @Nonnull
+    public MongoDB2Backend buildBackend(@Nonnull MongoDB2BackendConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

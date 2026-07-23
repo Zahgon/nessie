@@ -33,106 +33,22 @@ import org.projectnessie.nessie.cli.grammar.Token.TokenType;
 
 class NessieCliCompleter extends SystemCompleter {
 
-  private static final List<String> NESSIE_CONFIG_KEYS =
-      Arrays.stream(NessieConfigConstants.class.getDeclaredFields())
-          .filter(f -> f.getName().startsWith("CONF_"))
-          .map(
-              f -> {
-                try {
-                  return f.get(null);
-                } catch (IllegalAccessException e) {
-                  throw new RuntimeException(e);
-                }
-              })
-          .map(String.class::cast)
-          .filter(k -> k.startsWith("nessie."))
-          .sorted()
-          .collect(Collectors.toList());
-
-  private final BaseNessieCli nessieCli;
-
-  NessieCliCompleter(BaseNessieCli nessieCli) {
-    this.nessieCli = nessieCli;
-  }
-
-  @Override
-  public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates) {
-    new CliCompleter(
-        line.line(),
-        line.cursor(),
-        nessieCli::newParserForSource,
-        NessieCliParser::SingleStatement) {
-      @Override
-      protected void completeWithLiteral(
-          CompletionType completionType, String preceding, String toComplete, boolean quoted) {
-        switch (completionType) {
-          case REFERENCE_NAME -> {
-            AtomicInteger counter = new AtomicInteger();
-            // TODO providing all (think: too many) reference names can "overwhelm" completion.
-            //  JLine then warns with something like 'JLine terminal: do you wish to see all 218
-            //  possibilities (14 lines)?', which is not nice and does not help.
-            //  The implementation should not return "too many" options but enough (starting
-            //  strings) to continue completion, so users do not have to see that warning.
-            // TODO also pass 'toComplete', if not empty, as a filter down to Nessie
-            // TODO also pass the reference type, if given, as a filter down to Nessie (need to know
-            //  the statement parsed up to here :( )
-            nessieCli
-                .nessieApi()
-                .ifPresent(
-                    api -> {
-                      try {
-                        api.getAllReferences().stream()
-                            .map(Reference::getName)
-                            .forEach(refName -> candidate(refName, counter.getAndIncrement()));
-                      } catch (NessieNotFoundException e) {
-                        throw new RuntimeException(e);
-                      }
-                    });
-          }
-          case CONNECT_OPTIONS -> {
-            for (int i = 0; i < NESSIE_CONFIG_KEYS.size(); i++) {
-              candidate("\"" + NESSIE_CONFIG_KEYS.get(i) + "\"", i);
-            }
-          }
-          case CONTENT_KEY -> {
-            // TODO do something ?
-          }
-          default -> {}
-            // do nothing - don't break anything
+    private static final List<String> NESSIE_CONFIG_KEYS = Arrays.stream(NessieConfigConstants.class.getDeclaredFields()).filter(f -> f.getName().startsWith("CONF_")).map(f -> {
+        try {
+            return f.get(null);
+        } catch (IllegalAccessException e) {
+            throw new RuntimeException(e);
         }
-      }
+    }).map(String.class::cast).filter(k -> k.startsWith("nessie.")).sorted().collect(Collectors.toList());
 
-      @Override
-      protected void tokenCandidateStartsWith(String preceding, TokenType toComplete) {
-        candidate(toComplete, 1_000);
-      }
+    private final BaseNessieCli nessieCli;
 
-      @Override
-      protected void tokenCandidateContains(String preceding, TokenType toComplete) {
-        candidate(toComplete, 2_000);
-      }
+    NessieCliCompleter(BaseNessieCli nessieCli) {
+        this.nessieCli = nessieCli;
+    }
 
-      @Override
-      protected void tokenCandidateOther(String preceding, TokenType toComplete) {
-        candidate(toComplete, 3_000);
-      }
-
-      private void candidate(TokenType token, int offset) {
-        candidate(parser().tokenToLiteral(token), offset);
-      }
-
-      private void candidate(String tokenString, int offset) {
-        candidates.add(
-            new Candidate(
-                tokenString,
-                tokenString,
-                null,
-                null,
-                null,
-                null,
-                true,
-                offset + candidates.size()));
-      }
-    }.tryStatement();
-  }
+    @Override
+    public void complete(LineReader reader, ParsedLine line, List<Candidate> candidates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

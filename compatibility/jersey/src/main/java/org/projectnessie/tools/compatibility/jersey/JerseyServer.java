@@ -16,7 +16,6 @@
 package org.projectnessie.tools.compatibility.jersey;
 
 import static org.jboss.weld.environment.se.Weld.SHUTDOWN_HOOK_SYSTEM_PROPERTY;
-
 import jakarta.enterprise.inject.spi.Extension;
 import jakarta.ws.rs.core.Application;
 import java.lang.reflect.InvocationTargetException;
@@ -51,165 +50,83 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
  * an old Nessie server's class path.
  */
 public class JerseyServer implements AutoCloseable {
-  private final Weld weld;
-  private final JerseyTest jerseyTest;
 
-  public JerseyServer(Supplier<Persist> persistSupplier) throws Exception {
-    weld = new Weld();
-    // Let Weld scan all the resources to discover injection points and dependencies
-    weld.addPackages(true, RestConfigResource.class);
-    weld.addPackages(true, TreeApiImpl.class);
-    // Inject external beans
-    weld.addExtension(new PrincipalExtension());
-    weld.addExtension(new ServerConfigExtension());
-    weld.addExtension(VersionStoreImplExtension.forPersist(persistSupplier));
+    private final Weld weld;
 
-    weld.addExtension(authzExtension());
-    weld.property(SHUTDOWN_HOOK_SYSTEM_PROPERTY, "false");
-    weld.initialize();
+    private final JerseyTest jerseyTest;
 
-    jerseyTest =
-        new JerseyTest() {
-          @Override
-          protected Application configure() {
-            ResourceConfig config = new ResourceConfig();
-            withClass("org.projectnessie.services.rest.RestV2ConfigResource", config::register);
-            withClass("org.projectnessie.services.rest.RestV2TreeResource", config::register);
-            config.register(RestConfigResource.class);
-            config.register(RestTreeResource.class);
-            config.register(RestContentResource.class);
-            withClass("org.projectnessie.services.rest.RestDiffResource", config::register);
-            withClass("org.projectnessie.services.rest.RestRefLogResource", config::register);
-            withClass("org.projectnessie.services.rest.RestNamespaceResource", config::register);
-            config.register(ConfigApiImpl.class);
-            withEEClass(
-                "org.projectnessie.services.restjavax.ContentKeyParamConverterProvider",
-                config::register,
-                true);
-            withEEClass(
-                // Present since 0.19.0
-                "org.projectnessie.services.restjavax.ReferenceTypeParamConverterProvider",
-                config::register,
-                false);
-            withEEClass(
-                "org.projectnessie.services.restjavax.ValidationExceptionMapper",
-                c -> config.register(c, 10),
-                true);
-            withEEClass(
-                // Present since 0.46.5
-                "org.projectnessie.services.restjavax.ConstraintViolationExceptionMapper",
-                c -> config.register(c, 10),
-                false);
-            withEEClass(
-                // Present since 0.23.1
-                "org.projectnessie.services.restjavax.NamespaceParamConverterProvider",
-                config::register,
-                false);
-            withEEClass(
-                "org.projectnessie.services.restjavax.NessieExceptionMapper",
-                config::register,
-                true);
-            withEEClass(
-                "org.projectnessie.services.restjakarta.AccessCheckExceptionMapper",
-                c -> config.register(c, 10),
-                false);
-            withEEClass(
-                "org.projectnessie.services.restjakarta.BackendLimitExceededExceptionMapper",
-                c -> config.register(c, 10),
-                false);
-            withEEClass(
-                "org.projectnessie.services.rest.exceptions.NotSupportedExceptionMapper",
-                c -> config.register(c, 10),
-                false);
-            withEEClass(
-                "org.projectnessie.services.restjavax.NessieJaxRsJsonParseExceptionMapper",
-                c -> config.register(c, 10),
-                true);
-            withEEClass(
-                "org.projectnessie.services.restjavax.NessieJaxRsJsonMappingExceptionMapper",
-                c -> config.register(c, 10),
-                true);
+    public JerseyServer(Supplier<Persist> persistSupplier) throws Exception {
+        weld = new Weld();
+        // Let Weld scan all the resources to discover injection points and dependencies
+        weld.addPackages(true, RestConfigResource.class);
+        weld.addPackages(true, TreeApiImpl.class);
+        // Inject external beans
+        weld.addExtension(new PrincipalExtension());
+        weld.addExtension(new ServerConfigExtension());
+        weld.addExtension(VersionStoreImplExtension.forPersist(persistSupplier));
+        weld.addExtension(authzExtension());
+        weld.property(SHUTDOWN_HOOK_SYSTEM_PROPERTY, "false");
+        weld.initialize();
+        jerseyTest = new JerseyTest() {
 
-            config.register(EncodingFilter.class);
-            config.register(GZipEncoder.class);
-            config.register(DeflateEncoder.class);
-
-            // Use a dynamically allocated port, not a static default (80/443) or statically
-            // configured port.
-            set(TestProperties.CONTAINER_PORT, "0");
-
-            return config;
-          }
+            @Override
+            protected Application configure() {
+                throw new UnsupportedOperationException("STUB: not implemented");
+            }
         };
-
-    jerseyTest.setUp();
-  }
-
-  private Extension authzExtension() {
-    try {
-      return new AuthorizerExtension().setAccessCheckerSupplier(this::createNewChecker);
-    } catch (NoClassDefFoundError e) {
-      try {
-        return Class.forName("org.projectnessie.services.authz.AccessCheckerExtension")
-            .asSubclass(Extension.class)
-            .getConstructor()
-            .newInstance();
-      } catch (InstantiationException
-          | IllegalAccessException
-          | InvocationTargetException
-          | ClassNotFoundException
-          | NoSuchMethodException ex) {
-        throw new RuntimeException(ex);
-      }
+        jerseyTest.setUp();
     }
-  }
 
-  public URI getUri() {
-    return jerseyTest.target().getUri();
-  }
-
-  private static void withClass(String className, Consumer<Class<?>> whenClassExists) {
-    try {
-      Class<?> clazz = Thread.currentThread().getContextClassLoader().loadClass(className);
-      whenClassExists.accept(clazz);
-    } catch (ClassNotFoundException e) {
-      // ignore
-    }
-  }
-
-  private static void withEEClass(
-      String eeClassName, Consumer<Class<?>> whenClassExists, boolean mandatory) {
-    Iterator<String> classNames =
-        List.of(
-                eeClassName.replace("restjavax.", "rest.converters."),
-                eeClassName.replace("restjavax.", "rest.exceptions."),
-                eeClassName.replace("restjavax.", "rest."),
-                eeClassName)
-            .iterator();
-    while (classNames.hasNext()) {
-      String className = classNames.next();
-      try {
-        Class<?> clazz = Thread.currentThread().getContextClassLoader().loadClass(className);
-        whenClassExists.accept(clazz);
-        break;
-      } catch (NoClassDefFoundError | ClassNotFoundException e) {
-        if (!classNames.hasNext()) {
-          if (mandatory) {
-            throw new RuntimeException(e);
-          }
-          return;
+    private Extension authzExtension() {
+        try {
+            return new AuthorizerExtension().setAccessCheckerSupplier(this::createNewChecker);
+        } catch (NoClassDefFoundError e) {
+            try {
+                return Class.forName("org.projectnessie.services.authz.AccessCheckerExtension").asSubclass(Extension.class).getConstructor().newInstance();
+            } catch (InstantiationException | IllegalAccessException | InvocationTargetException | ClassNotFoundException | NoSuchMethodException ex) {
+                throw new RuntimeException(ex);
+            }
         }
-      }
     }
-  }
 
-  private BatchAccessChecker createNewChecker(AccessContext context) {
-    return AbstractBatchAccessChecker.NOOP_ACCESS_CHECKER;
-  }
+    public URI getUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close() throws Exception {
-    jerseyTest.tearDown();
-    weld.shutdown();
-  }
+    private static void withClass(String className, Consumer<Class<?>> whenClassExists) {
+        try {
+            Class<?> clazz = Thread.currentThread().getContextClassLoader().loadClass(className);
+            whenClassExists.accept(clazz);
+        } catch (ClassNotFoundException e) {
+            // ignore
+        }
+    }
+
+    private static void withEEClass(String eeClassName, Consumer<Class<?>> whenClassExists, boolean mandatory) {
+        Iterator<String> classNames = List.of(eeClassName.replace("restjavax.", "rest.converters."), eeClassName.replace("restjavax.", "rest.exceptions."), eeClassName.replace("restjavax.", "rest."), eeClassName).iterator();
+        while (classNames.hasNext()) {
+            String className = classNames.next();
+            try {
+                Class<?> clazz = Thread.currentThread().getContextClassLoader().loadClass(className);
+                whenClassExists.accept(clazz);
+                break;
+            } catch (NoClassDefFoundError | ClassNotFoundException e) {
+                if (!classNames.hasNext()) {
+                    if (mandatory) {
+                        throw new RuntimeException(e);
+                    }
+                    return;
+                }
+            }
+        }
+    }
+
+    private BatchAccessChecker createNewChecker(AccessContext context) {
+        return AbstractBatchAccessChecker.NOOP_ACCESS_CHECKER;
+    }
+
+    @Override
+    public void close() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

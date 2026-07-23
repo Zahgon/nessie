@@ -40,113 +40,68 @@ import org.immutables.value.Value;
 @Value.Immutable
 public abstract class TableReference {
 
-  static final String ILLEGAL_TABLE_REFERENCE_MESSAGE =
-      "Illegal table reference syntax, '%s' must match the syntax "
-          + "'table-identifier ( '@' reference-name )? ( '#' hashOrTimestamp )?',"
-          + " optionally enclosed by backticks or single-quotes.";
+    static final String ILLEGAL_TABLE_REFERENCE_MESSAGE = "Illegal table reference syntax, '%s' must match the syntax " + "'table-identifier ( '@' reference-name )? ( '#' hashOrTimestamp )?'," + " optionally enclosed by backticks or single-quotes.";
 
-  private static final Pattern TABLE_REFERENCE_PATTERN =
-      Pattern.compile("^([^@#]+)(@([^@#]+))?(#([^@#]+))?$");
+    private static final Pattern TABLE_REFERENCE_PATTERN = Pattern.compile("^([^@#]+)(@([^@#]+))?(#([^@#]+))?$");
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @NotEmpty
-  @jakarta.validation.constraints.NotEmpty
-  public abstract String getName();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @NotEmpty
+    @jakarta.validation.constraints.NotEmpty
+    public abstract String getName();
 
-  @Nullable
-  @jakarta.annotation.Nullable
-  @NotEmpty
-  @jakarta.validation.constraints.NotEmpty
-  public abstract String getReference();
+    @Nullable
+    @jakarta.annotation.Nullable
+    @NotEmpty
+    @jakarta.validation.constraints.NotEmpty
+    public abstract String getReference();
 
-  @Value.Redacted
-  public boolean hasReference() {
-    return getReference() != null;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  @NotEmpty
-  @jakarta.validation.constraints.NotEmpty
-  public abstract String getTimestamp();
-
-  @Value.Redacted
-  public boolean hasTimestamp() {
-    return getTimestamp() != null;
-  }
-
-  @Nullable
-  @jakarta.annotation.Nullable
-  @NotEmpty
-  @jakarta.validation.constraints.NotEmpty
-  public abstract String getHash();
-
-  @Value.Redacted
-  public boolean hasHash() {
-    return getHash() != null;
-  }
-
-  @Override
-  public String toString() {
-    if (hasReference() || hasTimestamp() || hasHash()) {
-      StringBuilder sb = new StringBuilder();
-      sb.append('`').append(getName());
-      if (hasReference()) {
-        sb.append('@').append(getReference());
-      }
-      if (hasHash()) {
-        sb.append('#').append(getHash());
-      } else if (hasTimestamp()) {
-        sb.append('#').append(getTimestamp());
-      }
-      sb.append('`');
-      return sb.toString();
-    }
-    return getName();
-  }
-
-  /** Parses the string representation of a table-reference to a {@link TableReference} object. */
-  public static TableReference parse(String tableReference) {
-    String unquoted = unquote(tableReference);
-    Matcher matcher = TABLE_REFERENCE_PATTERN.matcher(unquoted);
-    if (!matcher.matches()) {
-      throw new IllegalArgumentException(
-          String.format(ILLEGAL_TABLE_REFERENCE_MESSAGE, tableReference));
+    @Value.Redacted
+    public boolean hasReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String table = matcher.group(1);
-    String refName = matcher.group(3);
-    String hashOrTimestamp = matcher.group(5);
+    @Nullable
+    @jakarta.annotation.Nullable
+    @NotEmpty
+    @jakarta.validation.constraints.NotEmpty
+    public abstract String getTimestamp();
 
-    if (refName != null) {
-      Validation.validateReferenceName(refName);
+    @Value.Redacted
+    public boolean hasTimestamp() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    ImmutableTableReference.Builder b = ImmutableTableReference.builder().name(table);
-    if (refName != null) {
-      b.reference(refName);
-    }
-    if (hashOrTimestamp != null) {
-      if (Validation.isValidHashOrRelativeSpec(hashOrTimestamp)) {
-        b.hash(hashOrTimestamp);
-      } else {
-        b.timestamp(hashOrTimestamp);
-      }
-    }
-    return b.build();
-  }
 
-  /**
-   * When passing the string representation of a table-identifier like {@code
-   * foo.'table_name@my_branch'} into e.g. {@code
-   * SparkSession.createDataFrame().writeTo("foo.'table_name@my_branch'")}, strip the surrounding
-   * quotes.
-   */
-  private static String unquote(String maybeQuoted) {
-    if ((maybeQuoted.startsWith("`") && maybeQuoted.endsWith("`"))
-        || (maybeQuoted.startsWith("'") && maybeQuoted.endsWith("'"))) {
-      return maybeQuoted.substring(1, maybeQuoted.length() - 1);
+    @Nullable
+    @jakarta.annotation.Nullable
+    @NotEmpty
+    @jakarta.validation.constraints.NotEmpty
+    public abstract String getHash();
+
+    @Value.Redacted
+    public boolean hasHash() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return maybeQuoted;
-  }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static TableReference parse(String tableReference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * When passing the string representation of a table-identifier like {@code
+     * foo.'table_name@my_branch'} into e.g. {@code
+     * SparkSession.createDataFrame().writeTo("foo.'table_name@my_branch'")}, strip the surrounding
+     * quotes.
+     */
+    private static String unquote(String maybeQuoted) {
+        if ((maybeQuoted.startsWith("`") && maybeQuoted.endsWith("`")) || (maybeQuoted.startsWith("'") && maybeQuoted.endsWith("'"))) {
+            return maybeQuoted.substring(1, maybeQuoted.length() - 1);
+        }
+        return maybeQuoted;
+    }
 }

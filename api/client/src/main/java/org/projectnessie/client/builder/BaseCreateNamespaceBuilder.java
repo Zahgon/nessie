@@ -24,45 +24,43 @@ import org.projectnessie.model.Namespace;
 
 public abstract class BaseCreateNamespaceBuilder implements CreateNamespaceBuilder {
 
-  protected Namespace namespace;
-  protected String refName;
-  protected String hashOnRef;
-  protected final Map<String, String> properties = new HashMap<>();
-  protected CommitMeta commitMeta;
+    protected Namespace namespace;
 
-  @Override
-  public CreateNamespaceBuilder commitMeta(CommitMeta commitMeta) {
-    this.commitMeta = commitMeta;
-    return this;
-  }
+    protected String refName;
 
-  @Override
-  public CreateNamespaceBuilder namespace(Namespace namespace) {
-    this.namespace = namespace;
-    return this;
-  }
+    protected String hashOnRef;
 
-  @Override
-  public CreateNamespaceBuilder refName(String refName) {
-    this.refName = refName;
-    return this;
-  }
+    protected final Map<String, String> properties = new HashMap<>();
 
-  @Override
-  public CreateNamespaceBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
-    this.hashOnRef = hashOnRef;
-    return this;
-  }
+    protected CommitMeta commitMeta;
 
-  @Override
-  public CreateNamespaceBuilder properties(Map<String, String> properties) {
-    this.properties.putAll(properties);
-    return this;
-  }
+    @Override
+    public CreateNamespaceBuilder commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CreateNamespaceBuilder property(String key, String value) {
-    this.properties.put(key, value);
-    return this;
-  }
+    @Override
+    public CreateNamespaceBuilder namespace(Namespace namespace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CreateNamespaceBuilder refName(String refName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CreateNamespaceBuilder hashOnRef(@Nullable @jakarta.annotation.Nullable String hashOnRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CreateNamespaceBuilder properties(Map<String, String> properties) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CreateNamespaceBuilder property(String key, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

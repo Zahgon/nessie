@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cassandra.serializers;
 
 import static org.projectnessie.versioned.storage.common.objtypes.IndexObj.index;
-
 import com.datastax.oss.driver.api.core.cql.BoundStatementBuilder;
 import com.datastax.oss.driver.api.core.cql.Row;
 import com.google.common.collect.ImmutableSet;
@@ -32,39 +31,24 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class IndexObjSerializer extends ObjSerializer<IndexObj> {
 
-  private static final CqlColumn COL_INDEX_INDEX =
-      new CqlColumn("i_index", CqlColumnType.VARBINARY);
+    private static final CqlColumn COL_INDEX_INDEX = new CqlColumn("i_index", CqlColumnType.VARBINARY);
 
-  private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_INDEX_INDEX);
+    private static final Set<CqlColumn> COLS = ImmutableSet.of(COL_INDEX_INDEX);
 
-  public static final ObjSerializer<IndexObj> INSTANCE = new IndexObjSerializer();
+    public static final ObjSerializer<IndexObj> INSTANCE = new IndexObjSerializer();
 
-  private IndexObjSerializer() {
-    super(COLS);
-  }
-
-  @Override
-  @SuppressWarnings({"ResultOfMethodCallIgnored", "CheckReturnValue"})
-  public void serialize(
-      IndexObj obj,
-      BoundStatementBuilder stmt,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize)
-      throws ObjTooLargeException {
-    ByteString index = obj.index();
-    if (index.size() > maxSerializedIndexSize) {
-      throw new ObjTooLargeException(index.size(), maxSerializedIndexSize);
+    private IndexObjSerializer() {
+        super(COLS);
     }
-    stmt.setByteBuffer(COL_INDEX_INDEX.name(), index.asReadOnlyByteBuffer());
-  }
 
-  @Override
-  public IndexObj deserialize(
-      Row row, ObjType type, ObjId id, long referenced, String versionToken) {
-    ByteString indexValue = CassandraSerde.deserializeBytes(row, COL_INDEX_INDEX.name());
-    if (indexValue != null) {
-      return index(id, referenced, indexValue);
+    @Override
+    @SuppressWarnings({ "ResultOfMethodCallIgnored", "CheckReturnValue" })
+    public void serialize(IndexObj obj, BoundStatementBuilder stmt, int incrementalIndexLimit, int maxSerializedIndexSize) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new IllegalStateException("Index value of obj " + id + " of type INDEX is null");
-  }
+
+    @Override
+    public IndexObj deserialize(Row row, ObjType type, ObjId id, long referenced, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -28,36 +28,29 @@ import org.projectnessie.model.GetMultipleContentsResponse.ContentWithKey;
 
 final class HttpGetContent extends BaseGetContentBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpGetContent(NessieApiClient client) {
-    this.client = client;
-  }
-
-  @Override
-  public Map<ContentKey, Content> get() throws NessieNotFoundException {
-    GetMultipleContentsResponse resp =
-        client.getContentApi().getMultipleContents(refName, hashOnRef, request.build());
-    return resp.getContents().stream()
-        .collect(Collectors.toMap(ContentWithKey::getKey, ContentWithKey::getContent));
-  }
-
-  @Override
-  public ContentResponse getSingle(ContentKey key) {
-    throw new UnsupportedOperationException("Get single content is not available in API v1");
-  }
-
-  @Override
-  public GetMultipleContentsResponse getWithResponse() {
-    throw new UnsupportedOperationException(
-        "Extended contents response data is not available in API v1");
-  }
-
-  @Override
-  public GetContentBuilder forWrite(boolean forWrite) {
-    if (forWrite) {
-      throw new UnsupportedOperationException("forWrite is not available in API v1");
+    HttpGetContent(NessieApiClient client) {
+        this.client = client;
     }
-    return super.forWrite(forWrite);
-  }
+
+    @Override
+    public Map<ContentKey, Content> get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentResponse getSingle(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetMultipleContentsResponse getWithResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetContentBuilder forWrite(boolean forWrite) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

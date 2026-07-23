@@ -23,34 +23,23 @@ import tools.jackson.databind.ObjectReader;
 
 public final class ObjIdHelper {
 
-  /**
-   * The key used to store the injectable {@link ObjId} instance, representing the id of the object
-   * being deserialized. Meant to be used in methods and constructor parameters annotated with
-   * {@code JacksonInject}.
-   */
-  public static final String OBJ_ID_KEY = "nessie.storage.ObjId";
+    /**
+     * The key used to store the injectable {@link ObjId} instance, representing the id of the object
+     * being deserialized. Meant to be used in methods and constructor parameters annotated with
+     * {@code JacksonInject}.
+     */
+    public static final String OBJ_ID_KEY = "nessie.storage.ObjId";
 
-  public static final String OBJ_VERS_KEY = "nessie.storage.ObjVersion";
+    public static final String OBJ_VERS_KEY = "nessie.storage.ObjVersion";
 
-  public static final String OBJ_TYPE_KEY = "nessie.storage.ObjType";
+    public static final String OBJ_TYPE_KEY = "nessie.storage.ObjType";
 
-  public static final String OBJ_REFERENCED_KEY = "nessie.storage.ObjReferenced";
+    public static final String OBJ_REFERENCED_KEY = "nessie.storage.ObjReferenced";
 
-  /**
-   * Returns an {@link ObjectReader} for the given target {@link ObjType}, with the given {@link
-   * ObjId} injectable under the key {@value #OBJ_ID_KEY}, version token using the key {@value
-   * #OBJ_VERS_KEY} and referenced timestamp using the key {@value #OBJ_REFERENCED_KEY}.
-   */
-  public static ObjectReader contextualReader(
-      ObjectMapper mapper, ObjType objType, ObjId id, String objVersionToken, long objReferenced) {
-    InjectableValues values =
-        new InjectableValues.Std()
-            .addValue(OBJ_ID_KEY, id)
-            .addValue(OBJ_VERS_KEY, objVersionToken)
-            .addValue(OBJ_TYPE_KEY, objType)
-            .addValue(OBJ_REFERENCED_KEY, objReferenced);
-    return mapper.reader(values).forType(objType.targetClass());
-  }
+    public static ObjectReader contextualReader(ObjectMapper mapper, ObjType objType, ObjId id, String objVersionToken, long objReferenced) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private ObjIdHelper() {}
+    private ObjIdHelper() {
+    }
 }

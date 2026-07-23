@@ -16,7 +16,6 @@
 package org.projectnessie.gc.tool.cli.commands;
 
 import static java.lang.String.format;
-
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
@@ -57,231 +56,53 @@ import picocli.CommandLine.Model.CommandSpec;
 
 public abstract class BaseRepositoryCommand extends BaseCommand {
 
-  @CommandLine.Mixin LiveContentSetsStorageOptions liveContentSetsStorageOptions;
+    @CommandLine.Mixin
+    LiveContentSetsStorageOptions liveContentSetsStorageOptions;
 
-  @CommandLine.Spec CommandSpec commandSpec;
+    @CommandLine.Spec
+    CommandSpec commandSpec;
 
-  @CommandLine.Option(
-      names = "--time-zone",
-      description = {"Time zone ID used to show timestamps.", "Defaults to system time zone."})
-  ZoneId zoneId;
+    @CommandLine.Option(names = "--time-zone", description = { "Time zone ID used to show timestamps.", "Defaults to system time zone." })
+    ZoneId zoneId;
 
-  protected PrintWriter out;
+    protected PrintWriter out;
 
-  protected ZoneId zoneId() {
-    return zoneId != null ? zoneId : ZoneId.systemDefault();
-  }
-
-  @Override
-  protected Integer call(Closeables closeables) throws Exception {
-    this.out = commandSpec.commandLine().getOut();
-
-    preValidate();
-
-    LiveContentSetsRepository liveContentSetsRepository =
-        liveContentSetsStorageOptions.createLiveContentSetsRepository(closeables);
-
-    return call(closeables, liveContentSetsRepository);
-  }
-
-  protected void preValidate() {
-    liveContentSetsStorageOptions.assertNotInMemory(commandSpec);
-  }
-
-  protected abstract Integer call(
-      Closeables closeables, LiveContentSetsRepository liveContentSetsRepository);
-
-  protected String instantAsString(Instant instant) {
-    return instant != null
-        ? DateTimeFormatter.ISO_LOCAL_DATE_TIME.format(
-            instant.atZone(zoneId()).truncatedTo(ChronoUnit.SECONDS))
-        : "";
-  }
-
-  protected static String asString(Object o) {
-    return o != null ? o.toString() : "";
-  }
-
-  protected void listLiveContentSets(
-      CommandSpec commandSpec, Stream<LiveContentSet> liveContentSetStream) {
-    String pattern = "%-36s  %-22s  %-25s %-25s %-25s %-25s %s";
-
-    out.println(Ansi.AUTO.text("@|italic Timestamps shown in " + zoneId() + "|@"));
-
-    out.println(
-        Ansi.AUTO.text(
-            format(
-                "@|bold,underline " + pattern + "|@",
-                "ID",
-                "Status",
-                "Created",
-                "Identify complete",
-                "Expiry started",
-                "Expiry finished",
-                "Error")));
-
-    liveContentSetStream.forEach(
-        liveContentSet ->
-            out.println(
-                format(
-                    pattern,
-                    liveContentSet.id(),
-                    liveContentSet.status(),
-                    instantAsString(liveContentSet.created()),
-                    instantAsString(liveContentSet.identifyCompleted()),
-                    instantAsString(liveContentSet.expiryStarted()),
-                    instantAsString(liveContentSet.expiryCompleted()),
-                    asString(liveContentSet.errorMessage()))));
-  }
-
-  protected LiveContentSet identify(
-      Closeables closeables,
-      LiveContentSetsRepository liveContentSetsRepository,
-      MarkOptions markOptions,
-      CommandSpec commandSpec) {
-
-    // Sanity check, whether that file can be written
-    Path liveSetIdFile = markOptions.getLiveSetIdFile();
-    if (liveSetIdFile != null) {
-      try {
-        Files.createDirectories(liveSetIdFile.getParent());
-      } catch (IOException e) {
-        throw new ExecutionException(
-            commandSpec.commandLine(),
-            "Cannot create parent directory for live-set-id file " + liveSetIdFile,
-            e);
-      }
-      try {
-        Files.write(liveSetIdFile, new byte[0]);
-      } catch (IOException e) {
-        throw new ExecutionException(
-            commandSpec.commandLine(), "Cannot write live-set-id to " + liveSetIdFile, e);
-      }
+    protected ZoneId zoneId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    PerRefCutoffPolicySupplier perRefCutoffPolicySupplier =
-        markOptions.createPerRefCutoffPolicySupplier();
-    RepositoryConnector repositoryConnector =
-        markOptions.getNessie().createRepositoryConnector(closeables);
-
-    IdentifyLiveContents identify =
-        IdentifyLiveContents.builder()
-            .liveContentSetsRepository(liveContentSetsRepository)
-            .contentTypeFilter(IcebergContentTypeFilter.INSTANCE)
-            .cutOffPolicySupplier(perRefCutoffPolicySupplier)
-            .repositoryConnector(repositoryConnector)
-            .contentToContentReference(IcebergContentToContentReference.INSTANCE)
-            .parallelism(markOptions.getParallelism())
-            .build();
-
-    UUID liveContentSetId = identify.identifyLiveContents();
-
-    LiveContentSet liveContentSet;
-    try {
-      liveContentSet = liveContentSetsRepository.getLiveContentSet(liveContentSetId);
-    } catch (LiveContentSetNotFoundException e) {
-      throw new RuntimeException(e);
+    @Override
+    protected Integer call(Closeables closeables) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String msg =
-        format(
-            "Finished Nessie-GC identify phase finished with status %s after %s, live-content-set ID is %s.",
-            liveContentSet.status(),
-            Duration.between(liveContentSet.created(), liveContentSet.identifyCompleted()),
-            liveContentSetId);
-
-    if (liveSetIdFile != null) {
-      try {
-        Files.write(liveSetIdFile, liveContentSetId.toString().getBytes(StandardCharsets.UTF_8));
-      } catch (IOException e) {
-        throw new ExecutionException(
-            commandSpec.commandLine(), "Failed to write live-set-id to " + liveSetIdFile, e);
-      }
+    protected void preValidate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    if (liveContentSet.status() != LiveContentSet.Status.IDENTIFY_SUCCESS) {
-      throw new ExecutionException(commandSpec.commandLine(), msg);
+    protected abstract Integer call(Closeables closeables, LiveContentSetsRepository liveContentSetsRepository);
+
+    protected String instantAsString(Instant instant) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    out.println(Ansi.AUTO.text("@|bold,green " + msg + "|@"));
-    return liveContentSet;
-  }
-
-  protected int expire(
-      LiveContentSetsRepository liveContentSetsRepository,
-      LiveContentSet liveContentSet,
-      SweepOptions sweepOptions,
-      IcebergOptions icebergOptions,
-      CommandSpec commandSpec) {
-    if (liveContentSet.status() != LiveContentSet.Status.IDENTIFY_SUCCESS) {
-      throw new ExecutionException(
-          commandSpec.commandLine(),
-          "Expected live-set to have status IDENTIFY_SUCCESS, but status is "
-              + liveContentSet.status());
+    protected static String asString(Object o) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    try (IcebergFiles icebergFiles = createIcebergFiles(icebergOptions)) {
-      Instant maxFileModificationTime = sweepOptions.getMaxFileModificationTime();
-      if (maxFileModificationTime == null) {
-        maxFileModificationTime = liveContentSet.created();
-      }
-
-      FileDeleter fileDeleter =
-          sweepOptions.isDeferDeletes() ? liveContentSet.fileDeleter() : icebergFiles;
-
-      ExpireParameters expireParameters =
-          ExpireParameters.builder()
-              .fileDeleter(fileDeleter)
-              .filesLister(icebergFiles)
-              .contentToFiles(
-                  IcebergContentToFiles.builder().io(icebergFiles.resolvingFileIO()).build())
-              .liveContentSet(liveContentSet)
-              .maxFileModificationTime(maxFileModificationTime)
-              .falsePositiveProbability(sweepOptions.getFalsePositiveProbability())
-              .expectedFileCount(sweepOptions.getExpectedFileCount())
-              .allowedFalsePositiveProbability(sweepOptions.getAllowedFalsePositiveProbability())
-              .build();
-
-      Expire expire =
-          DefaultLocalExpire.builder()
-              .parallelism(sweepOptions.getParallelism())
-              .expireParameters(expireParameters)
-              .build();
-      DeleteSummary summary = expire.expire();
-
-      // refresh liveContentSet to get current status
-      try {
-        liveContentSet = liveContentSetsRepository.getLiveContentSet(liveContentSet.id());
-      } catch (LiveContentSetNotFoundException e) {
-        throw new RuntimeException(e);
-      }
-
-      String msg =
-          format(
-              "Nessie-GC sweep phase for live-content-set %s finished with status %s after %s, deleted %d files, %d files could not be deleted.",
-              liveContentSet.id(),
-              liveContentSet.status(),
-              Duration.between(liveContentSet.created(), liveContentSet.identifyCompleted()),
-              summary.deleted(),
-              summary.failures());
-
-      if (liveContentSet.status() != LiveContentSet.Status.EXPIRY_SUCCESS) {
-        throw new ExecutionException(commandSpec.commandLine(), msg);
-      }
-
-      commandSpec.commandLine().getOut().println(Ansi.AUTO.text("@|bold,green " + msg + "|@"));
-
-      return summary.failures() == 0L ? 0 : 1;
+    protected void listLiveContentSets(CommandSpec commandSpec, Stream<LiveContentSet> liveContentSetStream) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  protected IcebergFiles createIcebergFiles(IcebergOptions icebergOptions) {
-    Configuration conf = new Configuration();
-    icebergOptions.getHadoopConf().forEach(conf::set);
+    protected LiveContentSet identify(Closeables closeables, LiveContentSetsRepository liveContentSetsRepository, MarkOptions markOptions, CommandSpec commandSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return IcebergFiles.builder()
-        .properties(icebergOptions.getIcebergProperties())
-        .hadoopConfiguration(conf)
-        .build();
-  }
+    protected int expire(LiveContentSetsRepository liveContentSetsRepository, LiveContentSet liveContentSet, SweepOptions sweepOptions, IcebergOptions icebergOptions, CommandSpec commandSpec) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    protected IcebergFiles createIcebergFiles(IcebergOptions icebergOptions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

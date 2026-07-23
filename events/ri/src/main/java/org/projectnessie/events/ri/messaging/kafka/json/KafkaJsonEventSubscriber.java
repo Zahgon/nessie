@@ -25,26 +25,29 @@ import org.projectnessie.events.ri.messaging.config.MessagingEventSubscribersCon
 import org.projectnessie.events.ri.messaging.kafka.AbstractKafkaEventSubscriber;
 import org.projectnessie.events.spi.EventSubscriber;
 
-/** An {@link EventSubscriber} that publishes events to a Kafka topic using JSON. */
+/**
+ * An {@link EventSubscriber} that publishes events to a Kafka topic using JSON.
+ */
 @ApplicationScoped
 public class KafkaJsonEventSubscriber extends AbstractKafkaEventSubscriber<Event> {
 
-  public static final String CHANNEL = "nessie-kafka-json";
+    public static final String CHANNEL = "nessie-kafka-json";
 
-  /** Constructor required by CDI. */
-  @SuppressWarnings("unused")
-  public KafkaJsonEventSubscriber() {
-    super(null, null);
-  }
+    /**
+     * Constructor required by CDI.
+     */
+    @SuppressWarnings("unused")
+    public KafkaJsonEventSubscriber() {
+        super(null, null);
+    }
 
-  @Inject
-  public KafkaJsonEventSubscriber(
-      @Channel(CHANNEL) Emitter<Event> emitter, MessagingEventSubscribersConfig config) {
-    super(emitter, config.subscribers().getOrDefault(CHANNEL, EventSubscriberConfig.EMPTY));
-  }
+    @Inject
+    public KafkaJsonEventSubscriber(@Channel(CHANNEL) Emitter<Event> emitter, MessagingEventSubscribersConfig config) {
+        super(emitter, config.subscribers().getOrDefault(CHANNEL, EventSubscriberConfig.EMPTY));
+    }
 
-  @Override
-  public void onEvent(Event event) {
-    fireEvent(event, event);
-  }
+    @Override
+    public void onEvent(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

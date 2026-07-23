@@ -40,168 +40,64 @@ import org.projectnessie.model.ReferencesResponse;
 
 class RestV1TreeClient implements HttpTreeApi {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  RestV1TreeClient(HttpClient client) {
-    this.client = client;
-  }
+    RestV1TreeClient(HttpClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public ReferencesResponse getAllReferences(ReferencesParams params) {
-    return client
-        .newRequest()
-        .path("trees")
-        .queryParam("maxRecords", params.maxRecords())
-        .queryParam("pageToken", params.pageToken())
-        .queryParam("fetch", FetchOption.getFetchOptionName(params.fetchOption()))
-        .queryParam("filter", params.filter())
-        .get()
-        .readEntity(ReferencesResponse.class);
-  }
+    @Override
+    public ReferencesResponse getAllReferences(ReferencesParams params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Reference createReference(
-      String sourceRefName, @NotNull @jakarta.validation.constraints.NotNull Reference reference)
-      throws NessieNotFoundException, NessieConflictException {
-    return client
-        .newRequest()
-        .path("trees/tree")
-        .queryParam("sourceRefName", sourceRefName)
-        .post(reference)
-        .readEntity(Reference.class);
-  }
+    @Override
+    public Reference createReference(String sourceRefName, @NotNull @jakarta.validation.constraints.NotNull Reference reference) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Reference getReferenceByName(
-      @NotNull @jakarta.validation.constraints.NotNull GetReferenceParams params)
-      throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("trees/tree/{ref}")
-        .queryParam("fetch", FetchOption.getFetchOptionName(params.fetchOption()))
-        .resolveTemplate("ref", params.getRefName())
-        .get()
-        .readEntity(Reference.class);
-  }
+    @Override
+    public Reference getReferenceByName(@NotNull @jakarta.validation.constraints.NotNull GetReferenceParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void assignReference(
-      @NotNull @jakarta.validation.constraints.NotNull Reference.ReferenceType referenceType,
-      @NotNull @jakarta.validation.constraints.NotNull String referenceName,
-      @NotNull @jakarta.validation.constraints.NotNull String expectedHash,
-      @Valid @jakarta.validation.Valid @NotNull @jakarta.validation.constraints.NotNull
-          Reference assignTo)
-      throws NessieNotFoundException, NessieConflictException {
-    client
-        .newRequest()
-        .path("trees/{referenceType}/{referenceName}")
-        .resolveTemplate("referenceType", referenceType.name().toLowerCase(Locale.ROOT))
-        .resolveTemplate("referenceName", referenceName)
-        .queryParam("expectedHash", expectedHash)
-        .put(assignTo);
-  }
+    @Override
+    public void assignReference(@NotNull @jakarta.validation.constraints.NotNull Reference.ReferenceType referenceType, @NotNull @jakarta.validation.constraints.NotNull String referenceName, @NotNull @jakarta.validation.constraints.NotNull String expectedHash, @Valid @jakarta.validation.Valid @NotNull @jakarta.validation.constraints.NotNull Reference assignTo) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void deleteReference(
-      @NotNull @jakarta.validation.constraints.NotNull Reference.ReferenceType referenceType,
-      @NotNull @jakarta.validation.constraints.NotNull String referenceName,
-      @NotNull @jakarta.validation.constraints.NotNull String expectedHash)
-      throws NessieConflictException, NessieNotFoundException {
-    client
-        .newRequest()
-        .path("trees/{referenceType}/{referenceName}")
-        .resolveTemplate("referenceType", referenceType.name().toLowerCase(Locale.ROOT))
-        .resolveTemplate("referenceName", referenceName)
-        .queryParam("expectedHash", expectedHash)
-        .delete();
-  }
+    @Override
+    public void deleteReference(@NotNull @jakarta.validation.constraints.NotNull Reference.ReferenceType referenceType, @NotNull @jakarta.validation.constraints.NotNull String referenceName, @NotNull @jakarta.validation.constraints.NotNull String expectedHash) throws NessieConflictException, NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Branch getDefaultBranch() {
-    return client.newRequest().path("trees/tree").get().readEntity(Branch.class);
-  }
+    @Override
+    public Branch getDefaultBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public LogResponse getCommitLog(
-      @NotNull @jakarta.validation.constraints.NotNull String ref,
-      @NotNull @jakarta.validation.constraints.NotNull CommitLogParams params)
-      throws NessieNotFoundException {
-    HttpRequest builder =
-        client.newRequest().path("trees/tree/{ref}/log").resolveTemplate("ref", ref);
-    return builder
-        .queryParam("maxRecords", params.maxRecords())
-        .queryParam("pageToken", params.pageToken())
-        .queryParam("filter", params.filter())
-        .queryParam("startHash", params.startHash())
-        .queryParam("endHash", params.endHash())
-        .queryParam("fetch", FetchOption.getFetchOptionName(params.fetchOption()))
-        .get()
-        .readEntity(LogResponse.class);
-  }
+    @Override
+    public LogResponse getCommitLog(@NotNull @jakarta.validation.constraints.NotNull String ref, @NotNull @jakarta.validation.constraints.NotNull CommitLogParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public MergeResponse transplantCommitsIntoBranch(
-      @NotNull @jakarta.validation.constraints.NotNull String branchName,
-      @NotNull @jakarta.validation.constraints.NotNull String expectedHash,
-      String message,
-      @Valid @jakarta.validation.Valid Transplant transplant)
-      throws NessieNotFoundException, NessieConflictException {
-    return client
-        .newRequest()
-        .path("trees/branch/{branchName}/transplant")
-        .resolveTemplate("branchName", branchName)
-        .queryParam("expectedHash", expectedHash)
-        .queryParam("message", message)
-        .post(transplant)
-        .readEntity(MergeResponse.class);
-  }
+    @Override
+    public MergeResponse transplantCommitsIntoBranch(@NotNull @jakarta.validation.constraints.NotNull String branchName, @NotNull @jakarta.validation.constraints.NotNull String expectedHash, String message, @Valid @jakarta.validation.Valid Transplant transplant) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public MergeResponse mergeRefIntoBranch(
-      @NotNull @jakarta.validation.constraints.NotNull String branchName,
-      @NotNull @jakarta.validation.constraints.NotNull String expectedHash,
-      @NotNull @jakarta.validation.constraints.NotNull @Valid @jakarta.validation.Valid Merge merge)
-      throws NessieNotFoundException, NessieConflictException {
-    return client
-        .newRequest()
-        .path("trees/branch/{branchName}/merge")
-        .resolveTemplate("branchName", branchName)
-        .queryParam("expectedHash", expectedHash)
-        .post(merge)
-        .readEntity(MergeResponse.class);
-  }
+    @Override
+    public MergeResponse mergeRefIntoBranch(@NotNull @jakarta.validation.constraints.NotNull String branchName, @NotNull @jakarta.validation.constraints.NotNull String expectedHash, @NotNull @jakarta.validation.constraints.NotNull @Valid @jakarta.validation.Valid Merge merge) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public EntriesResponse getEntries(
-      @NotNull @jakarta.validation.constraints.NotNull String refName,
-      @NotNull @jakarta.validation.constraints.NotNull EntriesParams params)
-      throws NessieNotFoundException {
-    HttpRequest builder =
-        client.newRequest().path("trees/tree/{ref}/entries").resolveTemplate("ref", refName);
-    return builder
-        .queryParam("maxRecords", params.maxRecords())
-        .queryParam("pageToken", params.pageToken())
-        .queryParam("filter", params.filter())
-        .queryParam("hashOnRef", params.hashOnRef())
-        .queryParam(
-            "namespaceDepth",
-            params.namespaceDepth() == null ? null : String.valueOf(params.namespaceDepth()))
-        .get()
-        .readEntity(EntriesResponse.class);
-  }
+    @Override
+    public EntriesResponse getEntries(@NotNull @jakarta.validation.constraints.NotNull String refName, @NotNull @jakarta.validation.constraints.NotNull EntriesParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Branch commitMultipleOperations(
-      String branch,
-      @NotNull @jakarta.validation.constraints.NotNull String expectedHash,
-      @NotNull @jakarta.validation.constraints.NotNull Operations operations)
-      throws NessieNotFoundException, NessieConflictException {
-    return client
-        .newRequest()
-        .path("trees/branch/{branchName}/commit")
-        .resolveTemplate("branchName", branch)
-        .queryParam("expectedHash", expectedHash)
-        .post(operations)
-        .readEntity(Branch.class);
-  }
+    @Override
+    public Branch commitMultipleOperations(String branch, @NotNull @jakarta.validation.constraints.NotNull String expectedHash, @NotNull @jakarta.validation.constraints.NotNull Operations operations) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

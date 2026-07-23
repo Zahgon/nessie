@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.common.objtypes;
 import static com.google.common.base.Preconditions.checkArgument;
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.VALUE;
 import static org.projectnessie.versioned.storage.common.persist.ObjIdHasher.objIdHasher;
-
 import org.immutables.value.Value;
 import org.projectnessie.nessie.relocated.protobuf.ByteString;
 import org.projectnessie.versioned.storage.common.persist.Obj;
@@ -28,45 +27,34 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 @Value.Immutable
 public interface ContentValueObj extends Obj {
 
-  @Override
-  default ObjType type() {
-    return VALUE;
-  }
+    @Override
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Parameter(order = 1)
-  ObjId id();
+    @Override
+    @Value.Parameter(order = 1)
+    ObjId id();
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Value.Auxiliary
-  long referenced();
+    @Override
+    @Value.Parameter(order = 1)
+    @Value.Auxiliary
+    long referenced();
 
-  @Value.Parameter(order = 2)
-  String contentId();
+    @Value.Parameter(order = 2)
+    String contentId();
 
-  @Value.Parameter(order = 3)
-  int payload();
+    @Value.Parameter(order = 3)
+    int payload();
 
-  @Value.Parameter(order = 4)
-  ByteString data();
+    @Value.Parameter(order = 4)
+    ByteString data();
 
-  static ContentValueObj contentValue(
-      ObjId id, long referenced, String contentId, int payload, ByteString data) {
-    checkArgument(payload >= 0 && payload <= 127);
-    return ImmutableContentValueObj.of(id, referenced, contentId, payload, data);
-  }
+    static ContentValueObj contentValue(ObjId id, long referenced, String contentId, int payload, ByteString data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ContentValueObj contentValue(String contentId, int payload, ByteString data) {
-    return contentValue(
-        objIdHasher(VALUE)
-            .hash(contentId)
-            .hash(payload)
-            .hash(data.asReadOnlyByteBuffer())
-            .generate(),
-        0L,
-        contentId,
-        payload,
-        data);
-  }
+    static ContentValueObj contentValue(String contentId, int payload, ByteString data) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,30 +16,32 @@
 package org.projectnessie.error;
 
 import static org.projectnessie.error.ContentKeyErrorDetails.contentKeyErrorDetails;
-
 import org.projectnessie.model.ContentKey;
 
-/** This exception is thrown when the requested content object is not present in the store. */
+/**
+ * This exception is thrown when the requested content object is not present in the store.
+ */
 public class NessieContentNotFoundException extends NessieNotFoundException {
-  private final ContentKeyErrorDetails contentKeyErrorDetails;
 
-  public NessieContentNotFoundException(ContentKey key, String ref) {
-    super(String.format("Could not find content for key '%s' in reference '%s'.", key, ref));
-    this.contentKeyErrorDetails = contentKeyErrorDetails(key);
-  }
+    private final ContentKeyErrorDetails contentKeyErrorDetails;
 
-  public NessieContentNotFoundException(NessieError error) {
-    super(error);
-    this.contentKeyErrorDetails = error.getErrorDetailsAsOrNull(ContentKeyErrorDetails.class);
-  }
+    public NessieContentNotFoundException(ContentKey key, String ref) {
+        super(String.format("Could not find content for key '%s' in reference '%s'.", key, ref));
+        this.contentKeyErrorDetails = contentKeyErrorDetails(key);
+    }
 
-  @Override
-  public ErrorCode getErrorCode() {
-    return ErrorCode.CONTENT_NOT_FOUND;
-  }
+    public NessieContentNotFoundException(NessieError error) {
+        super(error);
+        this.contentKeyErrorDetails = error.getErrorDetailsAsOrNull(ContentKeyErrorDetails.class);
+    }
 
-  @Override
-  public ContentKeyErrorDetails getErrorDetails() {
-    return contentKeyErrorDetails;
-  }
+    @Override
+    public ErrorCode getErrorCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public ContentKeyErrorDetails getErrorDetails() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

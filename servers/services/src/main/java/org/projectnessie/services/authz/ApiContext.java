@@ -20,11 +20,12 @@ import org.immutables.value.Value;
 @Value.Immutable
 @Value.Style(allParameters = true)
 public interface ApiContext {
-  String getApiName();
 
-  int getApiVersion();
+    String getApiName();
 
-  static ApiContext apiContext(String apiName, int apiVersion) {
-    return ImmutableApiContext.of(apiName, apiVersion);
-  }
+    int getApiVersion();
+
+    static ApiContext apiContext(String apiName, int apiVersion) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

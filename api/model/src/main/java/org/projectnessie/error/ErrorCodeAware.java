@@ -15,12 +15,14 @@
  */
 package org.projectnessie.error;
 
-/** A common interfaces for Nessie exceptions that have an associated {@link ErrorCode}. */
+/**
+ * A common interfaces for Nessie exceptions that have an associated {@link ErrorCode}.
+ */
 public interface ErrorCodeAware {
 
-  ErrorCode getErrorCode();
+    ErrorCode getErrorCode();
 
-  default NessieErrorDetails getErrorDetails() {
-    return null;
-  }
+    default NessieErrorDetails getErrorDetails() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

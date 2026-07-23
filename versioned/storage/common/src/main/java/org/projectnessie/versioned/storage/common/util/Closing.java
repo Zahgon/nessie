@@ -16,33 +16,18 @@
 package org.projectnessie.versioned.storage.common.util;
 
 import static java.util.Arrays.asList;
-
 import java.util.List;
 
 public final class Closing {
-  private Closing() {}
 
-  public static void closeMultiple(AutoCloseable... closeables) throws Exception {
-    closeMultiple(asList(closeables));
-  }
+    private Closing() {
+    }
 
-  public static void closeMultiple(List<AutoCloseable> closeables) throws Exception {
-    Exception ex = null;
-    for (AutoCloseable closeable : closeables) {
-      try {
-        if (closeable != null) {
-          closeable.close();
-        }
-      } catch (Exception e) {
-        if (ex == null) {
-          ex = e;
-        } else {
-          ex.addSuppressed(e);
-        }
-      }
+    public static void closeMultiple(AutoCloseable... closeables) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (ex != null) {
-      throw ex;
+
+    public static void closeMultiple(List<AutoCloseable> closeables) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

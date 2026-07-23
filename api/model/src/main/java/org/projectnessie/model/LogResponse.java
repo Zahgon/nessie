@@ -36,41 +36,43 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableLogResponse.class)
 public interface LogResponse extends PaginatedResponse {
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  List<LogEntry> getLogEntries();
-
-  static ImmutableLogResponse.Builder builder() {
-    return ImmutableLogResponse.builder();
-  }
-
-  @Value.Immutable
-  @Schema(type = SchemaType.OBJECT, title = "LogEntry")
-  @JsonSerialize(as = ImmutableLogEntry.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableLogEntry.class)
-  @JsonDeserialize(as = ImmutableLogEntry.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableLogEntry.class)
-  interface LogEntry {
-    static ImmutableLogEntry.Builder builder() {
-      return ImmutableLogEntry.builder();
-    }
-
     @NotNull
     @jakarta.validation.constraints.NotNull
-    CommitMeta getCommitMeta();
+    List<LogEntry> getLogEntries();
 
-    @SuppressWarnings("DeprecatedIsStillUsed")
-    @JsonView(Views.V1.class)
-    @Deprecated // for removal - duplicated in CommitMeta
-    @JsonInclude(Include.NON_EMPTY)
-    List<String> getAdditionalParents();
+    static ImmutableLogResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @Nullable
-    @jakarta.annotation.Nullable
-    String getParentCommitHash();
+    @Value.Immutable
+    @Schema(type = SchemaType.OBJECT, title = "LogEntry")
+    @JsonSerialize(as = ImmutableLogEntry.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableLogEntry.class)
+    @JsonDeserialize(as = ImmutableLogEntry.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableLogEntry.class)
+    interface LogEntry {
 
-    @Nullable
-    @jakarta.annotation.Nullable
-    List<Operation> getOperations();
-  }
+        static ImmutableLogEntry.Builder builder() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @NotNull
+        @jakarta.validation.constraints.NotNull
+        CommitMeta getCommitMeta();
+
+        @SuppressWarnings("DeprecatedIsStillUsed")
+        @JsonView(Views.V1.class)
+        // for removal - duplicated in CommitMeta
+        @Deprecated
+        @JsonInclude(Include.NON_EMPTY)
+        List<String> getAdditionalParents();
+
+        @Nullable
+        @jakarta.annotation.Nullable
+        String getParentCommitHash();
+
+        @Nullable
+        @jakarta.annotation.Nullable
+        List<Operation> getOperations();
+    }
 }

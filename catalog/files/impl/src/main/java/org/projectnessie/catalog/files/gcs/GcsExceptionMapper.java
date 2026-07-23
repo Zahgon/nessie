@@ -19,18 +19,18 @@ import com.google.cloud.BaseServiceException;
 import org.projectnessie.catalog.files.api.BackendErrorStatus;
 import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 
-/** Extracts storage-side HTTP status code from GCS client exceptions. */
+/**
+ * Extracts storage-side HTTP status code from GCS client exceptions.
+ */
 public final class GcsExceptionMapper implements BackendExceptionMapper.Analyzer {
 
-  public static final GcsExceptionMapper INSTANCE = new GcsExceptionMapper();
+    public static final GcsExceptionMapper INSTANCE = new GcsExceptionMapper();
 
-  private GcsExceptionMapper() {}
-
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof BaseServiceException baseServiceException) {
-      return BackendErrorStatus.fromHttpStatusCode(baseServiceException.getCode(), th);
+    private GcsExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

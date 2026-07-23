@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.common.objtypes;
 import static org.projectnessie.versioned.storage.common.json.ObjIdHelper.OBJ_ID_KEY;
 import static org.projectnessie.versioned.storage.common.json.ObjIdHelper.OBJ_TYPE_KEY;
 import static org.projectnessie.versioned.storage.common.json.ObjIdHelper.OBJ_VERS_KEY;
-
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -39,35 +38,27 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 @VisibleForTesting
 public abstract class GenericObj implements Obj {
 
-  public static final String VERSION_TOKEN_ATTRIBUTE = "versionToken";
+    public static final String VERSION_TOKEN_ATTRIBUTE = "versionToken";
 
-  @Override
-  @JsonIgnore
-  public abstract ObjType type();
+    @Override
+    @JsonIgnore
+    public abstract ObjType type();
 
-  @Override
-  @JsonIgnore
-  public abstract ObjId id();
+    @Override
+    @JsonIgnore
+    public abstract ObjId id();
 
-  @JsonAnyGetter
-  @AllowNulls
-  public abstract Map<String, Object> attributes();
+    @JsonAnyGetter
+    @AllowNulls
+    public abstract Map<String, Object> attributes();
 
-  @JsonCreator
-  static GenericObj create(
-      @JacksonInject(OBJ_TYPE_KEY) ObjType objType,
-      @JacksonInject(OBJ_ID_KEY) ObjId id,
-      @JacksonInject(OBJ_VERS_KEY) String versionToken,
-      @JsonAnySetter Map<String, Object> attributes) {
-    ImmutableGenericObj.Builder builder =
-        ImmutableGenericObj.builder().type(objType).id(id).attributes(attributes);
-    if (versionToken != null) {
-      builder.putAttributes(VERSION_TOKEN_ATTRIBUTE, versionToken);
+    @JsonCreator
+    static GenericObj create(@JacksonInject(OBJ_TYPE_KEY) ObjType objType, @JacksonInject(OBJ_ID_KEY) ObjId id, @JacksonInject(OBJ_VERS_KEY) String versionToken, @JsonAnySetter Map<String, Object> attributes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return builder.build();
-  }
 
-  @Documented
-  @Target({ElementType.FIELD, ElementType.METHOD})
-  @interface AllowNulls {}
+    @Documented
+    @Target({ ElementType.FIELD, ElementType.METHOD })
+    @interface AllowNulls {
+    }
 }

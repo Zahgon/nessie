@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.mongodb.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexObj.index;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToBytes;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.bytesToBinary;
-
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.projectnessie.nessie.relocated.protobuf.ByteString;
@@ -29,32 +28,27 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class IndexObjSerializer implements ObjSerializer<IndexObj> {
 
-  public static final IndexObjSerializer INSTANCE = new IndexObjSerializer();
+    public static final IndexObjSerializer INSTANCE = new IndexObjSerializer();
 
-  private static final String COL_INDEX = "i";
-  private static final String COL_INDEX_INDEX = "i";
+    private static final String COL_INDEX = "i";
 
-  private IndexObjSerializer() {}
+    private static final String COL_INDEX_INDEX = "i";
 
-  @Override
-  public String fieldName() {
-    return COL_INDEX;
-  }
-
-  @Override
-  public void objToDoc(
-      IndexObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize)
-      throws ObjTooLargeException {
-    ByteString index = obj.index();
-    if (index.size() > maxSerializedIndexSize) {
-      throw new ObjTooLargeException(index.size(), maxSerializedIndexSize);
+    private IndexObjSerializer() {
     }
-    doc.put(COL_INDEX_INDEX, bytesToBinary(index));
-  }
 
-  @Override
-  public IndexObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    return index(id, referenced, binaryToBytes(doc.get(COL_INDEX_INDEX, Binary.class)));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void objToDoc(IndexObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

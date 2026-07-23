@@ -19,7 +19,6 @@ import static java.util.Objects.requireNonNull;
 import static org.projectnessie.versioned.storage.common.objtypes.IndexObj.index;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attributeToBytes;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.bytesAttribute;
-
 import java.util.Map;
 import org.projectnessie.nessie.relocated.protobuf.ByteString;
 import org.projectnessie.versioned.storage.common.exceptions.ObjTooLargeException;
@@ -30,35 +29,27 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class IndexObjSerializer implements ObjSerializer<IndexObj> {
 
-  public static final IndexObjSerializer INSTANCE = new IndexObjSerializer();
+    public static final IndexObjSerializer INSTANCE = new IndexObjSerializer();
 
-  private static final String COL_INDEX = "i";
-  private static final String COL_INDEX_INDEX = "i";
+    private static final String COL_INDEX = "i";
 
-  private IndexObjSerializer() {}
+    private static final String COL_INDEX_INDEX = "i";
 
-  @Override
-  public String attributeName() {
-    return COL_INDEX;
-  }
-
-  @Override
-  public void toMap(
-      IndexObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize)
-      throws ObjTooLargeException {
-    ByteString index = obj.index();
-    if (index.size() > maxSerializedIndexSize) {
-      throw new ObjTooLargeException(index.size(), maxSerializedIndexSize);
+    private IndexObjSerializer() {
     }
-    bytesAttribute(i, COL_INDEX_INDEX, index);
-  }
 
-  @Override
-  public IndexObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    return index(id, referenced, requireNonNull(attributeToBytes(i, COL_INDEX_INDEX)));
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void toMap(IndexObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -18,55 +18,37 @@ package org.projectnessie.versioned.storage.common.logic;
 import static org.projectnessie.nessie.relocated.protobuf.UnsafeByteOperations.unsafeWrap;
 import static org.projectnessie.versioned.storage.common.util.Hex.hexChar;
 import static org.projectnessie.versioned.storage.common.util.Hex.nibble;
-
 import jakarta.annotation.Nonnull;
 import org.immutables.value.Value;
 import org.projectnessie.nessie.relocated.protobuf.ByteString;
 
 @Value.Immutable
 public interface PagingToken {
-  @Value.Parameter(order = 1)
-  ByteString token();
 
-  @Value.NonAttribute
-  default boolean isEmpty() {
-    return token().isEmpty();
-  }
+    @Value.Parameter(order = 1)
+    ByteString token();
 
-  @Nonnull
-  default String asString() {
-    ByteString t = token();
-    int size = t.size();
-    StringBuilder sb = new StringBuilder(size * 2);
-    for (int i = 0; i < size; i++) {
-      byte b = t.byteAt(i);
-      sb.append(hexChar((byte) (b >> 4)));
-      sb.append(hexChar(b));
+    @Value.NonAttribute
+    default boolean isEmpty() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return sb.toString();
-  }
 
-  @Nonnull
-  static PagingToken fromString(@Nonnull String tokenAsString) {
-    int len = tokenAsString.length();
-    if ((len & 1) == 1) {
-      throw new IllegalArgumentException("Invalid token string representation");
+    @Nonnull
+    default String asString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    int bytes = len >> 1;
-    byte[] arr = new byte[bytes];
-    for (int i = 0, c = 0; i < bytes; i++) {
-      arr[i] =
-          (byte) ((nibble(tokenAsString.charAt(c++)) << 4) | nibble(tokenAsString.charAt(c++)));
+
+    @Nonnull
+    static PagingToken fromString(@Nonnull String tokenAsString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return pagingToken(unsafeWrap(arr));
-  }
 
-  @Nonnull
-  static PagingToken pagingToken(@Nonnull ByteString token) {
-    return ImmutablePagingToken.of(token);
-  }
+    @Nonnull
+    static PagingToken pagingToken(@Nonnull ByteString token) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static PagingToken emptyPagingToken() {
-    return pagingToken(ByteString.EMPTY);
-  }
+    static PagingToken emptyPagingToken() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

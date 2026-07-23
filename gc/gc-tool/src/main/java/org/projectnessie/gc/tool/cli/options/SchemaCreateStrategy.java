@@ -20,26 +20,29 @@ import java.sql.SQLException;
 import org.projectnessie.gc.contents.jdbc.JdbcHelper;
 
 public enum SchemaCreateStrategy {
-  CREATE {
-    @Override
-    public void apply(Connection conn) throws SQLException {
-      JdbcHelper.createTables(conn, false);
-    }
-  },
-  DROP_AND_CREATE {
-    @Override
-    public void apply(Connection conn) throws SQLException {
-      JdbcHelper.dropTables(conn);
-      JdbcHelper.createTables(conn, false);
-    }
-  },
-  CREATE_IF_NOT_EXISTS {
-    @Override
-    public void apply(Connection conn) throws SQLException {
-      JdbcHelper.createTables(conn, true);
-    }
-  },
-  ;
 
-  public abstract void apply(Connection conn) throws SQLException;
+    CREATE {
+
+        @Override
+        public void apply(Connection conn) throws SQLException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , DROP_AND_CREATE {
+
+        @Override
+        public void apply(Connection conn) throws SQLException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , CREATE_IF_NOT_EXISTS {
+
+        @Override
+        public void apply(Connection conn) throws SQLException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    ;
+
+    public abstract void apply(Connection conn) throws SQLException;
 }

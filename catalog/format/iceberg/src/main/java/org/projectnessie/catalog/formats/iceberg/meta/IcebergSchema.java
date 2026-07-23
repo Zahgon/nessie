@@ -35,96 +35,90 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergSchema.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergSchema.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergSchema {
-  int INITIAL_SCHEMA_ID = 0;
-  int INITIAL_COLUMN_ID = 0;
 
-  static Builder builder() {
-    return ImmutableIcebergSchema.builder();
-  }
+    int INITIAL_SCHEMA_ID = 0;
 
-  static IcebergSchema schema(
-      int schemaId, List<Integer> identifierFieldIds, List<IcebergNestedField> fields) {
-    return ImmutableIcebergSchema.of("struct", schemaId, identifierFieldIds, fields);
-  }
+    int INITIAL_COLUMN_ID = 0;
 
-  @Value.Default
-  default String type() {
-    return "struct";
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  default int schemaId() {
-    return 0;
-  }
+    static IcebergSchema schema(int schemaId, List<Integer> identifierFieldIds, List<IcebergNestedField> fields) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  IcebergSchema withSchemaId(int schemaId);
+    @Value.Default
+    default String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<Integer> identifierFieldIds();
+    @Value.Default
+    default int schemaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  List<IcebergNestedField> fields();
+    IcebergSchema withSchemaId(int schemaId);
 
-  // TODO move this elsewhere and memoize the constructed Avro-Schemas, at least temporarily, which
-  //  is useful when generating many manifest-files. See IcebergManifestFileWriter &
-  //  IcebergManifestListWriter
-  @JsonIgnore
-  default Schema avroSchema(String recordName) {
-    // TODO Verify field-id, field generation, etc
-    //  see org.apache.iceberg.avro.AvroSchemaUtil.convert(org.apache.avro.Schema)
-    // TODO "r102" is the partition-spec record-name - need to use the table name
-    return IcebergType.structType(fields(), recordName).avroSchema(1);
-  }
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<Integer> identifierFieldIds();
 
-  default boolean sameSchema(IcebergSchema anotherSchema) {
-    return fields().equals(anotherSchema.fields())
-        // TODO is the above the same as
-        //   asStruct().equals(anotherSchema.asStruct())
-        //   ??
-        && identifierFieldIds().equals(anotherSchema.identifierFieldIds());
-  }
+    List<IcebergNestedField> fields();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergSchema schema);
+    // TODO move this elsewhere and memoize the constructed Avro-Schemas, at least temporarily, which
+    //  is useful when generating many manifest-files. See IcebergManifestFileWriter &
+    //  IcebergManifestListWriter
+    @JsonIgnore
+    default Schema avroSchema(String recordName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder clear();
+    default boolean sameSchema(IcebergSchema anotherSchema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder type(String type);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder schemaId(int schemaId);
+        @CanIgnoreReturnValue
+        Builder from(IcebergSchema schema);
 
-    @CanIgnoreReturnValue
-    Builder addIdentifierFieldId(int element);
+        @CanIgnoreReturnValue
+        Builder clear();
 
-    @CanIgnoreReturnValue
-    Builder addIdentifierFieldIds(int... elements);
+        @CanIgnoreReturnValue
+        Builder type(String type);
 
-    @CanIgnoreReturnValue
-    Builder identifierFieldIds(Iterable<Integer> elements);
+        @CanIgnoreReturnValue
+        Builder schemaId(int schemaId);
 
-    @CanIgnoreReturnValue
-    Builder addAllIdentifierFieldIds(Iterable<Integer> elements);
+        @CanIgnoreReturnValue
+        Builder addIdentifierFieldId(int element);
 
-    @CanIgnoreReturnValue
-    Builder addField(IcebergNestedField element);
+        @CanIgnoreReturnValue
+        Builder addIdentifierFieldIds(int... elements);
 
-    @CanIgnoreReturnValue
-    Builder addFields(IcebergNestedField... elements);
+        @CanIgnoreReturnValue
+        Builder identifierFieldIds(Iterable<Integer> elements);
 
-    @CanIgnoreReturnValue
-    Builder fields(Iterable<? extends IcebergNestedField> elements);
+        @CanIgnoreReturnValue
+        Builder addAllIdentifierFieldIds(Iterable<Integer> elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllFields(Iterable<? extends IcebergNestedField> elements);
+        @CanIgnoreReturnValue
+        Builder addField(IcebergNestedField element);
 
-    IcebergSchema build();
-  }
+        @CanIgnoreReturnValue
+        Builder addFields(IcebergNestedField... elements);
+
+        @CanIgnoreReturnValue
+        Builder fields(Iterable<? extends IcebergNestedField> elements);
+
+        @CanIgnoreReturnValue
+        Builder addAllFields(Iterable<? extends IcebergNestedField> elements);
+
+        IcebergSchema build();
+    }
 }

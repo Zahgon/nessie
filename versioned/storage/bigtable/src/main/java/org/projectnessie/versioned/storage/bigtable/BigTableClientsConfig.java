@@ -31,78 +31,105 @@ import org.projectnessie.nessie.docgen.annotations.ConfigDocs.ConfigPropertyName
  */
 public interface BigTableClientsConfig {
 
-  /** Sets the instance-id to be used with Google BigTable. */
-  default String instanceId() {
-    return "nessie";
-  }
+    default String instanceId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Sets the profile-id to be used with Google BigTable. */
-  Optional<String> appProfileId();
+    /**
+     * Sets the profile-id to be used with Google BigTable.
+     */
+    Optional<String> appProfileId();
 
-  /** Google BigTable quote project ID (optional). */
-  Optional<String> quotaProjectId();
+    /**
+     * Google BigTable quote project ID (optional).
+     */
+    Optional<String> quotaProjectId();
 
-  /** Google BigTable endpoint (if not default). */
-  Optional<String> endpoint();
+    /**
+     * Google BigTable endpoint (if not default).
+     */
+    Optional<String> endpoint();
 
-  /** Google BigTable MTLS endpoint (if not default). */
-  Optional<String> mtlsEndpoint();
+    /**
+     * Google BigTable MTLS endpoint (if not default).
+     */
+    Optional<String> mtlsEndpoint();
 
-  /** When using the BigTable emulator, used to configure the host. */
-  Optional<String> emulatorHost();
+    /**
+     * When using the BigTable emulator, used to configure the host.
+     */
+    Optional<String> emulatorHost();
 
-  /** When using the BigTable emulator, used to configure the port. */
-  default int emulatorPort() {
-    return 8086;
-  }
+    default int emulatorPort() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Was a setting for Google BigTable JWT audience mappings, but it is actually a no-op.
-   *
-   * @deprecated Audience is always set to bigtable service name.
-   */
-  @ConfigPropertyName("mapping")
-  @Deprecated(forRemoval = true)
-  Map<String, String> jwtAudienceMapping();
+    /**
+     * Was a setting for Google BigTable JWT audience mappings, but it is actually a no-op.
+     *
+     * @deprecated Audience is always set to bigtable service name.
+     */
+    @ConfigPropertyName("mapping")
+    @Deprecated(forRemoval = true)
+    Map<String, String> jwtAudienceMapping();
 
-  /** Initial retry delay. */
-  Optional<Duration> initialRetryDelay();
+    /**
+     * Initial retry delay.
+     */
+    Optional<Duration> initialRetryDelay();
 
-  /** Max retry-delay. */
-  Optional<Duration> maxRetryDelay();
+    /**
+     * Max retry-delay.
+     */
+    Optional<Duration> maxRetryDelay();
 
-  OptionalDouble retryDelayMultiplier();
+    OptionalDouble retryDelayMultiplier();
 
-  /** Maximum number of attempts for each Bigtable API call (including retries). */
-  OptionalInt maxAttempts();
+    /**
+     * Maximum number of attempts for each Bigtable API call (including retries).
+     */
+    OptionalInt maxAttempts();
 
-  /** Initial RPC timeout. */
-  Optional<Duration> initialRpcTimeout();
+    /**
+     * Initial RPC timeout.
+     */
+    Optional<Duration> initialRpcTimeout();
 
-  Optional<Duration> maxRpcTimeout();
+    Optional<Duration> maxRpcTimeout();
 
-  OptionalDouble rpcTimeoutMultiplier();
+    OptionalDouble rpcTimeoutMultiplier();
 
-  /** Total timeout (including retries) for Bigtable API calls. */
-  Optional<Duration> totalTimeout();
+    /**
+     * Total timeout (including retries) for Bigtable API calls.
+     */
+    Optional<Duration> totalTimeout();
 
-  /** Minimum number of gRPC channels. Refer to Google docs for details. */
-  OptionalInt minChannelCount();
+    /**
+     * Minimum number of gRPC channels. Refer to Google docs for details.
+     */
+    OptionalInt minChannelCount();
 
-  /** Maximum number of gRPC channels. Refer to Google docs for details. */
-  OptionalInt maxChannelCount();
+    /**
+     * Maximum number of gRPC channels. Refer to Google docs for details.
+     */
+    OptionalInt maxChannelCount();
 
-  /** Initial number of gRPC channels. Refer to Google docs for details */
-  OptionalInt initialChannelCount();
+    /**
+     * Initial number of gRPC channels. Refer to Google docs for details
+     */
+    OptionalInt initialChannelCount();
 
-  /** Minimum number of RPCs per channel. Refer to Google docs for details. */
-  OptionalInt minRpcsPerChannel();
+    /**
+     * Minimum number of RPCs per channel. Refer to Google docs for details.
+     */
+    OptionalInt minRpcsPerChannel();
 
-  /** Maximum number of RPCs per channel. Refer to Google docs for details. */
-  OptionalInt maxRpcsPerChannel();
+    /**
+     * Maximum number of RPCs per channel. Refer to Google docs for details.
+     */
+    OptionalInt maxRpcsPerChannel();
 
-  /** Enables telemetry with OpenCensus. */
-  default boolean enableTelemetry() {
-    return true;
-  }
+    default boolean enableTelemetry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

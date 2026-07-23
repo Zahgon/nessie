@@ -30,12 +30,15 @@ import org.projectnessie.model.Content;
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableContentStoredEvent.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableContentStoredEvent.class)
 public interface ContentStoredEvent extends ContentEvent {
-  @Override
-  @Value.Default
-  default EventType getType() {
-    return EventType.CONTENT_STORED;
-  }
 
-  /** The content that was stored. */
-  Content getContent();
+    @Override
+    @Value.Default
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * The content that was stored.
+     */
+    Content getContent();
 }

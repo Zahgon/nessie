@@ -19,15 +19,14 @@ import org.projectnessie.catalog.files.api.BackendErrorStatus;
 import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 
 public class PreviousTaskExceptionMapper implements BackendExceptionMapper.Analyzer {
-  public static final PreviousTaskExceptionMapper INSTANCE = new PreviousTaskExceptionMapper();
 
-  private PreviousTaskExceptionMapper() {}
+    public static final PreviousTaskExceptionMapper INSTANCE = new PreviousTaskExceptionMapper();
 
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof PreviousTaskException previousTaskException) {
-      return BackendErrorStatus.of(previousTaskException.getErrorCode(), th);
+    private PreviousTaskExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

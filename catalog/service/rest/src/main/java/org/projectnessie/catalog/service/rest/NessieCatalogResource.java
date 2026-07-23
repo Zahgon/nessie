@@ -22,7 +22,6 @@ import static org.projectnessie.model.Content.Type.ICEBERG_TABLE;
 import static org.projectnessie.model.Validation.REF_NAME_PATH_ELEMENT_REGEX;
 import static org.projectnessie.services.authz.ApiContext.apiContext;
 import static org.projectnessie.versioned.RequestMeta.API_READ;
-
 import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
@@ -58,90 +57,29 @@ import org.projectnessie.services.authz.ApiContext;
 @Path("catalog/v1")
 public class NessieCatalogResource extends AbstractCatalogResource {
 
-  static final ApiContext CATALOG_V0 = apiContext("Catalog", 0);
+    static final ApiContext CATALOG_V0 = apiContext("Catalog", 0);
 
-  @GET
-  @Path("trees/{ref:" + REF_NAME_PATH_ELEMENT_REGEX + "}/snapshots")
-  @Produces(MediaType.APPLICATION_JSON)
-  @Blocking
-  public Multi<Object> tableSnapshots(
-      @PathParam("ref") String ref,
-      @QueryParam("key") List<ContentKey> keys,
-      @QueryParam("format") String format,
-      @QueryParam("specVersion") String specVersion)
-      throws NessieNotFoundException {
-    SnapshotReqParams reqParams = forSnapshotHttpReq(parseRefPathString(ref), format, specVersion);
+    @GET
+    @Path("trees/{ref:" + REF_NAME_PATH_ELEMENT_REGEX + "}/snapshots")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Blocking
+    public Multi<Object> tableSnapshots(@PathParam("ref") String ref, @QueryParam("key") List<ContentKey> keys, @QueryParam("format") String format, @QueryParam("specVersion") String specVersion) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    AtomicReference<Reference> effectiveReference = new AtomicReference<>();
+    @GET
+    @Path("trees/{ref:" + REF_NAME_PATH_ELEMENT_REGEX + "}/snapshot/{key}")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Blocking
+    public Uni<Response> tableSnapshot(@PathParam("ref") String ref, @PathParam("key") ContentKey key, @QueryParam("format") String format, @QueryParam("specVersion") String specVersion) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // The order of the returned items does not necessarily match the order of the requested items,
-    // Nessie's getContents() does neither.
-
-    // This operation can block --> @Blocking
-    Stream<Supplier<CompletionStage<SnapshotResponse>>> snapshots =
-        catalogService.retrieveSnapshots(
-            reqParams, keys, effectiveReference::set, API_READ, CATALOG_V0);
-
-    Multi<Object> multi =
-        Multi.createFrom()
-            .items(snapshots)
-            .capDemandsTo(2)
-            .map(Multi.createFrom()::completionStage)
-            .flatMap(m -> m)
-            .map(SnapshotResponse::entityObject)
-            .flatMap(Multi.createFrom()::optional);
-
-    // TODO This implementation just returns a "bare" array built from the `Multi`. It would be much
-    //  nicer to return a wrapping object, or at least a trailing object with additional information
-    //  like the effective reference for the Nessie Catalog response format.
-    //  See https://github.com/orgs/resteasy/discussions/4032
-
-    RestMulti.SyncRestMulti.Builder<Object> restMulti = RestMulti.fromMultiData(multi);
-    nessieResponseHeaders(effectiveReference.get(), restMulti::header);
-    return restMulti.build();
-  }
-
-  @GET
-  @Path("trees/{ref:" + REF_NAME_PATH_ELEMENT_REGEX + "}/snapshot/{key}")
-  @Produces(MediaType.APPLICATION_JSON)
-  @Blocking
-  public Uni<Response> tableSnapshot(
-      @PathParam("ref") String ref,
-      @PathParam("key") ContentKey key,
-      @QueryParam("format") String format,
-      @QueryParam("specVersion") String specVersion)
-      throws NessieNotFoundException {
-    return snapshotBased(
-        key,
-        forSnapshotHttpReq(parseRefPathString(ref), format, specVersion),
-        ICEBERG_TABLE,
-        CATALOG_V0);
-  }
-
-  @POST
-  @Path("trees/{ref:" + REF_NAME_PATH_ELEMENT_REGEX + "}/commit")
-  @Blocking
-  @Produces(MediaType.APPLICATION_JSON)
-  public Uni<Response> commit(
-      @PathParam("ref") String ref,
-      @RequestBody CatalogCommit commit,
-      @QueryParam("format") String format,
-      @QueryParam("specVersion") String specVersion)
-      throws BaseNessieClientServerException {
-
-    ParsedReference reference = parseRefPathString(ref);
-
-    SnapshotReqParams reqParams = forSnapshotHttpReq(reference, format, specVersion);
-
-    return Uni.createFrom()
-        .completionStage(
-            catalogService.commit(
-                reference,
-                commit,
-                reqParams,
-                this::updateCommitMeta,
-                CATALOG_UPDATE_ENTITY.name(),
-                CATALOG_V0))
-        .map(v -> Response.ok().build());
-  }
+    @POST
+    @Path("trees/{ref:" + REF_NAME_PATH_ELEMENT_REGEX + "}/commit")
+    @Blocking
+    @Produces(MediaType.APPLICATION_JSON)
+    public Uni<Response> commit(@PathParam("ref") String ref, @RequestBody CatalogCommit commit, @QueryParam("format") String format, @QueryParam("specVersion") String specVersion) throws BaseNessieClientServerException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

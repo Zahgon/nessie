@@ -21,7 +21,6 @@ import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.exists;
 import static java.nio.file.Files.isDirectory;
 import static java.nio.file.Files.newOutputStream;
-
 import jakarta.annotation.Nonnull;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -31,60 +30,49 @@ import java.nio.file.Paths;
 import java.util.stream.Stream;
 import org.immutables.value.Value;
 
-/** Nessie exporter that writes to individual files into an empty target directory. */
+/**
+ * Nessie exporter that writes to individual files into an empty target directory.
+ */
 @Value.Immutable
 public abstract class FileExporter implements ExportFileSupplier {
 
-  public static Builder builder() {
-    return ImmutableFileExporter.builder();
-  }
-
-  public interface Builder {
-    Builder targetDirectory(Path targetDirectory);
-
-    FileExporter build();
-  }
-
-  abstract Path targetDirectory();
-
-  @Override
-  public long fixMaxFileSize(long userProvidedMaxFileSize) {
-    return userProvidedMaxFileSize;
-  }
-
-  @Override
-  @Nonnull
-  public Path getTargetPath() {
-    return targetDirectory();
-  }
-
-  @Override
-  public void preValidate() throws IOException {
-    if (isDirectory(targetDirectory())) {
-      try (Stream<Path> listing = Files.list(targetDirectory())) {
-        checkState(
-            listing.findAny().isEmpty(),
-            "Target directory %s must be empty, but is not",
-            targetDirectory());
-      }
-    } else {
-      createDirectories(targetDirectory());
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  @Nonnull
-  public OutputStream newFileOutput(@Nonnull String fileName) throws IOException {
-    checkArgument(
-        fileName.indexOf('/') == -1 && fileName.indexOf('\\') == -1, "Directories not supported");
-    Path f = Paths.get(fileName);
-    checkArgument(!fileName.isEmpty(), "Invalid file name argument");
+    public interface Builder {
 
-    f = targetDirectory().resolve(f);
-    checkState(!exists(f), "File %s already exists", fileName);
-    return newOutputStream(f);
-  }
+        Builder targetDirectory(Path targetDirectory);
 
-  @Override
-  public void close() {}
+        FileExporter build();
+    }
+
+    abstract Path targetDirectory();
+
+    @Override
+    public long fixMaxFileSize(long userProvidedMaxFileSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Path getTargetPath() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void preValidate() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public OutputStream newFileOutput(@Nonnull String fileName) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

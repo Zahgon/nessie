@@ -37,105 +37,57 @@ import org.projectnessie.client.http.impl.HttpRuntimeConfig;
  * implementation.
  */
 final class JavaHttpClient implements org.projectnessie.client.http.HttpClient {
-  final HttpRuntimeConfig config;
-  private HttpClient client;
 
-  /**
-   * Executor used to serialize the response object to JSON.
-   *
-   * <p>Java's new {@link HttpClient} uses the {@link Flow.Publisher}/{@link Flow.Subscriber}/{@link
-   * Flow.Subscription} mechanism to write and read request and response data. We have to use that
-   * protocol. Since none of the implementations must block, writes and reads run in a separate
-   * pool.
-   *
-   * <p>Jackson has no "reactive" serialization mechanism, which means that we have to provide a
-   * custom {@link OutputStream}, which delegates {@link Flow.Subscriber#onNext(Object) writes} to
-   * the subscribing code.
-   */
-  private final ForkJoinPool writerPool;
+    final HttpRuntimeConfig config;
 
-  JavaHttpClient(HttpRuntimeConfig config) {
-    this.config = config;
+    private HttpClient client;
 
-    HttpClient.Builder clientBuilder =
-        HttpClient.newBuilder()
-            .connectTimeout(Duration.ofMillis(config.getConnectionTimeoutMillis()));
+    /**
+     * Executor used to serialize the response object to JSON.
+     *
+     * <p>Java's new {@link HttpClient} uses the {@link Flow.Publisher}/{@link Flow.Subscriber}/{@link
+     * Flow.Subscription} mechanism to write and read request and response data. We have to use that
+     * protocol. Since none of the implementations must block, writes and reads run in a separate
+     * pool.
+     *
+     * <p>Jackson has no "reactive" serialization mechanism, which means that we have to provide a
+     * custom {@link OutputStream}, which delegates {@link Flow.Subscriber#onNext(Object) writes} to
+     * the subscribing code.
+     */
+    private final ForkJoinPool writerPool;
 
-    if (config.getSslContext() != null) {
-      clientBuilder.sslContext(config.getSslContext());
-    }
-    if (config.getSslParameters() != null) {
-      clientBuilder.sslParameters(config.getSslParameters());
-    }
-
-    if (config.getFollowRedirects() != null) {
-      clientBuilder.followRedirects(
-          Redirect.valueOf(config.getFollowRedirects().toUpperCase(Locale.ROOT)));
-    }
-
-    if (config.isHttp11Only()) {
-      clientBuilder.version(Version.HTTP_1_1);
-    }
-
-    client = clientBuilder.build();
-    writerPool = new ForkJoinPool(Math.max(8, ForkJoinPool.getCommonPoolParallelism()));
-  }
-
-  @Override
-  public HttpRequest newRequest(URI baseUri) {
-    return new JavaRequest(this.config, baseUri, client::send, writerPool);
-  }
-
-  @Override
-  public URI getBaseUri() {
-    return config.getBaseUri();
-  }
-
-  @SuppressWarnings({"DataFlowIssue", "ResultOfMethodCallIgnored"})
-  @Override
-  public void close() {
-    Exception fail = null;
-    try {
-      if (client instanceof AutoCloseable) {
-        ((AutoCloseable) client).close();
-      }
-    } catch (Exception e) {
-      fail = e;
-    } finally {
-      client = null;
-    }
-
-    try {
-      config.close();
-    } catch (Exception e) {
-      if (fail == null) {
-        fail = e;
-      } else {
-        fail.addSuppressed(e);
-      }
-    } finally {
-      try {
-        writerPool.shutdown();
-        try {
-          writerPool.awaitTermination(10, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-          // populate
-          Thread.currentThread().interrupt();
+    JavaHttpClient(HttpRuntimeConfig config) {
+        this.config = config;
+        HttpClient.Builder clientBuilder = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(config.getConnectionTimeoutMillis()));
+        if (config.getSslContext() != null) {
+            clientBuilder.sslContext(config.getSslContext());
         }
-      } catch (Exception e) {
-        if (fail == null) {
-          fail = e;
-        } else {
-          fail.addSuppressed(e);
+        if (config.getSslParameters() != null) {
+            clientBuilder.sslParameters(config.getSslParameters());
         }
-      }
+        if (config.getFollowRedirects() != null) {
+            clientBuilder.followRedirects(Redirect.valueOf(config.getFollowRedirects().toUpperCase(Locale.ROOT)));
+        }
+        if (config.isHttp11Only()) {
+            clientBuilder.version(Version.HTTP_1_1);
+        }
+        client = clientBuilder.build();
+        writerPool = new ForkJoinPool(Math.max(8, ForkJoinPool.getCommonPoolParallelism()));
     }
 
-    if (fail instanceof RuntimeException) {
-      throw (RuntimeException) fail;
+    @Override
+    public HttpRequest newRequest(URI baseUri) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (fail != null) {
-      throw new RuntimeException(fail);
+
+    @Override
+    public URI getBaseUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @SuppressWarnings({ "DataFlowIssue", "ResultOfMethodCallIgnored" })
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

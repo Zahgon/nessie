@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.jdbc.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.UniqueIdObj.uniqueId;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeBytes;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
-
 import com.google.common.collect.ImmutableMap;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -33,41 +32,29 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class UniqueIdObjSerializer implements ObjSerializer<UniqueIdObj> {
 
-  public static final ObjSerializer<UniqueIdObj> INSTANCE = new UniqueIdObjSerializer();
+    public static final ObjSerializer<UniqueIdObj> INSTANCE = new UniqueIdObjSerializer();
 
-  private static final String COL_UNIQUE_SPACE = "u_space";
-  private static final String COL_UNIQUE_VALUE = "u_value";
+    private static final String COL_UNIQUE_SPACE = "u_space";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(
-          COL_UNIQUE_SPACE, JdbcColumnType.VARCHAR,
-          COL_UNIQUE_VALUE, JdbcColumnType.VARBINARY);
+    private static final String COL_UNIQUE_VALUE = "u_value";
 
-  private UniqueIdObjSerializer() {}
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_UNIQUE_SPACE, JdbcColumnType.VARCHAR, COL_UNIQUE_VALUE, JdbcColumnType.VARBINARY);
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private UniqueIdObjSerializer() {
+    }
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      UniqueIdObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    ps.setString(nameToIdx.apply(COL_UNIQUE_SPACE), obj.space());
-    serializeBytes(ps, nameToIdx.apply(COL_UNIQUE_VALUE), obj.value(), databaseSpecific);
-  }
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UniqueIdObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    return uniqueId(
-        id, referenced, rs.getString(COL_UNIQUE_SPACE), deserializeBytes(rs, COL_UNIQUE_VALUE));
-  }
+    @Override
+    public void serialize(PreparedStatement ps, UniqueIdObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UniqueIdObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

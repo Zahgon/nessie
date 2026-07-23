@@ -28,67 +28,67 @@ import java.util.function.Predicate;
 
 public final class EmptyHttpHeaders implements HttpHeaders {
 
-  private static final EmptyHttpHeaders INSTANCE = new EmptyHttpHeaders();
+    private static final EmptyHttpHeaders INSTANCE = new EmptyHttpHeaders();
 
-  private EmptyHttpHeaders() {}
+    private EmptyHttpHeaders() {
+    }
 
-  public static HttpHeaders emptyHttpHeaders() {
-    return INSTANCE;
-  }
+    public static HttpHeaders emptyHttpHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<String> getRequestHeader(String name) {
-    return null;
-  }
+    @Override
+    public List<String> getRequestHeader(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String getHeaderString(String name) {
-    return null;
-  }
+    @Override
+    public String getHeaderString(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public boolean containsHeaderString(
-      String name, String valueSeparatorRegex, Predicate<String> valuePredicate) {
-    return false;
-  }
+    @Override
+    public boolean containsHeaderString(String name, String valueSeparatorRegex, Predicate<String> valuePredicate) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public MultivaluedMap<String, String> getRequestHeaders() {
-    return new MultivaluedHashMap<>();
-  }
+    @Override
+    public MultivaluedMap<String, String> getRequestHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<MediaType> getAcceptableMediaTypes() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    public List<MediaType> getAcceptableMediaTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public List<Locale> getAcceptableLanguages() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    public List<Locale> getAcceptableLanguages() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public MediaType getMediaType() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    public MediaType getMediaType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Locale getLanguage() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    public Locale getLanguage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Map<String, Cookie> getCookies() {
-    return Map.of();
-  }
+    @Override
+    public Map<String, Cookie> getCookies() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Date getDate() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    public Date getDate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int getLength() {
-    throw new UnsupportedOperationException();
-  }
+    @Override
+    public int getLength() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

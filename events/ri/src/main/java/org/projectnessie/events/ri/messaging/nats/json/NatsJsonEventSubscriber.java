@@ -25,26 +25,29 @@ import org.projectnessie.events.ri.messaging.config.MessagingEventSubscribersCon
 import org.projectnessie.events.ri.messaging.nats.AbstractNatsEventSubscriber;
 import org.projectnessie.events.spi.EventSubscriber;
 
-/** An {@link EventSubscriber} that publishes events to a NATS stream using Json. */
+/**
+ * An {@link EventSubscriber} that publishes events to a NATS stream using Json.
+ */
 @ApplicationScoped
 public class NatsJsonEventSubscriber extends AbstractNatsEventSubscriber<Event> {
 
-  public static final String CHANNEL = "nessie-nats-json";
+    public static final String CHANNEL = "nessie-nats-json";
 
-  /** Constructor required by CDI. */
-  @SuppressWarnings("unused")
-  public NatsJsonEventSubscriber() {
-    super(null, null);
-  }
+    /**
+     * Constructor required by CDI.
+     */
+    @SuppressWarnings("unused")
+    public NatsJsonEventSubscriber() {
+        super(null, null);
+    }
 
-  @Inject
-  public NatsJsonEventSubscriber(
-      @Channel(CHANNEL) Emitter<Event> emitter, MessagingEventSubscribersConfig config) {
-    super(emitter, config.subscribers().getOrDefault(CHANNEL, EventSubscriberConfig.EMPTY));
-  }
+    @Inject
+    public NatsJsonEventSubscriber(@Channel(CHANNEL) Emitter<Event> emitter, MessagingEventSubscribersConfig config) {
+        super(emitter, config.subscribers().getOrDefault(CHANNEL, EventSubscriberConfig.EMPTY));
+    }
 
-  @Override
-  public void onEvent(Event event) {
-    fireEvent(event, event);
-  }
+    @Override
+    public void onEvent(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

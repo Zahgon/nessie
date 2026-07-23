@@ -23,20 +23,10 @@ import org.projectnessie.versioned.storage.common.config.StoreConfig;
 @ApplicationScoped
 public class RepositoryIdProvider {
 
-  /**
-   * Produces a bean containing the (system-wide) repository id.
-   *
-   * <p>A bean qualified as {@link RepositoryId} of type String is required by Nessie events
-   * notification system.
-   *
-   * <p>Currently, the bean is a singleton produced from Nessie's configuration, but this could
-   * change in the future to be a request-scoped bean, if repository-based multi-tenancy is
-   * introduced one day.
-   */
-  @Produces
-  @Singleton
-  @RepositoryId
-  public String produceRepositoryId(StoreConfig config) {
-    return config.repositoryId();
-  }
+    @Produces
+    @Singleton
+    @RepositoryId
+    public String produceRepositoryId(StoreConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

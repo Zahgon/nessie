@@ -17,7 +17,6 @@ package org.projectnessie.gc.iceberg.mocks;
 
 import static org.apache.iceberg.types.Types.NestedField.required;
 import static org.projectnessie.gc.iceberg.mocks.IcebergFileIOMocking.dataFilePath;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.nio.ByteBuffer;
@@ -44,214 +43,128 @@ import tools.jackson.databind.ObjectMapper;
 @Value.Immutable
 public abstract class MockManifestFile implements IndexedRecord {
 
-  @Nonnull
-  public abstract String path();
+    @Nonnull
+    public abstract String path();
 
-  @Value.Default
-  public int partitionSpecId() {
-    return 0;
-  }
-
-  @Value.Default
-  public ManifestContent content() {
-    return ManifestContent.DATA;
-  }
-
-  @Value.Default
-  @Nullable
-  public ByteBuffer keyMetadata() {
-    return null;
-  }
-
-  @Value.Default
-  public long length() {
-    return 42L;
-  }
-
-  @Value.Default
-  public long sequenceNumber() {
-    return 0;
-  }
-
-  @Value.Default
-  public long minSequenceNumber() {
-    return 0;
-  }
-
-  @Value.Default
-  @Nullable
-  public Long snapshotId() {
-    return 0L;
-  }
-
-  @Value.Default
-  @Nullable
-  public Integer addedFilesCount() {
-    return 0;
-  }
-
-  @Value.Default
-  @Nullable
-  public Long addedRowsCount() {
-    return 0L;
-  }
-
-  @Value.Default
-  @Nullable
-  public Integer existingFilesCount() {
-    return 0;
-  }
-
-  @Value.Default
-  @Nullable
-  public Long existingRowsCount() {
-    return 0L;
-  }
-
-  @Value.Default
-  @Nullable
-  public Integer deletedFilesCount() {
-    return 0;
-  }
-
-  @Value.Default
-  @Nullable
-  public Long deletedRowsCount() {
-    return 0L;
-  }
-
-  @Value.Default
-  public int numEntries() {
-    return 1;
-  }
-
-  public abstract String baseDataFilePath();
-
-  @Value.Auxiliary
-  public List<MockManifestEntry> manifestEntries() {
-    MockTableMetadata mockTableMeta = MockTableMetadata.empty();
-    MockPartitionSpec mockPartitionSpec = mockTableMeta.partitionSpec(0);
-    org.apache.iceberg.Schema icebergSchema = mockTableMeta.schema(0).toSchema();
-    PartitionSpec partitionSpec = mockPartitionSpec.toPartitionSpec(icebergSchema);
-    StructType partitionType = partitionSpec.partitionType();
-
-    return IntStream.range(0, numEntries())
-        .mapToObj(
-            i ->
-                ImmutableMockManifestEntry.builder()
-                    .sequenceNumber(0L)
-                    .snapshotId(0L)
-                    .filePath(dataFilePath(baseDataFilePath(), i))
-                    .partitionType(partitionType)
-                    .build())
-        .collect(Collectors.toList());
-  }
-
-  private static final ObjectMapper MAPPER = new ObjectMapper();
-
-  public void write(OutputFile output) {
-    MockTableMetadata mockTableMeta = MockTableMetadata.empty();
-    MockPartitionSpec mockPartitionSpec = mockTableMeta.partitionSpec(0);
-    org.apache.iceberg.Schema icebergSchema = mockTableMeta.schema(0).toSchema();
-    PartitionSpec partitionSpec = mockPartitionSpec.toPartitionSpec(icebergSchema);
-    StructType partitionType = partitionSpec.partitionType();
-
-    try {
-      String partitionSpecJson = PartitionSpecParser.toJson(partitionSpec);
-      JsonNode partitionSpecFields =
-          MAPPER.readValue(partitionSpecJson, JsonNode.class).get("fields");
-
-      org.apache.iceberg.Schema manifestSchema = entrySchema(partitionType);
-      try (FileAppender<Object> writer =
-          Avro.write(output)
-              .schema(manifestSchema)
-              .named("manifest_entry")
-              .meta("schema", SchemaParser.toJson(icebergSchema))
-              .meta("partition-spec", partitionSpecFields.toString())
-              .meta("partition-spec-id", String.valueOf(partitionSpecId()))
-              .meta("format-version", "2")
-              .meta("content", "deletes")
-              .overwrite()
-              .build()) {
-
-        for (MockManifestEntry entry : manifestEntries()) {
-          writer.add(entry);
-        }
-      }
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    @Value.Default
+    public int partitionSpecId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  static org.apache.iceberg.Schema entrySchema(StructType partitionType) {
-    return wrapFileSchema(fileType(partitionType));
-  }
+    @Value.Default
+    public ManifestContent content() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static org.apache.iceberg.Schema wrapFileSchema(StructType fileSchema) {
-    // this is used to build projection schemas
-    return new org.apache.iceberg.Schema(
-        MockManifestEntry.STATUS,
-        MockManifestEntry.SNAPSHOT_ID,
-        MockManifestEntry.SEQUENCE_NUMBER,
-        required(MockManifestEntry.DATA_FILE_ID, "data_file", fileSchema));
-  }
+    @Value.Default
+    @Nullable
+    public ByteBuffer keyMetadata() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static StructType fileType(StructType partitionType) {
-    return StructType.of(
-        DataFile.CONTENT.asRequired(),
-        DataFile.FILE_PATH,
-        DataFile.FILE_FORMAT,
-        required(
-            DataFile.PARTITION_ID, DataFile.PARTITION_NAME, partitionType, DataFile.PARTITION_DOC),
-        DataFile.RECORD_COUNT,
-        DataFile.FILE_SIZE,
-        DataFile.COLUMN_SIZES,
-        DataFile.VALUE_COUNTS,
-        DataFile.NULL_VALUE_COUNTS,
-        DataFile.NAN_VALUE_COUNTS,
-        DataFile.LOWER_BOUNDS,
-        DataFile.UPPER_BOUNDS,
-        DataFile.KEY_METADATA,
-        DataFile.SPLIT_OFFSETS,
-        DataFile.EQUALITY_IDS,
-        DataFile.SORT_ORDER_ID);
-  }
+    @Value.Default
+    public long length() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private static final Schema AVRO_SCHEMA =
-      AvroSchemaUtil.convert(ManifestFile.schema(), "manifest_file");
+    @Value.Default
+    public long sequenceNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Auxiliary
-  public Schema getSchema() {
-    return AVRO_SCHEMA;
-  }
+    @Value.Default
+    public long minSequenceNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void put(int i, Object v) {
-    throw new UnsupportedOperationException();
-  }
+    @Value.Default
+    @Nullable
+    public Long snapshotId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @SuppressWarnings("EnumOrdinal")
-  public Object get(int i) {
-    String field = AVRO_SCHEMA.getFields().get(i).name();
-    return switch (field) {
-      case "manifest_path" -> path();
-      case "manifest_length" -> length();
-      case "partition_spec_id" -> partitionSpecId();
-      case "content" -> content().ordinal();
-      case "sequence_number" -> sequenceNumber();
-      case "min_sequence_number" -> minSequenceNumber();
-      case "added_snapshot_id" -> snapshotId();
-      case "added_files_count" -> addedFilesCount();
-      case "existing_files_count" -> existingFilesCount();
-      case "deleted_files_count" -> deletedFilesCount();
-      case "added_rows_count" -> addedRowsCount();
-      case "existing_rows_count" -> existingRowsCount();
-      case "deleted_rows_count" -> deletedRowsCount();
-      case "partitions" -> null; // TODO ?
-      case "key_metadata" -> null; // TODO ?
-      default -> throw new IllegalArgumentException("Unknown field '" + field + "'");
-    };
-  }
+    @Value.Default
+    @Nullable
+    public Integer addedFilesCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @Nullable
+    public Long addedRowsCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @Nullable
+    public Integer existingFilesCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @Nullable
+    public Long existingRowsCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @Nullable
+    public Integer deletedFilesCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @Nullable
+    public Long deletedRowsCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    public int numEntries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public abstract String baseDataFilePath();
+
+    @Value.Auxiliary
+    public List<MockManifestEntry> manifestEntries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    public void write(OutputFile output) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static org.apache.iceberg.Schema entrySchema(StructType partitionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static org.apache.iceberg.Schema wrapFileSchema(StructType fileSchema) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static StructType fileType(StructType partitionType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static final Schema AVRO_SCHEMA = AvroSchemaUtil.convert(ManifestFile.schema(), "manifest_file");
+
+    @Override
+    @Value.Auxiliary
+    public Schema getSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void put(int i, Object v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @SuppressWarnings("EnumOrdinal")
+    public Object get(int i) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -25,13 +25,14 @@ import org.projectnessie.api.v2.params.ParsedReference;
  */
 @Value.Immutable
 public interface DecodedPrefix {
-  @Value.Parameter(order = 1)
-  ParsedReference parsedReference();
 
-  @Value.Parameter(order = 2)
-  String warehouse();
+    @Value.Parameter(order = 1)
+    ParsedReference parsedReference();
 
-  static DecodedPrefix decodedPrefix(ParsedReference parsedReference, String warehouse) {
-    return ImmutableDecodedPrefix.of(parsedReference, warehouse);
-  }
+    @Value.Parameter(order = 2)
+    String warehouse();
+
+    static DecodedPrefix decodedPrefix(ParsedReference parsedReference, String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,72 +17,54 @@ package org.projectnessie.catalog.files.adls;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Objects.requireNonNull;
-
 import java.util.Optional;
 import org.projectnessie.storage.uri.StorageUri;
 
 public final class AdlsLocation {
 
-  private final StorageUri uri;
-  private final String storageAccount;
-  private final String container;
-  private final String authority;
-  private final String path;
+    private final StorageUri uri;
 
-  private AdlsLocation(
-      StorageUri uri, String authority, String storageAccount, String container, String path) {
-    this.uri = uri;
-    this.authority = authority;
-    this.storageAccount = requireNonNull(storageAccount, "storageAccount argument missing");
-    this.container = container;
-    this.path =
-        requireNonNull(path, "path argument missing, add a trailing '/' to the storage location");
-  }
+    private final String storageAccount;
 
-  public static AdlsLocation adlsLocation(StorageUri location) {
-    checkArgument(location != null, "Invalid location: null");
-    String scheme = location.scheme();
-    checkArgument(isAdlsScheme(scheme), "Invalid ADLS scheme: %s", location);
+    private final String container;
 
-    String authority = location.requiredAuthority();
-    String[] parts = authority.split("@", -1);
-    String container;
-    String storageAccount;
-    if (parts.length > 1) {
-      container = parts[0];
-      storageAccount = parts[1];
-    } else {
-      container = null;
-      storageAccount = authority;
+    private final String authority;
+
+    private final String path;
+
+    private AdlsLocation(StorageUri uri, String authority, String storageAccount, String container, String path) {
+        this.uri = uri;
+        this.authority = authority;
+        this.storageAccount = requireNonNull(storageAccount, "storageAccount argument missing");
+        this.container = container;
+        this.path = requireNonNull(path, "path argument missing, add a trailing '/' to the storage location");
     }
 
-    String path = location.path();
-    path = path == null ? "" : path.startsWith("/") ? path.substring(1) : path;
-    return new AdlsLocation(location, authority, storageAccount, container, path);
-  }
+    public static AdlsLocation adlsLocation(StorageUri location) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static boolean isAdlsScheme(String scheme) {
-    return "abfs".equals(scheme) || "abfss".equals(scheme);
-  }
+    public static boolean isAdlsScheme(String scheme) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public StorageUri getUri() {
-    return uri;
-  }
+    public StorageUri getUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** The fully-qualified storage account name, e.g. {@code "myaccount.dfs.core.windows.net"}. */
-  public String storageAccount() {
-    return storageAccount;
-  }
+    public String storageAccount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public Optional<String> container() {
-    return Optional.ofNullable(container);
-  }
+    public Optional<String> container() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String path() {
-    return this.path;
-  }
+    public String path() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String authority() {
-    return authority;
-  }
+    public String authority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

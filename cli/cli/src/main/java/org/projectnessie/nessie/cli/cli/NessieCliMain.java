@@ -19,18 +19,7 @@ import picocli.CommandLine;
 
 public class NessieCliMain {
 
-  public static void main(String[] arguments) {
-
-    // There's no easy, better way :(
-    // Setting the usage-width to 100 chars so that URLs are not line-wrapped.
-    System.setProperty("picocli.usage.width", "100");
-
-    CommandLine commandLine = new CommandLine(new NessieCliImpl());
-    try {
-      System.exit(commandLine.execute(arguments));
-    } finally {
-      commandLine.getOut().flush();
-      commandLine.getErr().flush();
+    public static void main(String[] arguments) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

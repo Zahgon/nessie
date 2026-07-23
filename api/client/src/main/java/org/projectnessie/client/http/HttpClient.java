@@ -30,108 +30,109 @@ import javax.net.ssl.SSLParameters;
  */
 public interface HttpClient extends AutoCloseable {
 
-  enum Method {
-    GET,
-    POST,
-    PUT,
-    DELETE,
-  }
+    enum Method {
 
-  default HttpRequest newRequest() {
-    return newRequest(getBaseUri());
-  }
+        GET, POST, PUT, DELETE
+    }
 
-  HttpRequest newRequest(URI baseUri);
+    default HttpRequest newRequest() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return new HttpClientBuilderImpl();
-  }
+    HttpRequest newRequest(URI baseUri);
 
-  URI getBaseUri();
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void close();
+    URI getBaseUri();
 
-  interface Builder {
-    @SuppressWarnings("unused")
-    @CanIgnoreReturnValue
-    Builder setClientSpec(int clientSpec);
+    @Override
+    void close();
 
-    @CanIgnoreReturnValue
-    Builder setBaseUri(URI baseUri);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder setDisableCompression(boolean disableCompression);
+        @SuppressWarnings("unused")
+        @CanIgnoreReturnValue
+        Builder setClientSpec(int clientSpec);
 
-    @CanIgnoreReturnValue
-    Builder setObjectMapper(ObjectMapper mapper);
+        @CanIgnoreReturnValue
+        Builder setBaseUri(URI baseUri);
 
-    @CanIgnoreReturnValue
-    Builder setJsonView(Class<?> jsonView);
+        @CanIgnoreReturnValue
+        Builder setDisableCompression(boolean disableCompression);
 
-    @CanIgnoreReturnValue
-    Builder setResponseFactory(HttpResponseFactory responseFactory);
+        @CanIgnoreReturnValue
+        Builder setObjectMapper(ObjectMapper mapper);
 
-    @CanIgnoreReturnValue
-    Builder setSslNoCertificateVerification(boolean noCertificateVerification);
+        @CanIgnoreReturnValue
+        Builder setJsonView(Class<?> jsonView);
 
-    @CanIgnoreReturnValue
-    Builder setSslContext(SSLContext sslContext);
+        @CanIgnoreReturnValue
+        Builder setResponseFactory(HttpResponseFactory responseFactory);
 
-    @CanIgnoreReturnValue
-    Builder setSslParameters(SSLParameters sslParameters);
+        @CanIgnoreReturnValue
+        Builder setSslNoCertificateVerification(boolean noCertificateVerification);
 
-    @CanIgnoreReturnValue
-    Builder setAuthentication(HttpAuthentication authentication);
+        @CanIgnoreReturnValue
+        Builder setSslContext(SSLContext sslContext);
 
-    @CanIgnoreReturnValue
-    Builder setHttp2Upgrade(boolean http2Upgrade);
+        @CanIgnoreReturnValue
+        Builder setSslParameters(SSLParameters sslParameters);
 
-    @CanIgnoreReturnValue
-    Builder setFollowRedirects(String followRedirects);
+        @CanIgnoreReturnValue
+        Builder setAuthentication(HttpAuthentication authentication);
 
-    @SuppressWarnings("DeprecatedIsStillUsed")
-    @CanIgnoreReturnValue
-    @Deprecated
-    Builder setForceUrlConnectionClient(boolean forceUrlConnectionClient);
+        @CanIgnoreReturnValue
+        Builder setHttp2Upgrade(boolean http2Upgrade);
 
-    @CanIgnoreReturnValue
-    Builder setHttpClientName(String clientName);
+        @CanIgnoreReturnValue
+        Builder setFollowRedirects(String followRedirects);
 
-    @CanIgnoreReturnValue
-    Builder setReadTimeoutMillis(int readTimeoutMillis);
+        @SuppressWarnings("DeprecatedIsStillUsed")
+        @CanIgnoreReturnValue
+        @Deprecated
+        Builder setForceUrlConnectionClient(boolean forceUrlConnectionClient);
 
-    @CanIgnoreReturnValue
-    Builder setConnectionTimeoutMillis(int connectionTimeoutMillis);
+        @CanIgnoreReturnValue
+        Builder setHttpClientName(String clientName);
 
-    /**
-     * Register a request filter. This filter will be run before the request starts and can modify
-     * eg headers.
-     */
-    @CanIgnoreReturnValue
-    Builder addRequestFilter(RequestFilter filter);
+        @CanIgnoreReturnValue
+        Builder setReadTimeoutMillis(int readTimeoutMillis);
 
-    /**
-     * Register a response filter. This filter will be run after the request finishes and can for
-     * example handle error states.
-     */
-    @CanIgnoreReturnValue
-    Builder addResponseFilter(ResponseFilter filter);
+        @CanIgnoreReturnValue
+        Builder setConnectionTimeoutMillis(int connectionTimeoutMillis);
 
-    /**
-     * Add tracing to the client. This will load the opentracing libraries. It is not possible to
-     * remove tracing once it is added.
-     */
-    @CanIgnoreReturnValue
-    Builder addTracing();
+        /**
+         * Register a request filter. This filter will be run before the request starts and can modify
+         * eg headers.
+         */
+        @CanIgnoreReturnValue
+        Builder addRequestFilter(RequestFilter filter);
 
-    @CanIgnoreReturnValue
-    Builder setCancellationFuture(CompletionStage<?> cancellationFuture);
+        /**
+         * Register a response filter. This filter will be run after the request finishes and can for
+         * example handle error states.
+         */
+        @CanIgnoreReturnValue
+        Builder addResponseFilter(ResponseFilter filter);
 
-    @CanIgnoreReturnValue
-    Builder addCustomHeader(String header, String value);
+        /**
+         * Add tracing to the client. This will load the opentracing libraries. It is not possible to
+         * remove tracing once it is added.
+         */
+        @CanIgnoreReturnValue
+        Builder addTracing();
 
-    /** Construct an HttpClient from builder settings. */
-    HttpClient build();
-  }
+        @CanIgnoreReturnValue
+        Builder setCancellationFuture(CompletionStage<?> cancellationFuture);
+
+        @CanIgnoreReturnValue
+        Builder addCustomHeader(String header, String value);
+
+        /**
+         * Construct an HttpClient from builder settings.
+         */
+        HttpClient build();
+    }
 }

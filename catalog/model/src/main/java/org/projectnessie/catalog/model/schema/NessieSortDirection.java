@@ -29,64 +29,51 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 @JsonSerialize(using = NessieSortDirection.NessieSortDirectionSerializer.class)
 @JsonDeserialize(using = NessieSortDirection.NessieSortDirectionDeserializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = NessieSortDirection.NessieSortDirectionSerializer3.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = NessieSortDirection.NessieSortDirectionDeserializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = NessieSortDirection.NessieSortDirectionSerializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = NessieSortDirection.NessieSortDirectionDeserializer3.class)
 public interface NessieSortDirection {
-  String name();
 
-  String jsonValue();
+    String name();
 
-  String ASC_VALUE = "asc";
-  String DESC_VALUE = "desc";
-  NessieSortDirection ASC = ImmutableNessieSortDirection.of("ASC", ASC_VALUE);
-  NessieSortDirection DESC = ImmutableNessieSortDirection.of("DESC", DESC_VALUE);
+    String jsonValue();
 
-  class NessieSortDirectionSerializer extends JsonSerializer<NessieSortDirection> {
-    @Override
-    public void serialize(
-        NessieSortDirection value, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeString(value.jsonValue());
+    String ASC_VALUE = "asc";
+
+    String DESC_VALUE = "desc";
+
+    NessieSortDirection ASC = ImmutableNessieSortDirection.of("ASC", ASC_VALUE);
+
+    NessieSortDirection DESC = ImmutableNessieSortDirection.of("DESC", DESC_VALUE);
+
+    class NessieSortDirectionSerializer extends JsonSerializer<NessieSortDirection> {
+
+        @Override
+        public void serialize(NessieSortDirection value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class NessieSortDirectionDeserializer extends JsonDeserializer<NessieSortDirection> {
-    @Override
-    public NessieSortDirection deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      String text = p.getText();
-      return switch (text) {
-        case ASC_VALUE -> ASC;
-        case DESC_VALUE -> DESC;
-        default -> ImmutableNessieSortDirection.of(text, text);
-      };
-    }
-  }
+    class NessieSortDirectionDeserializer extends JsonDeserializer<NessieSortDirection> {
 
-  class NessieSortDirectionSerializer3
-      extends tools.jackson.databind.ValueSerializer<NessieSortDirection> {
-    @Override
-    public void serialize(
-        NessieSortDirection value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers) {
-      gen.writeString(value.jsonValue());
+        @Override
+        public NessieSortDirection deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class NessieSortDirectionDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<NessieSortDirection> {
-    @Override
-    public NessieSortDirection deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) {
-      String text = p.getString();
-      return switch (text) {
-        case ASC_VALUE -> ASC;
-        case DESC_VALUE -> DESC;
-        default -> ImmutableNessieSortDirection.of(text, text);
-      };
+    class NessieSortDirectionSerializer3 extends tools.jackson.databind.ValueSerializer<NessieSortDirection> {
+
+        @Override
+        public void serialize(NessieSortDirection value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    class NessieSortDirectionDeserializer3 extends tools.jackson.databind.ValueDeserializer<NessieSortDirection> {
+
+        @Override
+        public NessieSortDirection deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

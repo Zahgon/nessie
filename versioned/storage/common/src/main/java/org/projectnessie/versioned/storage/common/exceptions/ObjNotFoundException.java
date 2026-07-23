@@ -16,33 +16,30 @@
 package org.projectnessie.versioned.storage.common.exceptions;
 
 import static java.util.Arrays.asList;
-
 import jakarta.annotation.Nonnull;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.projectnessie.versioned.storage.common.persist.Obj;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 
-/** A required {@link Obj} could not be found. */
+/**
+ * A required {@link Obj} could not be found.
+ */
 public class ObjNotFoundException extends Exception {
-  private final ObjId[] objIds;
 
-  public ObjNotFoundException(@Nonnull ObjId objId) {
-    super("Object with ID " + objId + " not found");
-    this.objIds = new ObjId[] {objId};
-  }
+    private final ObjId[] objIds;
 
-  public ObjNotFoundException(@Nonnull List<ObjId> objIds) {
-    super(
-        objIds.size() == 1
-            ? "Object with ID " + objIds.get(0) + " not found"
-            : "Objects with IDs "
-                + objIds.stream().map(ObjId::toString).collect(Collectors.joining(","))
-                + " not found");
-    this.objIds = objIds.toArray(new ObjId[0]);
-  }
+    public ObjNotFoundException(@Nonnull ObjId objId) {
+        super("Object with ID " + objId + " not found");
+        this.objIds = new ObjId[] { objId };
+    }
 
-  public List<ObjId> objIds() {
-    return asList(objIds);
-  }
+    public ObjNotFoundException(@Nonnull List<ObjId> objIds) {
+        super(objIds.size() == 1 ? "Object with ID " + objIds.get(0) + " not found" : "Objects with IDs " + objIds.stream().map(ObjId::toString).collect(Collectors.joining(",")) + " not found");
+        this.objIds = objIds.toArray(new ObjId[0]);
+    }
+
+    public List<ObjId> objIds() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

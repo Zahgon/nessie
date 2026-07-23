@@ -24,35 +24,24 @@ import org.projectnessie.model.Reference;
  *
  * @since {@link NessieApiV1}
  */
-public interface GetDiffBuilder
-    extends PagingBuilder<GetDiffBuilder, DiffResponse, DiffResponse.DiffEntry>,
-        QueryBuilder<GetDiffBuilder>,
-        KeyRangeBuilder<GetDiffBuilder> {
+public interface GetDiffBuilder extends PagingBuilder<GetDiffBuilder, DiffResponse, DiffResponse.DiffEntry>, QueryBuilder<GetDiffBuilder>, KeyRangeBuilder<GetDiffBuilder> {
 
-  GetDiffBuilder fromRefName(String fromRefName);
+    GetDiffBuilder fromRefName(String fromRefName);
 
-  GetDiffBuilder fromHashOnRef(String fromHashOnRef);
+    GetDiffBuilder fromHashOnRef(String fromHashOnRef);
 
-  default GetDiffBuilder fromRef(Reference fromRef) {
-    GetDiffBuilder r = fromRefName(fromRef.getName());
-    if (fromRef.getHash() != null) {
-      r = r.fromHashOnRef(fromRef.getHash());
+    default GetDiffBuilder fromRef(Reference fromRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return r;
-  }
 
-  GetDiffBuilder toRefName(String toRefName);
+    GetDiffBuilder toRefName(String toRefName);
 
-  GetDiffBuilder toHashOnRef(String toHashOnRef);
+    GetDiffBuilder toHashOnRef(String toHashOnRef);
 
-  default GetDiffBuilder toRef(Reference toRef) {
-    GetDiffBuilder r = toRefName(toRef.getName());
-    if (toRef.getHash() != null) {
-      r = r.toHashOnRef(toRef.getHash());
+    default GetDiffBuilder toRef(Reference toRef) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return r;
-  }
 
-  @Override
-  DiffResponse get() throws NessieNotFoundException;
+    @Override
+    DiffResponse get() throws NessieNotFoundException;
 }

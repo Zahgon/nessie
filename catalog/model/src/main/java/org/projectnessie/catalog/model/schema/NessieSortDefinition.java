@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.model.schema;
 
 import static org.projectnessie.catalog.model.id.NessieIdHasher.nessieIdHasher;
-
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -32,31 +31,23 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieSortDefinition.class)
 public interface NessieSortDefinition {
 
-  int NO_SORT_ORDER_ID = -1;
+    int NO_SORT_ORDER_ID = -1;
 
-  NessieId id();
+    NessieId id();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  List<NessieSortField> columns();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    List<NessieSortField> columns();
 
-  @Value.Default
-  default int icebergSortOrderId() {
-    return NO_SORT_ORDER_ID;
-  }
+    @Value.Default
+    default int icebergSortOrderId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessieSortDefinition nessieSortDefinition(
-      List<NessieSortField> fields, int icebergSortOrderId) {
-    return nessieSortDefinition(
-        nessieIdHasher("NessieSortDefinition")
-            .hashCollection(fields)
-            .hash(icebergSortOrderId)
-            .generate(),
-        fields,
-        icebergSortOrderId);
-  }
+    static NessieSortDefinition nessieSortDefinition(List<NessieSortField> fields, int icebergSortOrderId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static NessieSortDefinition nessieSortDefinition(
-      NessieId sortDefinitionId, List<NessieSortField> fields, int icebergSortOrderId) {
-    return ImmutableNessieSortDefinition.of(sortDefinitionId, fields, icebergSortOrderId);
-  }
+    static NessieSortDefinition nessieSortDefinition(NessieId sortDefinitionId, List<NessieSortField> fields, int icebergSortOrderId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

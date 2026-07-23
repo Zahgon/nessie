@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.service.config;
 
 import static org.projectnessie.catalog.service.config.CatalogConfig.removeTrailingSlash;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
@@ -35,108 +34,64 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableCatalogConfig.class)
 public interface CatalogConfig {
 
-  /**
-   * Name of the default warehouse. This one is used when a warehouse is not specified in a query.
-   * If no default warehouse is configured and a request does not specify a warehouse, the request
-   * will fail.
-   */
-  @ConfigItem(section = "warehouseDefaults")
-  @WithName("default-warehouse")
-  Optional<String> defaultWarehouse();
+    /**
+     * Name of the default warehouse. This one is used when a warehouse is not specified in a query.
+     * If no default warehouse is configured and a request does not specify a warehouse, the request
+     * will fail.
+     */
+    @ConfigItem(section = "warehouseDefaults")
+    @WithName("default-warehouse")
+    Optional<String> defaultWarehouse();
 
-  /** Map of warehouse names to warehouse configurations. */
-  @ConfigPropertyName("warehouse-name")
-  @ConfigItem(section = "warehouses")
-  @WithName("warehouses")
-  Map<String, WarehouseConfig> warehouses();
+    /**
+     * Map of warehouse names to warehouse configurations.
+     */
+    @ConfigPropertyName("warehouse-name")
+    @ConfigItem(section = "warehouses")
+    @WithName("warehouses")
+    Map<String, WarehouseConfig> warehouses();
 
-  /**
-   * Iceberg config defaults applicable to all clients and warehouses. Any properties that are
-   * common to all iceberg clients should be included here. They will be passed to all clients on
-   * all warehouses as config defaults. These defaults can be overridden on a per-warehouse basis,
-   * see {@code iceberg-config-defaults} in <a href="#warehouses">Warehouses</a>.
-   */
-  @ConfigPropertyName("iceberg-property")
-  @ConfigItem(section = "warehouseDefaults")
-  @WithName("iceberg-config-defaults")
-  Map<String, String> icebergConfigDefaults();
+    /**
+     * Iceberg config defaults applicable to all clients and warehouses. Any properties that are
+     * common to all iceberg clients should be included here. They will be passed to all clients on
+     * all warehouses as config defaults. These defaults can be overridden on a per-warehouse basis,
+     * see {@code iceberg-config-defaults} in <a href="#warehouses">Warehouses</a>.
+     */
+    @ConfigPropertyName("iceberg-property")
+    @ConfigItem(section = "warehouseDefaults")
+    @WithName("iceberg-config-defaults")
+    Map<String, String> icebergConfigDefaults();
 
-  /**
-   * Iceberg config overrides applicable to all clients and warehouses. Any properties that are
-   * common to all iceberg clients should be included here. They will be passed to all clients on
-   * all warehouses as config overrides. These overrides can be overridden on a per-warehouse basis,
-   * see {@code iceberg-config-overrides} in <a href="#warehouses">Warehouses</a>.
-   */
-  @ConfigPropertyName("iceberg-property")
-  @ConfigItem(section = "warehouseDefaults")
-  @WithName("iceberg-config-overrides")
-  Map<String, String> icebergConfigOverrides();
+    /**
+     * Iceberg config overrides applicable to all clients and warehouses. Any properties that are
+     * common to all iceberg clients should be included here. They will be passed to all clients on
+     * all warehouses as config overrides. These overrides can be overridden on a per-warehouse basis,
+     * see {@code iceberg-config-overrides} in <a href="#warehouses">Warehouses</a>.
+     */
+    @ConfigPropertyName("iceberg-property")
+    @ConfigItem(section = "warehouseDefaults")
+    @WithName("iceberg-config-overrides")
+    Map<String, String> icebergConfigOverrides();
 
-  @Value.NonAttribute
-  @JsonIgnore
-  default CatalogConfig deepClone() {
-    ImmutableCatalogConfig.Builder b =
-        ImmutableCatalogConfig.builder().from(this).warehouses(Map.of());
-    warehouses().forEach((n, w) -> b.putWarehouse(n, ImmutableWarehouseConfig.copyOf(w)));
-    return b.build();
-  }
-
-  /**
-   * Returns the given {@code warehouse} if not-empty or the {@link #defaultWarehouse() default
-   * warehouse}. Throws an {@link IllegalStateException} if neither is given/present.
-   */
-  default String resolveWarehouseName(String warehouse) {
-    boolean hasWarehouse = warehouse != null && !warehouse.isEmpty();
-    if (hasWarehouse) {
-      return warehouse;
-    }
-    Optional<String> def = defaultWarehouse();
-    if (def.isEmpty()) {
-      throw new IllegalStateException("No default-warehouse configured");
-    }
-    return def.get();
-  }
-
-  /**
-   * Attempts to match a warehouse by name or location. If no warehouse is found, the default
-   * warehouse is returned.
-   *
-   * <p>Matching by location is required because the Iceberg REST API allows using either the name
-   * or the location to identify a warehouse.
-   */
-  default WarehouseConfig getWarehouse(String warehouse) {
-    String resolvedWarehouse = resolveWarehouseName(warehouse);
-    WarehouseConfig w = warehouses().get(resolvedWarehouse);
-    if (w != null) {
-      return w;
+    @Value.NonAttribute
+    @JsonIgnore
+    default CatalogConfig deepClone() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    // Lookup the warehouse by location (but not by the default warehouse name).
-    boolean hasWarehouse = warehouse != null && !warehouse.isEmpty();
-    if (hasWarehouse) {
-      String warehouseLocation = removeTrailingSlash(warehouse);
-      for (WarehouseConfig wc : warehouses().values()) {
-        if (wc.location().equals(warehouseLocation)) {
-          return wc;
-        }
-      }
+    default String resolveWarehouseName(String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    throw new IllegalStateException("Warehouse '" + warehouse + "' is not known");
-  }
+    default WarehouseConfig getWarehouse(String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default CatalogConfig validate() {
-    defaultWarehouse()
-        .ifPresent(
-            name -> {
-              if (!warehouses().containsKey(name)) {
-                throw new IllegalStateException("Default warehouse '" + name + "' is not defined.");
-              }
-            });
-    return this;
-  }
+    default CatalogConfig validate() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static String removeTrailingSlash(String s) {
-    return s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
-  }
+    static String removeTrailingSlash(String s) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

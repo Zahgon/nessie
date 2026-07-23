@@ -21,25 +21,21 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 final class RocksDBRepo {
 
-  private static final int STRIPES = 16;
+    private static final int STRIPES = 16;
 
-  @SuppressWarnings("UnstableApiUsage")
-  private final Striped<Lock> referencesLocks = Striped.lock(STRIPES);
+    @SuppressWarnings("UnstableApiUsage")
+    private final Striped<Lock> referencesLocks = Striped.lock(STRIPES);
 
-  @SuppressWarnings("UnstableApiUsage")
-  private final Striped<Lock> objLocks = Striped.lock(STRIPES);
+    @SuppressWarnings("UnstableApiUsage")
+    private final Striped<Lock> objLocks = Striped.lock(STRIPES);
 
-  @SuppressWarnings("UnstableApiUsage")
-  Lock referencesLock(String referenceName) {
-    Lock l = referencesLocks.get(referenceName);
-    l.lock();
-    return l;
-  }
+    @SuppressWarnings("UnstableApiUsage")
+    Lock referencesLock(String referenceName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("UnstableApiUsage")
-  public Lock objLock(ObjId id) {
-    Lock l = objLocks.get(id);
-    l.lock();
-    return l;
-  }
+    @SuppressWarnings("UnstableApiUsage")
+    public Lock objLock(ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

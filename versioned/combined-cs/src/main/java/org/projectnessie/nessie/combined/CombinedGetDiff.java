@@ -23,33 +23,21 @@ import org.projectnessie.model.DiffResponse;
 import org.projectnessie.model.Reference;
 
 final class CombinedGetDiff extends BaseGetDiffBuilder<DiffParams> {
-  private final TreeApi treeApi;
 
-  CombinedGetDiff(TreeApi treeApi) {
-    super(DiffParams::forNextPage);
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  @Override
-  protected DiffParams params() {
-    return DiffParams.builder()
-        .fromRef(Reference.toPathString(fromRefName, fromHashOnRef))
-        .toRef(Reference.toPathString(toRefName, toHashOnRef))
-        .maxRecords(maxRecords)
-        .minKey(minKey)
-        .maxKey(maxKey)
-        .prefixKey(prefixKey)
-        .filter(filter)
-        .requestedKeys(keys)
-        .build();
-  }
-
-  @Override
-  public DiffResponse get(DiffParams params) throws NessieNotFoundException {
-    try {
-      return treeApi.getDiff(params);
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    CombinedGetDiff(TreeApi treeApi) {
+        super(DiffParams::forNextPage);
+        this.treeApi = treeApi;
     }
-  }
+
+    @Override
+    protected DiffParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public DiffResponse get(DiffParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

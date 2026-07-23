@@ -26,33 +26,24 @@ import org.projectnessie.gc.tool.cli.options.EnvironmentDefaultProvider;
 import picocli.CommandLine;
 import picocli.CommandLine.Model.CommandSpec;
 
-@CommandLine.Command(
-    name = "show-sql-create-schema-script",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description = "Print DDL statements to create the schema.")
+@CommandLine.Command(name = "show-sql-create-schema-script", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "Print DDL statements to create the schema.")
 public class JdbcDumpSchema implements Callable<Integer> {
-  @CommandLine.Option(names = "--output-file")
-  Path outputFile;
 
-  @CommandLine.Spec CommandSpec commandSpec;
+    @CommandLine.Option(names = "--output-file")
+    Path outputFile;
 
-  @Override
-  public Integer call() throws Exception {
-    if (outputFile != null) {
-      try (BufferedWriter writer = Files.newBufferedWriter(outputFile)) {
-        dumpStatements(writer);
-      }
-    } else {
-      dumpStatements(commandSpec.commandLine().getOut());
+    @CommandLine.Spec
+    CommandSpec commandSpec;
+
+    @Override
+    public Integer call() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return 0;
-  }
 
-  private void dumpStatements(Writer out) throws IOException {
-    for (String statement : JdbcHelper.getCreateTableStatements().values()) {
-      out.write(statement);
-      out.write(";\n\n");
+    private void dumpStatements(Writer out) throws IOException {
+        for (String statement : JdbcHelper.getCreateTableStatements().values()) {
+            out.write(statement);
+            out.write(";\n\n");
+        }
     }
-  }
 }

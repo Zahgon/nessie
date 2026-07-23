@@ -29,27 +29,20 @@ import jakarta.inject.Named;
 
 public class EventBusConfigurer {
 
-  public static final String LOCAL_CODEC_NAME = "local";
-  public static final LocalEventBusCodec<Object> LOCAL_CODEC =
-      new LocalEventBusCodec<>(LOCAL_CODEC_NAME);
-  public static final String EVENTS_DELIVERY_OPTIONS_BEAN_NAME =
-      "nessie.beans.events.delivery-options";
+    public static final String LOCAL_CODEC_NAME = "local";
 
-  @Produces
-  @ApplicationScoped
-  @Named(EVENTS_DELIVERY_OPTIONS_BEAN_NAME)
-  public DeliveryOptions configureDeliveryOptions(Instance<Tracer> tracers) {
-    // FIXME: currently, tracing policy is ignored by Quarkus, see
-    // https://github.com/quarkusio/quarkus/issues/25417
-    // Concretely, this means that Vertx always creates send and receive spans,
-    // even if tracing is disabled.
-    return new DeliveryOptions()
-        .setLocalOnly(true)
-        .setCodecName(LOCAL_CODEC_NAME)
-        .setTracingPolicy(tracers.isResolvable() ? TracingPolicy.ALWAYS : TracingPolicy.IGNORE);
-  }
+    public static final LocalEventBusCodec<Object> LOCAL_CODEC = new LocalEventBusCodec<>(LOCAL_CODEC_NAME);
 
-  void configureEventBus(@Observes StartupEvent ev, EventBus eventBus) {
-    eventBus.registerCodec(LOCAL_CODEC);
-  }
+    public static final String EVENTS_DELIVERY_OPTIONS_BEAN_NAME = "nessie.beans.events.delivery-options";
+
+    @Produces
+    @ApplicationScoped
+    @Named(EVENTS_DELIVERY_OPTIONS_BEAN_NAME)
+    public DeliveryOptions configureDeliveryOptions(Instance<Tracer> tracers) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    void configureEventBus(@Observes StartupEvent ev, EventBus eventBus) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

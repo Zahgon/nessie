@@ -19,7 +19,6 @@ import static org.projectnessie.tools.compatibility.internal.AbstractNessieApiHo
 import static org.projectnessie.tools.compatibility.internal.AnnotatedFields.populateNessieApiFields;
 import static org.projectnessie.tools.compatibility.internal.NessieServer.nessieServer;
 import static org.projectnessie.tools.compatibility.internal.Util.classContext;
-
 import java.util.Collections;
 import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -36,35 +35,24 @@ import org.projectnessie.tools.compatibility.api.Version;
  */
 public class OlderNessieClientsExtension extends AbstractMultiVersionExtension {
 
-  @Override
-  public void beforeAll(ExtensionContext context) {
-    populateFields(context, null);
-  }
-
-  @Override
-  public void beforeEach(ExtensionContext context) {
-    populateFields(context, context.getRequiredTestInstance());
-  }
-
-  private void populateFields(ExtensionContext context, Object instance) {
-    Version version = populateNessieVersionAnnotatedFields(context, instance);
-    if (version == null) {
-      return;
+    @Override
+    public void beforeAll(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ServerKey serverKey =
-        ServerKey.forContext(context, Version.CURRENT, "In-Memory", Collections.emptyMap());
-    BooleanSupplier initializeRepository = () -> true;
+    @Override
+    public void beforeEach(ExtensionContext context) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    populateNessieApiFields(
-        context,
-        instance,
-        TargetVersion.TESTED,
-        field ->
-            apiInstanceForField(
-                classContext(context),
-                field,
-                version,
-                ctx -> nessieServer(ctx, serverKey, initializeRepository, c -> {})));
-  }
+    private void populateFields(ExtensionContext context, Object instance) {
+        Version version = populateNessieVersionAnnotatedFields(context, instance);
+        if (version == null) {
+            return;
+        }
+        ServerKey serverKey = ServerKey.forContext(context, Version.CURRENT, "In-Memory", Collections.emptyMap());
+        BooleanSupplier initializeRepository = () -> true;
+        populateNessieApiFields(context, instance, TargetVersion.TESTED, field -> apiInstanceForField(classContext(context), field, version, ctx -> nessieServer(ctx, serverKey, initializeRepository, c -> {
+        })));
+    }
 }

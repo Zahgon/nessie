@@ -33,161 +33,121 @@ import org.projectnessie.client.http.HttpClientException;
  */
 class DeviceCodeFlow extends AbstractFlow {
 
-  static final String MSG_PREFIX = "[nessie-oauth2-client] ";
+    static final String MSG_PREFIX = "[nessie-oauth2-client] ";
 
-  private static final org.slf4j.Logger LOGGER =
-      org.slf4j.LoggerFactory.getLogger(DeviceCodeFlow.class);
+    private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(DeviceCodeFlow.class);
 
-  private final PrintStream console;
-  private final Duration flowTimeout;
+    private final PrintStream console;
 
-  /**
-   * A future that will complete when fresh tokens are eventually obtained after polling the token
-   * endpoint.
-   */
-  private final CompletableFuture<Tokens> tokensFuture = new CompletableFuture<>();
+    private final Duration flowTimeout;
 
-  /**
-   * A future that will complete when the close() method is called. It is used merely to avoid
-   * closing resources multiple times. Its completion stops the internal polling loop and its
-   * executor.
-   */
-  private final CompletableFuture<Void> closeFuture = new CompletableFuture<>();
+    /**
+     * A future that will complete when fresh tokens are eventually obtained after polling the token
+     * endpoint.
+     */
+    private final CompletableFuture<Tokens> tokensFuture = new CompletableFuture<>();
 
-  /** The executor that is used to periodically poll the token endpoint. */
-  private final ScheduledExecutorService executor;
+    /**
+     * A future that will complete when the close() method is called. It is used merely to avoid
+     * closing resources multiple times. Its completion stops the internal polling loop and its
+     * executor.
+     */
+    private final CompletableFuture<Void> closeFuture = new CompletableFuture<>();
 
-  private volatile Duration pollInterval;
-  private volatile Future<?> pollFuture;
+    /**
+     * The executor that is used to periodically poll the token endpoint.
+     */
+    private final ScheduledExecutorService executor;
 
-  @SuppressWarnings("FutureReturnValueIgnored")
-  DeviceCodeFlow(OAuth2ClientConfig config) {
-    super(config);
-    this.console = config.getConsole();
-    flowTimeout = config.getDeviceCodeFlowTimeout();
-    pollInterval = config.getDeviceCodeFlowPollInterval();
-    closeFuture.thenRun(this::doClose);
-    LOGGER.debug("Device Code Flow: started");
-    executor = Executors.newSingleThreadScheduledExecutor();
-  }
+    private volatile Duration pollInterval;
 
-  @Override
-  public void close() {
-    closeFuture.complete(null);
-  }
+    private volatile Future<?> pollFuture;
 
-  private void doClose() {
-    LOGGER.debug("Device Code Flow: closing");
-    executor.shutdownNow();
-    pollFuture = null;
-    // don't close the HTTP client nor the console, they are not ours
-  }
-
-  private void abort() {
-    Future<?> pollFuture = this.pollFuture;
-    if (pollFuture != null) {
-      pollFuture.cancel(true);
+    @SuppressWarnings("FutureReturnValueIgnored")
+    DeviceCodeFlow(OAuth2ClientConfig config) {
+        super(config);
+        this.console = config.getConsole();
+        flowTimeout = config.getDeviceCodeFlowTimeout();
+        pollInterval = config.getDeviceCodeFlowPollInterval();
+        closeFuture.thenRun(this::doClose);
+        LOGGER.debug("Device Code Flow: started");
+        executor = Executors.newSingleThreadScheduledExecutor();
     }
-    tokensFuture.cancel(true);
-  }
 
-  @Override
-  @SuppressWarnings("Slf4jDoNotLogMessageOfExceptionExplicitly")
-  public Tokens fetchNewTokens(@Nullable Tokens currentTokens) {
-    DeviceCodeResponse response = invokeDeviceAuthEndpoint();
-    checkPollInterval(response.getIntervalSeconds());
-    console.println();
-    console.println(MSG_PREFIX + "======= Nessie authentication required =======");
-    console.println(MSG_PREFIX + "Browse to the following URL:");
-    console.println(MSG_PREFIX + response.getVerificationUri());
-    console.println(MSG_PREFIX + "And enter the code:");
-    console.println(MSG_PREFIX + response.getUserCode());
-    printExpirationNotice(response.getExpiresInSeconds());
-    console.println();
-    console.flush();
-    pollFuture = executor.submit(() -> pollForNewTokens(response.getDeviceCode()));
-    try {
-      return tokensFuture.get(flowTimeout.toMillis(), TimeUnit.MILLISECONDS);
-    } catch (TimeoutException e) {
-      LOGGER.error("Timed out waiting for user to authorize device.");
-      abort();
-      throw new RuntimeException("Timed out waiting for user to authorize device", e);
-    } catch (InterruptedException e) {
-      abort();
-      Thread.currentThread().interrupt();
-      throw new RuntimeException(e);
-    } catch (ExecutionException e) {
-      abort();
-      Throwable cause = e.getCause();
-      LOGGER.error("Authentication failed: {}", cause.getMessage());
-      if (cause instanceof HttpClientException httpClientException) {
-        throw httpClientException;
-      }
-      throw new RuntimeException(cause);
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private void checkPollInterval(Integer serverPollInterval) {
-    if (!config.ignoreDeviceCodeFlowServerPollInterval()
-        && serverPollInterval != null
-        && serverPollInterval > pollInterval.toSeconds()) {
-      LOGGER.debug(
-          "Device Code Flow: server requested minimum poll interval of {} seconds",
-          serverPollInterval);
-      pollInterval = Duration.ofSeconds(serverPollInterval);
+    private void doClose() {
+        LOGGER.debug("Device Code Flow: closing");
+        executor.shutdownNow();
+        pollFuture = null;
+        // don't close the HTTP client nor the console, they are not ours
     }
-  }
 
-  private void printExpirationNotice(int seconds) {
-    String exp;
-    if (seconds < 60) {
-      exp = seconds + " seconds";
-    } else if (seconds % 60 == 0) {
-      exp = seconds / 60 + " minutes";
-    } else {
-      exp = seconds / 60 + " minutes and " + seconds % 60 + " seconds";
+    private void abort() {
+        Future<?> pollFuture = this.pollFuture;
+        if (pollFuture != null) {
+            pollFuture.cancel(true);
+        }
+        tokensFuture.cancel(true);
     }
-    console.println(MSG_PREFIX + "(The code will expire in " + exp + ")");
-  }
 
-  private void pollForNewTokens(String deviceCode) {
-    try {
-      LOGGER.debug("Device Code Flow: polling for new tokens");
-      DeviceCodeTokenRequest.Builder request =
-          DeviceCodeTokenRequest.builder().deviceCode(deviceCode);
-      Tokens tokens = invokeTokenEndpoint(request, DeviceCodeTokenResponse.class);
-      LOGGER.debug("Device Code Flow: new tokens received");
-      tokensFuture.complete(tokens);
-    } catch (OAuth2Exception e) {
-      switch (e.getErrorCode()) {
-        case "authorization_pending":
-          LOGGER.debug("Device Code Flow: waiting for authorization to complete");
-          pollFuture =
-              executor.schedule(
-                  () -> pollForNewTokens(deviceCode),
-                  pollInterval.toMillis(),
-                  TimeUnit.MILLISECONDS);
-          return;
-        case "slow_down":
-          LOGGER.debug("Device Code Flow: server requested to slow down");
-          Duration pollInterval = this.pollInterval;
-          if (!config.ignoreDeviceCodeFlowServerPollInterval()) {
-            pollInterval = pollInterval.plus(pollInterval);
-            this.pollInterval = pollInterval;
-          }
-          pollFuture =
-              executor.schedule(
-                  () -> pollForNewTokens(deviceCode),
-                  pollInterval.toMillis(),
-                  TimeUnit.MILLISECONDS);
-          return;
-        case "access_denied":
-        case "expired_token":
-        default:
-          tokensFuture.completeExceptionally(e);
-      }
-    } catch (Exception e) {
-      tokensFuture.completeExceptionally(e);
+    @Override
+    @SuppressWarnings("Slf4jDoNotLogMessageOfExceptionExplicitly")
+    public Tokens fetchNewTokens(@Nullable Tokens currentTokens) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    private void checkPollInterval(Integer serverPollInterval) {
+        if (!config.ignoreDeviceCodeFlowServerPollInterval() && serverPollInterval != null && serverPollInterval > pollInterval.toSeconds()) {
+            LOGGER.debug("Device Code Flow: server requested minimum poll interval of {} seconds", serverPollInterval);
+            pollInterval = Duration.ofSeconds(serverPollInterval);
+        }
+    }
+
+    private void printExpirationNotice(int seconds) {
+        String exp;
+        if (seconds < 60) {
+            exp = seconds + " seconds";
+        } else if (seconds % 60 == 0) {
+            exp = seconds / 60 + " minutes";
+        } else {
+            exp = seconds / 60 + " minutes and " + seconds % 60 + " seconds";
+        }
+        console.println(MSG_PREFIX + "(The code will expire in " + exp + ")");
+    }
+
+    private void pollForNewTokens(String deviceCode) {
+        try {
+            LOGGER.debug("Device Code Flow: polling for new tokens");
+            DeviceCodeTokenRequest.Builder request = DeviceCodeTokenRequest.builder().deviceCode(deviceCode);
+            Tokens tokens = invokeTokenEndpoint(request, DeviceCodeTokenResponse.class);
+            LOGGER.debug("Device Code Flow: new tokens received");
+            tokensFuture.complete(tokens);
+        } catch (OAuth2Exception e) {
+            switch(e.getErrorCode()) {
+                case "authorization_pending":
+                    LOGGER.debug("Device Code Flow: waiting for authorization to complete");
+                    pollFuture = executor.schedule(() -> pollForNewTokens(deviceCode), pollInterval.toMillis(), TimeUnit.MILLISECONDS);
+                    return;
+                case "slow_down":
+                    LOGGER.debug("Device Code Flow: server requested to slow down");
+                    Duration pollInterval = this.pollInterval;
+                    if (!config.ignoreDeviceCodeFlowServerPollInterval()) {
+                        pollInterval = pollInterval.plus(pollInterval);
+                        this.pollInterval = pollInterval;
+                    }
+                    pollFuture = executor.schedule(() -> pollForNewTokens(deviceCode), pollInterval.toMillis(), TimeUnit.MILLISECONDS);
+                    return;
+                case "access_denied":
+                case "expired_token":
+                default:
+                    tokensFuture.completeExceptionally(e);
+            }
+        } catch (Exception e) {
+            tokensFuture.completeExceptionally(e);
+        }
+    }
 }

@@ -25,38 +25,26 @@ import org.projectnessie.model.Reference;
 
 final class CombinedGetEntries extends BaseGetEntriesBuilder<EntriesParams> {
 
-  private final TreeApi treeApi;
+    private final TreeApi treeApi;
 
-  CombinedGetEntries(TreeApi treeApi) {
-    super(EntriesParams::forNextPage);
-    this.treeApi = treeApi;
-  }
-
-  @Override
-  @Deprecated
-  public GetEntriesBuilder namespaceDepth(Integer namespaceDepth) {
-    throw new UnsupportedOperationException("namespaceDepth is not supported for Nessie API v2");
-  }
-
-  @Override
-  protected EntriesParams params() {
-    return EntriesParams.builder() // TODO: namespace, derive prefix
-        .filter(filter)
-        .minKey(minKey)
-        .maxKey(maxKey)
-        .prefixKey(prefixKey)
-        .requestedKeys(keys)
-        .maxRecords(maxRecords)
-        .withContent(withContent)
-        .build();
-  }
-
-  @Override
-  protected EntriesResponse get(EntriesParams p) throws NessieNotFoundException {
-    try {
-      return treeApi.getEntries(Reference.toPathString(refName, hashOnRef), p);
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    CombinedGetEntries(TreeApi treeApi) {
+        super(EntriesParams::forNextPage);
+        this.treeApi = treeApi;
     }
-  }
+
+    @Override
+    @Deprecated
+    public GetEntriesBuilder namespaceDepth(Integer namespaceDepth) {
+        throw new UnsupportedOperationException("namespaceDepth is not supported for Nessie API v2");
+    }
+
+    @Override
+    protected EntriesParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected EntriesResponse get(EntriesParams p) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

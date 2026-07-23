@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.inmemory;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Collections.singleton;
-
 import com.google.common.collect.AbstractIterator;
 import jakarta.annotation.Nonnull;
 import java.lang.reflect.Array;
@@ -42,362 +41,193 @@ import org.projectnessie.versioned.storage.common.persist.ValidatingPersist;
 
 class InmemoryPersist implements ValidatingPersist {
 
-  private final InmemoryBackend inmemory;
-  private final StoreConfig config;
+    private final InmemoryBackend inmemory;
 
-  InmemoryPersist(InmemoryBackend inmemory, StoreConfig config) {
-    this.inmemory = inmemory;
-    this.config = config;
-  }
+    private final StoreConfig config;
 
-  private String compositeKeyRepo() {
-    return InmemoryBackend.compositeKeyRepo(config.repositoryId());
-  }
-
-  private String compositeKey(String id) {
-    checkArgument(!id.isEmpty());
-    return config.repositoryId() + ':' + id;
-  }
-
-  private String compositeKey(ObjId id) {
-    return compositeKey(id.toString());
-  }
-
-  @Nonnull
-  @Override
-  public String name() {
-    return InmemoryBackendFactory.NAME;
-  }
-
-  @Override
-  @Nonnull
-  public StoreConfig config() {
-    return config;
-  }
-
-  @Override
-  public Reference fetchReference(@Nonnull String name) {
-    return inmemory.references.get(compositeKey(name));
-  }
-
-  @Override
-  @Nonnull
-  public Reference[] fetchReferences(@Nonnull String[] names) {
-    Reference[] r = new Reference[names.length];
-    for (int i = 0; i < names.length; i++) {
-      String name = names[i];
-      if (name != null) {
-        r[i] = fetchReference(name);
-      }
-    }
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
-    checkArgument(!reference.deleted(), "Deleted references must not be added");
-
-    Reference ex = inmemory.references.putIfAbsent(compositeKey(reference.name()), reference);
-    if (ex != null) {
-      throw new RefAlreadyExistsException(ex);
-    }
-    return reference;
-  }
-
-  @Override
-  @Nonnull
-  public Reference markReferenceAsDeleted(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    Reference[] result = new Reference[1];
-
-    Reference asDeleted = reference.withDeleted(true);
-
-    inmemory.references.computeIfPresent(
-        compositeKey(reference.name()),
-        (k, r) -> {
-          result[0] = r;
-          return r.pointer().equals(reference.pointer()) && !reference.deleted() ? asDeleted : r;
-        });
-
-    Reference r = result[0];
-    if (r == null) {
-      throw new RefNotFoundException(reference);
-    }
-    if (!r.pointer().equals(reference.pointer()) || r.deleted()) {
-      throw new RefConditionFailedException(r);
-    }
-    return asDeleted;
-  }
-
-  @Override
-  public void purgeReference(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    Reference[] result = new Reference[1];
-    inmemory.references.computeIfPresent(
-        compositeKey(reference.name()),
-        (k, r) -> {
-          result[0] = r;
-          return r.pointer().equals(reference.pointer()) && r.deleted() ? null : r;
-        });
-
-    Reference r = result[0];
-    if (r == null) {
-      throw new RefNotFoundException(reference);
-    }
-    if (!r.pointer().equals(reference.pointer()) || !r.deleted()) {
-      throw new RefConditionFailedException(r);
-    }
-  }
-
-  @Override
-  @Nonnull
-  public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer)
-      throws RefNotFoundException, RefConditionFailedException {
-    Reference asUpdated = reference.forNewPointer(newPointer, config);
-
-    Reference[] result = new Reference[2];
-    Reference c =
-        inmemory.references.computeIfPresent(
-            compositeKey(reference.name()),
-            (k, r) -> {
-              if (!r.deleted() && r.equals(reference)) {
-                result[0] = r;
-                r = asUpdated;
-              } else {
-                result[1] = r;
-              }
-              return r;
-            });
-
-    if (c == null) {
-      throw new RefNotFoundException(reference);
-    }
-    Reference r = result[0];
-    if (r != null) {
-      return asUpdated;
-    }
-    throw new RefConditionFailedException(result[1]);
-  }
-
-  @Nonnull
-  @Override
-  public Obj fetchObj(@Nonnull ObjId id) throws ObjNotFoundException {
-    return fetchTypedObj(id, null, Obj.class);
-  }
-
-  @Override
-  @Nonnull
-  public <T extends Obj> T fetchTypedObj(
-      @Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
-    Obj obj = inmemory.objects.get(compositeKey(id));
-    if (obj == null || (type != null && !type.equals(obj.type()))) {
-      throw new ObjNotFoundException(id);
-    }
-    @SuppressWarnings("unchecked")
-    T r = (T) obj;
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  public <T extends Obj> T[] fetchTypedObjsIfExist(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
-    @SuppressWarnings("unchecked")
-    T[] r = (T[]) Array.newInstance(typeClass, ids.length);
-    for (int i = 0; i < ids.length; i++) {
-      ObjId id = ids[i];
-      if (id == null) {
-        continue;
-      }
-      Obj o = inmemory.objects.get(compositeKey(id));
-      if (o != null && (type == null || type.equals(o.type()))) {
-        @SuppressWarnings("unchecked")
-        T typed = (T) o;
-        r[i] = typed;
-      }
-    }
-    return r;
-  }
-
-  @Override
-  public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions)
-      throws ObjTooLargeException {
-    checkArgument(obj.id() != null, "Obj to store must have a non-null ID");
-
-    if (!ignoreSoftSizeRestrictions) {
-      verifySoftRestrictions(obj);
+    InmemoryPersist(InmemoryBackend inmemory, StoreConfig config) {
+        this.inmemory = inmemory;
+        this.config = config;
     }
 
-    // -1 is a sentinel for AbstractBasePersistTests.deleteWithReferenced()
-    long referenced = obj.referenced() != -1L ? config.currentTimeMicros() : -1L;
-    Obj withReferenced = obj.withReferenced(referenced);
-
-    AtomicBoolean r = new AtomicBoolean(false);
-    inmemory.objects.compute(
-        compositeKey(obj.id()),
-        (key, oldValue) -> {
-          if (oldValue == null) {
-            return withReferenced;
-          }
-          r.set(true);
-          return withReferenced;
-        });
-
-    return !r.get();
-  }
-
-  @Override
-  @Nonnull
-  public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    boolean[] r = new boolean[objs.length];
-    for (int i = 0; i < objs.length; i++) {
-      if (objs[i] != null) {
-        r[i] = storeObj(objs[i]);
-      }
-    }
-    return r;
-  }
-
-  @Override
-  public void deleteObj(@Nonnull ObjId id) {
-    inmemory.objects.remove(compositeKey(id));
-  }
-
-  @Override
-  public void deleteObjs(@Nonnull ObjId[] ids) {
-    for (ObjId id : ids) {
-      if (id != null) {
-        deleteObj(id);
-      }
-    }
-  }
-
-  @Override
-  public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
-    verifySoftRestrictions(obj);
-    inmemory.objects.put(compositeKey(obj.id()), obj.withReferenced(config.currentTimeMicros()));
-  }
-
-  @Override
-  public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    for (Obj obj : objs) {
-      if (obj != null) {
-        upsertObj(obj);
-      }
-    }
-  }
-
-  @Override
-  public boolean deleteWithReferenced(@Nonnull Obj obj) {
-    AtomicBoolean result = new AtomicBoolean();
-    inmemory.objects.compute(
-        compositeKey(obj.id()),
-        (k, v) -> {
-          if (v == null) {
-            // not present
-            return null;
-          }
-          if (v.referenced() != obj.referenced()) {
-            return v;
-          }
-          result.set(true);
-          return null;
-        });
-    return result.get();
-  }
-
-  @Override
-  public boolean deleteConditional(@Nonnull UpdateableObj obj) {
-    return updateDeleteConditional(obj, null);
-  }
-
-  @Override
-  public boolean updateConditional(
-      @Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) {
-    ObjId id = expected.id();
-    checkArgument(id != null && id.equals(newValue.id()));
-    checkArgument(expected.type().equals(newValue.type()));
-    checkArgument(!expected.versionToken().equals(newValue.versionToken()));
-
-    return updateDeleteConditional(expected, newValue);
-  }
-
-  private boolean updateDeleteConditional(UpdateableObj expected, UpdateableObj newValue) {
-    AtomicBoolean result = new AtomicBoolean();
-    inmemory.objects.compute(
-        compositeKey(expected.id()),
-        (k, v) -> {
-          if (v == null) {
-            // not present
-            return null;
-          } else {
-            if (!v.type().equals(expected.type())) {
-              // another object type - don't touch
-              return v;
-            }
-
-            UpdateableObj uv = (UpdateableObj) v;
-            if (!uv.versionToken().equals(expected.versionToken())) {
-              // different version - don't touch
-              return v;
-            }
-
-            // same version-token --> update
-            result.set(true);
-            return newValue != null ? newValue.withReferenced(config.currentTimeMicros()) : null;
-          }
-        });
-    return result.get();
-  }
-
-  @Override
-  public void erase() {
-    inmemory.eraseRepositories(singleton(config().repositoryId()));
-  }
-
-  @Nonnull
-  @Override
-  public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
-    return new ScanAllObjectsIterator(
-        returnedObjTypes.isEmpty() ? x -> true : returnedObjTypes::contains);
-  }
-
-  private class ScanAllObjectsIterator extends AbstractIterator<Obj>
-      implements CloseableIterator<Obj> {
-
-    private final Predicate<ObjType> filter;
-
-    ScanAllObjectsIterator(Predicate<ObjType> filter) {
-      this.filter = filter;
+    private String compositeKeyRepo() {
+        return InmemoryBackend.compositeKeyRepo(config.repositoryId());
     }
 
-    final String prefix = compositeKeyRepo();
+    private String compositeKey(String id) {
+        checkArgument(!id.isEmpty());
+        return config.repositoryId() + ':' + id;
+    }
 
-    final Iterator<Map.Entry<String, Obj>> iter = inmemory.objects.entrySet().iterator();
+    private String compositeKey(ObjId id) {
+        return compositeKey(id.toString());
+    }
 
+    @Nonnull
     @Override
-    protected Obj computeNext() {
-      while (true) {
-        if (!iter.hasNext()) {
-          return endOfData();
-        }
-
-        Map.Entry<String, Obj> entry = iter.next();
-
-        String k = entry.getKey();
-        if (!k.startsWith(prefix)) {
-          continue;
-        }
-
-        Obj o = entry.getValue();
-        if (filter.test(o.type())) {
-          return o;
-        }
-      }
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void close() {}
-  }
+    @Nonnull
+    public StoreConfig config() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Reference fetchReference(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference[] fetchReferences(@Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference markReferenceAsDeleted(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void purgeReference(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public Obj fetchObj(@Nonnull ObjId id) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public <T extends Obj> T fetchTypedObj(@Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public <T extends Obj> T[] fetchTypedObjsIfExist(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deleteObj(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deleteObjs(@Nonnull ObjId[] ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteWithReferenced(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteConditional(@Nonnull UpdateableObj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private boolean updateDeleteConditional(UpdateableObj expected, UpdateableObj newValue) {
+        AtomicBoolean result = new AtomicBoolean();
+        inmemory.objects.compute(compositeKey(expected.id()), (k, v) -> {
+            if (v == null) {
+                // not present
+                return null;
+            } else {
+                if (!v.type().equals(expected.type())) {
+                    // another object type - don't touch
+                    return v;
+                }
+                UpdateableObj uv = (UpdateableObj) v;
+                if (!uv.versionToken().equals(expected.versionToken())) {
+                    // different version - don't touch
+                    return v;
+                }
+                // same version-token --> update
+                result.set(true);
+                return newValue != null ? newValue.withReferenced(config.currentTimeMicros()) : null;
+            }
+        });
+        return result.get();
+    }
+
+    @Override
+    public void erase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private class ScanAllObjectsIterator extends AbstractIterator<Obj> implements CloseableIterator<Obj> {
+
+        private final Predicate<ObjType> filter;
+
+        ScanAllObjectsIterator(Predicate<ObjType> filter) {
+            this.filter = filter;
+        }
+
+        final String prefix = compositeKeyRepo();
+
+        final Iterator<Map.Entry<String, Obj>> iter = inmemory.objects.entrySet().iterator();
+
+        @Override
+        protected Obj computeNext() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

@@ -23,33 +23,28 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockPartitionSpecField {
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("name", name())
-        .put("transform", transform())
-        .put("source-id", sourceId())
-        .put("field-id", fieldId());
-    return node;
-  }
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String name() {
-    return "name";
-  }
+    @Value.Default
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String transform() {
-    return "identity";
-  }
+    @Value.Default
+    public String transform() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public int sourceId() {
-    return 0;
-  }
+    @Value.Default
+    public int sourceId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public int fieldId() {
-    return 0;
-  }
+    @Value.Default
+    public int fieldId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -23,12 +23,12 @@ import tools.jackson.databind.deser.std.StdDeserializer;
 
 public class ObjIdDeserializer extends StdDeserializer<ObjId> {
 
-  public ObjIdDeserializer() {
-    super(ObjId.class);
-  }
+    public ObjIdDeserializer() {
+        super(ObjId.class);
+    }
 
-  @Override
-  public ObjId deserialize(JsonParser p, DeserializationContext ctx) throws JacksonException {
-    return ObjId.objIdFromByteArray(p.getBinaryValue());
-  }
+    @Override
+    public ObjId deserialize(JsonParser p, DeserializationContext ctx) throws JacksonException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

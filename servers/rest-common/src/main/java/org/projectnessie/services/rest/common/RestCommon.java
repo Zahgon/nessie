@@ -31,106 +31,33 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public final class RestCommon {
-  private static final Logger LOGGER = LoggerFactory.getLogger(RestCommon.class);
 
-  private RestCommon() {}
+    private static final Logger LOGGER = LoggerFactory.getLogger(RestCommon.class);
 
-  public static NessieError buildNessieError(
-      String message,
-      int statusCode,
-      String statusReason,
-      ErrorCode errorCode,
-      Exception e,
-      boolean includeExceptionStackTrace,
-      Function<String, String> requestHeader) {
-
-    if (message == null) {
-      message = "";
+    private RestCommon() {
     }
 
-    String stack = includeExceptionStackTrace ? Throwables.getStackTraceAsString(e) : null;
-
-    LOGGER.debug(
-        "Failure on server, propagated to client. Status: {} {}, Message: {}.",
-        statusCode,
-        statusReason,
-        message,
-        e);
-
-    NessieErrorDetails errorDetails =
-        (e instanceof ErrorCodeAware errorCodeAware) ? errorCodeAware.getErrorDetails() : null;
-    if (errorDetails != null && !isNessieClientSpec2(requestHeader)) {
-      errorDetails = null;
+    public static NessieError buildNessieError(String message, int statusCode, String statusReason, ErrorCode errorCode, Exception e, boolean includeExceptionStackTrace, Function<String, String> requestHeader) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return ImmutableNessieError.builder()
-        .message(message)
-        .status(statusCode)
-        .errorCode(errorCode)
-        .reason(statusReason)
-        .serverStackTrace(stack)
-        .errorDetails(errorDetails)
-        .build();
-  }
-
-  private static boolean isNessieClientSpec2(Function<String, String> requestHeader) {
-    String clientSpec = requestHeader.apply("Nessie-Client-Spec");
-    if (clientSpec == null) {
-      return false;
+    private static boolean isNessieClientSpec2(Function<String, String> requestHeader) {
+        String clientSpec = requestHeader.apply("Nessie-Client-Spec");
+        if (clientSpec == null) {
+            return false;
+        }
+        try {
+            int i = clientSpec.indexOf('.');
+            if (i != -1) {
+                clientSpec = clientSpec.substring(0, i);
+            }
+            return Integer.parseInt(clientSpec) >= 2;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
     }
-    try {
-      int i = clientSpec.indexOf('.');
-      if (i != -1) {
-        clientSpec = clientSpec.substring(0, i);
-      }
-      return Integer.parseInt(clientSpec) >= 2;
-    } catch (IllegalArgumentException e) {
-      return false;
+
+    public static CommitMeta.Builder updateCommitMeta(CommitMeta.Builder commitMeta, HttpHeaders httpHeaders) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
-
-  public static CommitMeta.Builder updateCommitMeta(
-      CommitMeta.Builder commitMeta, HttpHeaders httpHeaders) {
-    httpHeaders
-        .getRequestHeaders()
-        .forEach(
-            (k, v) -> {
-              if (!v.isEmpty()) {
-                String lower = k.toLowerCase(Locale.ROOT);
-                switch (lower) {
-                  case "nessie-commit-message" ->
-                      v.stream()
-                          .map(String::trim)
-                          .filter(s -> !s.isEmpty())
-                          .findFirst()
-                          .ifPresent(commitMeta::message);
-                  case "nessie-commit-authors" ->
-                      v.stream()
-                          .flatMap(s -> Arrays.stream(s.split(",")))
-                          .map(String::trim)
-                          .filter(s -> !s.isEmpty())
-                          .forEach(commitMeta::addAllAuthors);
-                  case "nessie-commit-signedoffby" ->
-                      v.stream()
-                          .flatMap(s -> Arrays.stream(s.split(",")))
-                          .map(String::trim)
-                          .filter(s -> !s.isEmpty())
-                          .forEach(commitMeta::addAllSignedOffBy);
-                  default -> {
-                    if (lower.startsWith("nessie-commit-property-")) {
-                      String prop = lower.substring("nessie-commit-property-".length()).trim();
-                      commitMeta.putAllProperties(
-                          prop,
-                          v.stream()
-                              .map(String::trim)
-                              .filter(s -> !s.isEmpty())
-                              .collect(Collectors.toList()));
-                    }
-                  }
-                }
-              }
-            });
-
-    return commitMeta;
-  }
 }

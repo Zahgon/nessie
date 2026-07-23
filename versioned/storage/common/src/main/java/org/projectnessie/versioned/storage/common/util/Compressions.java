@@ -31,99 +31,80 @@ import org.xerial.snappy.SnappyOutputStream;
 
 public final class Compressions {
 
-  public static final int KEEP_UNCOMPRESSED = 8192;
+    public static final int KEEP_UNCOMPRESSED = 8192;
 
-  private Compressions() {}
-
-  public static byte[] compressDefault(byte[] bytes, Consumer<Compression> compression) {
-    if (bytes.length <= KEEP_UNCOMPRESSED) {
-      compression.accept(Compression.NONE);
-      return bytes;
+    private Compressions() {
     }
-    Compression compr = Compression.GZIP;
-    compression.accept(compr);
-    return compress(compr, bytes);
-  }
 
-  public static byte[] compress(Compression compression, byte[] uncompressed) {
-    return switch (compression) {
-      case NONE -> uncompressed;
-      case GZIP -> gzip(uncompressed);
-      case DEFLATE -> deflate(uncompressed);
-      case SNAPPY -> snappyCompress(uncompressed);
-      default ->
-          throw new IllegalArgumentException("Compression " + compression + " not implemented");
-    };
-  }
-
-  public static byte[] uncompress(Compression compression, byte[] compressed) {
-    return switch (compression) {
-      case NONE -> compressed;
-      case GZIP -> gunzip(compressed);
-      case DEFLATE -> inflate(compressed);
-      case SNAPPY -> snappyUncompress(compressed);
-      default ->
-          throw new IllegalArgumentException("Compression " + compression + " not implemented");
-    };
-  }
-
-  private static byte[] gzip(byte[] uncompressed) {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(uncompressed.length);
-    try (OutputStream def = new GZIPOutputStream(out)) {
-      def.write(uncompressed);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    public static byte[] compressDefault(byte[] bytes, Consumer<Compression> compression) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return out.toByteArray();
-  }
 
-  private static byte[] gunzip(byte[] compressed) {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(compressed.length * 2);
-    try (InputStream gz = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
-      gz.transferTo(out);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    public static byte[] compress(Compression compression, byte[] uncompressed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return out.toByteArray();
-  }
 
-  private static byte[] deflate(byte[] uncompressed) {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(uncompressed.length);
-    try (OutputStream def = new DeflaterOutputStream(out, new Deflater(1))) {
-      def.write(uncompressed);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    public static byte[] uncompress(Compression compression, byte[] compressed) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return out.toByteArray();
-  }
 
-  private static byte[] inflate(byte[] compressed) {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(compressed.length * 2);
-    try (OutputStream def = new InflaterOutputStream(out)) {
-      def.write(compressed);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    private static byte[] gzip(byte[] uncompressed) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(uncompressed.length);
+        try (OutputStream def = new GZIPOutputStream(out)) {
+            def.write(uncompressed);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return out.toByteArray();
     }
-    return out.toByteArray();
-  }
 
-  private static byte[] snappyCompress(byte[] uncompressed) {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(uncompressed.length);
-    try (OutputStream def = new SnappyOutputStream(out)) {
-      def.write(uncompressed);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    private static byte[] gunzip(byte[] compressed) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(compressed.length * 2);
+        try (InputStream gz = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
+            gz.transferTo(out);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return out.toByteArray();
     }
-    return out.toByteArray();
-  }
 
-  private static byte[] snappyUncompress(byte[] compressed) {
-    ByteArrayOutputStream out = new ByteArrayOutputStream(compressed.length * 2);
-    try (InputStream input = new SnappyInputStream(new ByteArrayInputStream(compressed))) {
-      input.transferTo(out);
-    } catch (Exception e) {
-      throw new RuntimeException(e);
+    private static byte[] deflate(byte[] uncompressed) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(uncompressed.length);
+        try (OutputStream def = new DeflaterOutputStream(out, new Deflater(1))) {
+            def.write(uncompressed);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return out.toByteArray();
     }
-    return out.toByteArray();
-  }
+
+    private static byte[] inflate(byte[] compressed) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(compressed.length * 2);
+        try (OutputStream def = new InflaterOutputStream(out)) {
+            def.write(compressed);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return out.toByteArray();
+    }
+
+    private static byte[] snappyCompress(byte[] uncompressed) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(uncompressed.length);
+        try (OutputStream def = new SnappyOutputStream(out)) {
+            def.write(uncompressed);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return out.toByteArray();
+    }
+
+    private static byte[] snappyUncompress(byte[] compressed) {
+        ByteArrayOutputStream out = new ByteArrayOutputStream(compressed.length * 2);
+        try (InputStream input = new SnappyInputStream(new ByteArrayInputStream(compressed))) {
+            input.transferTo(out);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return out.toByteArray();
+    }
 }

@@ -25,111 +25,76 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 final class CommitHeadersImpl implements CommitHeaders {
-  private final Map<String, List<String>> map;
 
-  private CommitHeadersImpl(Map<String, List<String>> map) {
-    this.map = map;
-  }
-
-  static CommitHeaders.Builder builder() {
-    return new BuilderImpl(new HashMap<>());
-  }
-
-  static final class BuilderImpl implements CommitHeaders.Builder {
     private final Map<String, List<String>> map;
 
-    public BuilderImpl(Map<String, List<String>> map) {
-      this.map = map;
+    private CommitHeadersImpl(Map<String, List<String>> map) {
+        this.map = map;
     }
 
-    @Override
-    public CommitHeaders.Builder add(String name, String value) {
-      nameList(name).add(value);
-      return this;
+    static CommitHeaders.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public CommitHeaders.Builder from(CommitHeaders headers) {
-      CommitHeadersImpl h = (CommitHeadersImpl) headers;
-      for (Entry<String, List<String>> e : h.map.entrySet()) {
-        nameList(e.getKey()).addAll(e.getValue());
-      }
-      return this;
-    }
+    static final class BuilderImpl implements CommitHeaders.Builder {
 
-    private List<String> nameList(String name) {
-      return map.computeIfAbsent(lowerCase(name), x -> new ArrayList<>());
-    }
+        private final Map<String, List<String>> map;
 
-    @Override
-    public CommitHeaders build() {
-      return new CommitHeadersImpl(new HashMap<>(map));
-    }
-  }
-
-  @Override
-  public String getFirst(String name) {
-    List<String> el = map.get(lowerCase(name));
-    if (el == null) {
-      return null;
-    }
-    // index #0 is the capital attribute name
-    return el.get(0);
-  }
-
-  @Override
-  public List<String> getAll(String name) {
-    List<String> el = map.get(lowerCase(name));
-    if (el == null) {
-      return null;
-    }
-    return Collections.unmodifiableList(el);
-  }
-
-  @Override
-  public Set<String> keySet() {
-    return Collections.unmodifiableSet(map.keySet());
-  }
-
-  static String lowerCase(String name) {
-    return name.toLowerCase(Locale.ROOT);
-  }
-
-  @Override
-  public int hashCode() {
-    return map.hashCode();
-  }
-
-  @Override
-  public boolean equals(Object obj) {
-    if (!(obj instanceof CommitHeadersImpl o)) {
-      return false;
-    }
-    return map.equals(o.map);
-  }
-
-  @Override
-  public String toString() {
-    StringBuilder sb = new StringBuilder("CommitHeaders{");
-    boolean first = true;
-    for (Entry<String, List<String>> e : map.entrySet()) {
-      if (first) {
-        first = false;
-      } else {
-        sb.append(",");
-      }
-      sb.append(e.getKey()).append("=[");
-      boolean f = true;
-      for (String v : e.getValue()) {
-        if (f) {
-          f = false;
-        } else {
-          sb.append(",");
+        public BuilderImpl(Map<String, List<String>> map) {
+            this.map = map;
         }
-        sb.append(v);
-      }
-      sb.append(']');
+
+        @Override
+        public CommitHeaders.Builder add(String name, String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public CommitHeaders.Builder from(CommitHeaders headers) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private List<String> nameList(String name) {
+            return map.computeIfAbsent(lowerCase(name), x -> new ArrayList<>());
+        }
+
+        @Override
+        public CommitHeaders build() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-    return sb.append('}').toString();
-  }
+
+    @Override
+    public String getFirst(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public List<String> getAll(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Set<String> keySet() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static String lowerCase(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

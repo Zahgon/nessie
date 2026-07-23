@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cleanup;
 
 import static org.projectnessie.versioned.storage.cleanup.VisitedCommitFilter.ALLOW_DUPLICATE_TRAVERSALS;
-
 import jakarta.validation.constraints.NotNull;
 import org.projectnessie.nessie.immutables.NessieImmutable;
 import org.projectnessie.versioned.storage.common.persist.Persist;
@@ -27,33 +26,23 @@ import org.projectnessie.versioned.storage.common.persist.Persist;
  */
 @NessieImmutable
 public interface ReferencedObjectsContext {
-  @NotNull
-  Persist persist();
 
-  @NotNull
-  ReferencedObjectsFilter referencedObjects();
+    @NotNull
+    Persist persist();
 
-  @NotNull
-  CleanupParams params();
+    @NotNull
+    ReferencedObjectsFilter referencedObjects();
 
-  @NotNull
-  PurgeFilter purgeFilter();
+    @NotNull
+    CleanupParams params();
 
-  @NotNull
-  VisitedCommitFilter visitedCommitFilter();
+    @NotNull
+    PurgeFilter purgeFilter();
 
-  static ReferencedObjectsContext objectsResolverContext(
-      Persist persist,
-      CleanupParams params,
-      ReferencedObjectsFilter referencedObjects,
-      PurgeFilter purgeFilter) {
-    return ImmutableReferencedObjectsContext.of(
-        persist,
-        referencedObjects,
-        params,
-        purgeFilter,
-        params.allowDuplicateCommitTraversals()
-            ? ALLOW_DUPLICATE_TRAVERSALS
-            : new VisitedCommitFilterImpl());
-  }
+    @NotNull
+    VisitedCommitFilter visitedCommitFilter();
+
+    static ReferencedObjectsContext objectsResolverContext(Persist persist, CleanupParams params, ReferencedObjectsFilter referencedObjects, PurgeFilter purgeFilter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

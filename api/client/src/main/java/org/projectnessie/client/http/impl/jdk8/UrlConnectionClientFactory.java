@@ -20,23 +20,24 @@ import org.projectnessie.client.http.impl.HttpClientFactory;
 import org.projectnessie.client.http.impl.HttpRuntimeConfig;
 
 public class UrlConnectionClientFactory implements HttpClientFactory {
-  @Override
-  public HttpClient buildClient(HttpRuntimeConfig config) {
-    return new UrlConnectionClient(config);
-  }
 
-  @Override
-  public boolean available() {
-    return true;
-  }
+    @Override
+    public HttpClient buildClient(HttpRuntimeConfig config) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int priority() {
-    return 90;
-  }
+    @Override
+    public boolean available() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return "URLConnection";
-  }
+    @Override
+    public int priority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

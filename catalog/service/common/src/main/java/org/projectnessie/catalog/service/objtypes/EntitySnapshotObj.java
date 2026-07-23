@@ -17,7 +17,6 @@ package org.projectnessie.catalog.service.objtypes;
 
 import static org.projectnessie.catalog.service.objtypes.transfer.CatalogObjIds.snapshotIdForContent;
 import static org.projectnessie.versioned.storage.common.objtypes.CustomObjType.dynamicCaching;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import jakarta.annotation.Nullable;
 import org.immutables.value.Value;
@@ -32,7 +31,9 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonSerialize;
 
-/** Represents the snapshot/state of a table or view. */
+/**
+ * Represents the snapshot/state of a table or view.
+ */
 @NessieImmutable
 @JsonSerialize(as = ImmutableEntitySnapshotObj.class)
 @JsonDeserialize(as = ImmutableEntitySnapshotObj.class)
@@ -41,72 +42,60 @@ import tools.jackson.databind.annotation.JsonSerialize;
 @SuppressWarnings("immutables:subtype")
 public interface EntitySnapshotObj extends TaskObj {
 
-  @Override
-  @Value.Default
-  default ObjType type() {
-    return OBJ_TYPE;
-  }
-
-  /** The Nessie {@linkplain Content content} object from which this entity snapshot was created. */
-  @Nullable
-  Content content();
-
-  @Nullable
-  NessieEntitySnapshot<?> snapshot();
-
-  /** ID of the entity-object. */
-  @Nullable
-  ObjId entity();
-
-  ObjType OBJ_TYPE =
-      dynamicCaching(
-          "catalog-snapshot",
-          "c-s",
-          EntitySnapshotObj.class,
-          TaskObj.taskDefaultCacheExpire(),
-          c -> ObjType.NOT_CACHED);
-
-  static ObjId snapshotObjIdForContent(Content content) {
-    ObjId id = snapshotIdForContent(content);
-    if (id != null) {
-      return id;
+    @Override
+    @Value.Default
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (content instanceof Namespace) {
-      throw new IllegalArgumentException("No snapshots for Namespace: " + content);
+
+    /**
+     * The Nessie {@linkplain Content content} object from which this entity snapshot was created.
+     */
+    @Nullable
+    Content content();
+
+    @Nullable
+    NessieEntitySnapshot<?> snapshot();
+
+    /**
+     * ID of the entity-object.
+     */
+    @Nullable
+    ObjId entity();
+
+    ObjType OBJ_TYPE = dynamicCaching("catalog-snapshot", "c-s", EntitySnapshotObj.class, TaskObj.taskDefaultCacheExpire(), c -> ObjType.NOT_CACHED);
+
+    static ObjId snapshotObjIdForContent(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    throw new UnsupportedOperationException(
-        "Support for content with type "
-            + content.getType()
-            + " not implemented, content = "
-            + content);
-  }
 
-  static Builder builder() {
-    return ImmutableEntitySnapshotObj.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder extends TaskObj.Builder {
-    @CanIgnoreReturnValue
-    Builder from(EntitySnapshotObj obj);
+    interface Builder extends TaskObj.Builder {
 
-    @CanIgnoreReturnValue
-    @Override
-    Builder id(ObjId id);
+        @CanIgnoreReturnValue
+        Builder from(EntitySnapshotObj obj);
 
-    @CanIgnoreReturnValue
-    Builder snapshot(NessieEntitySnapshot<?> snapshot);
+        @CanIgnoreReturnValue
+        @Override
+        Builder id(ObjId id);
 
-    @CanIgnoreReturnValue
-    Builder entity(ObjId entity);
+        @CanIgnoreReturnValue
+        Builder snapshot(NessieEntitySnapshot<?> snapshot);
 
-    @CanIgnoreReturnValue
-    Builder content(Content content);
+        @CanIgnoreReturnValue
+        Builder entity(ObjId entity);
 
-    @CanIgnoreReturnValue
-    @Override
-    Builder taskState(TaskState taskState);
+        @CanIgnoreReturnValue
+        Builder content(Content content);
 
-    @Override
-    EntitySnapshotObj build();
-  }
+        @CanIgnoreReturnValue
+        @Override
+        Builder taskState(TaskState taskState);
+
+        @Override
+        EntitySnapshotObj build();
+    }
 }

@@ -16,15 +16,15 @@
 package org.projectnessie.catalog.model.id;
 
 import static org.projectnessie.catalog.model.id.NessieId.nessieIdFromBytes;
-
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import java.io.IOException;
 
 public final class NessieIdDeserializer extends JsonDeserializer<NessieId> {
-  @Override
-  public NessieId deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
-    return nessieIdFromBytes(p.getBinaryValue());
-  }
+
+    @Override
+    public NessieId deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

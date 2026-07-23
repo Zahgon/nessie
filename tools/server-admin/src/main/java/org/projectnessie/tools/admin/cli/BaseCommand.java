@@ -17,7 +17,6 @@ package org.projectnessie.tools.admin.cli;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.IN_MEMORY;
 import static org.projectnessie.versioned.storage.versionstore.TypeMapping.objIdToHash;
-
 import jakarta.inject.Inject;
 import java.util.concurrent.Callable;
 import org.projectnessie.quarkus.config.VersionStoreConfig;
@@ -31,51 +30,40 @@ import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.Spec;
 
 public abstract class BaseCommand implements Callable<Integer> {
-  @Inject @UninitializedRepository Persist persist;
 
-  @Inject VersionStoreConfig versionStoreConfig;
-  @Inject ServerConfig serverConfig;
+    @Inject
+    @UninitializedRepository
+    Persist persist;
 
-  @Spec CommandSpec spec;
+    @Inject
+    VersionStoreConfig versionStoreConfig;
 
-  public static final Integer EXIT_CODE_GENERIC_ERROR = 1;
-  public static final Integer EXIT_CODE_CONTENT_ERROR = 3;
-  public static final Integer EXIT_CODE_REPO_DOES_NOT_EXIST = 4;
-  public static final Integer EXIT_CODE_REPO_ALREADY_EXISTS = 100;
+    @Inject
+    ServerConfig serverConfig;
 
-  @Override
-  public abstract Integer call() throws Exception;
+    @Spec
+    CommandSpec spec;
 
-  protected void warnOnInMemory() {
-    if (versionStoreConfig.getVersionStoreType() == IN_MEMORY) {
-      spec.commandLine()
-          .getErr()
-          .println(
-              spec.commandLine()
-                  .getColorScheme()
-                  .errorText(
-                      """
-                      ****************************************************************************************
-                      ** Repository information & maintenance for an in-memory implementation is meaningless
-                      ****************************************************************************************
-                      """));
-    }
-  }
+    public static final Integer EXIT_CODE_GENERIC_ERROR = 1;
 
-  protected Hash hash(String hash, String ref) throws ReferenceNotFoundException {
-    if (hash != null) {
-      return Hash.of(hash);
+    public static final Integer EXIT_CODE_CONTENT_ERROR = 3;
+
+    public static final Integer EXIT_CODE_REPO_DOES_NOT_EXIST = 4;
+
+    public static final Integer EXIT_CODE_REPO_ALREADY_EXISTS = 100;
+
+    @Override
+    public abstract Integer call() throws Exception;
+
+    protected void warnOnInMemory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String effectiveRef = ref;
-    if (effectiveRef == null) {
-      effectiveRef = serverConfig.getDefaultBranch();
+    protected Hash hash(String hash, String ref) throws ReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return resolveRefHead(effectiveRef);
-  }
-
-  private Hash resolveRefHead(String effectiveRef) throws ReferenceNotFoundException {
-    return objIdToHash(new RefMapping(persist).resolveNamedRef(effectiveRef).pointer());
-  }
+    private Hash resolveRefHead(String effectiveRef) throws ReferenceNotFoundException {
+        return objIdToHash(new RefMapping(persist).resolveNamedRef(effectiveRef).pointer());
+    }
 }

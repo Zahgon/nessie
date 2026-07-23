@@ -27,20 +27,15 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableNessieStatisticsFile.class)
 public interface NessieStatisticsFile {
 
-  static NessieStatisticsFile statisticsFile(
-      String statisticsPath,
-      long fileSizeInBytes,
-      long fileFooterSizeInBytes,
-      List<NessieIcebergBlobMetadata> blobMetadata) {
-    return ImmutableNessieStatisticsFile.of(
-        statisticsPath, fileSizeInBytes, fileFooterSizeInBytes, blobMetadata);
-  }
+    static NessieStatisticsFile statisticsFile(String statisticsPath, long fileSizeInBytes, long fileFooterSizeInBytes, List<NessieIcebergBlobMetadata> blobMetadata) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  String statisticsPath();
+    String statisticsPath();
 
-  long fileSizeInBytes();
+    long fileSizeInBytes();
 
-  long fileFooterSizeInBytes();
+    long fileFooterSizeInBytes();
 
-  List<NessieIcebergBlobMetadata> blobMetadata();
+    List<NessieIcebergBlobMetadata> blobMetadata();
 }

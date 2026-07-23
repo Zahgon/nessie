@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.common.objtypes.IndexSegmentsO
 import static org.projectnessie.versioned.storage.common.objtypes.IndexStripe.indexStripe;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteBuffer;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
-
 import com.google.common.collect.ImmutableMap;
 import java.io.IOException;
 import java.sql.PreparedStatement;
@@ -41,60 +40,27 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class IndexSegmentsObjSerializer implements ObjSerializer<IndexSegmentsObj> {
 
-  public static final ObjSerializer<IndexSegmentsObj> INSTANCE = new IndexSegmentsObjSerializer();
+    public static final ObjSerializer<IndexSegmentsObj> INSTANCE = new IndexSegmentsObjSerializer();
 
-  private static final String COL_SEGMENTS_STRIPES = "i_stripes";
+    private static final String COL_SEGMENTS_STRIPES = "i_stripes";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(COL_SEGMENTS_STRIPES, JdbcColumnType.VARBINARY);
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_SEGMENTS_STRIPES, JdbcColumnType.VARBINARY);
 
-  private IndexSegmentsObjSerializer() {}
-
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
-
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      IndexSegmentsObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    Stripes.Builder b = Stripes.newBuilder();
-    obj.stripes().stream()
-        .map(
-            s ->
-                Stripe.newBuilder()
-                    .setFirstKey(s.firstKey().rawString())
-                    .setLastKey(s.lastKey().rawString())
-                    .setSegment(s.segment().asBytes()))
-        .forEach(b::addStripes);
-    serializeBytes(
-        ps, nameToIdx.apply(COL_SEGMENTS_STRIPES), b.build().toByteString(), databaseSpecific);
-  }
-
-  @Override
-  public IndexSegmentsObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    try {
-      Stripes stripes = Stripes.parseFrom(rs.getBytes(COL_SEGMENTS_STRIPES));
-      List<IndexStripe> stripeList =
-          stripes.getStripesList().stream()
-              .map(
-                  s ->
-                      indexStripe(
-                          keyFromString(s.getFirstKey()),
-                          keyFromString(s.getLastKey()),
-                          objIdFromByteBuffer(s.getSegment().asReadOnlyByteBuffer())))
-              .collect(Collectors.toList());
-      return indexSegments(id, referenced, stripeList);
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    private IndexSegmentsObjSerializer() {
     }
-  }
+
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void serialize(PreparedStatement ps, IndexSegmentsObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public IndexSegmentsObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

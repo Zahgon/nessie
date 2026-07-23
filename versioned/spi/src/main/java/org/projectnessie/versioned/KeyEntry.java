@@ -25,37 +25,23 @@ import org.projectnessie.model.IdentifiedContentKey;
 @Value.Immutable
 public interface KeyEntry {
 
-  @Value.Parameter(order = 1)
-  IdentifiedContentKey getKey();
+    @Value.Parameter(order = 1)
+    IdentifiedContentKey getKey();
 
-  @Nullable
-  @Value.Parameter(order = 2)
-  Content getContent();
+    @Nullable
+    @Value.Parameter(order = 2)
+    Content getContent();
 
-  @Value.Check
-  default void verify() {
-    Content content = getContent();
-    if (content == null) {
-      return;
+    @Value.Check
+    default void verify() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    IdentifiedContentKey key = getKey();
-    Preconditions.checkArgument(
-        key.type().equals(content.getType()),
-        "Content type from key '%s' does not match actual type of content: %s",
-        key.type(),
-        content);
-    Preconditions.checkArgument(
-        key.lastElement().contentId().equals(content.getId()),
-        "Content id from key '%s' does not match actual id of content: %s",
-        key,
-        content);
-  }
 
-  static KeyEntry of(IdentifiedContentKey key) {
-    return ImmutableKeyEntry.of(key, null);
-  }
+    static KeyEntry of(IdentifiedContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static KeyEntry of(IdentifiedContentKey key, @NotNull Content content) {
-    return ImmutableKeyEntry.of(key, content);
-  }
+    static KeyEntry of(IdentifiedContentKey key, @NotNull Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

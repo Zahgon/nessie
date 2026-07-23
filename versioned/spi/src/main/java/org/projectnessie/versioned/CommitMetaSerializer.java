@@ -28,33 +28,17 @@ import tools.jackson.databind.json.JsonMapper;
 
 public class CommitMetaSerializer implements Serializer<CommitMeta> {
 
-  public static final Serializer<CommitMeta> METADATA_SERIALIZER = new CommitMetaSerializer();
+    public static final Serializer<CommitMeta> METADATA_SERIALIZER = new CommitMetaSerializer();
 
-  private static final ObjectMapper MAPPER =
-      JsonMapper.builder().enable(MapperFeature.DEFAULT_VIEW_INCLUSION).build();
+    private static final ObjectMapper MAPPER = JsonMapper.builder().enable(MapperFeature.DEFAULT_VIEW_INCLUSION).build();
 
-  @Override
-  public ByteString toBytes(CommitMeta value) {
-    try (Output out = ByteString.newOutput()) {
-      // Store commit metadata using v1 format. This is to allow rolling upgrades to server
-      // versions with v2 support.
-      MAPPER.writerWithView(Views.V1.class).writeValue(out, value);
-      return out.toByteString();
-    } catch (IOException e) {
-      throw new RuntimeException(String.format("Couldn't serialize commit meta %s", value), e);
+    @Override
+    public ByteString toBytes(CommitMeta value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public CommitMeta fromBytes(ByteString bytes) {
-    try (InputStream in = bytes.newInput()) {
-      return MAPPER.readValue(in, CommitMeta.class);
-    } catch (IOException e) {
-      return ImmutableCommitMeta.builder()
-          .message("unknown")
-          .committer("unknown")
-          .hash("unknown")
-          .build();
+    @Override
+    public CommitMeta fromBytes(ByteString bytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

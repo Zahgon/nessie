@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.formats.iceberg.types;
 
 import static org.projectnessie.catalog.formats.iceberg.manifest.Avro.decimalRequiredBytes;
-
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import org.apache.avro.LogicalTypes;
@@ -27,46 +26,39 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public abstract class IcebergDecimalType extends IcebergPrimitiveType {
 
-  public abstract int precision();
+    public abstract int precision();
 
-  public abstract int scale();
+    public abstract int scale();
 
-  @Override
-  public String type() {
-    return TYPE_DECIMAL + "(" + precision() + ", " + scale() + ')';
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Lazy
-  public Schema avroSchema(int fieldId) {
-    return LogicalTypes.decimal(precision(), scale())
-        .addToSchema(
-            Schema.createFixed(
-                TYPE_DECIMAL + "_" + precision() + "_" + scale(),
-                null,
-                null,
-                decimalRequiredBytes(precision())));
-  }
+    @Override
+    @Value.Lazy
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    BigDecimal decimal = (BigDecimal) value;
-    return decimal.unscaledValue().toByteArray();
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return new BigDecimal(new BigInteger(value));
-  }
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public abstract int hashCode();
+    @Override
+    public abstract int hashCode();
 
-  @Override
-  public abstract boolean equals(Object obj);
+    @Override
+    public abstract boolean equals(Object obj);
 
-  @Override
-  public String toString() {
-    return type();
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

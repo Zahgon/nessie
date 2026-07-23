@@ -30,81 +30,34 @@ import org.projectnessie.model.Namespace;
 
 class RestV1NamespaceClient implements HttpNamespaceApi {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  RestV1NamespaceClient(HttpClient client) {
-    this.client = client;
-  }
+    RestV1NamespaceClient(HttpClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Namespace createNamespace(
-      @NotNull @jakarta.validation.constraints.NotNull NamespaceParams params,
-      @NotNull @jakarta.validation.constraints.NotNull Namespace namespace)
-      throws NessieNamespaceAlreadyExistsException, NessieReferenceNotFoundException {
-    return client
-        .newRequest()
-        .path("namespaces/namespace/{ref}/{name}")
-        .resolveTemplate("ref", params.getRefName())
-        .resolveTemplate("name", params.getNamespace().toPathString())
-        .queryParam("hashOnRef", params.getHashOnRef())
-        .put(namespace)
-        .readEntity(Namespace.class);
-  }
+    @Override
+    public Namespace createNamespace(@NotNull @jakarta.validation.constraints.NotNull NamespaceParams params, @NotNull @jakarta.validation.constraints.NotNull Namespace namespace) throws NessieNamespaceAlreadyExistsException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void deleteNamespace(
-      @NotNull @jakarta.validation.constraints.NotNull NamespaceParams params)
-      throws NessieNamespaceNotFoundException,
-          NessieNamespaceNotEmptyException,
-          NessieReferenceNotFoundException {
-    client
-        .newRequest()
-        .path("namespaces/namespace/{ref}/{name}")
-        .resolveTemplate("ref", params.getRefName())
-        .resolveTemplate("name", params.getNamespace().toPathString())
-        .delete();
-  }
+    @Override
+    public void deleteNamespace(@NotNull @jakarta.validation.constraints.NotNull NamespaceParams params) throws NessieNamespaceNotFoundException, NessieNamespaceNotEmptyException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Namespace getNamespace(
-      @NotNull @jakarta.validation.constraints.NotNull NamespaceParams params)
-      throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    return client
-        .newRequest()
-        .path("namespaces/namespace/{ref}/{name}")
-        .resolveTemplate("ref", params.getRefName())
-        .resolveTemplate("name", params.getNamespace().toPathString())
-        .queryParam("hashOnRef", params.getHashOnRef())
-        .get()
-        .readEntity(Namespace.class);
-  }
+    @Override
+    public Namespace getNamespace(@NotNull @jakarta.validation.constraints.NotNull NamespaceParams params) throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetNamespacesResponse getNamespaces(
-      @NotNull @jakarta.validation.constraints.NotNull MultipleNamespacesParams params)
-      throws NessieReferenceNotFoundException {
-    return client
-        .newRequest()
-        .path("namespaces/{ref}")
-        .resolveTemplate("ref", params.getRefName())
-        .queryParam(
-            "name", null != params.getNamespace() ? params.getNamespace().toPathString() : null)
-        .queryParam("hashOnRef", params.getHashOnRef())
-        .get()
-        .readEntity(GetNamespacesResponse.class);
-  }
+    @Override
+    public GetNamespacesResponse getNamespaces(@NotNull @jakarta.validation.constraints.NotNull MultipleNamespacesParams params) throws NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void updateProperties(
-      @NotNull @jakarta.validation.constraints.NotNull NamespaceParams params,
-      @NotNull @jakarta.validation.constraints.NotNull NamespaceUpdate namespaceUpdate)
-      throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
-    client
-        .newRequest()
-        .path("namespaces/namespace/{ref}/{name}")
-        .resolveTemplate("ref", params.getRefName())
-        .resolveTemplate("name", params.getNamespace().toPathString())
-        .queryParam("hashOnRef", params.getHashOnRef())
-        .post(namespaceUpdate);
-  }
+    @Override
+    public void updateProperties(@NotNull @jakarta.validation.constraints.NotNull NamespaceParams params, @NotNull @jakarta.validation.constraints.NotNull NamespaceUpdate namespaceUpdate) throws NessieNamespaceNotFoundException, NessieReferenceNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

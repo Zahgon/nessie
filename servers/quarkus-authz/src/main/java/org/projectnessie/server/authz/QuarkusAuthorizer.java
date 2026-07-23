@@ -33,33 +33,30 @@ import org.slf4j.LoggerFactory;
 @ApplicationScoped
 @Startup
 public class QuarkusAuthorizer implements Authorizer {
-  private static final Logger LOGGER = LoggerFactory.getLogger(QuarkusAuthorizer.class);
-  private final Authorizer authorizer;
 
-  @Inject
-  public QuarkusAuthorizer(
-      QuarkusNessieAuthorizationConfig config, @Any Instance<Authorizer> authorizers) {
-    if (config.enabled()) {
-      if (authorizers.isUnsatisfied()) {
-        throw new IllegalStateException("No Nessie Authorizer available");
-      }
-      Instance<Authorizer> authorizerInstance =
-          authorizers.select(new AuthorizerType.Literal(config.authorizationType()));
-      if (authorizerInstance.isUnsatisfied()) {
-        throw new IllegalStateException(
-            "No Nessie Authorizer of type '" + config.authorizationType() + "' available");
-      }
+    private static final Logger LOGGER = LoggerFactory.getLogger(QuarkusAuthorizer.class);
 
-      LOGGER.info("Using Nessie {} Authorizer", config.authorizationType());
+    private final Authorizer authorizer;
 
-      this.authorizer = authorizerInstance.get();
-    } else {
-      this.authorizer = (context, apiContext) -> AbstractBatchAccessChecker.NOOP_ACCESS_CHECKER;
+    @Inject
+    public QuarkusAuthorizer(QuarkusNessieAuthorizationConfig config, @Any Instance<Authorizer> authorizers) {
+        if (config.enabled()) {
+            if (authorizers.isUnsatisfied()) {
+                throw new IllegalStateException("No Nessie Authorizer available");
+            }
+            Instance<Authorizer> authorizerInstance = authorizers.select(new AuthorizerType.Literal(config.authorizationType()));
+            if (authorizerInstance.isUnsatisfied()) {
+                throw new IllegalStateException("No Nessie Authorizer of type '" + config.authorizationType() + "' available");
+            }
+            LOGGER.info("Using Nessie {} Authorizer", config.authorizationType());
+            this.authorizer = authorizerInstance.get();
+        } else {
+            this.authorizer = (context, apiContext) -> AbstractBatchAccessChecker.NOOP_ACCESS_CHECKER;
+        }
     }
-  }
 
-  @Override
-  public BatchAccessChecker startAccessCheck(AccessContext context, ApiContext apiContext) {
-    return this.authorizer.startAccessCheck(context, apiContext);
-  }
+    @Override
+    public BatchAccessChecker startAccessCheck(AccessContext context, ApiContext apiContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

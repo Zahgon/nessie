@@ -21,27 +21,22 @@ import org.projectnessie.model.CommitMeta;
 import org.projectnessie.model.ImmutableOperations;
 import org.projectnessie.model.Operation;
 
-public abstract class BaseCommitMultipleOperationsBuilder
-    extends BaseOnBranchBuilder<CommitMultipleOperationsBuilder>
-    implements CommitMultipleOperationsBuilder {
+public abstract class BaseCommitMultipleOperationsBuilder extends BaseOnBranchBuilder<CommitMultipleOperationsBuilder> implements CommitMultipleOperationsBuilder {
 
-  protected final ImmutableOperations.Builder operations = ImmutableOperations.builder();
+    protected final ImmutableOperations.Builder operations = ImmutableOperations.builder();
 
-  @Override
-  public CommitMultipleOperationsBuilder commitMeta(CommitMeta commitMeta) {
-    operations.commitMeta(commitMeta);
-    return this;
-  }
+    @Override
+    public CommitMultipleOperationsBuilder commitMeta(CommitMeta commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CommitMultipleOperationsBuilder operations(List<Operation> operations) {
-    this.operations.addAllOperations(operations);
-    return this;
-  }
+    @Override
+    public CommitMultipleOperationsBuilder operations(List<Operation> operations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CommitMultipleOperationsBuilder operation(Operation operation) {
-    operations.addOperations(operation);
-    return this;
-  }
+    @Override
+    public CommitMultipleOperationsBuilder operation(Operation operation) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

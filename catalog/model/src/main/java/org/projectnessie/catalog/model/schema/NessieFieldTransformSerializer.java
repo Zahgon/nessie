@@ -24,16 +24,14 @@ import com.fasterxml.jackson.databind.jsonFormatVisitors.JsonFormatVisitorWrappe
 import java.io.IOException;
 
 public final class NessieFieldTransformSerializer extends JsonSerializer<NessieFieldTransform> {
-  @Override
-  public void serialize(
-      NessieFieldTransform value, JsonGenerator gen, SerializerProvider serializers)
-      throws IOException {
-    gen.writeString(value.toString());
-  }
 
-  @Override
-  public void acceptJsonFormatVisitor(JsonFormatVisitorWrapper visitor, JavaType type)
-      throws JsonMappingException {
-    visitor.expectStringFormat(type);
-  }
+    @Override
+    public void serialize(NessieFieldTransform value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void acceptJsonFormatVisitor(JsonFormatVisitorWrapper visitor, JavaType type) throws JsonMappingException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

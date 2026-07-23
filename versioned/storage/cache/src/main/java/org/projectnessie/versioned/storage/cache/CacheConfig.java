@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.cache;
 
 import static com.google.common.base.Preconditions.checkState;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
@@ -28,78 +27,67 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface CacheConfig {
 
-  String INVALID_REFERENCE_NEGATIVE_TTL =
-      "Cache reference-negative-TTL must only be present, if reference-TTL is configured, and must only be positive.";
-  String INVALID_REFERENCE_TTL = "Cache reference-TTL must be positive, if present.";
+    String INVALID_REFERENCE_NEGATIVE_TTL = "Cache reference-negative-TTL must only be present, if reference-TTL is configured, and must only be positive.";
 
-  long capacityMb();
+    String INVALID_REFERENCE_TTL = "Cache reference-TTL must be positive, if present.";
 
-  Optional<MeterRegistry> meterRegistry();
+    long capacityMb();
 
-  Optional<Duration> referenceTtl();
+    Optional<MeterRegistry> meterRegistry();
 
-  Optional<Duration> referenceNegativeTtl();
+    Optional<Duration> referenceTtl();
 
-  Optional<Boolean> enableSoftReferences();
+    Optional<Duration> referenceNegativeTtl();
 
-  double cacheCapacityOvershoot();
+    Optional<Boolean> enableSoftReferences();
 
-  @Value.Default
-  default LongSupplier clockNanos() {
-    return System::nanoTime;
-  }
+    double cacheCapacityOvershoot();
 
-  /**
-   * Executor used by Caffeine, see {@link
-   * com.github.benmanes.caffeine.cache.Caffeine#executor(Executor)}, only present for targeted
-   * tests.
-   */
-  @Value.Default
-  default Executor executor() {
-    return Runnable::run;
-  }
+    @Value.Default
+    default LongSupplier clockNanos() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static Builder builder() {
-    return ImmutableCacheConfig.builder();
-  }
+    @Value.Default
+    default Executor executor() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Check
-  default void check() {
-    referenceTtl()
-        .ifPresent(ttl -> checkState(ttl.compareTo(Duration.ZERO) > 0, INVALID_REFERENCE_TTL));
-    referenceNegativeTtl()
-        .ifPresent(
-            ttl ->
-                checkState(
-                    referenceTtl().isPresent() && ttl.compareTo(Duration.ZERO) > 0,
-                    INVALID_REFERENCE_NEGATIVE_TTL));
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder capacityMb(long capacityMb);
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder meterRegistry(MeterRegistry meterRegistry);
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder referenceTtl(Duration referenceTtl);
+        @CanIgnoreReturnValue
+        Builder capacityMb(long capacityMb);
 
-    @CanIgnoreReturnValue
-    Builder referenceNegativeTtl(Duration referenceNegativeTtl);
+        @CanIgnoreReturnValue
+        Builder meterRegistry(MeterRegistry meterRegistry);
 
-    @CanIgnoreReturnValue
-    Builder clockNanos(LongSupplier clockNanos);
+        @CanIgnoreReturnValue
+        Builder referenceTtl(Duration referenceTtl);
 
-    @CanIgnoreReturnValue
-    Builder enableSoftReferences(boolean enableSoftReferences);
+        @CanIgnoreReturnValue
+        Builder referenceNegativeTtl(Duration referenceNegativeTtl);
 
-    @CanIgnoreReturnValue
-    Builder cacheCapacityOvershoot(double cacheCapacityOvershoot);
+        @CanIgnoreReturnValue
+        Builder clockNanos(LongSupplier clockNanos);
 
-    @CanIgnoreReturnValue
-    Builder executor(Executor executor);
+        @CanIgnoreReturnValue
+        Builder enableSoftReferences(boolean enableSoftReferences);
 
-    CacheConfig build();
-  }
+        @CanIgnoreReturnValue
+        Builder cacheCapacityOvershoot(double cacheCapacityOvershoot);
+
+        @CanIgnoreReturnValue
+        Builder executor(Executor executor);
+
+        CacheConfig build();
+    }
 }

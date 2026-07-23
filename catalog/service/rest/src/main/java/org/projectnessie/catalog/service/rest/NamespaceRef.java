@@ -47,26 +47,26 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
  */
 @NessieImmutable
 public interface NamespaceRef {
-  @Value.Parameter(order = 1)
-  Namespace namespace();
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String referenceName();
+    @Value.Parameter(order = 1)
+    Namespace namespace();
 
-  @Value.Parameter(order = 3)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String hashWithRelativeSpec();
+    @Value.Parameter(order = 2)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String referenceName();
 
-  @Value.Parameter(order = 4)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String warehouse();
+    @Value.Parameter(order = 3)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String hashWithRelativeSpec();
 
-  static NamespaceRef namespaceRef(
-      Namespace namespace, String referenceName, String hashWithRelativeSpec, String warehouse) {
-    return ImmutableNamespaceRef.of(namespace, referenceName, hashWithRelativeSpec, warehouse);
-  }
+    @Value.Parameter(order = 4)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String warehouse();
+
+    static NamespaceRef namespaceRef(Namespace namespace, String referenceName, String hashWithRelativeSpec, String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

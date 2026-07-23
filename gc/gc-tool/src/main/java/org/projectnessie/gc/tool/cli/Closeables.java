@@ -19,40 +19,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Closeables implements AutoCloseable {
-  private final List<AutoCloseable> autoCloseables = new ArrayList<>();
 
-  @Override
-  public void close() throws Exception {
-    try {
-      Exception ex = null;
-      for (int i = autoCloseables.size() - 1; i >= 0; i--) {
-        try {
-          autoCloseables.get(i).close();
-        } catch (Exception e) {
-          if (ex == null) {
-            ex = e;
-          } else {
-            ex.addSuppressed(e);
-          }
-        }
-      }
-      if (ex != null) {
-        throw ex;
-      }
-    } finally {
-      autoCloseables.clear();
+    private final List<AutoCloseable> autoCloseables = new ArrayList<>();
+
+    @Override
+    public void close() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public <T extends AutoCloseable> T add(T autoCloseable) {
-    autoCloseables.add(autoCloseable);
-    return autoCloseable;
-  }
-
-  public <T> T maybeAdd(T maybeAutoCloseable) {
-    if (maybeAutoCloseable instanceof AutoCloseable autoCloseable) {
-      autoCloseables.add(autoCloseable);
+    public <T extends AutoCloseable> T add(T autoCloseable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return maybeAutoCloseable;
-  }
+
+    public <T> T maybeAdd(T maybeAutoCloseable) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.ROCKSDB;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.projectnessie.quarkus.config.QuarkusRocksConfig;
@@ -29,12 +28,11 @@ import org.projectnessie.versioned.storage.rocksdb.RocksDBBackendFactory;
 @Dependent
 public class RocksDBBackendBuilder implements BackendBuilder {
 
-  @Inject QuarkusRocksConfig config;
+    @Inject
+    QuarkusRocksConfig config;
 
-  @Override
-  public Backend buildBackend() {
-    RocksDBBackendFactory factory = new RocksDBBackendFactory();
-    RocksDBBackendConfig c = RocksDBBackendConfig.builder().from(config).build();
-    return factory.buildBackend(c);
-  }
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

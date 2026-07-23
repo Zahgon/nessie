@@ -18,24 +18,17 @@ package org.projectnessie.server.filters;
 import io.quarkus.vertx.web.RouteFilter;
 import io.vertx.ext.web.RoutingContext;
 
-/** Routes UI routes to http page. */
+/**
+ * Routes UI routes to http page.
+ */
 public class SinglePageAppRoutingFilter {
 
-  // maintain list of base paths that should serve root html.
-  // must be updated as more UI paths are introduced
-  private static final String[] UI_ROUTES = {"/tree", "/content", "/notfound", "/commits"};
+    // maintain list of base paths that should serve root html.
+    // must be updated as more UI paths are introduced
+    private static final String[] UI_ROUTES = { "/tree", "/content", "/notfound", "/commits" };
 
-  @RouteFilter(100)
-  void rerouteUiPaths(RoutingContext rc) {
-    final String path = rc.normalizedPath();
-    for (String prefix : UI_ROUTES) {
-      if (path.startsWith(prefix)) {
-        rc.reroute("/");
-        return;
-      }
+    @RouteFilter(100)
+    void rerouteUiPaths(RoutingContext rc) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    // default routing
-    rc.next();
-  }
 }

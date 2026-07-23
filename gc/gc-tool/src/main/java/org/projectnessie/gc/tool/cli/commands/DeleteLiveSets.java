@@ -22,25 +22,11 @@ import org.projectnessie.gc.tool.cli.options.EnvironmentDefaultProvider;
 import picocli.CommandLine;
 import picocli.CommandLine.Help.Ansi;
 
-@CommandLine.Command(
-    name = "delete",
-    mixinStandardHelpOptions = true,
-    defaultValueProvider = EnvironmentDefaultProvider.class,
-    description = "Delete a live-set, " + "must not be used with the in-memory contents-storage.")
+@CommandLine.Command(name = "delete", mixinStandardHelpOptions = true, defaultValueProvider = EnvironmentDefaultProvider.class, description = "Delete a live-set, " + "must not be used with the in-memory contents-storage.")
 public class DeleteLiveSets extends BaseLiveSetCommand {
 
-  @Override
-  protected Integer call(
-      LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
-    out.println("Deleting live content set " + liveContentSet.id());
-    listLiveContentSets(commandSpec, Stream.of(liveContentSet));
-
-    liveContentSet.delete();
-
-    out.println(
-        Ansi.AUTO.text(
-            "@|bold,green Live content set " + liveContentSet.id() + "successfully deleted.|@"));
-
-    return 0;
-  }
+    @Override
+    protected Integer call(LiveContentSet liveContentSet, LiveContentSetsRepository liveContentSetsRepository) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

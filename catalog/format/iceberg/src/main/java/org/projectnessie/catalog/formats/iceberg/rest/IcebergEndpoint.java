@@ -31,66 +31,51 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 @JsonSerialize(using = IcebergEndpoint.IcebergEndpointSerializer.class)
-@tools.jackson.databind.annotation.JsonSerialize(
-    using = IcebergEndpoint.IcebergEndpointSerializer3.class)
+@tools.jackson.databind.annotation.JsonSerialize(using = IcebergEndpoint.IcebergEndpointSerializer3.class)
 @JsonDeserialize(using = IcebergEndpoint.IcebergEndpointDeserializer.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    using = IcebergEndpoint.IcebergEndpointDeserializer3.class)
+@tools.jackson.databind.annotation.JsonDeserialize(using = IcebergEndpoint.IcebergEndpointDeserializer3.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergEndpoint {
-  String httpMethod();
 
-  String path();
+    String httpMethod();
 
-  static IcebergEndpoint icebergEndpoint(String httpMethod, String path) {
-    return ImmutableIcebergEndpoint.of(httpMethod, path);
-  }
+    String path();
 
-  class IcebergEndpointSerializer extends JsonSerializer<IcebergEndpoint> {
-    @Override
-    public void serialize(IcebergEndpoint value, JsonGenerator gen, SerializerProvider serializers)
-        throws IOException {
-      gen.writeString(value.httpMethod() + " " + value.path());
+    static IcebergEndpoint icebergEndpoint(String httpMethod, String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  class IcebergEndpointDeserializer extends JsonDeserializer<IcebergEndpoint> {
-    @Override
-    public IcebergEndpoint deserialize(JsonParser p, DeserializationContext ctxt)
-        throws IOException {
-      String val = p.getValueAsString();
-      int i = val.indexOf(' ');
-      String method = val.substring(0, i);
-      String path = val.substring(i + 1);
-      return icebergEndpoint(method, path);
-    }
-  }
+    class IcebergEndpointSerializer extends JsonSerializer<IcebergEndpoint> {
 
-  class IcebergEndpointSerializer3 extends tools.jackson.databind.ValueSerializer<IcebergEndpoint> {
-    @Override
-    public void serialize(
-        IcebergEndpoint value,
-        tools.jackson.core.JsonGenerator gen,
-        tools.jackson.databind.SerializationContext serializers)
-        throws tools.jackson.core.JacksonException {
-      gen.writeString(value.httpMethod() + " " + value.path());
+        @Override
+        public void serialize(IcebergEndpoint value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 
-  class IcebergEndpointDeserializer3
-      extends tools.jackson.databind.ValueDeserializer<IcebergEndpoint> {
-    @Override
-    public IcebergEndpoint deserialize(
-        tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt)
-        throws tools.jackson.core.JacksonException {
-      String val = p.getValueAsString();
-      int i = val.indexOf(' ');
-      String method = val.substring(0, i);
-      String path = val.substring(i + 1);
-      return icebergEndpoint(method, path);
+    class IcebergEndpointDeserializer extends JsonDeserializer<IcebergEndpoint> {
+
+        @Override
+        public IcebergEndpoint deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
+
+    class IcebergEndpointSerializer3 extends tools.jackson.databind.ValueSerializer<IcebergEndpoint> {
+
+        @Override
+        public void serialize(IcebergEndpoint value, tools.jackson.core.JsonGenerator gen, tools.jackson.databind.SerializationContext serializers) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    class IcebergEndpointDeserializer3 extends tools.jackson.databind.ValueDeserializer<IcebergEndpoint> {
+
+        @Override
+        public IcebergEndpoint deserialize(tools.jackson.core.JsonParser p, tools.jackson.databind.DeserializationContext ctxt) throws tools.jackson.core.JacksonException {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

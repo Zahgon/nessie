@@ -17,22 +17,21 @@ package org.projectnessie.client.builder;
 
 import org.projectnessie.client.api.OnBranchBuilder;
 
-public abstract class BaseOnBranchBuilder<R extends OnBranchBuilder<R>>
-    implements OnBranchBuilder<R> {
-  protected String branchName;
-  protected String hash;
+public abstract class BaseOnBranchBuilder<R extends OnBranchBuilder<R>> implements OnBranchBuilder<R> {
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public R branchName(String branchName) {
-    this.branchName = branchName;
-    return (R) this;
-  }
+    protected String branchName;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public R hash(String hash) {
-    this.hash = hash;
-    return (R) this;
-  }
+    protected String hash;
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public R branchName(String branchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public R hash(String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

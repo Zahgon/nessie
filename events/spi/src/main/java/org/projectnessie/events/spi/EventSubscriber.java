@@ -44,109 +44,74 @@ import org.projectnessie.events.api.TransplantEvent;
  */
 public interface EventSubscriber extends AutoCloseable {
 
-  /**
-   * Called when the subscriber is registered by Nessie.
-   *
-   * <p>Any initialization work, such as reading configuration, opening remote connections, etc.,
-   * should be done here, and not in the constructor.
-   */
-  void onSubscribe(EventSubscription subscription);
+    /**
+     * Called when the subscriber is registered by Nessie.
+     *
+     * <p>Any initialization work, such as reading configuration, opening remote connections, etc.,
+     * should be done here, and not in the constructor.
+     */
+    void onSubscribe(EventSubscription subscription);
 
-  /**
-   * Returns whether this subscriber is blocking, that is, whether it is expected to perform
-   * blocking I/O operations when processing events.
-   *
-   * <p>Event delivery to blocking subscribers is done in a separate thread pool, so that they do
-   * not block Nessie's internal event queue.
-   */
-  default boolean isBlocking() {
-    return false;
-  }
-
-  /**
-   * Returns a filter that determines which event types are accepted by this subscriber.
-   *
-   * <p>By default, all event types are accepted.
-   */
-  default EventTypeFilter getEventTypeFilter() {
-    return EventTypeFilter.all();
-  }
-
-  /**
-   * Returns a filter that determines which events are accepted by this subscriber.
-   *
-   * <p>By default, all events are accepted.
-   */
-  default EventFilter getEventFilter() {
-    return EventFilter.all();
-  }
-
-  /**
-   * Returns whether this subscriber accepts the given event type.
-   *
-   * <p>If this method returns {@code false}, no events of this type will be delivered to the
-   * subscriber.
-   */
-  default boolean accepts(EventType eventType) {
-    return getEventTypeFilter().test(eventType);
-  }
-
-  /**
-   * Returns whether this subscriber accepts the given event.
-   *
-   * <p>If this method returns {@code false}, this specific event will not be delivered to the
-   * subscriber.
-   */
-  default boolean accepts(Event event) {
-    return accepts(event.getType()) && getEventFilter().test(event);
-  }
-
-  /** Called when a reference is created. */
-  default void onReferenceCreated(ReferenceCreatedEvent event) {}
-
-  /** Called when a reference is updated (re-assigned). */
-  default void onReferenceUpdated(ReferenceUpdatedEvent event) {}
-
-  /** Called when a reference is deleted. */
-  default void onReferenceDeleted(ReferenceDeletedEvent event) {}
-
-  /** Called when a commit is performed. */
-  default void onCommit(CommitEvent event) {}
-
-  /** Called when a merge is performed. */
-  default void onMerge(MergeEvent event) {}
-
-  /** Called when a transplant is performed. */
-  default void onTransplant(TransplantEvent event) {}
-
-  /** Called when a content is stored (PUT operation). */
-  default void onContentStored(ContentStoredEvent event) {}
-
-  /** Called when a content is removed (DELETE operation). */
-  default void onContentRemoved(ContentRemovedEvent event) {}
-
-  /**
-   * Called when any event is received from Nessie. The default implementation simply dispatches to
-   * the more specific methods.
-   */
-  default void onEvent(Event event) {
-    switch (event.getType()) {
-      case REFERENCE_CREATED -> onReferenceCreated((ReferenceCreatedEvent) event);
-      case REFERENCE_UPDATED -> onReferenceUpdated((ReferenceUpdatedEvent) event);
-      case REFERENCE_DELETED -> onReferenceDeleted((ReferenceDeletedEvent) event);
-      case COMMIT -> onCommit((CommitEvent) event);
-      case MERGE -> onMerge((MergeEvent) event);
-      case TRANSPLANT -> onTransplant((TransplantEvent) event);
-      case CONTENT_STORED -> onContentStored((ContentStoredEvent) event);
-      case CONTENT_REMOVED -> onContentRemoved((ContentRemovedEvent) event);
-      default -> throw new IllegalArgumentException("Unknown event type: " + event.getType());
+    default boolean isBlocking() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  /**
-   * Called when the Nessie server is stopped. Subscribers should release any resources they hold in
-   * this method.
-   */
-  @Override
-  void close() throws Exception;
+    default EventTypeFilter getEventTypeFilter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default EventFilter getEventFilter() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default boolean accepts(EventType eventType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default boolean accepts(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onReferenceCreated(ReferenceCreatedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onReferenceUpdated(ReferenceUpdatedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onReferenceDeleted(ReferenceDeletedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onCommit(CommitEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onMerge(MergeEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onTransplant(TransplantEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onContentStored(ContentStoredEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onContentRemoved(ContentRemovedEvent event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default void onEvent(Event event) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /**
+     * Called when the Nessie server is stopped. Subscribers should release any resources they hold in
+     * this method.
+     */
+    @Override
+    void close() throws Exception;
 }

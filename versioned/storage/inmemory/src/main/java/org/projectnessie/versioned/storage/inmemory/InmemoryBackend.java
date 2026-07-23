@@ -29,43 +29,33 @@ import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 import org.projectnessie.versioned.storage.common.persist.Reference;
 
 public final class InmemoryBackend implements Backend {
-  final Map<String, Reference> references = new ConcurrentHashMap<>();
-  final Map<String, Obj> objects = new ConcurrentHashMap<>();
 
-  static String compositeKeyRepo(String repoId) {
-    return repoId + ':';
-  }
+    final Map<String, Reference> references = new ConcurrentHashMap<>();
 
-  @Override
-  @Nonnull
-  public PersistFactory createFactory() {
-    return new InmemoryPersistFactory(this);
-  }
+    final Map<String, Obj> objects = new ConcurrentHashMap<>();
 
-  @Override
-  public void close() {
-    references.clear();
-    objects.clear();
-  }
-
-  @Override
-  public Optional<String> setupSchema() {
-    return Optional.empty();
-  }
-
-  @Override
-  public void eraseRepositories(Set<String> repositoryIds) {
-    if (repositoryIds == null || repositoryIds.isEmpty()) {
-      return;
+    static String compositeKeyRepo(String repoId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    List<String> prefixed =
-        repositoryIds.stream().map(InmemoryBackend::compositeKeyRepo).collect(Collectors.toList());
+    @Override
+    @Nonnull
+    public PersistFactory createFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    Consumer<Map<String, ?>> cleaner =
-        m -> m.keySet().removeIf(k -> prefixed.stream().anyMatch(k::startsWith));
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    cleaner.accept(references);
-    cleaner.accept(objects);
-  }
+    @Override
+    public Optional<String> setupSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void eraseRepositories(Set<String> repositoryIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.server.authz;
 
 import static org.projectnessie.services.authz.Check.CheckType.VIEW_REFERENCE;
-
 import com.google.common.collect.ImmutableMap;
 import io.quarkus.runtime.Startup;
 import jakarta.inject.Inject;
@@ -35,58 +34,44 @@ import org.projectnessie.services.cel.CELUtil;
 @Singleton
 @Startup
 public class CompiledAuthorizationRules {
-  private final QuarkusNessieAuthorizationConfig config;
-  private final Map<String, Script> compiledRules;
-  private static final String ALLOW_VIEWING_ALL_REFS_ID = "__ALLOW_VIEWING_REF_ID";
-  private static final String ALLOW_VIEWING_ALL_REFS =
-      String.format("op=='%s' && ref.matches('.*')", VIEW_REFERENCE);
 
-  @Inject
-  public CompiledAuthorizationRules(QuarkusNessieAuthorizationConfig config) {
-    this.config = config;
-    this.compiledRules = compileAuthorizationRules();
-  }
+    private final QuarkusNessieAuthorizationConfig config;
 
-  /**
-   * Compiles all authorization rules and returns them.
-   *
-   * @return A map of compiled authorization rules
-   */
-  private Map<String, Script> compileAuthorizationRules() {
-    Map<String, String> rules = new HashMap<>(config.rules());
-    // by default we allow viewing all references until there's a user-defined VIEW_REFERENCE rule
-    if (rules.entrySet().stream().noneMatch(r -> r.getValue().contains(VIEW_REFERENCE.name()))) {
-      rules.put(ALLOW_VIEWING_ALL_REFS_ID, ALLOW_VIEWING_ALL_REFS);
+    private final Map<String, Script> compiledRules;
+
+    private static final String ALLOW_VIEWING_ALL_REFS_ID = "__ALLOW_VIEWING_REF_ID";
+
+    private static final String ALLOW_VIEWING_ALL_REFS = String.format("op=='%s' && ref.matches('.*')", VIEW_REFERENCE);
+
+    @Inject
+    public CompiledAuthorizationRules(QuarkusNessieAuthorizationConfig config) {
+        this.config = config;
+        this.compiledRules = compileAuthorizationRules();
     }
-    Map<String, Script> scripts = new HashMap<>();
-    rules.forEach(
-        (key, value) ->
-            scripts.computeIfAbsent(
-                key,
-                (k) -> {
-                  try {
-                    return CELUtil.SCRIPT_HOST
-                        .buildScript(value)
-                        .withContainer(CELUtil.CONTAINER)
-                        .withDeclarations(CELUtil.AUTHORIZATION_RULE_DECLARATIONS)
-                        .build();
-                  } catch (ScriptException e) {
-                    throw new RuntimeException(
-                        String.format(
-                            "Failed to compile authorization rule with id '%s' and expression '%s' due to: %s",
-                            key, value, e.getMessage()),
-                        e);
-                  }
-                }));
-    return ImmutableMap.copyOf(scripts);
-  }
 
-  /**
-   * Returns a map of compiled authorization rules.
-   *
-   * @return A map of compiled authorization rules
-   */
-  public Map<String, Script> getRules() {
-    return compiledRules;
-  }
+    /**
+     * Compiles all authorization rules and returns them.
+     *
+     * @return A map of compiled authorization rules
+     */
+    private Map<String, Script> compileAuthorizationRules() {
+        Map<String, String> rules = new HashMap<>(config.rules());
+        // by default we allow viewing all references until there's a user-defined VIEW_REFERENCE rule
+        if (rules.entrySet().stream().noneMatch(r -> r.getValue().contains(VIEW_REFERENCE.name()))) {
+            rules.put(ALLOW_VIEWING_ALL_REFS_ID, ALLOW_VIEWING_ALL_REFS);
+        }
+        Map<String, Script> scripts = new HashMap<>();
+        rules.forEach((key, value) -> scripts.computeIfAbsent(key, (k) -> {
+            try {
+                return CELUtil.SCRIPT_HOST.buildScript(value).withContainer(CELUtil.CONTAINER).withDeclarations(CELUtil.AUTHORIZATION_RULE_DECLARATIONS).build();
+            } catch (ScriptException e) {
+                throw new RuntimeException(String.format("Failed to compile authorization rule with id '%s' and expression '%s' due to: %s", key, value, e.getMessage()), e);
+            }
+        }));
+        return ImmutableMap.copyOf(scripts);
+    }
+
+    public Map<String, Script> getRules() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

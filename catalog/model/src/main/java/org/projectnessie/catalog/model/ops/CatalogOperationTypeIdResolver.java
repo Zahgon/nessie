@@ -31,43 +31,31 @@ import org.projectnessie.model.types.ContentTypes;
  */
 public class CatalogOperationTypeIdResolver extends TypeIdResolverBase {
 
-  private static final List<CatalogOperationTypeResolver> resolvers = load();
+    private static final List<CatalogOperationTypeResolver> resolvers = load();
 
-  private static List<CatalogOperationTypeResolver> load() {
-    ArrayList<CatalogOperationTypeResolver> list = new ArrayList<>();
-    ServiceLoader.load(CatalogOperationTypeResolver.class).forEach(list::add);
-    return list;
-  }
-
-  @Override
-  public String idFromValue(Object value) {
-    if (value instanceof CatalogOperation catalogOperation) {
-      return catalogOperation.getType().name();
+    private static List<CatalogOperationTypeResolver> load() {
+        ArrayList<CatalogOperationTypeResolver> list = new ArrayList<>();
+        ServiceLoader.load(CatalogOperationTypeResolver.class).forEach(list::add);
+        return list;
     }
 
-    return null;
-  }
-
-  @Override
-  public String idFromValueAndType(Object value, Class<?> suggestedType) {
-    return idFromValue(value);
-  }
-
-  @Override
-  public JsonTypeInfo.Id getMechanism() {
-    return JsonTypeInfo.Id.CUSTOM;
-  }
-
-  @Override
-  public JavaType typeFromId(DatabindContext context, String id) {
-    Content.Type type = ContentTypes.forName(id);
-    for (CatalogOperationTypeResolver resolver : resolvers) {
-      Class<? extends CatalogOperation> clazz = resolver.forContentType(type);
-      if (clazz != null) {
-        return context.constructType(clazz);
-      }
+    @Override
+    public String idFromValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    throw new IllegalArgumentException("Unresolvable operation type: " + id);
-  }
+    @Override
+    public String idFromValueAndType(Object value, Class<?> suggestedType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JsonTypeInfo.Id getMechanism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public JavaType typeFromId(DatabindContext context, String id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -30,9 +30,9 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableContentRemovedEvent.class)
 public interface ContentRemovedEvent extends ContentEvent {
 
-  @Override
-  @Value.Default
-  default EventType getType() {
-    return EventType.CONTENT_REMOVED;
-  }
+    @Override
+    @Value.Default
+    default EventType getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

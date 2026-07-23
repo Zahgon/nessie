@@ -39,91 +39,60 @@ import org.slf4j.LoggerFactory;
 @Value.Immutable
 public abstract class DefaultLocalExpire implements Expire {
 
-  public static final int DEFAULT_PARALLELISM = 4;
+    public static final int DEFAULT_PARALLELISM = 4;
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(DefaultLocalExpire.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DefaultLocalExpire.class);
 
-  public static Builder builder() {
-    return ImmutableDefaultLocalExpire.builder();
-  }
-
-  public interface Builder {
-    @CanIgnoreReturnValue
-    Builder expireParameters(ExpireParameters expireParameters);
-
-    /**
-     * Configures the number of contents that can expire concurrently, default is {@value
-     * #DEFAULT_PARALLELISM}.
-     */
-    @CanIgnoreReturnValue
-    Builder parallelism(int parallelism);
-
-    DefaultLocalExpire build();
-  }
-
-  @Override
-  public DeleteSummary expire() {
-    LOGGER.info("live-set#{}: Starting expiry.", expireParameters().liveContentSet().id());
-    Instant started = clock().instant();
-    expireParameters().liveContentSet().startExpireContents(started);
-
-    @SuppressWarnings("resource")
-    ForkJoinPool forkJoinPool = new ForkJoinPool(parallelism());
-    RuntimeException error = null;
-    try {
-      DeleteSummary deleteSummary =
-          forkJoinPool.invoke(ForkJoinTask.adapt(this::expireInForkJoinPool));
-      LOGGER.info(
-          "live-set#{}: Expiry finished, took {}, deletion summary: {}.",
-          expireParameters().liveContentSet().id(),
-          Duration.between(started, clock().instant()),
-          deleteSummary);
-      return deleteSummary;
-    } catch (RuntimeException e) {
-      error = e;
-      throw e;
-    } finally {
-      expireParameters().liveContentSet().finishedExpireContents(clock().instant(), error);
-      forkJoinPool.shutdown();
+    public static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private DeleteSummary expireInForkJoinPool() {
-    try (Stream<String> contentIds = expireParameters().liveContentSet().fetchContentIds()) {
-      return contentIds
-          .parallel()
-          .map(this::expireSingleContent)
-          .reduce(DeleteSummary.EMPTY, DeleteSummary::add);
+    public interface Builder {
+
+        @CanIgnoreReturnValue
+        Builder expireParameters(ExpireParameters expireParameters);
+
+        /**
+         * Configures the number of contents that can expire concurrently, default is {@value
+         * #DEFAULT_PARALLELISM}.
+         */
+        @CanIgnoreReturnValue
+        Builder parallelism(int parallelism);
+
+        DefaultLocalExpire build();
     }
-  }
 
-  private DeleteSummary expireSingleContent(String contentId) {
-    LOGGER.debug(
-        "live-set#{}: Expiring content ID {}.",
-        expireParameters().liveContentSet().id(),
-        contentId);
-    return PerContentDeleteExpired.builder()
-        .expireParameters(expireParameters())
-        .contentId(contentId)
-        .build()
-        .expire();
-  }
+    @Override
+    public DeleteSummary expire() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  abstract ExpireParameters expireParameters();
+    private DeleteSummary expireInForkJoinPool() {
+        try (Stream<String> contentIds = expireParameters().liveContentSet().fetchContentIds()) {
+            return contentIds.parallel().map(this::expireSingleContent).reduce(DeleteSummary.EMPTY, DeleteSummary::add);
+        }
+    }
 
-  @Value.Default
-  int parallelism() {
-    return DEFAULT_PARALLELISM;
-  }
+    private DeleteSummary expireSingleContent(String contentId) {
+        LOGGER.debug("live-set#{}: Expiring content ID {}.", expireParameters().liveContentSet().id(), contentId);
+        return PerContentDeleteExpired.builder().expireParameters(expireParameters()).contentId(contentId).build().expire();
+    }
 
-  @Value.Default
-  @VisibleForTesting
-  Clock clock() {
-    return Clock.systemUTC();
-  }
+    abstract ExpireParameters expireParameters();
 
-  @Value.Check
-  void verify() {
-    Preconditions.checkArgument(parallelism() >= 1, "Parallelism must be greater than 0");
-  }
+    @Value.Default
+    int parallelism() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    @VisibleForTesting
+    Clock clock() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Check
+    void verify() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

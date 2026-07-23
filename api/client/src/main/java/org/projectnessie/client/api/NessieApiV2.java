@@ -32,89 +32,93 @@ import org.projectnessie.model.Reference;
  */
 public interface NessieApiV2 extends NessieApiV1 {
 
-  GetRepositoryConfigBuilder getRepositoryConfig();
+    GetRepositoryConfigBuilder getRepositoryConfig();
 
-  UpdateRepositoryConfigBuilder updateRepositoryConfig();
+    UpdateRepositoryConfigBuilder updateRepositoryConfig();
 
-  /** Delete a branch or a tag. */
-  DeleteReferenceBuilder<Reference> deleteReference();
+    /**
+     * Delete a branch or a tag.
+     */
+    DeleteReferenceBuilder<Reference> deleteReference();
 
-  /** Update a branch or a tag (make it point to an arbitrary commit). */
-  AssignReferenceBuilder<Reference> assignReference();
+    /**
+     * Update a branch or a tag (make it point to an arbitrary commit).
+     */
+    AssignReferenceBuilder<Reference> assignReference();
 
-  /**
-   * {@inheritDoc}
-   *
-   * @deprecated Use {@code assignReference().asTag()} instead.
-   */
-  @Override
-  @Deprecated
-  AssignTagBuilder assignTag();
+    /**
+     * {@inheritDoc}
+     *
+     * @deprecated Use {@code assignReference().asTag()} instead.
+     */
+    @Override
+    @Deprecated
+    AssignTagBuilder assignTag();
 
-  /**
-   * {@inheritDoc}
-   *
-   * @deprecated Use {@code assignReference().asBranch()} instead.
-   */
-  @Override
-  @Deprecated
-  AssignBranchBuilder assignBranch();
+    /**
+     * {@inheritDoc}
+     *
+     * @deprecated Use {@code assignReference().asBranch()} instead.
+     */
+    @Override
+    @Deprecated
+    AssignBranchBuilder assignBranch();
 
-  /**
-   * {@inheritDoc}
-   *
-   * @deprecated Use {@code deleteReference().asTag()} instead.
-   */
-  @Override
-  @Deprecated
-  DeleteTagBuilder deleteTag();
+    /**
+     * {@inheritDoc}
+     *
+     * @deprecated Use {@code deleteReference().asTag()} instead.
+     */
+    @Override
+    @Deprecated
+    DeleteTagBuilder deleteTag();
 
-  /**
-   * {@inheritDoc}
-   *
-   * @deprecated Use {@code deleteReference().asBranch()} instead.
-   */
-  @Override
-  @Deprecated
-  DeleteBranchBuilder deleteBranch();
+    /**
+     * {@inheritDoc}
+     *
+     * @deprecated Use {@code deleteReference().asBranch()} instead.
+     */
+    @Override
+    @Deprecated
+    DeleteBranchBuilder deleteBranch();
 
-  @Override
-  @Deprecated
-  default GetRefLogBuilder getRefLog() {
-    throw new UnsupportedOperationException("Reflog is not supported in API v2");
-  }
+    @Override
+    @Deprecated
+    default GetRefLogBuilder getRefLog() {
+        throw new UnsupportedOperationException("Reflog is not supported in API v2");
+    }
 
-  @Override
-  default GetNamespaceBuilder getNamespace() {
-    return new ClientSideGetNamespace(this);
-  }
+    @Override
+    default GetNamespaceBuilder getNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default GetMultipleNamespacesBuilder getMultipleNamespaces() {
-    return new ClientSideGetMultipleNamespaces(this);
-  }
+    @Override
+    default GetMultipleNamespacesBuilder getMultipleNamespaces() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default CreateNamespaceBuilder createNamespace() {
-    return new ClientSideCreateNamespace(this);
-  }
+    @Override
+    default CreateNamespaceBuilder createNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default DeleteNamespaceBuilder deleteNamespace() {
-    return new ClientSideDeleteNamespace(this);
-  }
+    @Override
+    default DeleteNamespaceBuilder deleteNamespace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default UpdateNamespaceBuilder updateProperties() {
-    return new ClientSideUpdateNamespace(this);
-  }
+    @Override
+    default UpdateNamespaceBuilder updateProperties() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Retrieve the recorded recent history of a reference.
-   *
-   * <p>A reference's history is a size and time limited record of changes of the reference's
-   * current pointer, aka HEAD. The size and time limits are configured in the Nessie server
-   * configuration.
-   */
-  ReferenceHistoryBuilder referenceHistory();
+    /**
+     * Retrieve the recorded recent history of a reference.
+     *
+     * <p>A reference's history is a size and time limited record of changes of the reference's
+     * current pointer, aka HEAD. The size and time limits are configured in the Nessie server
+     * configuration.
+     */
+    ReferenceHistoryBuilder referenceHistory();
 }

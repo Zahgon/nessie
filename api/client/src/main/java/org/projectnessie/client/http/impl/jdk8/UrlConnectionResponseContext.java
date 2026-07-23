@@ -19,7 +19,6 @@ import static org.projectnessie.client.http.impl.HttpUtils.DEFLATE;
 import static org.projectnessie.client.http.impl.HttpUtils.GZIP;
 import static org.projectnessie.client.http.impl.HttpUtils.HEADER_CONTENT_ENCODING;
 import static org.projectnessie.client.http.impl.HttpUtils.HEADER_CONTENT_TYPE;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -32,77 +31,62 @@ import org.projectnessie.client.http.impl.ResponseClosingInputStream;
 
 final class UrlConnectionResponseContext implements ResponseContext {
 
-  private final HttpURLConnection connection;
-  private final URI uri;
-  private final Status status;
-  private InputStream inputStream;
+    private final HttpURLConnection connection;
 
-  UrlConnectionResponseContext(HttpURLConnection connection, URI uri, Status status) {
-    this.connection = connection;
-    this.uri = uri;
-    this.status = status;
-  }
+    private final URI uri;
 
-  @Override
-  public Status getStatus() {
-    return status;
-  }
+    private final Status status;
 
-  @Override
-  public InputStream getInputStream() throws IOException {
-    InputStream base = safeGetInputStream();
-    if (base == null) {
-      return null;
+    private InputStream inputStream;
+
+    UrlConnectionResponseContext(HttpURLConnection connection, URI uri, Status status) {
+        this.connection = connection;
+        this.uri = uri;
+        this.status = status;
     }
-    if (inputStream == null) {
-      inputStream = new ResponseClosingInputStream(maybeDecompress(base), connection::disconnect);
+
+    @Override
+    public Status getStatus() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return inputStream;
-  }
 
-  @Override
-  public String getContentType() {
-    return connection.getHeaderField(HEADER_CONTENT_TYPE);
-  }
+    @Override
+    public InputStream getInputStream() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public URI getRequestedUri() {
-    return uri;
-  }
+    @Override
+    public String getContentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void close(Exception error) {
-    if (error != null) {
-      try {
-        InputStream base = safeGetInputStream();
-        if (base != null) {
-          base.close();
+    @Override
+    public URI getRequestedUri() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close(Exception error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private InputStream safeGetInputStream() throws IOException {
+        try {
+            return status.getCode() >= 400 ? connection.getErrorStream() : connection.getInputStream();
+        } catch (IOException e) {
+            connection.disconnect();
+            throw e;
         }
-      } catch (Exception e) {
-        error.addSuppressed(e);
-      } finally {
-        connection.disconnect();
-      }
     }
-  }
 
-  private InputStream safeGetInputStream() throws IOException {
-    try {
-      return status.getCode() >= 400 ? connection.getErrorStream() : connection.getInputStream();
-    } catch (IOException e) {
-      connection.disconnect();
-      throw e;
+    private InputStream maybeDecompress(InputStream inputStream) throws IOException {
+        String contentEncoding = connection.getHeaderField(HEADER_CONTENT_ENCODING);
+        if (GZIP.equals(contentEncoding)) {
+            return new GZIPInputStream(inputStream);
+        } else if (DEFLATE.equals(contentEncoding)) {
+            return new InflaterInputStream(inputStream);
+        } else {
+            return inputStream;
+        }
     }
-  }
-
-  private InputStream maybeDecompress(InputStream inputStream) throws IOException {
-    String contentEncoding = connection.getHeaderField(HEADER_CONTENT_ENCODING);
-    if (GZIP.equals(contentEncoding)) {
-      return new GZIPInputStream(inputStream);
-    } else if (DEFLATE.equals(contentEncoding)) {
-      return new InflaterInputStream(inputStream);
-    } else {
-      return inputStream;
-    }
-  }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.quarkus.providers.storage;
 
 import static org.projectnessie.quarkus.config.VersionStoreConfig.VersionStoreType.DYNAMODB;
-
 import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 import org.projectnessie.quarkus.config.QuarkusDynamoDBConfig;
@@ -31,18 +30,14 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 @Dependent
 public class DynamoDBBackendBuilder implements BackendBuilder {
 
-  @Inject DynamoDbClient client;
+    @Inject
+    DynamoDbClient client;
 
-  @Inject QuarkusDynamoDBConfig dynamoDBConfig;
+    @Inject
+    QuarkusDynamoDBConfig dynamoDBConfig;
 
-  @Override
-  public Backend buildBackend() {
-    DynamoDBBackendFactory factory = new DynamoDBBackendFactory();
-    DynamoDBBackendConfig c =
-        DynamoDBBackendConfig.builder()
-            .client(client)
-            .tablePrefix(dynamoDBConfig.tablePrefix())
-            .build();
-    return factory.buildBackend(c);
-  }
+    @Override
+    public Backend buildBackend() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

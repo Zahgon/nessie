@@ -47,63 +47,64 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 @SuppressWarnings("AlmostJavadoc")
 public interface SmallryeConfigs {
-  /**
-   * Flag whether the lakehouse config is managed (persisted in Nessie) or static (retrieved from
-   * Quarkus configs).
-   *
-   * @hidden hidden from docs on projectnessie website
-   */
-  @WithName("advanced.persist-config")
-  @WithDefault("false")
-  @SuppressWarnings("InvalidBlockTag")
-  boolean usePersistedLakehouseConfig();
 
-  @WithName("service.s3")
-  @ConfigItem(section = "s3", sectionDocFromType = true)
-  S3Options s3();
+    /**
+     * Flag whether the lakehouse config is managed (persisted in Nessie) or static (retrieved from
+     * Quarkus configs).
+     *
+     * @hidden hidden from docs on projectnessie website
+     */
+    @WithName("advanced.persist-config")
+    @WithDefault("false")
+    @SuppressWarnings("InvalidBlockTag")
+    boolean usePersistedLakehouseConfig();
 
-  @WithName("service.gcs")
-  @ConfigItem(section = "gcs", sectionDocFromType = true)
-  GcsOptions gcs();
+    @WithName("service.s3")
+    @ConfigItem(section = "s3", sectionDocFromType = true)
+    S3Options s3();
 
-  @WithName("service.adls")
-  @ConfigItem(section = "adls", sectionDocFromType = true)
-  AdlsOptions adls();
+    @WithName("service.gcs")
+    @ConfigItem(section = "gcs", sectionDocFromType = true)
+    GcsOptions gcs();
 
-  @WithParentName
-  CatalogConfig catalog();
+    @WithName("service.adls")
+    @ConfigItem(section = "adls", sectionDocFromType = true)
+    AdlsOptions adls();
 
-  @WithParentName
-  @ConfigItem(section = "service_config", sectionDocFromType = true)
-  ServiceConfig serviceConfig();
+    @WithParentName
+    CatalogConfig catalog();
 
-  @WithName("service.s3")
-  @ConfigItem(section = "s3_config", sectionDocFromType = true)
-  S3Config s3config();
+    @WithParentName
+    @ConfigItem(section = "service_config", sectionDocFromType = true)
+    ServiceConfig serviceConfig();
 
-  @WithName("service.gcs")
-  @ConfigItem(section = "gcs_config", sectionDocFromType = true)
-  GcsConfig gcsConfig();
+    @WithName("service.s3")
+    @ConfigItem(section = "s3_config", sectionDocFromType = true)
+    S3Config s3config();
 
-  @WithName("service.s3.sts")
-  @ConfigItem(section = "s3_config_sts", sectionDocFromType = true)
-  Optional<S3StsCache> s3StsCache();
+    @WithName("service.gcs")
+    @ConfigItem(section = "gcs_config", sectionDocFromType = true)
+    GcsConfig gcsConfig();
 
-  @Value.NonAttribute
-  @JsonIgnore
-  default S3StsCache effectiveS3StsCache() {
-    return s3StsCache().orElse(ImmutableS3StsCache.builder().build());
-  }
+    @WithName("service.s3.sts")
+    @ConfigItem(section = "s3_config_sts", sectionDocFromType = true)
+    Optional<S3StsCache> s3StsCache();
 
-  @WithName("service.adls")
-  @ConfigItem(section = "adls_config", sectionDocFromType = true)
-  AdlsConfig adlsconfig();
+    @Value.NonAttribute
+    @JsonIgnore
+    default S3StsCache effectiveS3StsCache() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /**
-   * Optional: validate at server startup that all referenced secrets can be resolved. Startup will
-   * fail, it one or more secrets cannot be resolved at startup time, hence the default is `false`.
-   */
-  @WithName("validate-secrets")
-  @WithDefault("false")
-  boolean validateSecrets();
+    @WithName("service.adls")
+    @ConfigItem(section = "adls_config", sectionDocFromType = true)
+    AdlsConfig adlsconfig();
+
+    /**
+     * Optional: validate at server startup that all referenced secrets can be resolved. Startup will
+     * fail, it one or more secrets cannot be resolved at startup time, hence the default is `false`.
+     */
+    @WithName("validate-secrets")
+    @WithDefault("false")
+    boolean validateSecrets();
 }

@@ -26,22 +26,19 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonSerialize(as = ImmutableIcebergPartitionStatisticsFile.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergPartitionStatisticsFile.class)
 @JsonDeserialize(as = ImmutableIcebergPartitionStatisticsFile.class)
-@tools.jackson.databind.annotation.JsonDeserialize(
-    as = ImmutableIcebergPartitionStatisticsFile.class)
+@tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergPartitionStatisticsFile.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergPartitionStatisticsFile {
 
-  static IcebergPartitionStatisticsFile partitionStatisticsFile(
-      long snapshotId, String statisticsPath, long fileSizeInBytes) {
-    return ImmutableIcebergPartitionStatisticsFile.of(snapshotId, statisticsPath, fileSizeInBytes);
-  }
+    static IcebergPartitionStatisticsFile partitionStatisticsFile(long snapshotId, String statisticsPath, long fileSizeInBytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  long snapshotId();
+    long snapshotId();
 
-  String statisticsPath();
+    String statisticsPath();
 
-  long fileSizeInBytes();
+    long fileSizeInBytes();
 }

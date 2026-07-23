@@ -26,38 +26,19 @@ import org.projectnessie.model.GetMultipleContentsResponse;
 
 class RestV1ContentClient implements HttpContentApi {
 
-  private final HttpClient client;
+    private final HttpClient client;
 
-  RestV1ContentClient(HttpClient client) {
-    this.client = client;
-  }
+    RestV1ContentClient(HttpClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Content getContent(
-      @NotNull @jakarta.validation.constraints.NotNull ContentKey key, String ref, String hashOnRef)
-      throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("contents")
-        .path(key.toPathString())
-        .queryParam("ref", ref)
-        .queryParam("hashOnRef", hashOnRef)
-        .get()
-        .readEntity(Content.class);
-  }
+    @Override
+    public Content getContent(@NotNull @jakarta.validation.constraints.NotNull ContentKey key, String ref, String hashOnRef) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetMultipleContentsResponse getMultipleContents(
-      @NotNull @jakarta.validation.constraints.NotNull String ref,
-      String hashOnRef,
-      @NotNull @jakarta.validation.constraints.NotNull GetMultipleContentsRequest request)
-      throws NessieNotFoundException {
-    return client
-        .newRequest()
-        .path("contents")
-        .queryParam("ref", ref)
-        .queryParam("hashOnRef", hashOnRef)
-        .post(request)
-        .readEntity(GetMultipleContentsResponse.class);
-  }
+    @Override
+    public GetMultipleContentsResponse getMultipleContents(@NotNull @jakarta.validation.constraints.NotNull String ref, String hashOnRef, @NotNull @jakarta.validation.constraints.NotNull GetMultipleContentsRequest request) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -31,7 +31,6 @@ import static org.projectnessie.versioned.storage.common.logic.Logics.stringLogi
 import static org.projectnessie.versioned.storage.common.persist.ObjId.EMPTY_OBJ_ID;
 import static org.projectnessie.versioned.storage.common.persist.Reference.reference;
 import static org.projectnessie.versioned.storage.common.util.Ser.SHARED_OBJECT_MAPPER;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.time.Instant;
@@ -57,214 +56,85 @@ import org.projectnessie.versioned.storage.common.objtypes.StringObj;
 import org.projectnessie.versioned.storage.common.persist.Persist;
 import org.projectnessie.versioned.storage.common.persist.Reference;
 
-/** Logic to setup/initialize a Nessie repository. */
+/**
+ * Logic to setup/initialize a Nessie repository.
+ */
 final class RepositoryLogicImpl implements RepositoryLogic {
 
-  static final String REFS_HEADS = "refs/heads/";
-  private final Persist persist;
+    static final String REFS_HEADS = "refs/heads/";
 
-  RepositoryLogicImpl(Persist persist) {
-    this.persist = persist;
-  }
+    private final Persist persist;
 
-  @Override
-  public void initialize(@Nonnull String defaultBranchName) {
-    initialize(defaultBranchName, true, b -> {});
-  }
-
-  @Override
-  public void initialize(
-      @Nonnull String defaultBranchName,
-      boolean createDefaultBranch,
-      Consumer<RepositoryDescription.Builder> repositoryDescription) {
-    initializeInternalRef(REF_REFS, b -> {});
-
-    if (createDefaultBranch) {
-      try {
-        referenceLogic(persist).createReference(REFS_HEADS + defaultBranchName, EMPTY_OBJ_ID, null);
-      } catch (RefAlreadyExistsException ignore) {
-        // ignore an existing reference (theoretically possible race of two initialize() calls)
-      } catch (RetryTimeoutException e) {
-        throw new RuntimeException(e);
-      }
+    RepositoryLogicImpl(Persist persist) {
+        this.persist = persist;
     }
 
-    initializeInternalRef(
-        REF_REPO, b -> addRepositoryDescription(b, repositoryDescription, defaultBranchName));
-  }
-
-  @Override
-  public boolean repositoryExists() {
-    try {
-      Reference ref = persist.fetchReferenceForUpdate(REF_REPO.name());
-      if (ref == null) {
-        return false;
-      }
-
-      CommitObj repoDescCommit = commitLogic(persist).fetchCommit(ref.pointer());
-      return repoDescCommit != null;
-    } catch (ObjNotFoundException e) {
-      return false;
+    @Override
+    public void initialize(@Nonnull String defaultBranchName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Nullable
-  @Override
-  public RepositoryDescription fetchRepositoryDescription() {
-    try {
-      Reference ref = persist.fetchReference(REF_REPO.name());
-      if (ref == null) {
-        return null;
-      }
-
-      CommitObj repoDescCommit = commitLogic(persist).fetchCommit(ref.pointer());
-      if (repoDescCommit == null) {
-        return null;
-      }
-
-      StoreIndex<CommitOp> index =
-          indexesLogic(persist).buildCompleteIndex(repoDescCommit, Optional.empty());
-      StoreIndexElement<CommitOp> el = index.get(KEY_REPO_DESCRIPTION);
-      if (el == null) {
-        return null;
-      }
-      CommitOp op = el.content();
-      if (!op.action().exists()) {
-        return null;
-      }
-
-      StringValue value =
-          stringLogic(persist)
-              .fetchString(
-                  requireNonNull(
-                      op.value(), "Commit operation for repository description has no value"));
-
-      return deserialize(value);
-    } catch (ObjNotFoundException e) {
-      return null;
+    @Override
+    public void initialize(@Nonnull String defaultBranchName, boolean createDefaultBranch, Consumer<RepositoryDescription.Builder> repositoryDescription) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private static RepositoryDescription deserialize(StringValue value) {
-    return SHARED_OBJECT_MAPPER.readValue(value.completeValue(), RepositoryDescription.class);
-  }
-
-  private static byte[] serialize(RepositoryDescription repositoryDescription) {
-    return SHARED_OBJECT_MAPPER.writeValueAsBytes(repositoryDescription);
-  }
-
-  private void addRepositoryDescription(
-      CreateCommit.Builder b,
-      Consumer<RepositoryDescription.Builder> repositoryDescription,
-      String defaultBranchName) {
-    try {
-      Instant now = Instant.now(persist.config().clock());
-      RepositoryDescription.Builder repoDesc =
-          RepositoryDescription.builder()
-              .oldestPossibleCommitTime(now)
-              .repositoryCreatedTime(now)
-              .defaultBranchName(defaultBranchName);
-
-      repositoryDescription.accept(repoDesc);
-
-      StringObj string =
-          stringLogic(persist)
-              .updateString(
-                  null,
-                  "application/json",
-                  SHARED_OBJECT_MAPPER.writeValueAsBytes(repoDesc.build()));
-      // can safely ignore the response from storeObj() - it's fine, if the obj already exists
-      persist.storeObj(string);
-      b.addAdds(commitAdd(KEY_REPO_DESCRIPTION, 0, requireNonNull(string.id()), null, null));
-    } catch (ObjTooLargeException e) {
-      throw new RuntimeException(e);
+    @Override
+    public boolean repositoryExists() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  public RepositoryDescription updateRepositoryDescription(RepositoryDescription newDescription)
-      throws RetryTimeoutException {
-    // prevent modification of read-only attributes
-    RepositoryDescription existingDescription = requireNonNull(fetchRepositoryDescription());
-    RepositoryDescription sanitizedDescription =
-        ImmutableRepositoryDescription.builder()
-            .from(newDescription)
-            .oldestPossibleCommitTime(existingDescription.oldestPossibleCommitTime())
-            .repositoryCreatedTime(existingDescription.repositoryCreatedTime())
-            .build();
-    byte[] serialized = serialize(sanitizedDescription);
-    try {
-      StringValue existing =
-          commitRetry(
-              persist,
-              (p, retryState) -> {
-                try {
-                  Reference reference =
-                      requireNonNull(persist.fetchReferenceForUpdate(REF_REPO.name()));
-                  return stringLogic(persist)
-                      .updateStringOnRef(
-                          reference,
-                          KEY_REPO_DESCRIPTION,
-                          b ->
-                              b.message("Update repository description")
-                                  .commitType(CommitType.INTERNAL),
-                          "application/json",
-                          serialized);
-                } catch (RefConditionFailedException | CommitConflictException e) {
-                  throw new RetryException();
-                } catch (ObjNotFoundException | RefNotFoundException e) {
-                  throw new CommitWrappedException(e);
-                }
-              });
-      return existing != null ? deserialize(existing) : null;
-    } catch (CommitConflictException e) {
-      throw new RuntimeException(
-          "An unexpected internal error happened while committing a repository description update");
-    } catch (CommitWrappedException e) {
-      throw new RuntimeException(
-          "An unexpected internal error happened while committing a repository description update",
-          e.getCause());
+    @Nullable
+    @Override
+    public RepositoryDescription fetchRepositoryDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @SuppressWarnings({"JavaTimeDefaultTimeZone"})
-  private void initializeInternalRef(
-      InternalRef internalRef, Consumer<CreateCommit.Builder> commitEnhancer) {
-    Reference reference = persist.fetchReferenceForUpdate(internalRef.name());
-
-    if (reference == null) {
-      CreateCommit.Builder c =
-          newCommitBuilder()
-              .parentCommitId(EMPTY_OBJ_ID)
-              .headers(
-                  CommitHeaders.newCommitHeaders()
-                      .add("repo.id", persist.config().repositoryId())
-                      .add("timestamp", now())
-                      .build())
-              .message("Initialize reference " + internalRef.name())
-              .commitType(CommitType.INTERNAL);
-
-      commitEnhancer.accept(c);
-
-      CommitLogic commitLogic = commitLogic(persist);
-      CommitObj commit;
-      try {
-        commit = commitLogic.doCommit(c.build(), emptyList());
-      } catch (CommitConflictException | ObjNotFoundException e) {
-        throw new RuntimeException(e);
-      }
-
-      try {
-        persist.addReference(
-            reference(
-                internalRef.name(),
-                commit.id(),
-                false,
-                persist.config().currentTimeMicros(),
-                null));
-      } catch (RefAlreadyExistsException ignore) {
-        // ignore an existing reference (theoretically possible race of two initialize() calls)
-      }
+    private static RepositoryDescription deserialize(StringValue value) {
+        return SHARED_OBJECT_MAPPER.readValue(value.completeValue(), RepositoryDescription.class);
     }
-  }
+
+    private static byte[] serialize(RepositoryDescription repositoryDescription) {
+        return SHARED_OBJECT_MAPPER.writeValueAsBytes(repositoryDescription);
+    }
+
+    private void addRepositoryDescription(CreateCommit.Builder b, Consumer<RepositoryDescription.Builder> repositoryDescription, String defaultBranchName) {
+        try {
+            Instant now = Instant.now(persist.config().clock());
+            RepositoryDescription.Builder repoDesc = RepositoryDescription.builder().oldestPossibleCommitTime(now).repositoryCreatedTime(now).defaultBranchName(defaultBranchName);
+            repositoryDescription.accept(repoDesc);
+            StringObj string = stringLogic(persist).updateString(null, "application/json", SHARED_OBJECT_MAPPER.writeValueAsBytes(repoDesc.build()));
+            // can safely ignore the response from storeObj() - it's fine, if the obj already exists
+            persist.storeObj(string);
+            b.addAdds(commitAdd(KEY_REPO_DESCRIPTION, 0, requireNonNull(string.id()), null, null));
+        } catch (ObjTooLargeException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public RepositoryDescription updateRepositoryDescription(RepositoryDescription newDescription) throws RetryTimeoutException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings({ "JavaTimeDefaultTimeZone" })
+    private void initializeInternalRef(InternalRef internalRef, Consumer<CreateCommit.Builder> commitEnhancer) {
+        Reference reference = persist.fetchReferenceForUpdate(internalRef.name());
+        if (reference == null) {
+            CreateCommit.Builder c = newCommitBuilder().parentCommitId(EMPTY_OBJ_ID).headers(CommitHeaders.newCommitHeaders().add("repo.id", persist.config().repositoryId()).add("timestamp", now()).build()).message("Initialize reference " + internalRef.name()).commitType(CommitType.INTERNAL);
+            commitEnhancer.accept(c);
+            CommitLogic commitLogic = commitLogic(persist);
+            CommitObj commit;
+            try {
+                commit = commitLogic.doCommit(c.build(), emptyList());
+            } catch (CommitConflictException | ObjNotFoundException e) {
+                throw new RuntimeException(e);
+            }
+            try {
+                persist.addReference(reference(internalRef.name(), commit.id(), false, persist.config().currentTimeMicros(), null));
+            } catch (RefAlreadyExistsException ignore) {
+                // ignore an existing reference (theoretically possible race of two initialize() calls)
+            }
+        }
+    }
 }

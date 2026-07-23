@@ -17,7 +17,6 @@ package org.projectnessie.catalog.files.s3;
 
 import static org.projectnessie.catalog.files.s3.S3IamPolicies.locationDependentPolicy;
 import static org.projectnessie.catalog.files.s3.S3Utils.newCredentialsProvider;
-
 import java.util.Optional;
 import org.projectnessie.catalog.files.api.StorageLocations;
 import org.projectnessie.catalog.files.config.S3AuthType;
@@ -33,49 +32,39 @@ import software.amazon.awssdk.services.sts.model.Credentials;
 
 class StsCredentialsFetcherImpl implements StsCredentialsFetcher {
 
-  private final StsClientsPool clientsPool;
-  private final SecretsProvider secretsProvider;
+    private final StsClientsPool clientsPool;
 
-  StsCredentialsFetcherImpl(StsClientsPool clientsPool, SecretsProvider secretsProvider) {
-    this.clientsPool = clientsPool;
-    this.secretsProvider = secretsProvider;
-  }
+    private final SecretsProvider secretsProvider;
 
-  @Override
-  public Credentials fetchCredentialsForClient(
-      S3BucketOptions bucketOptions, S3ClientIam iam, Optional<StorageLocations> locations) {
-    AssumeRoleRequest.Builder request = AssumeRoleRequest.builder();
-    locations.ifPresent(
-        storageLocations -> request.policy(locationDependentPolicy(iam, storageLocations)));
-    return doFetchCredentials(bucketOptions, request, iam);
-  }
+    StsCredentialsFetcherImpl(StsClientsPool clientsPool, SecretsProvider secretsProvider) {
+        this.clientsPool = clientsPool;
+        this.secretsProvider = secretsProvider;
+    }
 
-  @Override
-  public Credentials fetchCredentialsForServer(S3BucketOptions bucketOptions, S3ServerIam iam) {
-    return doFetchCredentials(bucketOptions, AssumeRoleRequest.builder(), iam);
-  }
+    @Override
+    public Credentials fetchCredentialsForClient(S3BucketOptions bucketOptions, S3ClientIam iam, Optional<StorageLocations> locations) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private Credentials doFetchCredentials(
-      S3BucketOptions bucketOptions, AssumeRoleRequest.Builder request, S3Iam iam) {
-    request.roleSessionName(iam.roleSessionName().orElse(S3Iam.DEFAULT_SESSION_NAME));
-    iam.policy().ifPresent(request::policy);
-    iam.assumeRole().ifPresent(request::roleArn);
-    iam.externalId().ifPresent(request::externalId);
-    iam.sessionDuration()
-        .ifPresent(duration -> request.durationSeconds((int) duration.toSeconds()));
-    request.overrideConfiguration(
-        builder -> {
-          S3AuthType authType = bucketOptions.effectiveAuthType();
-          builder.credentialsProvider(
-              newCredentialsProvider(authType, bucketOptions, secretsProvider));
+    @Override
+    public Credentials fetchCredentialsForServer(S3BucketOptions bucketOptions, S3ServerIam iam) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Credentials doFetchCredentials(S3BucketOptions bucketOptions, AssumeRoleRequest.Builder request, S3Iam iam) {
+        request.roleSessionName(iam.roleSessionName().orElse(S3Iam.DEFAULT_SESSION_NAME));
+        iam.policy().ifPresent(request::policy);
+        iam.assumeRole().ifPresent(request::roleArn);
+        iam.externalId().ifPresent(request::externalId);
+        iam.sessionDuration().ifPresent(duration -> request.durationSeconds((int) duration.toSeconds()));
+        request.overrideConfiguration(builder -> {
+            S3AuthType authType = bucketOptions.effectiveAuthType();
+            builder.credentialsProvider(newCredentialsProvider(authType, bucketOptions, secretsProvider));
         });
-
-    AssumeRoleRequest req = request.build();
-
-    @SuppressWarnings("resource")
-    StsClient client = clientsPool.stsClientForBucket(bucketOptions);
-
-    AssumeRoleResponse response = client.assumeRole(req);
-    return response.credentials();
-  }
+        AssumeRoleRequest req = request.build();
+        @SuppressWarnings("resource")
+        StsClient client = clientsPool.stsClientForBucket(bucketOptions);
+        AssumeRoleResponse response = client.assumeRole(req);
+        return response.credentials();
+    }
 }

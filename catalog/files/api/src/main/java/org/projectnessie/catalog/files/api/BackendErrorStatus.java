@@ -21,27 +21,20 @@ import static org.projectnessie.catalog.files.api.BackendErrorCode.NOT_FOUND;
 import static org.projectnessie.catalog.files.api.BackendErrorCode.THROTTLED;
 import static org.projectnessie.catalog.files.api.BackendErrorCode.UNAUTHORIZED;
 import static org.projectnessie.catalog.files.api.BackendErrorCode.UNKNOWN;
-
 import org.projectnessie.nessie.immutables.NessieImmutable;
 
 @NessieImmutable
 public interface BackendErrorStatus {
-  BackendErrorCode statusCode();
 
-  Throwable cause();
+    BackendErrorCode statusCode();
 
-  static BackendErrorStatus of(BackendErrorCode statusCode, Throwable cause) {
-    return ImmutableBackendErrorStatus.of(statusCode, cause);
-  }
+    Throwable cause();
 
-  static BackendErrorStatus fromHttpStatusCode(int httpStatusCode, Throwable cause) {
-    return switch (httpStatusCode) {
-      case 400 -> BackendErrorStatus.of(BAD_REQUEST, cause);
-      case 401 -> BackendErrorStatus.of(UNAUTHORIZED, cause);
-      case 403 -> BackendErrorStatus.of(FORBIDDEN, cause);
-      case 404 -> BackendErrorStatus.of(NOT_FOUND, cause);
-      case 429 -> BackendErrorStatus.of(THROTTLED, cause);
-      default -> BackendErrorStatus.of(UNKNOWN, cause);
-    };
-  }
+    static BackendErrorStatus of(BackendErrorCode statusCode, Throwable cause) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static BackendErrorStatus fromHttpStatusCode(int httpStatusCode, Throwable cause) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

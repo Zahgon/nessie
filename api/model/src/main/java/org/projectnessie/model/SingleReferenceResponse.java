@@ -30,11 +30,11 @@ import org.immutables.value.Value;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableSingleReferenceResponse.class)
 public interface SingleReferenceResponse {
 
-  static ImmutableSingleReferenceResponse.Builder builder() {
-    return ImmutableSingleReferenceResponse.builder();
-  }
+    static ImmutableSingleReferenceResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  Reference getReference();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    Reference getReference();
 }

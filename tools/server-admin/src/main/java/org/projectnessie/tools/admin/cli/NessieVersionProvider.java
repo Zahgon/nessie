@@ -20,16 +20,9 @@ import java.util.Properties;
 import picocli.CommandLine.IVersionProvider;
 
 public class NessieVersionProvider implements IVersionProvider {
-  @Override
-  public String[] getVersion() throws Exception {
-    try (InputStream input =
-        NessieVersionProvider.class
-            .getResource("version.properties")
-            .openConnection()
-            .getInputStream()) {
-      Properties props = new Properties();
-      props.load(input);
-      return new String[] {props.getProperty("nessie.version")};
+
+    @Override
+    public String[] getVersion() throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

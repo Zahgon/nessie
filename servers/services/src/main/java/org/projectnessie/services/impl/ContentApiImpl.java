@@ -16,7 +16,6 @@
 package org.projectnessie.services.impl;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -53,129 +52,31 @@ import org.projectnessie.versioned.WithHash;
 
 public class ContentApiImpl extends BaseApiImpl implements ContentService {
 
-  public ContentApiImpl(
-      ServerConfig config,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext,
-      ApiContext apiContext) {
-    super(config, store, authorizer, accessContext, apiContext);
-  }
+    public ContentApiImpl(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext, ApiContext apiContext) {
+        super(config, store, authorizer, accessContext, apiContext);
+    }
 
-  @Override
-  public ContentResponse getContent(
-      ContentKey key,
-      String namedRef,
-      String hashOnRef,
-      boolean withDocumentation,
-      RequestMeta requestMeta)
-      throws NessieNotFoundException {
-    try {
-      ResolvedHash ref =
-          getHashResolver()
-              .resolveHashOnRef(namedRef, hashOnRef, new HashValidator("Expected hash"));
-      boolean forWrite = requestMeta.forWrite();
-      ContentResult obj = getStore().getValue(ref.getHash(), key, forWrite);
-      BatchAccessChecker accessCheck = startAccessCheck();
+    @Override
+    public ContentResponse getContent(ContentKey key, String namedRef, String hashOnRef, boolean withDocumentation, RequestMeta requestMeta) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      NamedRef r = ref.getValue();
-      accessCheck.canViewReference(r);
-      if (forWrite) {
-        accessCheck.canCommitChangeAgainstReference(r);
-      }
+    @Override
+    public GetMultipleContentsResponse getMultipleContents(String namedRef, String hashOnRef, List<ContentKey> keys, boolean withDocumentation, RequestMeta requestMeta) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Set<String> actions = requestMeta.keyActions(key);
-      if (obj != null && obj.content() != null) {
-        accessCheck.canReadEntityValue(r, obj.identifiedKey(), actions);
-        if (forWrite) {
-          accessCheck.canUpdateEntity(r, obj.identifiedKey(), actions);
+    private static Reference makeReference(WithHash<NamedRef> refWithHash) {
+        NamedRef ref = refWithHash.getValue();
+        if (ref instanceof TagName) {
+            return Tag.of(ref.getName(), refWithHash.getHash().asString());
+        } else if (ref instanceof BranchName) {
+            return Branch.of(ref.getName(), refWithHash.getHash().asString());
+        } else if (ref instanceof DetachedRef) {
+            return Detached.of(refWithHash.getHash().asString());
+        } else {
+            // todo
+            throw new UnsupportedOperationException("only converting tags or branches");
         }
-
-        accessCheck.checkAndThrow();
-
-        return ContentResponse.of(obj.content(), makeReference(ref), null);
-      }
-
-      if (forWrite) {
-        accessCheck
-            .canReadEntityValue(r, requireNonNull(obj, "obj is null").identifiedKey(), actions)
-            .canCreateEntity(r, obj.identifiedKey(), actions);
-      }
-      accessCheck.checkAndThrow();
-
-      throw new NessieContentNotFoundException(key, namedRef);
-    } catch (ReferenceNotFoundException e) {
-      throw new NessieReferenceNotFoundException(e.getMessage(), e);
     }
-  }
-
-  @Override
-  public GetMultipleContentsResponse getMultipleContents(
-      String namedRef,
-      String hashOnRef,
-      List<ContentKey> keys,
-      boolean withDocumentation,
-      RequestMeta requestMeta)
-      throws NessieNotFoundException {
-    try {
-      ResolvedHash ref =
-          getHashResolver()
-              .resolveHashOnRef(namedRef, hashOnRef, new HashValidator("Expected hash"));
-
-      NamedRef r = ref.getValue();
-      BatchAccessChecker check = startAccessCheck().canViewReference(r);
-      boolean forWrite = requestMeta.forWrite();
-      if (forWrite) {
-        check.canCommitChangeAgainstReference(r);
-      }
-
-      Map<ContentKey, ContentResult> values = getStore().getValues(ref.getHash(), keys, forWrite);
-      List<ContentWithKey> output =
-          values.entrySet().stream()
-              .filter(
-                  e -> {
-                    ContentResult contentResult = e.getValue();
-                    IdentifiedContentKey identifiedKey = contentResult.identifiedKey();
-                    Set<String> actions = requestMeta.keyActions(identifiedKey.contentKey());
-                    check.canReadEntityValue(r, identifiedKey, actions);
-                    if (contentResult.content() != null) {
-                      if (forWrite) {
-                        check.canUpdateEntity(r, identifiedKey, actions);
-                      }
-                      return true;
-                    } else {
-                      if (forWrite) {
-                        check.canCreateEntity(r, identifiedKey, actions);
-                      }
-                      return false;
-                    }
-                  })
-              .map(
-                  e -> {
-                    ContentResult contentResult = e.getValue();
-                    return ContentWithKey.of(
-                        e.getKey(), contentResult.content(), contentResult.documentation());
-                  })
-              .collect(Collectors.toList());
-
-      check.checkAndThrow();
-
-      return GetMultipleContentsResponse.of(output, makeReference(ref));
-    } catch (ReferenceNotFoundException ex) {
-      throw new NessieReferenceNotFoundException(ex.getMessage(), ex);
-    }
-  }
-
-  private static Reference makeReference(WithHash<NamedRef> refWithHash) {
-    NamedRef ref = refWithHash.getValue();
-    if (ref instanceof TagName) {
-      return Tag.of(ref.getName(), refWithHash.getHash().asString());
-    } else if (ref instanceof BranchName) {
-      return Branch.of(ref.getName(), refWithHash.getHash().asString());
-    } else if (ref instanceof DetachedRef) {
-      return Detached.of(refWithHash.getHash().asString());
-    } else {
-      throw new UnsupportedOperationException("only converting tags or branches"); // todo
-    }
-  }
 }

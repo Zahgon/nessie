@@ -20,34 +20,39 @@ import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.ElementType.PARAMETER;
 import static java.lang.annotation.ElementType.TYPE;
 import static java.lang.annotation.RetentionPolicy.RUNTIME;
-
 import jakarta.enterprise.util.AnnotationLiteral;
 import jakarta.inject.Qualifier;
 import java.lang.annotation.Documented;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
-@Target({TYPE, METHOD, PARAMETER, FIELD})
+@Target({ TYPE, METHOD, PARAMETER, FIELD })
 @Retention(RUNTIME)
 @Documented
 @Qualifier
 public @interface AuthorizerType {
-  /** Gets the store type. */
-  String value();
 
-  /** Supports inline instantiation of the {@link AuthorizerType} qualifier. */
-  final class Literal extends AnnotationLiteral<AuthorizerType> implements AuthorizerType {
+    /**
+     * Gets the store type.
+     */
+    String value();
 
-    private static final long serialVersionUID = 1L;
-    private final String value;
+    /**
+     * Supports inline instantiation of the {@link AuthorizerType} qualifier.
+     */
+    final class Literal extends AnnotationLiteral<AuthorizerType> implements AuthorizerType {
 
-    public Literal(String value) {
-      this.value = value;
+        private static final long serialVersionUID = 1L;
+
+        private final String value;
+
+        public Literal(String value) {
+            this.value = value;
+        }
+
+        @Override
+        public String value() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    @Override
-    public String value() {
-      return value;
-    }
-  }
 }

@@ -46,159 +46,141 @@ import org.projectnessie.model.Reference;
 import org.projectnessie.model.SingleReferenceResponse;
 
 public class HttpApiV2 implements NessieApiV2 {
-  private final HttpClient client;
 
-  public HttpApiV2(HttpClient client) {
-    this.client = client;
-  }
+    private final HttpClient client;
 
-  private volatile boolean didGetConfig;
-  private volatile boolean isNessieSpec220;
-
-  boolean isNessieSpec220() {
-    if (!didGetConfig) {
-      getConfig();
+    public HttpApiV2(HttpClient client) {
+        this.client = client;
     }
-    return isNessieSpec220;
-  }
 
-  String toPathString(ContentKey key) {
-    return isNessieSpec220() ? key.toPathStringEscaped() : key.toPathString();
-  }
+    private volatile boolean didGetConfig;
 
-  @Override
-  public void close() {
-    this.client.close();
-  }
+    private volatile boolean isNessieSpec220;
 
-  @Override
-  public <C> Optional<C> unwrapClient(Class<C> clientType) {
-    return clientType.isAssignableFrom(HttpClient.class)
-        ? Optional.of(clientType.cast(client))
-        : Optional.empty();
-  }
-
-  @Override
-  public NessieConfiguration getConfig() {
-    NessieConfiguration config =
-        client.newRequest().path("config").get().readEntity(NessieConfiguration.class);
-    didGetConfig = true;
-    if (config.getSpecVersion() != null) {
-      int[] parts =
-          Arrays.stream(config.getSpecVersion().split("[.]")).mapToInt(Integer::parseInt).toArray();
-      isNessieSpec220 = parts[0] > 2 || (parts[0] == 2 && parts[1] >= 2);
+    boolean isNessieSpec220() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return config;
-  }
 
-  @Override
-  public Branch getDefaultBranch() throws NessieNotFoundException {
-    return (Branch)
-        client
-            .newRequest()
-            .path("trees/-")
-            .unwrap(NessieNotFoundException.class)
-            .get()
-            .readEntity(SingleReferenceResponse.class)
-            .getReference();
-  }
+    String toPathString(ContentKey key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetContentBuilder getContent() {
-    return new HttpGetContent(client, this);
-  }
+    @Override
+    public void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetAllReferencesBuilder getAllReferences() {
-    return new HttpGetAllReferences(client);
-  }
+    @Override
+    public <C> Optional<C> unwrapClient(Class<C> clientType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CreateReferenceBuilder createReference() {
-    return new HttpCreateReference(client);
-  }
+    @Override
+    public NessieConfiguration getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetReferenceBuilder getReference() {
-    return new HttpGetReference(client);
-  }
+    @Override
+    public Branch getDefaultBranch() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ReferenceHistoryBuilder referenceHistory() {
-    return new HttpReferenceHistory(client);
-  }
+    @Override
+    public GetContentBuilder getContent() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetEntriesBuilder getEntries() {
-    return new HttpGetEntries(client, this);
-  }
+    @Override
+    public GetAllReferencesBuilder getAllReferences() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetCommitLogBuilder getCommitLog() {
-    return new HttpGetCommitLog(client);
-  }
+    @Override
+    public CreateReferenceBuilder createReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public AssignTagBuilder assignTag() {
-    return new HttpAssignTag(client);
-  }
+    @Override
+    public GetReferenceBuilder getReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public DeleteTagBuilder deleteTag() {
-    return new HttpDeleteTag(client);
-  }
+    @Override
+    public ReferenceHistoryBuilder referenceHistory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public AssignBranchBuilder assignBranch() {
-    return new HttpAssignBranch(client);
-  }
+    @Override
+    public GetEntriesBuilder getEntries() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public DeleteBranchBuilder deleteBranch() {
-    return new HttpDeleteBranch(client);
-  }
+    @Override
+    public GetCommitLogBuilder getCommitLog() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public AssignReferenceBuilder<Reference> assignReference() {
-    return new HttpAssignReference(client);
-  }
+    @Override
+    @Deprecated
+    public AssignTagBuilder assignTag() {
+        return new HttpAssignTag(client);
+    }
 
-  @Override
-  public DeleteReferenceBuilder<Reference> deleteReference() {
-    return new HttpDeleteReference(client);
-  }
+    @Override
+    @Deprecated
+    public DeleteTagBuilder deleteTag() {
+        return new HttpDeleteTag(client);
+    }
 
-  @Override
-  public TransplantCommitsBuilder transplantCommitsIntoBranch() {
-    return new HttpTransplantCommits(client);
-  }
+    @Override
+    @Deprecated
+    public AssignBranchBuilder assignBranch() {
+        return new HttpAssignBranch(client);
+    }
 
-  @Override
-  public MergeReferenceBuilder mergeRefIntoBranch() {
-    return new HttpMergeReference(client);
-  }
+    @Override
+    @Deprecated
+    public DeleteBranchBuilder deleteBranch() {
+        return new HttpDeleteBranch(client);
+    }
 
-  @Override
-  public CommitMultipleOperationsBuilder commitMultipleOperations() {
-    return new HttpCommitMultipleOperations(client);
-  }
+    @Override
+    public AssignReferenceBuilder<Reference> assignReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetDiffBuilder getDiff() {
-    return new HttpGetDiff(client, this);
-  }
+    @Override
+    public DeleteReferenceBuilder<Reference> deleteReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public GetRepositoryConfigBuilder getRepositoryConfig() {
-    return new HttpGetRepositoryConfig(client);
-  }
+    @Override
+    public TransplantCommitsBuilder transplantCommitsIntoBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateRepositoryConfigBuilder updateRepositoryConfig() {
-    return new HttpUpdateRepositoryConfig(client);
-  }
+    @Override
+    public MergeReferenceBuilder mergeRefIntoBranch() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CommitMultipleOperationsBuilder commitMultipleOperations() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetDiffBuilder getDiff() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public GetRepositoryConfigBuilder getRepositoryConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UpdateRepositoryConfigBuilder updateRepositoryConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

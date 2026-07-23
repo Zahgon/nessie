@@ -18,20 +18,20 @@ package org.projectnessie.client.builder;
 import org.projectnessie.client.api.OnTagBuilder;
 
 public abstract class BaseOnTagBuilder<R extends OnTagBuilder<R>> implements OnTagBuilder<R> {
-  protected String tagName;
-  protected String hash;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public R tagName(String tagName) {
-    this.tagName = tagName;
-    return (R) this;
-  }
+    protected String tagName;
 
-  @SuppressWarnings("unchecked")
-  @Override
-  public R hash(String hash) {
-    this.hash = hash;
-    return (R) this;
-  }
+    protected String hash;
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public R tagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public R hash(String hash) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

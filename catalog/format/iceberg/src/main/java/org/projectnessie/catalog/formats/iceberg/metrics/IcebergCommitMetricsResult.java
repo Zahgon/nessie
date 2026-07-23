@@ -30,112 +30,112 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergCommitMetricsResult.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergCommitMetricsResult.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergCommitMetricsResult {
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergTimerResult totalDuration();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergTimerResult totalDuration();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult attempts();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult attempts();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedDataFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedDataFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedDataFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedDataFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult totalDataFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult totalDataFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedEqualityDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedEqualityDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedPositionalDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedPositionalDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedPositionalDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedPositionalDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedEqualityDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedEqualityDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult totalDeleteFiles();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult totalDeleteFiles();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedRecords();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedRecords();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedRecords();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedRecords();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult totalRecords();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult totalRecords();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedFilesSizeBytes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedFilesSizeBytes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedFilesSizeBytes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedFilesSizeBytes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult totalFilesSizeBytes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult totalFilesSizeBytes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedPositionalDeletes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedPositionalDeletes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedPositionalDeletes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedPositionalDeletes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult totalPositionalDeletes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult totalPositionalDeletes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult addedEqualityDeletes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult addedEqualityDeletes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult removedEqualityDeletes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult removedEqualityDeletes();
 
-  @Nullable
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  IcebergCounterResult totalEqualityDeletes();
+    @Nullable
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    IcebergCounterResult totalEqualityDeletes();
 
-  static Builder builder() {
-    return ImmutableIcebergCommitMetricsResult.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  interface Builder {
-    IcebergCommitMetricsResult build();
-  }
+    interface Builder {
+
+        IcebergCommitMetricsResult build();
+    }
 }

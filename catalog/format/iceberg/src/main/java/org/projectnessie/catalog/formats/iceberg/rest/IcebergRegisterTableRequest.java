@@ -28,21 +28,21 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergRegisterTableRequest.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergRegisterTableRequest.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergRegisterTableRequest {
 
-  String name();
+    String name();
 
-  String metadataLocation();
+    String metadataLocation();
 
-  static Builder builder() {
-    return ImmutableIcebergRegisterTableRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    IcebergRegisterTableRequest build();
-  }
+    @SuppressWarnings("unused")
+    interface Builder {
+
+        IcebergRegisterTableRequest build();
+    }
 }

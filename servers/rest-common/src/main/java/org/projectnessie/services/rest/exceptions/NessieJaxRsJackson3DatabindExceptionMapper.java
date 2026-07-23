@@ -26,15 +26,15 @@ import tools.jackson.databind.DatabindException;
  */
 @Provider
 @ApplicationScoped
-public class NessieJaxRsJackson3DatabindExceptionMapper
-    extends BaseExceptionMapper<DatabindException> {
+public class NessieJaxRsJackson3DatabindExceptionMapper extends BaseExceptionMapper<DatabindException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public NessieJaxRsJackson3DatabindExceptionMapper() {}
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public NessieJaxRsJackson3DatabindExceptionMapper() {
+    }
 
-  @Override
-  public Response toResponse(DatabindException exception) {
-    return buildBadRequestResponse(exception);
-  }
+    @Override
+    public Response toResponse(DatabindException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

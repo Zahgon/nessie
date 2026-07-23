@@ -21,13 +21,14 @@ import org.projectnessie.model.Namespace;
 
 @Value.Immutable
 public interface CreateNamespaceResult {
-  @Value.Parameter(order = 1)
-  Namespace getNamespace();
 
-  @Value.Parameter(order = 2)
-  Branch getEffectiveBranch();
+    @Value.Parameter(order = 1)
+    Namespace getNamespace();
 
-  static CreateNamespaceResult of(Namespace namespace, Branch effectiveBranch) {
-    return ImmutableCreateNamespaceResult.of(namespace, effectiveBranch);
-  }
+    @Value.Parameter(order = 2)
+    Branch getEffectiveBranch();
+
+    static CreateNamespaceResult of(Namespace namespace, Branch effectiveBranch) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

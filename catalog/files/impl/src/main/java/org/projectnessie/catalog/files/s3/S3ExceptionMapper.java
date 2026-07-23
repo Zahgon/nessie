@@ -16,26 +16,19 @@
 package org.projectnessie.catalog.files.s3;
 
 import static org.projectnessie.catalog.files.api.BackendErrorCode.THROTTLED;
-
 import org.projectnessie.catalog.files.api.BackendErrorStatus;
 import org.projectnessie.catalog.files.api.BackendExceptionMapper;
 import software.amazon.awssdk.core.exception.SdkServiceException;
 
 public class S3ExceptionMapper implements BackendExceptionMapper.Analyzer {
 
-  public static final S3ExceptionMapper INSTANCE = new S3ExceptionMapper();
+    public static final S3ExceptionMapper INSTANCE = new S3ExceptionMapper();
 
-  private S3ExceptionMapper() {}
-
-  @Override
-  public BackendErrorStatus analyze(Throwable th) {
-    if (th instanceof SdkServiceException e) {
-      if (e.isThrottlingException()) {
-        return BackendErrorStatus.of(THROTTLED, th);
-      }
-
-      return BackendErrorStatus.fromHttpStatusCode(e.statusCode(), e);
+    private S3ExceptionMapper() {
     }
-    return null;
-  }
+
+    @Override
+    public BackendErrorStatus analyze(Throwable th) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

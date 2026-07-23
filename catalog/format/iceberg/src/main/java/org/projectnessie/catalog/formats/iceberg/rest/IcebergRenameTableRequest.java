@@ -29,20 +29,21 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergRenameTableRequest.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergRenameTableRequest.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergRenameTableRequest {
-  IcebergTableIdentifier source();
 
-  IcebergTableIdentifier destination();
+    IcebergTableIdentifier source();
 
-  static Builder builder() {
-    return ImmutableIcebergRenameTableRequest.builder();
-  }
+    IcebergTableIdentifier destination();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    IcebergRenameTableRequest build();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("unused")
+    interface Builder {
+
+        IcebergRenameTableRequest build();
+    }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.catalog.service.impl;
 
 import static org.projectnessie.catalog.service.objtypes.EntitySnapshotObj.OBJ_TYPE;
-
 import jakarta.annotation.Nullable;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -34,66 +33,57 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 import org.projectnessie.versioned.storage.common.persist.Persist;
 
 @NessieImmutable
-public interface EntitySnapshotTaskRequest
-    extends TaskRequest<EntitySnapshotObj, EntitySnapshotObj.Builder> {
-  @Override
-  @Value.NonAttribute
-  default ObjType objType() {
-    return OBJ_TYPE;
-  }
+public interface EntitySnapshotTaskRequest extends TaskRequest<EntitySnapshotObj, EntitySnapshotObj.Builder> {
 
-  @Override
-  TaskBehavior<EntitySnapshotObj, EntitySnapshotObj.Builder> behavior();
+    @Override
+    @Value.NonAttribute
+    default ObjType objType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  ObjId objId();
+    @Override
+    TaskBehavior<EntitySnapshotObj, EntitySnapshotObj.Builder> behavior();
 
-  @Nullable
-  Content content();
+    @Override
+    ObjId objId();
 
-  /**
-   * Used for "committing API operations", holds the produced/built snapshot.
-   *
-   * <p>For reading API operations, this is {@code null}, indicating that the snapshot needs to be
-   * imported from an object store, if it is not already imported.
-   *
-   * <p>For writing API operations, this is not {@code null}, indicating that the snapshot does not
-   * need to be imported, only persisted.
-   */
-  @Value.Auxiliary
-  @Nullable
-  NessieEntitySnapshot<?> snapshot();
+    @Nullable
+    Content content();
 
-  @Value.Auxiliary
-  Persist persist();
+    /**
+     * Used for "committing API operations", holds the produced/built snapshot.
+     *
+     * <p>For reading API operations, this is {@code null}, indicating that the snapshot needs to be
+     * imported from an object store, if it is not already imported.
+     *
+     * <p>For writing API operations, this is not {@code null}, indicating that the snapshot does not
+     * need to be imported, only persisted.
+     */
+    @Value.Auxiliary
+    @Nullable
+    NessieEntitySnapshot<?> snapshot();
 
-  @Value.Auxiliary
-  ObjectIO objectIO();
+    @Value.Auxiliary
+    Persist persist();
 
-  @Value.Auxiliary
-  Executor executor();
+    @Value.Auxiliary
+    ObjectIO objectIO();
 
-  @Override
-  @Value.NonAttribute
-  default CompletionStage<EntitySnapshotObj.Builder> submitExecution() {
-    return CompletableFuture.supplyAsync(
-        new ImportSnapshotWorker(this)::importSnapshot, executor());
-  }
+    @Value.Auxiliary
+    Executor executor();
 
-  @Override
-  default EntitySnapshotObj.Builder applyRequestToObjBuilder(EntitySnapshotObj.Builder builder) {
-    return builder.content(content());
-  }
+    @Override
+    @Value.NonAttribute
+    default CompletionStage<EntitySnapshotObj.Builder> submitExecution() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static EntitySnapshotTaskRequest entitySnapshotTaskRequest(
-      ObjId objId,
-      Content content,
-      NessieEntitySnapshot<?> snapshot,
-      EntitySnapshotTaskBehavior behavior,
-      Persist persist,
-      ObjectIO objectIO,
-      Executor executor) {
-    return ImmutableEntitySnapshotTaskRequest.of(
-        behavior, objId, content, snapshot, persist, objectIO, executor);
-  }
+    @Override
+    default EntitySnapshotObj.Builder applyRequestToObjBuilder(EntitySnapshotObj.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static EntitySnapshotTaskRequest entitySnapshotTaskRequest(ObjId objId, Content content, NessieEntitySnapshot<?> snapshot, EntitySnapshotTaskBehavior behavior, Persist persist, ObjectIO objectIO, Executor executor) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

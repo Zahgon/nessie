@@ -24,7 +24,6 @@ import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.from
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromL;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromM;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -39,91 +38,56 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public final class DynamoDBSerde {
 
-  private static final String COL_STRIPES_FIRST_KEY = "f";
-  private static final String COL_STRIPES_LAST_KEY = "l";
-  private static final String COL_STRIPES_SEGMENT = "s";
+    private static final String COL_STRIPES_FIRST_KEY = "f";
 
-  private DynamoDBSerde() {}
+    private static final String COL_STRIPES_LAST_KEY = "l";
 
-  public static void attributeToObjIds(
-      Map<String, AttributeValue> i, String n, Consumer<ObjId> receiver) {
-    AttributeValue v = i.get(n);
-    if (v != null) {
-      v.l().stream().map(el -> objIdFromByteBuffer(el.b().asByteBuffer())).forEach(receiver);
+    private static final String COL_STRIPES_SEGMENT = "s";
+
+    private DynamoDBSerde() {
     }
-  }
 
-  public static String attributeToString(Map<String, AttributeValue> i, String n) {
-    AttributeValue v = i.get(n);
-    return v != null ? v.s() : null;
-  }
-
-  public static ByteString attributeToBytes(Map<String, AttributeValue> i, String n) {
-    AttributeValue v = i.get(n);
-    return v != null ? unsafeWrap(v.b().asByteArrayUnsafe()) : null;
-  }
-
-  public static boolean attributeToBool(Map<String, AttributeValue> i, String n) {
-    AttributeValue v = i.get(n);
-    if (v == null) {
-      return false;
+    public static void attributeToObjIds(Map<String, AttributeValue> i, String n, Consumer<ObjId> receiver) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    Boolean b = v.bool();
-    return b != null && b;
-  }
 
-  public static ObjId attributeToObjId(Map<String, AttributeValue> i, String n) {
-    return attributeToObjId(i.get(n));
-  }
-
-  public static ObjId attributeToObjId(AttributeValue v) {
-    return v == null ? null : objIdFromByteBuffer(v.b().asByteBuffer());
-  }
-
-  public static void objIdToAttribute(Map<String, AttributeValue> i, String n, ObjId id) {
-    i.put(n, id != null ? fromB(fromByteBuffer(id.asByteBuffer())) : null);
-  }
-
-  public static void objIdsAttribute(Map<String, AttributeValue> i, String n, List<ObjId> l) {
-    if (l == null || l.isEmpty()) {
-      return;
+    public static String attributeToString(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    i.put(
-        n,
-        fromL(
-            l.stream()
-                .map(ObjId::asByteBuffer)
-                .map(SdkBytes::fromByteBuffer)
-                .map(AttributeValue::fromB)
-                .collect(Collectors.toList())));
-  }
 
-  public static void bytesAttribute(Map<String, AttributeValue> i, String n, ByteString b) {
-    i.put(n, fromB(fromByteBuffer(b.asReadOnlyByteBuffer())));
-  }
-
-  public static void fromStripesAttrList(AttributeValue attrList, Consumer<IndexStripe> consumer) {
-    if (attrList != null) {
-      for (AttributeValue seg : attrList.l()) {
-        Map<String, AttributeValue> m = seg.m();
-        consumer.accept(
-            indexStripe(
-                keyFromString(DynamoDBSerde.attributeToString(m, COL_STRIPES_FIRST_KEY)),
-                keyFromString(DynamoDBSerde.attributeToString(m, COL_STRIPES_LAST_KEY)),
-                DynamoDBSerde.attributeToObjId(m, COL_STRIPES_SEGMENT)));
-      }
+    public static ByteString attributeToBytes(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public static AttributeValue stripesAttrList(List<IndexStripe> stripes) {
-    List<AttributeValue> stripeAttr = new ArrayList<>();
-    for (IndexStripe stripe : stripes) {
-      Map<String, AttributeValue> sv = new HashMap<>();
-      sv.put(COL_STRIPES_FIRST_KEY, fromS(stripe.firstKey().rawString()));
-      sv.put(COL_STRIPES_LAST_KEY, fromS(stripe.lastKey().rawString()));
-      DynamoDBSerde.objIdToAttribute(sv, COL_STRIPES_SEGMENT, stripe.segment());
-      stripeAttr.add(fromM(sv));
+    public static boolean attributeToBool(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return fromL(stripeAttr);
-  }
+
+    public static ObjId attributeToObjId(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ObjId attributeToObjId(AttributeValue v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void objIdToAttribute(Map<String, AttributeValue> i, String n, ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void objIdsAttribute(Map<String, AttributeValue> i, String n, List<ObjId> l) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void bytesAttribute(Map<String, AttributeValue> i, String n, ByteString b) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void fromStripesAttrList(AttributeValue attrList, Consumer<IndexStripe> consumer) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static AttributeValue stripesAttrList(List<IndexStripe> stripes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -23,83 +23,77 @@ import org.projectnessie.events.api.Event;
 
 public class MetricsEventDelivery extends DelegatingEventDelivery {
 
-  public enum DeliveryStatus {
-    SUCCESSFUL,
-    FAILED,
-    REJECTED
-  }
+    public enum DeliveryStatus {
 
-  /** The total number of events that have been put into delivery, exposed as a timer. */
-  public static final String NESSIE_EVENTS_TOTAL = "nessie.events.total";
-
-  /** The number of events that have been successfully delivered, exposed as a counter. */
-  public static final String NESSIE_EVENTS_SUCCESSFUL = "nessie.events.successful";
-
-  /** The number of events that have failed to be delivered, exposed as a counter. */
-  public static final String NESSIE_EVENTS_FAILED = "nessie.events.failed";
-
-  /** The number of retries, exposed as a counter. */
-  public static final String NESSIE_EVENTS_RETRIES = "nessie.events.retries";
-
-  /** The number of events that have been rejected, exposed as a counter. */
-  public static final String NESSIE_EVENTS_REJECTED = "nessie.events.rejected";
-
-  public static final String EVENT_TYPE_TAG_NAME = "type";
-  public static final String STATUS_TAG_NAME = "status";
-
-  private final MeterRegistry registry;
-  private final Clock clock;
-  private final Tags tags;
-
-  private Timer.Sample sample;
-
-  MetricsEventDelivery(
-      RetriableEventDelivery delegate, Event event, MeterRegistry registry, Clock clock) {
-    super(delegate);
-    this.registry = registry;
-    this.clock = clock;
-    tags = Tags.of(EVENT_TYPE_TAG_NAME, event.getType().name());
-    setSelf(this);
-  }
-
-  @Override
-  public void start() {
-    sample = Timer.start(clock);
-    super.start();
-  }
-
-  @Override
-  void deliverySuccessful(int lastAttempt) {
-    super.deliverySuccessful(lastAttempt);
-    sample.stop(totalTimer(DeliveryStatus.SUCCESSFUL));
-    registry.counter(NESSIE_EVENTS_SUCCESSFUL, tags).increment();
-    if (lastAttempt > 1) {
-      registry.counter(NESSIE_EVENTS_RETRIES, tags).increment(lastAttempt - 1);
+        SUCCESSFUL, FAILED, REJECTED
     }
-  }
 
-  @Override
-  void deliveryFailed(int lastAttempt, Throwable error) {
-    super.deliveryFailed(lastAttempt, error);
-    sample.stop(totalTimer(DeliveryStatus.FAILED));
-    registry.counter(NESSIE_EVENTS_FAILED, tags).increment();
-    if (lastAttempt > 1) {
-      registry.counter(NESSIE_EVENTS_RETRIES, tags).increment(lastAttempt - 1);
+    /**
+     * The total number of events that have been put into delivery, exposed as a timer.
+     */
+    public static final String NESSIE_EVENTS_TOTAL = "nessie.events.total";
+
+    /**
+     * The number of events that have been successfully delivered, exposed as a counter.
+     */
+    public static final String NESSIE_EVENTS_SUCCESSFUL = "nessie.events.successful";
+
+    /**
+     * The number of events that have failed to be delivered, exposed as a counter.
+     */
+    public static final String NESSIE_EVENTS_FAILED = "nessie.events.failed";
+
+    /**
+     * The number of retries, exposed as a counter.
+     */
+    public static final String NESSIE_EVENTS_RETRIES = "nessie.events.retries";
+
+    /**
+     * The number of events that have been rejected, exposed as a counter.
+     */
+    public static final String NESSIE_EVENTS_REJECTED = "nessie.events.rejected";
+
+    public static final String EVENT_TYPE_TAG_NAME = "type";
+
+    public static final String STATUS_TAG_NAME = "status";
+
+    private final MeterRegistry registry;
+
+    private final Clock clock;
+
+    private final Tags tags;
+
+    private Timer.Sample sample;
+
+    MetricsEventDelivery(RetriableEventDelivery delegate, Event event, MeterRegistry registry, Clock clock) {
+        super(delegate);
+        this.registry = registry;
+        this.clock = clock;
+        tags = Tags.of(EVENT_TYPE_TAG_NAME, event.getType().name());
+        setSelf(this);
     }
-  }
 
-  @Override
-  void deliveryRejected() {
-    super.deliveryRejected();
-    sample.stop(totalTimer(DeliveryStatus.REJECTED));
-    registry.counter(NESSIE_EVENTS_REJECTED, tags).increment();
-  }
+    @Override
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private Timer totalTimer(DeliveryStatus status) {
-    return Timer.builder(NESSIE_EVENTS_TOTAL)
-        .tags(tags.and(STATUS_TAG_NAME, status.name()))
-        .publishPercentileHistogram()
-        .publishPercentiles(0.5, 0.95, 0.99)
-        .register(registry);
-  }
+    @Override
+    void deliverySuccessful(int lastAttempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    void deliveryFailed(int lastAttempt, Throwable error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    void deliveryRejected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Timer totalTimer(DeliveryStatus status) {
+        return Timer.builder(NESSIE_EVENTS_TOTAL).tags(tags.and(STATUS_TAG_NAME, status.name())).publishPercentileHistogram().publishPercentiles(0.5, 0.95, 0.99).register(registry);
+    }
 }

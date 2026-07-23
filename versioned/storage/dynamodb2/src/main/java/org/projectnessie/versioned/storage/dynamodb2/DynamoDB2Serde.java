@@ -18,38 +18,32 @@ package org.projectnessie.versioned.storage.dynamodb2;
 import static org.projectnessie.versioned.storage.common.persist.ObjId.objIdFromByteBuffer;
 import static software.amazon.awssdk.core.SdkBytes.fromByteBuffer;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromB;
-
 import java.util.Map;
 import org.projectnessie.versioned.storage.common.persist.ObjId;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public final class DynamoDB2Serde {
 
-  private DynamoDB2Serde() {}
-
-  public static String attributeToString(Map<String, AttributeValue> i, String n) {
-    AttributeValue v = i.get(n);
-    return v != null ? v.s() : null;
-  }
-
-  public static boolean attributeToBool(Map<String, AttributeValue> i, String n) {
-    AttributeValue v = i.get(n);
-    if (v == null) {
-      return false;
+    private DynamoDB2Serde() {
     }
-    Boolean b = v.bool();
-    return b != null && b;
-  }
 
-  public static ObjId attributeToObjId(Map<String, AttributeValue> i, String n) {
-    return attributeToObjId(i.get(n));
-  }
+    public static String attributeToString(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ObjId attributeToObjId(AttributeValue v) {
-    return v == null ? null : objIdFromByteBuffer(v.b().asByteBuffer());
-  }
+    public static boolean attributeToBool(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static void objIdToAttribute(Map<String, AttributeValue> i, String n, ObjId id) {
-    i.put(n, id != null ? fromB(fromByteBuffer(id.asByteBuffer())) : null);
-  }
+    public static ObjId attributeToObjId(Map<String, AttributeValue> i, String n) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ObjId attributeToObjId(AttributeValue v) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static void objIdToAttribute(Map<String, AttributeValue> i, String n, ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

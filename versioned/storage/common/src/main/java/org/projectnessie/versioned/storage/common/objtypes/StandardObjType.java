@@ -20,53 +20,60 @@ import org.projectnessie.versioned.storage.common.persist.Obj;
 import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public enum StandardObjType implements ObjType {
-  /**
-   * Identifies a named reference and contains the initial referencee.
-   *
-   * <p>Managed in the well-known internal reference {@link InternalRef#REF_REFS}.
-   *
-   * <p>{@link Obj} is a {@link RefObj}.
-   */
-  REF("r", RefObj.class),
 
-  /** {@link Obj} is a {@link CommitObj}. */
-  COMMIT("c", CommitObj.class),
+    /**
+     * Identifies a named reference and contains the initial referencee.
+     *
+     * <p>Managed in the well-known internal reference {@link InternalRef#REF_REFS}.
+     *
+     * <p>{@link Obj} is a {@link RefObj}.
+     */
+    REF("r", RefObj.class),
+    /**
+     * {@link Obj} is a {@link CommitObj}.
+     */
+    COMMIT("c", CommitObj.class),
+    /**
+     * {@link Obj} is a {@link TagObj}.
+     */
+    TAG("t", TagObj.class),
+    /**
+     * {@link Obj} is a {@link ContentValueObj}.
+     */
+    VALUE("v", ContentValueObj.class),
+    /**
+     * {@link Obj} is a {@link StringObj}.
+     */
+    STRING("s", StringObj.class),
+    /**
+     * {@link Obj} is a {@link IndexSegmentsObj}.
+     */
+    INDEX_SEGMENTS("I", IndexSegmentsObj.class),
+    /**
+     * {@link Obj} is a {@link IndexObj}.
+     */
+    INDEX("i", IndexObj.class),
+    /**
+     * Obj is a {@link UniqueIdObj}.
+     */
+    UNIQUE("u", UniqueIdObj.class);
 
-  /** {@link Obj} is a {@link TagObj}. */
-  TAG("t", TagObj.class),
+    private final String shortName;
 
-  /** {@link Obj} is a {@link ContentValueObj}. */
-  VALUE("v", ContentValueObj.class),
+    private final Class<? extends Obj> targetClass;
 
-  /** {@link Obj} is a {@link StringObj}. */
-  STRING("s", StringObj.class),
+    StandardObjType(String shortName, Class<? extends Obj> targetClass) {
+        this.shortName = shortName;
+        this.targetClass = targetClass;
+    }
 
-  /** {@link Obj} is a {@link IndexSegmentsObj}. */
-  INDEX_SEGMENTS("I", IndexSegmentsObj.class),
+    @Override
+    public String shortName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** {@link Obj} is a {@link IndexObj}. */
-  INDEX("i", IndexObj.class),
-
-  /** Obj is a {@link UniqueIdObj}. */
-  UNIQUE("u", UniqueIdObj.class),
-  ;
-
-  private final String shortName;
-
-  private final Class<? extends Obj> targetClass;
-
-  StandardObjType(String shortName, Class<? extends Obj> targetClass) {
-    this.shortName = shortName;
-    this.targetClass = targetClass;
-  }
-
-  @Override
-  public String shortName() {
-    return shortName;
-  }
-
-  @Override
-  public Class<? extends Obj> targetClass() {
-    return targetClass;
-  }
+    @Override
+    public Class<? extends Obj> targetClass() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

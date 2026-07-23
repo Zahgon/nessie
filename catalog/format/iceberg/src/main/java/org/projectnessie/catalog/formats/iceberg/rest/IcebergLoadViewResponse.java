@@ -32,45 +32,45 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergLoadViewResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergLoadViewResponse.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergLoadViewResponse {
 
-  String metadataLocation();
+    String metadataLocation();
 
-  IcebergViewMetadata metadata();
+    IcebergViewMetadata metadata();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Map<String, String> config();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Map<String, String> config();
 
-  static Builder builder() {
-    return ImmutableIcebergLoadViewResponse.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergLoadViewResponse instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder metadataLocation(String metadataLocation);
+        @CanIgnoreReturnValue
+        Builder from(IcebergLoadViewResponse instance);
 
-    @CanIgnoreReturnValue
-    Builder metadata(IcebergViewMetadata metadata);
+        @CanIgnoreReturnValue
+        Builder metadataLocation(String metadataLocation);
 
-    @CanIgnoreReturnValue
-    Builder putConfig(String key, String value);
+        @CanIgnoreReturnValue
+        Builder metadata(IcebergViewMetadata metadata);
 
-    @CanIgnoreReturnValue
-    Builder putConfig(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putConfig(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder config(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putConfig(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder putAllConfig(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder config(Map<String, ? extends String> entries);
 
-    IcebergLoadViewResponse build();
-  }
+        @CanIgnoreReturnValue
+        Builder putAllConfig(Map<String, ? extends String> entries);
+
+        IcebergLoadViewResponse build();
+    }
 }

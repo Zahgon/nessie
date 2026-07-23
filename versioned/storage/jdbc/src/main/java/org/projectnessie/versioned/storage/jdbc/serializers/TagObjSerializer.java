@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.jdbc.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.TagObj.tag;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.deserializeBytes;
 import static org.projectnessie.versioned.storage.jdbc.JdbcSerde.serializeBytes;
-
 import com.google.common.collect.ImmutableMap;
 import java.io.IOException;
 import java.sql.PreparedStatement;
@@ -37,71 +36,31 @@ import org.projectnessie.versioned.storage.jdbc.JdbcColumnType;
 
 public class TagObjSerializer implements ObjSerializer<TagObj> {
 
-  public static final ObjSerializer<TagObj> INSTANCE = new TagObjSerializer();
+    public static final ObjSerializer<TagObj> INSTANCE = new TagObjSerializer();
 
-  private static final String COL_TAG_MESSAGE = "t_message";
-  private static final String COL_TAG_HEADERS = "t_headers";
-  private static final String COL_TAG_SIGNATURE = "t_signature";
+    private static final String COL_TAG_MESSAGE = "t_message";
 
-  private static final Map<String, JdbcColumnType> COLS =
-      ImmutableMap.of(
-          COL_TAG_MESSAGE, JdbcColumnType.VARCHAR,
-          COL_TAG_HEADERS, JdbcColumnType.VARBINARY,
-          COL_TAG_SIGNATURE, JdbcColumnType.VARBINARY);
+    private static final String COL_TAG_HEADERS = "t_headers";
 
-  private TagObjSerializer() {}
+    private static final String COL_TAG_SIGNATURE = "t_signature";
 
-  @Override
-  public Map<String, JdbcColumnType> columns() {
-    return COLS;
-  }
+    private static final Map<String, JdbcColumnType> COLS = ImmutableMap.of(COL_TAG_MESSAGE, JdbcColumnType.VARCHAR, COL_TAG_HEADERS, JdbcColumnType.VARBINARY, COL_TAG_SIGNATURE, JdbcColumnType.VARBINARY);
 
-  @Override
-  public void serialize(
-      PreparedStatement ps,
-      TagObj obj,
-      int incrementalIndexLimit,
-      int maxSerializedIndexSize,
-      Function<String, Integer> nameToIdx,
-      DatabaseSpecific databaseSpecific)
-      throws SQLException {
-    ps.setString(nameToIdx.apply(COL_TAG_MESSAGE), obj.message());
-    Headers.Builder hb = Headers.newBuilder();
-    CommitHeaders headers = obj.headers();
-    if (headers != null) {
-      for (String h : headers.keySet()) {
-        hb.addHeaders(HeaderEntry.newBuilder().setName(h).addAllValues(headers.getAll(h)));
-      }
-    }
-    ps.setBytes(nameToIdx.apply(COL_TAG_HEADERS), hb.build().toByteArray());
-    serializeBytes(ps, nameToIdx.apply(COL_TAG_SIGNATURE), obj.signature(), databaseSpecific);
-  }
-
-  @Override
-  public TagObj deserialize(
-      ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken)
-      throws SQLException {
-    CommitHeaders tagHeaders = null;
-    try {
-      Headers headers = Headers.parseFrom(deserializeBytes(rs, COL_TAG_HEADERS));
-      if (headers.getHeadersCount() > 0) {
-        CommitHeaders.Builder h = CommitHeaders.newCommitHeaders();
-        for (HeaderEntry e : headers.getHeadersList()) {
-          for (String v : e.getValuesList()) {
-            h.add(e.getName(), v);
-          }
-        }
-        tagHeaders = h.build();
-      }
-    } catch (IOException e) {
-      throw new RuntimeException(e);
+    private TagObjSerializer() {
     }
 
-    return tag(
-        id,
-        referenced,
-        rs.getString(COL_TAG_MESSAGE),
-        tagHeaders,
-        deserializeBytes(rs, COL_TAG_SIGNATURE));
-  }
+    @Override
+    public Map<String, JdbcColumnType> columns() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void serialize(PreparedStatement ps, TagObj obj, int incrementalIndexLimit, int maxSerializedIndexSize, Function<String, Integer> nameToIdx, DatabaseSpecific databaseSpecific) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public TagObj deserialize(ResultSet rs, ObjType type, ObjId id, long referenced, String versionToken) throws SQLException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

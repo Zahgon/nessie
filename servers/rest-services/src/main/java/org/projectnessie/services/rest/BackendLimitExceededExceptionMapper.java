@@ -26,20 +26,17 @@ import org.slf4j.LoggerFactory;
 
 @Provider
 @ApplicationScoped
-public class BackendLimitExceededExceptionMapper
-    extends BaseExceptionMapper<BackendLimitExceededException> {
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(BackendLimitExceededExceptionMapper.class);
+public class BackendLimitExceededExceptionMapper extends BaseExceptionMapper<BackendLimitExceededException> {
 
-  // Unused constructor
-  // Required because of https://issues.jboss.org/browse/RESTEASY-1538
-  public BackendLimitExceededExceptionMapper() {}
+    private static final Logger LOGGER = LoggerFactory.getLogger(BackendLimitExceededExceptionMapper.class);
 
-  @Override
-  public Response toResponse(BackendLimitExceededException exception) {
-    LOGGER.warn("Backend throttled/refused the request: {}", exception.toString());
-    ErrorCode errorCode = ErrorCode.TOO_MANY_REQUESTS;
-    String message = "Backend store refused to process the request: " + exception;
-    return buildExceptionResponse(errorCode, message, exception);
-  }
+    // Unused constructor
+    // Required because of https://issues.jboss.org/browse/RESTEASY-1538
+    public BackendLimitExceededExceptionMapper() {
+    }
+
+    @Override
+    public Response toResponse(BackendLimitExceededException exception) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

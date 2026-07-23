@@ -33,70 +33,71 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergS3SignRequest.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergS3SignRequest.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergS3SignRequest {
-  String region();
 
-  String uri();
+    String region();
 
-  String method();
+    String uri();
 
-  Map<String, List<String>> headers();
+    String method();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  Map<String, String> properties();
+    Map<String, List<String>> headers();
 
-  @JsonInclude(JsonInclude.Include.NON_EMPTY)
-  @Nullable
-  String body();
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    Map<String, String> properties();
 
-  static IcebergS3SignRequest.Builder builder() {
-    return ImmutableIcebergS3SignRequest.builder();
-  }
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    @Nullable
+    String body();
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergS3SignRequest instance);
+    static IcebergS3SignRequest.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    @CanIgnoreReturnValue
-    Builder region(String region);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder uri(String uri);
+        @CanIgnoreReturnValue
+        Builder from(IcebergS3SignRequest instance);
 
-    @CanIgnoreReturnValue
-    Builder method(String method);
+        @CanIgnoreReturnValue
+        Builder region(String region);
 
-    @CanIgnoreReturnValue
-    Builder putHeader(String key, List<String> value);
+        @CanIgnoreReturnValue
+        Builder uri(String uri);
 
-    @CanIgnoreReturnValue
-    Builder putHeader(Map.Entry<String, ? extends List<String>> entry);
+        @CanIgnoreReturnValue
+        Builder method(String method);
 
-    @CanIgnoreReturnValue
-    Builder headers(Map<String, ? extends List<String>> entries);
+        @CanIgnoreReturnValue
+        Builder putHeader(String key, List<String> value);
 
-    @CanIgnoreReturnValue
-    Builder putAllHeaders(Map<String, ? extends List<String>> entries);
+        @CanIgnoreReturnValue
+        Builder putHeader(Map.Entry<String, ? extends List<String>> entry);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(String key, String value);
+        @CanIgnoreReturnValue
+        Builder headers(Map<String, ? extends List<String>> entries);
 
-    @CanIgnoreReturnValue
-    Builder putProperty(Map.Entry<String, ? extends String> entry);
+        @CanIgnoreReturnValue
+        Builder putAllHeaders(Map<String, ? extends List<String>> entries);
 
-    @CanIgnoreReturnValue
-    Builder properties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putProperty(String key, String value);
 
-    @CanIgnoreReturnValue
-    Builder putAllProperties(Map<String, ? extends String> entries);
+        @CanIgnoreReturnValue
+        Builder putProperty(Map.Entry<String, ? extends String> entry);
 
-    @CanIgnoreReturnValue
-    Builder body(String body);
+        @CanIgnoreReturnValue
+        Builder properties(Map<String, ? extends String> entries);
 
-    IcebergS3SignRequest build();
-  }
+        @CanIgnoreReturnValue
+        Builder putAllProperties(Map<String, ? extends String> entries);
+
+        @CanIgnoreReturnValue
+        Builder body(String body);
+
+        IcebergS3SignRequest build();
+    }
 }

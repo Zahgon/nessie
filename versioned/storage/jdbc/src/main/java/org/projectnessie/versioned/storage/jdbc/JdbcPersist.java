@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.storage.jdbc;
 
 import static java.util.Collections.singleton;
-
 import jakarta.annotation.Nonnull;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -36,209 +35,185 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 class JdbcPersist extends AbstractJdbcPersist {
 
-  private final JdbcBackend backend;
+    private final JdbcBackend backend;
 
-  JdbcPersist(JdbcBackend backend, StoreConfig config) {
-    super(backend.databaseSpecific(), backend.fetchSize(), config);
-    this.backend = backend;
-  }
+    JdbcPersist(JdbcBackend backend, StoreConfig config) {
+        super(backend.databaseSpecific(), backend.fetchSize(), config);
+        this.backend = backend;
+    }
 
-  @FunctionalInterface
-  interface SQLRunnableException<R, E extends Exception> {
-    R run(Connection conn) throws E;
-  }
+    @FunctionalInterface
+    interface SQLRunnableException<R, E extends Exception> {
 
-  @FunctionalInterface
-  interface SQLRunnableExceptions<R, E1 extends Exception, E2 extends Exception> {
-    R run(Connection conn) throws E1, E2;
-  }
+        R run(Connection conn) throws E;
+    }
 
-  @FunctionalInterface
-  interface SQLRunnableVoid {
-    void run(Connection conn);
-  }
+    @FunctionalInterface
+    interface SQLRunnableExceptions<R, E1 extends Exception, E2 extends Exception> {
 
-  private void withConnectionVoid(SQLRunnableVoid runnable) {
-    withConnectionException(
-        false,
-        conn -> {
-          runnable.run(conn);
-          return null;
+        R run(Connection conn) throws E1, E2;
+    }
+
+    @FunctionalInterface
+    interface SQLRunnableVoid {
+
+        void run(Connection conn);
+    }
+
+    private void withConnectionVoid(SQLRunnableVoid runnable) {
+        withConnectionException(false, conn -> {
+            runnable.run(conn);
+            return null;
         });
-  }
+    }
 
-  private <R, E extends Exception> R withConnectionException(
-      boolean readOnly, SQLRunnableException<R, E> runnable) throws E {
-    try (Connection conn = backend.borrowConnection()) {
-      boolean ok = false;
-      R r;
-      try {
-        r = runnable.run(conn);
-        ok = true;
-      } finally {
-        if (!readOnly) {
-          if (ok) {
-            conn.commit();
-          } else {
-            conn.rollback();
-          }
+    private <R, E extends Exception> R withConnectionException(boolean readOnly, SQLRunnableException<R, E> runnable) throws E {
+        try (Connection conn = backend.borrowConnection()) {
+            boolean ok = false;
+            R r;
+            try {
+                r = runnable.run(conn);
+                ok = true;
+            } finally {
+                if (!readOnly) {
+                    if (ok) {
+                        conn.commit();
+                    } else {
+                        conn.rollback();
+                    }
+                }
+            }
+            return r;
+        } catch (SQLException e) {
+            throw unhandledSQLException(e);
         }
-      }
-      return r;
-    } catch (SQLException e) {
-      throw unhandledSQLException(e);
     }
-  }
 
-  private <R, E1 extends Exception, E2 extends Exception> R withConnectionExceptions(
-      SQLRunnableExceptions<R, E1, E2> runnable) throws E1, E2 {
-    try (Connection conn = backend.borrowConnection()) {
-      boolean ok = false;
-      R r;
-      try {
-        r = runnable.run(conn);
-        ok = true;
-      } finally {
-        if (ok) {
-          conn.commit();
-        } else {
-          conn.rollback();
+    private <R, E1 extends Exception, E2 extends Exception> R withConnectionExceptions(SQLRunnableExceptions<R, E1, E2> runnable) throws E1, E2 {
+        try (Connection conn = backend.borrowConnection()) {
+            boolean ok = false;
+            R r;
+            try {
+                r = runnable.run(conn);
+                ok = true;
+            } finally {
+                if (ok) {
+                    conn.commit();
+                } else {
+                    conn.rollback();
+                }
+            }
+            return r;
+        } catch (SQLException e) {
+            throw unhandledSQLException(e);
         }
-      }
-      return r;
-    } catch (SQLException e) {
-      throw unhandledSQLException(e);
     }
-  }
 
-  @Override
-  public Reference fetchReference(@Nonnull String name) {
-    return withConnectionException(true, conn -> super.findReference(conn, name));
-  }
-
-  @Override
-  @Nonnull
-  public Reference[] fetchReferences(@Nonnull String[] names) {
-    return withConnectionException(true, conn -> super.findReferences(conn, names));
-  }
-
-  @Override
-  @Nonnull
-  public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
-    return withConnectionException(false, conn -> super.addReference(conn, reference));
-  }
-
-  @Override
-  @Nonnull
-  public Reference markReferenceAsDeleted(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    return withConnectionExceptions(
-        (SQLRunnableExceptions<Reference, RefNotFoundException, RefConditionFailedException>)
-            conn -> super.markReferenceAsDeleted(conn, reference));
-  }
-
-  @Override
-  public void purgeReference(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    withConnectionExceptions(
-        (SQLRunnableExceptions<Reference, RefNotFoundException, RefConditionFailedException>)
-            conn -> {
-              super.purgeReference(conn, reference);
-              return null;
-            });
-  }
-
-  @Override
-  @Nonnull
-  public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer)
-      throws RefNotFoundException, RefConditionFailedException {
-    return withConnectionExceptions(
-        (SQLRunnableExceptions<Reference, RefNotFoundException, RefConditionFailedException>)
-            conn -> super.updateReferencePointer(conn, reference, newPointer));
-  }
-
-  @Override
-  @Nonnull
-  public <T extends Obj> T fetchTypedObj(
-      @Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
-    return withConnectionException(true, conn -> super.fetchTypedObj(conn, id, type, typeClass));
-  }
-
-  @Override
-  @Nonnull
-  public ObjType fetchObjType(@Nonnull ObjId id) throws ObjNotFoundException {
-    return withConnectionException(true, conn -> super.fetchObjType(conn, id));
-  }
-
-  @Override
-  public <T extends Obj> T[] fetchTypedObjsIfExist(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
-    return withConnectionException(
-        true, conn -> super.fetchTypedObjsIfExist(conn, ids, type, typeClass));
-  }
-
-  @Override
-  public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions)
-      throws ObjTooLargeException {
-    return withConnectionException(
-        false, conn -> super.storeObj(conn, obj, ignoreSoftSizeRestrictions));
-  }
-
-  @Override
-  @Nonnull
-  public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    return withConnectionException(false, conn -> super.storeObjs(conn, objs));
-  }
-
-  @Override
-  public void deleteObj(@Nonnull ObjId id) {
-    withConnectionVoid(conn -> super.deleteObj(conn, id));
-  }
-
-  @Override
-  public void deleteObjs(@Nonnull ObjId[] ids) {
-    withConnectionVoid(conn -> super.deleteObjs(conn, ids));
-  }
-
-  @Override
-  public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
-    withConnectionException(false, conn -> super.updateObj(conn, obj));
-  }
-
-  @Override
-  public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    withConnectionException(false, conn -> super.updateObjs(conn, objs));
-  }
-
-  @Override
-  public boolean deleteWithReferenced(@Nonnull Obj obj) {
-    return withConnectionException(false, conn -> super.deleteWithReferenced(conn, obj));
-  }
-
-  @Override
-  public boolean deleteConditional(@Nonnull UpdateableObj obj) {
-    return withConnectionException(false, conn -> super.deleteConditional(conn, obj));
-  }
-
-  @Override
-  public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue)
-      throws ObjTooLargeException {
-    return withConnectionException(
-        false, conn -> super.updateConditional(conn, expected, newValue));
-  }
-
-  @Override
-  public void erase() {
-    backend.eraseRepositories(singleton(config().repositoryId()));
-  }
-
-  @Nonnull
-  @Override
-  public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
-    try {
-      return super.scanAllObjects(backend.borrowConnection(), returnedObjTypes);
-    } catch (SQLException e) {
-      throw unhandledSQLException(e);
+    @Override
+    public Reference fetchReference(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    @Nonnull
+    public Reference[] fetchReferences(@Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference markReferenceAsDeleted(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void purgeReference(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public <T extends Obj> T fetchTypedObj(@Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public ObjType fetchObjType(@Nonnull ObjId id) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T extends Obj> T[] fetchTypedObjsIfExist(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deleteObj(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deleteObjs(@Nonnull ObjId[] ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteWithReferenced(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteConditional(@Nonnull UpdateableObj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void erase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.services.authz;
 
 import static java.util.Collections.emptyMap;
 import static org.projectnessie.services.authz.ApiContext.apiContext;
-
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -27,157 +26,142 @@ import org.projectnessie.model.RepositoryConfig;
 import org.projectnessie.versioned.NamedRef;
 
 public abstract class AbstractBatchAccessChecker implements BatchAccessChecker {
-  public static final BatchAccessChecker NOOP_ACCESS_CHECKER =
-      new AbstractBatchAccessChecker(apiContext("<unknown>", 0)) {
+
+    public static final BatchAccessChecker NOOP_ACCESS_CHECKER = new AbstractBatchAccessChecker(apiContext("<unknown>", 0)) {
+
         @Override
         public Map<Check, String> check() {
-          return emptyMap();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public BatchAccessChecker can(Check check) {
-          return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      };
+    };
 
-  private final ApiContext apiContext;
-  private final Collection<Check> checks = new LinkedHashSet<>();
+    private final ApiContext apiContext;
 
-  protected AbstractBatchAccessChecker(ApiContext apiContext) {
-    this.apiContext = apiContext;
-  }
+    private final Collection<Check> checks = new LinkedHashSet<>();
 
-  @Override
-  public ApiContext getApiContext() {
-    return apiContext;
-  }
+    protected AbstractBatchAccessChecker(ApiContext apiContext) {
+        this.apiContext = apiContext;
+    }
 
-  protected Collection<Check> getChecks() {
-    return checks;
-  }
+    @Override
+    public ApiContext getApiContext() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker can(Check check) {
-    checks.add(check);
-    return this;
-  }
+    protected Collection<Check> getChecks() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canViewReference(NamedRef ref) {
-    return can(Check.canViewReference(ref));
-  }
+    @Override
+    public BatchAccessChecker can(Check check) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canCreateReference(NamedRef ref) {
-    return can(Check.canCreateReference(ref));
-  }
+    @Override
+    public BatchAccessChecker canViewReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canAssignRefToHash(NamedRef ref) {
-    canViewReference(ref);
-    return can(Check.canAssignRefToHash(ref));
-  }
+    @Override
+    public BatchAccessChecker canCreateReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canDeleteReference(NamedRef ref) {
-    canViewReference(ref);
-    return can(Check.canDeleteReference(ref));
-  }
+    @Override
+    public BatchAccessChecker canAssignRefToHash(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canReadEntries(NamedRef ref) {
-    canViewReference(ref);
-    return can(Check.canReadEntries(ref));
-  }
+    @Override
+    public BatchAccessChecker canDeleteReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canReadContentKey(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    canViewReference(ref);
-    return can(Check.canReadContentKey(ref, identifiedKey));
-  }
+    @Override
+    public BatchAccessChecker canReadEntries(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canReadContentKey(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    canViewReference(ref);
-    return can(Check.canReadContentKey(ref, identifiedKey, actions));
-  }
+    @Override
+    public BatchAccessChecker canReadContentKey(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canListCommitLog(NamedRef ref) {
-    canViewReference(ref);
-    return can(Check.canListCommitLog(ref));
-  }
+    @Override
+    public BatchAccessChecker canReadContentKey(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canCommitChangeAgainstReference(NamedRef ref) {
-    canViewReference(ref);
-    return can(Check.canCommitChangeAgainstReference(ref));
-  }
+    @Override
+    public BatchAccessChecker canListCommitLog(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canReadEntityValue(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    canViewReference(ref);
-    return can(Check.canReadEntityValue(ref, identifiedKey));
-  }
+    @Override
+    public BatchAccessChecker canCommitChangeAgainstReference(NamedRef ref) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canReadEntityValue(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    canViewReference(ref);
-    return can(Check.canReadEntityValue(ref, identifiedKey, actions));
-  }
+    @Override
+    public BatchAccessChecker canReadEntityValue(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public BatchAccessChecker canCreateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    canViewReference(ref);
-    return can(Check.canCreateEntity(ref, identifiedKey));
-  }
+    @Override
+    public BatchAccessChecker canReadEntityValue(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Deprecated
-  public BatchAccessChecker canCreateEntity(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    canViewReference(ref);
-    return can(Check.canCreateEntity(ref, identifiedKey, actions));
-  }
+    @Override
+    @Deprecated
+    public BatchAccessChecker canCreateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        canViewReference(ref);
+        return can(Check.canCreateEntity(ref, identifiedKey));
+    }
 
-  @Override
-  @Deprecated
-  public BatchAccessChecker canUpdateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    canViewReference(ref);
-    return can(Check.canUpdateEntity(ref, identifiedKey));
-  }
+    @Override
+    @Deprecated
+    public BatchAccessChecker canCreateEntity(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        canViewReference(ref);
+        return can(Check.canCreateEntity(ref, identifiedKey, actions));
+    }
 
-  @Override
-  @Deprecated
-  public BatchAccessChecker canUpdateEntity(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    canViewReference(ref);
-    return can(Check.canUpdateEntity(ref, identifiedKey, actions));
-  }
+    @Override
+    @Deprecated
+    public BatchAccessChecker canUpdateEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        canViewReference(ref);
+        return can(Check.canUpdateEntity(ref, identifiedKey));
+    }
 
-  @Override
-  public BatchAccessChecker canDeleteEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
-    canViewReference(ref);
-    return can(Check.canDeleteEntity(ref, identifiedKey));
-  }
+    @Override
+    @Deprecated
+    public BatchAccessChecker canUpdateEntity(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        canViewReference(ref);
+        return can(Check.canUpdateEntity(ref, identifiedKey, actions));
+    }
 
-  @Override
-  public BatchAccessChecker canDeleteEntity(
-      NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
-    canViewReference(ref);
-    return can(Check.canDeleteEntity(ref, identifiedKey, actions));
-  }
+    @Override
+    public BatchAccessChecker canDeleteEntity(NamedRef ref, IdentifiedContentKey identifiedKey) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canReadRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
-    return can(Check.canReadRepositoryConfig(repositoryConfigType));
-  }
+    @Override
+    public BatchAccessChecker canDeleteEntity(NamedRef ref, IdentifiedContentKey identifiedKey, Set<String> actions) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public BatchAccessChecker canUpdateRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
-    return can(Check.canUpdateRepositoryConfig(repositoryConfigType));
-  }
+    @Override
+    public BatchAccessChecker canReadRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public BatchAccessChecker canUpdateRepositoryConfig(RepositoryConfig.Type repositoryConfigType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

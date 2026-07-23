@@ -19,41 +19,39 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 final class OutputContext extends OutputStream {
-  private final OutputStream output;
-  private final boolean closeOutput;
 
-  OutputContext(OutputStream output, boolean closeOutput) {
-    this.output = output;
-    this.closeOutput = closeOutput;
-  }
+    private final OutputStream output;
 
-  private long written;
+    private final boolean closeOutput;
 
-  @Override
-  public void write(int b) throws IOException {
-    output.write(b);
-    written++;
-  }
-
-  @Override
-  public void write(byte[] b, int off, int len) throws IOException {
-    output.write(b, off, len);
-    written += len;
-  }
-
-  public long bytesWritten() {
-    return written;
-  }
-
-  @Override
-  public void flush() throws IOException {
-    output.flush();
-  }
-
-  @Override
-  public void close() throws IOException {
-    if (closeOutput) {
-      output.close();
+    OutputContext(OutputStream output, boolean closeOutput) {
+        this.output = output;
+        this.closeOutput = closeOutput;
     }
-  }
+
+    private long written;
+
+    @Override
+    public void write(int b) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void write(byte[] b, int off, int len) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public long bytesWritten() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void flush() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void close() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

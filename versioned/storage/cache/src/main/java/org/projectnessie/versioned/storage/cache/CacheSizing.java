@@ -19,7 +19,6 @@ import static com.google.common.base.Preconditions.checkState;
 import static org.projectnessie.versioned.storage.common.config.StoreConfig.DEFAULT_CACHE_CAPACITY_FRACTION_ADJUST_MB;
 import static org.projectnessie.versioned.storage.common.config.StoreConfig.DEFAULT_CACHE_CAPACITY_FRACTION_MIN_SIZE_MB;
 import static org.projectnessie.versioned.storage.common.config.StoreConfig.DEFAULT_CACHE_CAPACITY_FRACTION_OF_HEAP;
-
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -28,95 +27,65 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface CacheSizing {
 
-  int DEFAULT_HEAP_SIZE_KEEP_FREE = DEFAULT_CACHE_CAPACITY_FRACTION_ADJUST_MB;
-  int DEFAULT_MIN_SIZE_MB = DEFAULT_CACHE_CAPACITY_FRACTION_MIN_SIZE_MB;
-  double DEFAULT_HEAP_FRACTION = DEFAULT_CACHE_CAPACITY_FRACTION_OF_HEAP;
+    int DEFAULT_HEAP_SIZE_KEEP_FREE = DEFAULT_CACHE_CAPACITY_FRACTION_ADJUST_MB;
 
-  OptionalInt fixedSizeInMB();
+    int DEFAULT_MIN_SIZE_MB = DEFAULT_CACHE_CAPACITY_FRACTION_MIN_SIZE_MB;
 
-  OptionalDouble fractionOfMaxHeapSize();
+    double DEFAULT_HEAP_FRACTION = DEFAULT_CACHE_CAPACITY_FRACTION_OF_HEAP;
 
-  OptionalInt fractionMinSizeMb();
+    OptionalInt fixedSizeInMB();
 
-  OptionalInt heapSizeAdjustmentMB();
+    OptionalDouble fractionOfMaxHeapSize();
 
-  @Value.Derived
-  default int effectiveSizeInMB() {
-    return calculateEffectiveSizeInMB(Runtime.getRuntime().maxMemory());
-  }
+    OptionalInt fractionMinSizeMb();
 
-  default int calculateEffectiveSizeInMB(long maxHeapInBytes) {
-    if (fixedSizeInMB().isPresent()) {
-      return fixedSizeInMB().getAsInt();
+    OptionalInt heapSizeAdjustmentMB();
+
+    @Value.Derived
+    default int effectiveSizeInMB() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    long fractionAsBytes =
-        (long) (fractionOfMaxHeapSize().orElse(DEFAULT_HEAP_FRACTION) * maxHeapInBytes);
-
-    long freeHeap = maxHeapInBytes - fractionAsBytes;
-    long minFree = heapSizeAdjustmentMB().orElse(DEFAULT_HEAP_SIZE_KEEP_FREE) * 1024L * 1024L;
-
-    long capacityInBytes = (minFree > freeHeap) ? maxHeapInBytes - minFree : fractionAsBytes;
-
-    long fractionMin = (long) fractionMinSizeMb().orElse(DEFAULT_MIN_SIZE_MB) * 1024 * 1024;
-    if (capacityInBytes < fractionMin) {
-      capacityInBytes = fractionMin;
+    default int calculateEffectiveSizeInMB(long maxHeapInBytes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return (int) (capacityInBytes / 1024L / 1024L);
-  }
-
-  static Builder builder() {
-    return ImmutableCacheSizing.builder();
-  }
-
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder fixedSizeInMB(int fixedSizeInMB);
-
-    @CanIgnoreReturnValue
-    Builder fixedSizeInMB(OptionalInt fixedSizeInMB);
-
-    @CanIgnoreReturnValue
-    Builder fractionOfMaxHeapSize(double fractionOfMaxHeapSize);
-
-    @CanIgnoreReturnValue
-    Builder fractionOfMaxHeapSize(OptionalDouble fractionOfMaxHeapSize);
-
-    @CanIgnoreReturnValue
-    Builder fractionMinSizeMb(int fractionMinSizeMb);
-
-    @CanIgnoreReturnValue
-    Builder fractionMinSizeMb(OptionalInt fractionMinSizeMb);
-
-    @CanIgnoreReturnValue
-    Builder heapSizeAdjustmentMB(int heapSizeAdjustmentMB);
-
-    @CanIgnoreReturnValue
-    Builder heapSizeAdjustmentMB(OptionalInt heapSizeAdjustmentMB);
-
-    CacheSizing build();
-  }
-
-  @Value.Check
-  default void check() {
-    if (fractionOfMaxHeapSize().isPresent()) {
-      checkState(
-          fractionOfMaxHeapSize().getAsDouble() > 0d && fractionOfMaxHeapSize().getAsDouble() < 1d,
-          "Cache sizing: fractionOfMaxHeapSize must be > 0 and < 1, but is %s",
-          fractionOfMaxHeapSize());
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (fixedSizeInMB().isPresent()) {
-      int fixed = fixedSizeInMB().getAsInt();
-      checkState(
-          fixed >= 0,
-          "Cache sizing: sizeInBytes must be greater than 0, but is %s",
-          fixedSizeInMB());
+
+    @SuppressWarnings("unused")
+    interface Builder {
+
+        @CanIgnoreReturnValue
+        Builder fixedSizeInMB(int fixedSizeInMB);
+
+        @CanIgnoreReturnValue
+        Builder fixedSizeInMB(OptionalInt fixedSizeInMB);
+
+        @CanIgnoreReturnValue
+        Builder fractionOfMaxHeapSize(double fractionOfMaxHeapSize);
+
+        @CanIgnoreReturnValue
+        Builder fractionOfMaxHeapSize(OptionalDouble fractionOfMaxHeapSize);
+
+        @CanIgnoreReturnValue
+        Builder fractionMinSizeMb(int fractionMinSizeMb);
+
+        @CanIgnoreReturnValue
+        Builder fractionMinSizeMb(OptionalInt fractionMinSizeMb);
+
+        @CanIgnoreReturnValue
+        Builder heapSizeAdjustmentMB(int heapSizeAdjustmentMB);
+
+        @CanIgnoreReturnValue
+        Builder heapSizeAdjustmentMB(OptionalInt heapSizeAdjustmentMB);
+
+        CacheSizing build();
     }
-    checkState(
-        heapSizeAdjustmentMB().orElse(DEFAULT_HEAP_SIZE_KEEP_FREE) > 64,
-        "Cache sizing: heapSizeAdjustment must be greater than 64 MB, but is %s",
-        heapSizeAdjustmentMB());
-  }
+
+    @Value.Check
+    default void check() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

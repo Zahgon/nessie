@@ -21,22 +21,19 @@ import org.projectnessie.versioned.storage.common.logic.CommitConflict;
 
 public class CommitConflictException extends CommitException {
 
-  private final List<CommitConflict> conflicts;
+    private final List<CommitConflict> conflicts;
 
-  public CommitConflictException(List<CommitConflict> conflicts) {
-    super("Commit conflict");
-    this.conflicts = conflicts;
-  }
+    public CommitConflictException(List<CommitConflict> conflicts) {
+        super("Commit conflict");
+        this.conflicts = conflicts;
+    }
 
-  @Override
-  public String getMessage() {
-    return "Commit conflict: "
-        + conflicts.stream()
-            .map(c -> c.conflictType().name() + ":" + c.key().toString())
-            .collect(Collectors.joining(", "));
-  }
+    @Override
+    public String getMessage() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public List<CommitConflict> conflicts() {
-    return conflicts;
-  }
+    public List<CommitConflict> conflicts() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.nessie.cli.commands;
 
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_BOLD;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_FAINT;
-
 import jakarta.annotation.Nonnull;
 import java.io.PrintWriter;
 import java.util.List;
@@ -33,77 +32,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class CreateReferenceCommand extends NessieCommand<CreateReferenceCommandSpec> {
-  public CreateReferenceCommand() {}
 
-  @Override
-  public void execute(@Nonnull BaseNessieCli cli, CreateReferenceCommandSpec spec)
-      throws Exception {
-    @SuppressWarnings("resource")
-    NessieApiV2 api = cli.mandatoryNessieApi();
-
-    Reference currentRef = api.getReference().refName(cli.getCurrentReference().getName()).get();
-
-    String hash = hashOrTimestamp(spec);
-    if (hash == null) {
-      hash = currentRef.getHash();
+    public CreateReferenceCommand() {
     }
 
-    Reference.ReferenceType referenceType = Reference.ReferenceType.valueOf(spec.getRefType());
-    Reference reference =
-        switch (referenceType) {
-          case BRANCH -> Branch.of(spec.getRef(), hash);
-          case TAG -> Tag.of(spec.getRef(), hash);
-          default ->
-              throw new IllegalArgumentException("Unknown reference type: " + spec.getRefType());
-        };
-
-    Reference created;
-    try {
-      created =
-          api.createReference().reference(reference).sourceRefName(currentRef.getName()).create();
-    } catch (NessieReferenceAlreadyExistsException e) {
-      if (spec.isConditional()) {
-        @SuppressWarnings("resource")
-        PrintWriter writer = cli.writer();
-        writer.println(
-            new AttributedStringBuilder()
-                .append("Did not create ")
-                .append(referenceType.name())
-                .append(' ')
-                .append(spec.getRef())
-                .append(", because a reference with that name already exists."));
-        return;
-      }
-      throw e;
+    @Override
+    public void execute(@Nonnull BaseNessieCli cli, CreateReferenceCommandSpec spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @SuppressWarnings("resource")
-    PrintWriter writer = cli.writer();
-    writer.println(
-        new AttributedStringBuilder()
-            .append("Created ")
-            .append(created.getType().name())
-            .append(' ')
-            .append(created.getName(), STYLE_BOLD)
-            .append(" at ")
-            .append(created.getHash(), STYLE_FAINT));
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.CREATE + " " + Token.TokenType.BRANCH + "/" + Token.TokenType.TAG;
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String description() {
-    return "Create a branch or tag.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.CREATE),
-        List.of(Token.TokenType.CREATE, Token.TokenType.BRANCH),
-        List.of(Token.TokenType.CREATE, Token.TokenType.TAG));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

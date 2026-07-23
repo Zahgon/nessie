@@ -18,68 +18,39 @@ package org.projectnessie.catalog.secrets;
 import jakarta.annotation.Nonnull;
 import java.util.Map;
 
-/** Represents a name + secret pair. */
+/**
+ * Represents a name + secret pair.
+ */
 public interface BasicCredentials extends Secret {
 
-  /**
-   * Name of the map-key used in the argument to {@link #basicCredentials(Map)} for the value for
-   * {@link #name()}.
-   */
-  String JSON_NAME = "name";
+    /**
+     * Name of the map-key used in the argument to {@link #basicCredentials(Map)} for the value for
+     * {@link #name()}.
+     */
+    String JSON_NAME = "name";
 
-  /**
-   * Name of the map-key used in the argument to {@link #basicCredentials(Map)} for the value for
-   * {@link #secret()}.
-   */
-  String JSON_SECRET = "secret";
+    /**
+     * Name of the map-key used in the argument to {@link #basicCredentials(Map)} for the value for
+     * {@link #secret()}.
+     */
+    String JSON_SECRET = "secret";
 
-  @Nonnull
-  String name();
+    @Nonnull
+    String name();
 
-  @Nonnull
-  String secret();
+    @Nonnull
+    String secret();
 
-  @Override
-  default Map<String, String> asMap() {
-    return Map.of(JSON_NAME, name(), JSON_SECRET, secret());
-  }
-
-  static BasicCredentials basicCredentials(@Nonnull String name, @Nonnull String secret) {
-    return new BasicCredentials() {
-      @Override
-      @Nonnull
-      public String name() {
-        return name;
-      }
-
-      @Override
-      @Nonnull
-      public String secret() {
-        return secret;
-      }
-
-      @Override
-      public String toString() {
-        return "<basic-credentials>";
-      }
-    };
-  }
-
-  /**
-   * Builds a {@linkplain BasicCredentials basic credentials} from its map representation.
-   *
-   * <p>{@link #name()} is retrieved from the key {@code name}. {@linkplain #secret()} is retrieved
-   * from the key {@code secret}.
-   */
-  static BasicCredentials basicCredentials(@Nonnull Map<String, String> value) {
-    String name = value.get(JSON_NAME);
-    if (name == null) {
-      return null;
+    @Override
+    default Map<String, String> asMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    String secret = value.get(JSON_SECRET);
-    if (secret == null) {
-      return null;
+
+    static BasicCredentials basicCredentials(@Nonnull String name, @Nonnull String secret) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return basicCredentials(name, secret);
-  }
+
+    static BasicCredentials basicCredentials(@Nonnull Map<String, String> value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

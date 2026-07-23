@@ -27,68 +27,57 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public final class HttpHeaders {
-  private final Map<String, HttpHeader> headers = new LinkedHashMap<>();
 
-  public void put(String name, String value) {
-    String key = name.toLowerCase(Locale.ROOT);
-    headers.computeIfAbsent(key, x -> new HttpHeader(name)).addValue(value);
-  }
+    private final Map<String, HttpHeader> headers = new LinkedHashMap<>();
 
-  public boolean contains(String name) {
-    String key = name.toLowerCase(Locale.ROOT);
-    return headers.containsKey(key);
-  }
-
-  public void remove(String name) {
-    String key = name.toLowerCase(Locale.ROOT);
-    headers.remove(key);
-  }
-
-  public Iterable<String> getValues(String name) {
-    String key = name.toLowerCase(Locale.ROOT);
-    HttpHeader h = headers.get(key);
-    return h != null ? h.getValues() : Collections.emptyList();
-  }
-
-  public Optional<String> getFirstValue(String name) {
-    String key = name.toLowerCase(Locale.ROOT);
-    HttpHeader h = headers.get(key);
-    if (h != null) {
-      Iterator<String> it = h.getValues().iterator();
-      if (it.hasNext()) {
-        return Optional.of(it.next());
-      }
-    }
-    return Optional.empty();
-  }
-
-  public Map<String, Iterable<String>> asMap() {
-    return headers.values().stream()
-        .collect(Collectors.toMap(HttpHeader::getName, HttpHeader::getValues));
-  }
-
-  public Collection<HttpHeader> allHeaders() {
-    return headers.values();
-  }
-
-  public static final class HttpHeader {
-    final String name;
-    final Set<String> values = new LinkedHashSet<>();
-
-    HttpHeader(String name) {
-      this.name = name;
+    public void put(String name, String value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public String getName() {
-      return name;
+    public boolean contains(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public void addValue(String value) {
-      this.values.add(value);
+    public void remove(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    public Iterable<String> getValues() {
-      return values;
+    public Iterable<String> getValues(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public Optional<String> getFirstValue(String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Map<String, Iterable<String>> asMap() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Collection<HttpHeader> allHeaders() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static final class HttpHeader {
+
+        final String name;
+
+        final Set<String> values = new LinkedHashSet<>();
+
+        HttpHeader(String name) {
+            this.name = name;
+        }
+
+        public String getName() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public void addValue(String value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        public Iterable<String> getValues() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
 }

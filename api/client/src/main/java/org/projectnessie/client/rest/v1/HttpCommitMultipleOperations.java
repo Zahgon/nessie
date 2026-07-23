@@ -23,20 +23,19 @@ import org.projectnessie.model.CommitResponse;
 
 final class HttpCommitMultipleOperations extends BaseCommitMultipleOperationsBuilder {
 
-  private final NessieApiClient client;
+    private final NessieApiClient client;
 
-  HttpCommitMultipleOperations(NessieApiClient client) {
-    this.client = client;
-  }
+    HttpCommitMultipleOperations(NessieApiClient client) {
+        this.client = client;
+    }
 
-  @Override
-  public Branch commit() throws NessieNotFoundException, NessieConflictException {
-    return client.getTreeApi().commitMultipleOperations(branchName, hash, operations.build());
-  }
+    @Override
+    public Branch commit() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public CommitResponse commitWithResponse() {
-    throw new UnsupportedOperationException(
-        "Extended commit response data is not available in API v1");
-  }
+    @Override
+    public CommitResponse commitWithResponse() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

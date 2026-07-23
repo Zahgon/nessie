@@ -33,60 +33,61 @@ import org.projectnessie.model.ser.Views;
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableDiffResponse.class)
 public interface DiffResponse extends PaginatedResponse {
 
-  static ImmutableDiffResponse.Builder builder() {
-    return ImmutableDiffResponse.builder();
-  }
-
-  List<DiffEntry> getDiffs();
-
-  /**
-   * The effective "from" reference (for example a branch or tag) including the commit ID from which
-   * the diffs were fetched. Never null when using REST API v2.
-   */
-  @Nullable // Only nullable in V1
-  @jakarta.annotation.Nullable
-  @JsonView(Views.V2.class)
-  Reference getEffectiveFromReference();
-
-  /**
-   * The effective "to" reference (for example a branch or tag) including the commit ID from which
-   * the diffs were fetched. Never null when using REST API v2.
-   */
-  @Nullable // Only nullable in V1
-  @jakarta.annotation.Nullable
-  @JsonView(Views.V2.class)
-  Reference getEffectiveToReference();
-
-  @Value.Immutable
-  @JsonSerialize(as = ImmutableDiffEntry.class)
-  @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableDiffEntry.class)
-  @JsonDeserialize(as = ImmutableDiffEntry.class)
-  @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableDiffEntry.class)
-  interface DiffEntry {
-    @Value.Parameter(order = 1)
-    ContentKey getKey();
-
-    @Nullable
-    @jakarta.annotation.Nullable
-    @Value.Parameter(order = 2)
-    @SuppressWarnings("immutables:from")
-    @tools.jackson.databind.annotation.JsonTypeIdResolver(
-        org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-    Content getFrom();
-
-    @Nullable
-    @jakarta.annotation.Nullable
-    @Value.Parameter(order = 3)
-    @tools.jackson.databind.annotation.JsonTypeIdResolver(
-        org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
-    Content getTo();
-
-    static DiffEntry diffEntry(ContentKey key, Content from) {
-      return diffEntry(key, from, null);
+    static ImmutableDiffResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static DiffEntry diffEntry(ContentKey key, Content from, Content to) {
-      return ImmutableDiffEntry.of(key, from, to);
+    List<DiffEntry> getDiffs();
+
+    /**
+     * The effective "from" reference (for example a branch or tag) including the commit ID from which
+     * the diffs were fetched. Never null when using REST API v2.
+     */
+    // Only nullable in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonView(Views.V2.class)
+    Reference getEffectiveFromReference();
+
+    /**
+     * The effective "to" reference (for example a branch or tag) including the commit ID from which
+     * the diffs were fetched. Never null when using REST API v2.
+     */
+    // Only nullable in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonView(Views.V2.class)
+    Reference getEffectiveToReference();
+
+    @Value.Immutable
+    @JsonSerialize(as = ImmutableDiffEntry.class)
+    @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableDiffEntry.class)
+    @JsonDeserialize(as = ImmutableDiffEntry.class)
+    @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableDiffEntry.class)
+    interface DiffEntry {
+
+        @Value.Parameter(order = 1)
+        ContentKey getKey();
+
+        @Nullable
+        @jakarta.annotation.Nullable
+        @Value.Parameter(order = 2)
+        @SuppressWarnings("immutables:from")
+        @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+        Content getFrom();
+
+        @Nullable
+        @jakarta.annotation.Nullable
+        @Value.Parameter(order = 3)
+        @tools.jackson.databind.annotation.JsonTypeIdResolver(org.projectnessie.model.types.Jackson3ContentTypeIdResolver.class)
+        Content getTo();
+
+        static DiffEntry diffEntry(ContentKey key, Content from) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static DiffEntry diffEntry(ContentKey key, Content from, Content to) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

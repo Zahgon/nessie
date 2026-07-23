@@ -23,8 +23,9 @@ import jakarta.inject.Singleton;
 @Startup
 @Singleton
 public class CatalogObjectMapperCustomizer implements ObjectMapperCustomizer {
-  @Override
-  public void customize(ObjectMapper objectMapper) {
-    objectMapper.findAndRegisterModules(); // Mostly for Guava / Immutables
-  }
+
+    @Override
+    public void customize(ObjectMapper objectMapper) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

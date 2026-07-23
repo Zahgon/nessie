@@ -25,55 +25,51 @@ import org.projectnessie.model.ReferencesResponse;
 
 public abstract class BaseGetAllReferencesBuilder<PARAMS> implements GetAllReferencesBuilder {
 
-  private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
-  private String pageToken;
+    private final BiFunction<PARAMS, String, PARAMS> paramsForPage;
 
-  protected Integer maxRecords;
-  protected FetchOption fetchOption;
-  protected String filter;
+    private String pageToken;
 
-  protected BaseGetAllReferencesBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
-    this.paramsForPage = paramsForPage;
-  }
+    protected Integer maxRecords;
 
-  @Override
-  public GetAllReferencesBuilder maxRecords(int maxRecords) {
-    this.maxRecords = maxRecords;
-    return this;
-  }
+    protected FetchOption fetchOption;
 
-  @Override
-  public GetAllReferencesBuilder pageToken(String pageToken) {
-    this.pageToken = pageToken;
-    return this;
-  }
+    protected String filter;
 
-  @Override
-  public GetAllReferencesBuilder fetch(FetchOption fetchOption) {
-    this.fetchOption = fetchOption;
-    return this;
-  }
+    protected BaseGetAllReferencesBuilder(BiFunction<PARAMS, String, PARAMS> paramsForPage) {
+        this.paramsForPage = paramsForPage;
+    }
 
-  @Override
-  public GetAllReferencesBuilder filter(String filter) {
-    this.filter = filter;
-    return this;
-  }
+    @Override
+    public GetAllReferencesBuilder maxRecords(int maxRecords) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract PARAMS params();
+    @Override
+    public GetAllReferencesBuilder pageToken(String pageToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  protected abstract ReferencesResponse get(PARAMS p);
+    @Override
+    public GetAllReferencesBuilder fetch(FetchOption fetchOption) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public ReferencesResponse get() {
-    PARAMS p = paramsForPage.apply(params(), pageToken);
-    return get(p);
-  }
+    @Override
+    public GetAllReferencesBuilder filter(String filter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Stream<Reference> stream() throws NessieNotFoundException {
-    PARAMS p = params();
-    return StreamingUtil.generateStream(
-        ReferencesResponse::getReferences, pageToken -> get(paramsForPage.apply(p, pageToken)));
-  }
+    protected abstract PARAMS params();
+
+    protected abstract ReferencesResponse get(PARAMS p);
+
+    @Override
+    public ReferencesResponse get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Stream<Reference> stream() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

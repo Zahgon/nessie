@@ -56,119 +56,55 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("CdiInjectionPointsInspection")
 @RequestScoped
 @Consumes(MediaType.APPLICATION_JSON)
-@Produces({MediaType.APPLICATION_JSON})
+@Produces({ MediaType.APPLICATION_JSON })
 @Path("iceberg")
 public class IcebergApiV1S3SignResource extends IcebergApiV1ResourceBase {
 
-  private static final Logger LOGGER = LoggerFactory.getLogger(IcebergApiV1S3SignResource.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(IcebergApiV1S3SignResource.class);
 
-  @Inject RequestSigner signer;
-  @Inject IcebergErrorMapper errorMapper;
-  @Inject SignerKeysService signerKeysService;
+    @Inject
+    RequestSigner signer;
 
-  @SuppressWarnings("HidingField")
-  @Inject
-  UriInfo uriInfo;
+    @Inject
+    IcebergErrorMapper errorMapper;
 
-  Clock clock = Clock.systemUTC();
+    @Inject
+    SignerKeysService signerKeysService;
 
-  @SuppressWarnings("unused")
-  public IcebergApiV1S3SignResource() {
-    this(null, null, null, null, null);
-  }
+    @SuppressWarnings("HidingField")
+    @Inject
+    UriInfo uriInfo;
 
-  @Inject
-  public IcebergApiV1S3SignResource(
-      ServerConfig serverConfig,
-      LakehouseConfig lakehouseConfig,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext) {
-    super(serverConfig, lakehouseConfig, store, authorizer, accessContext);
-  }
+    Clock clock = Clock.systemUTC();
 
-  @ServerExceptionMapper
-  public Response mapException(Exception ex) {
-    return errorMapper.toResponse(ex, IcebergEntityKind.UNKNOWN);
-  }
-
-  @Operation(operationId = "iceberg.v1.s3sign.blob")
-  @POST
-  @Path("/v1/{prefix}/s3sign/{signedParams}")
-  @Blocking
-  public Uni<IcebergS3SignResponse> s3signWIthOpaqueParams(
-      IcebergS3SignRequest request,
-      @PathParam("prefix") String prefix,
-      @PathParam("signedParams") String signedParams) {
-
-    SignerParams signerParams = SignerParams.fromPathParam(signedParams);
-    SignerKey signerKey = signerKeysService.getSignerKey(signerParams.keyName());
-
-    SignerSignature signerSignature = signerParams.signerSignature();
-    Optional<String> verifyError =
-        signerSignature.verify(signerKey, signerParams.signature(), clock.instant());
-
-    if (verifyError.isPresent()) {
-      LOGGER.warn("{} for request {}", verifyError.get(), uriInfo.getRequestUri());
-      throw new IllegalArgumentException("Invalid signature");
+    @SuppressWarnings("unused")
+    public IcebergApiV1S3SignResource() {
+        this(null, null, null, null, null);
     }
 
-    return ImmutableIcebergS3SignParams.builder()
-        .request(request)
-        .ref(decodePrefix(prefix).parsedReference())
-        .key(ContentKey.fromPathString(signerSignature.identifier()))
-        .warehouseLocation(signerSignature.warehouseLocation())
-        .writeLocations(signerSignature.writeLocations())
-        .readLocations(signerSignature.readLocations())
-        .catalogService(catalogService)
-        .signer(signer)
-        .build()
-        .verifyAndSign();
-  }
-
-  @Operation(operationId = "iceberg.v1.s3sign")
-  @POST
-  @Path("/v1/{prefix}/s3-sign/{identifier}")
-  @Blocking
-  public Uni<IcebergS3SignResponse> s3sign(
-      IcebergS3SignRequest request,
-      @PathParam("prefix") String prefix,
-      @PathParam("identifier") String identifier,
-      @NotNull @QueryParam("b") String warehouseLocation,
-      @QueryParam("w") List<String> writeLocations,
-      @QueryParam("r") List<String> readLocations,
-      @NotNull @QueryParam("e") Long expirationTimestamp,
-      @NotNull @QueryParam("k") String keyName,
-      @NotNull @QueryParam("s") String signature) {
-
-    SignerKey signerKey = signerKeysService.getSignerKey(keyName);
-
-    Optional<String> verifyError =
-        SignerSignature.builder()
-            .prefix(prefix)
-            .identifier(identifier)
-            .warehouseLocation(warehouseLocation)
-            .writeLocations(writeLocations)
-            .readLocations(readLocations)
-            .expirationTimestamp(expirationTimestamp)
-            .build()
-            .verify(signerKey, signature, clock.instant());
-
-    if (verifyError.isPresent()) {
-      LOGGER.warn("{} for request {}", verifyError.get(), uriInfo.getRequestUri());
-      throw new IllegalArgumentException("Invalid signature");
+    @Inject
+    public IcebergApiV1S3SignResource(ServerConfig serverConfig, LakehouseConfig lakehouseConfig, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        super(serverConfig, lakehouseConfig, store, authorizer, accessContext);
     }
 
-    return ImmutableIcebergS3SignParams.builder()
-        .request(request)
-        .ref(decodePrefix(prefix).parsedReference())
-        .key(ContentKey.fromPathString(identifier))
-        .warehouseLocation(warehouseLocation)
-        .writeLocations(writeLocations)
-        .readLocations(readLocations)
-        .catalogService(catalogService)
-        .signer(signer)
-        .build()
-        .verifyAndSign();
-  }
+    @ServerExceptionMapper
+    public Response mapException(Exception ex) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.s3sign.blob")
+    @POST
+    @Path("/v1/{prefix}/s3sign/{signedParams}")
+    @Blocking
+    public Uni<IcebergS3SignResponse> s3signWIthOpaqueParams(IcebergS3SignRequest request, @PathParam("prefix") String prefix, @PathParam("signedParams") String signedParams) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Operation(operationId = "iceberg.v1.s3sign")
+    @POST
+    @Path("/v1/{prefix}/s3-sign/{identifier}")
+    @Blocking
+    public Uni<IcebergS3SignResponse> s3sign(IcebergS3SignRequest request, @PathParam("prefix") String prefix, @PathParam("identifier") String identifier, @NotNull @QueryParam("b") String warehouseLocation, @QueryParam("w") List<String> writeLocations, @QueryParam("r") List<String> readLocations, @NotNull @QueryParam("e") Long expirationTimestamp, @NotNull @QueryParam("k") String keyName, @NotNull @QueryParam("s") String signature) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

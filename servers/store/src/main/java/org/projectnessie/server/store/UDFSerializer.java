@@ -21,48 +21,24 @@ import org.projectnessie.server.store.proto.ObjectTypes;
 
 public final class UDFSerializer extends BaseSerializer<UDF> {
 
-  @Override
-  public Content.Type contentType() {
-    return Content.Type.UDF;
-  }
-
-  @Override
-  public int payload() {
-    return 5;
-  }
-
-  @SuppressWarnings("deprecation")
-  @Override
-  protected void toStoreOnRefState(UDF udf, ObjectTypes.Content.Builder builder) {
-    ObjectTypes.UDF.Builder stateBuilder = ObjectTypes.UDF.newBuilder();
-
-    String dialect = udf.getDialect();
-    if (dialect != null) {
-      stateBuilder.setDialect(udf.getDialect());
-    }
-    String sqlText = udf.getSqlText();
-    if (sqlText != null) {
-      stateBuilder.setSqlText(udf.getSqlText());
+    @Override
+    public Content.Type contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    String metadata = udf.getMetadataLocation();
-    if (metadata != null) {
-      stateBuilder.setMetadataLocation(udf.getMetadataLocation());
-    }
-    String version = udf.getVersionId();
-    if (version != null) {
-      stateBuilder.setVersionId(version);
-    }
-    String signature = udf.getSignatureId();
-    if (signature != null) {
-      stateBuilder.setSignatureId(signature);
+    @Override
+    public int payload() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    builder.setUdf(stateBuilder);
-  }
+    @SuppressWarnings("deprecation")
+    @Override
+    protected void toStoreOnRefState(UDF udf, ObjectTypes.Content.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected UDF valueFromStore(ObjectTypes.Content content) {
-    return valueFromStoreUDF(content);
-  }
+    @Override
+    protected UDF valueFromStore(ObjectTypes.Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -22,43 +22,43 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @NessieImmutable
 public abstract class IcebergFixedType extends IcebergPrimitiveType {
 
-  public abstract int length();
+    public abstract int length();
 
-  @Override
-  public String type() {
-    return TYPE_FIXED + "[" + length() + ']';
-  }
+    @Override
+    public String type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.NonAttribute
-  @Value.Lazy
-  public Schema avroSchema(int fieldId) {
-    return Schema.createFixed(TYPE_FIXED + "_" + length(), null, null, length());
-  }
+    @Override
+    @Value.NonAttribute
+    @Value.Lazy
+    public Schema avroSchema(int fieldId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public int compare(Object left, Object right) {
-    return IcebergBinaryType.compareBinary(left, right);
-  }
+    @Override
+    public int compare(Object left, Object right) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public byte[] serializeSingleValue(Object value) {
-    return IcebergBinaryType.serializeBinary(value);
-  }
+    @Override
+    public byte[] serializeSingleValue(Object value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public Object deserializeSingleValue(byte[] value) {
-    return IcebergBinaryType.deserializeBinary(value);
-  }
+    @Override
+    public Object deserializeSingleValue(byte[] value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public abstract int hashCode();
+    @Override
+    public abstract int hashCode();
 
-  @Override
-  public abstract boolean equals(Object obj);
+    @Override
+    public abstract boolean equals(Object obj);
 
-  @Override
-  public String toString() {
-    return type();
-  }
+    @Override
+    public String toString() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

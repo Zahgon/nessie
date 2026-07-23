@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.combined;
 
 import static org.projectnessie.nessie.combined.EmptyHttpHeaders.emptyHttpHeaders;
-
 import org.projectnessie.client.NessieClientBuilder;
 import org.projectnessie.client.api.NessieApi;
 import org.projectnessie.client.api.NessieApiV2;
@@ -36,86 +35,45 @@ import org.projectnessie.versioned.storage.versionstore.VersionStoreImpl;
  * #withPersist(Persist) provided <code>Persist</code>} instance.
  */
 public class CombinedClientBuilder extends NessieClientBuilder.AbstractNessieClientBuilder {
-  private Persist persist;
-  private RestV2ConfigResource configResource;
-  private RestV2TreeResource treeResource;
 
-  public CombinedClientBuilder() {}
+    private Persist persist;
 
-  @Override
-  public String name() {
-    return "Combined";
-  }
+    private RestV2ConfigResource configResource;
 
-  @Override
-  public int priority() {
-    return 50;
-  }
+    private RestV2TreeResource treeResource;
 
-  public CombinedClientBuilder withConfigResource(RestV2ConfigResource configResource) {
-    this.configResource = configResource;
-    return this;
-  }
-
-  public CombinedClientBuilder withTreeResource(RestV2TreeResource treeResource) {
-    this.treeResource = treeResource;
-    return this;
-  }
-
-  public CombinedClientBuilder withPersist(Persist persist) {
-    this.persist = persist;
-    return this;
-  }
-
-  @SuppressWarnings("unused")
-  public CombinedClientBuilder withApiContext(ApiContext apiContext) {
-    return this;
-  }
-
-  @Override
-  public <API extends NessieApi> API build(Class<API> apiContract) {
-    RestV2ConfigResource configResource = this.configResource;
-    RestV2TreeResource treeResource = this.treeResource;
-
-    if (configResource != null && treeResource != null) {
-      // Optimistic cast...
-      @SuppressWarnings("unchecked")
-      API r = (API) new CombinedClientImpl(configResource, treeResource);
-      return r;
+    public CombinedClientBuilder() {
     }
 
-    if (configResource != null || treeResource != null) {
-      throw new IllegalStateException(
-          "configResource or treeResource configured - this indicates a product bug");
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    ServerConfig serverConfig =
-        new ServerConfig() {
-          @Override
-          public String getDefaultBranch() {
-            return "main";
-          }
+    @Override
+    public int priority() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-          @Override
-          public boolean sendStacktraceToClient() {
-            return true;
-          }
-        };
+    public CombinedClientBuilder withConfigResource(RestV2ConfigResource configResource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    VersionStore versionStore = new VersionStoreImpl(persist);
-    Authorizer authorizer = (c, apiContext) -> AbstractBatchAccessChecker.NOOP_ACCESS_CHECKER;
+    public CombinedClientBuilder withTreeResource(RestV2TreeResource treeResource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    AccessContext accessContext = () -> null;
+    public CombinedClientBuilder withPersist(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    configResource =
-        new RestV2ConfigResource(serverConfig, versionStore, authorizer, accessContext);
-    treeResource =
-        new RestV2TreeResource(
-            serverConfig, versionStore, authorizer, accessContext, emptyHttpHeaders());
+    @SuppressWarnings("unused")
+    public CombinedClientBuilder withApiContext(ApiContext apiContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    // Optimistic cast...
-    @SuppressWarnings("unchecked")
-    API r = (API) new CombinedClientImpl(configResource, treeResource);
-    return r;
-  }
+    @Override
+    public <API extends NessieApi> API build(Class<API> apiContract) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

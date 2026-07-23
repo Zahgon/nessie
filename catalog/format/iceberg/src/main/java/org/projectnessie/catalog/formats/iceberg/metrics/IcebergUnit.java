@@ -20,29 +20,21 @@ import com.google.common.base.Preconditions;
 import java.util.Locale;
 
 public enum IcebergUnit {
-  UNDEFINED("undefined"),
-  BYTES("bytes"),
-  COUNT("count"),
-  ;
 
-  private final String key;
+    UNDEFINED("undefined"), BYTES("bytes"), COUNT("count");
 
-  IcebergUnit(String key) {
-    this.key = key;
-  }
+    private final String key;
 
-  @JsonValue
-  public String getKey() {
-    return this.key;
-  }
-
-  public static IcebergUnit fromString(String key) {
-    Preconditions.checkArgument(null != key, "Invalid unit: null");
-
-    try {
-      return valueOf(key.toUpperCase(Locale.ENGLISH));
-    } catch (IllegalArgumentException e) {
-      throw new IllegalArgumentException(String.format("Invalid unit: %s", key), e);
+    IcebergUnit(String key) {
+        this.key = key;
     }
-  }
+
+    @JsonValue
+    public String getKey() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static IcebergUnit fromString(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

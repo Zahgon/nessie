@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.transfer.ExportImportConstants.DEFAULT
 import static org.projectnessie.versioned.transfer.ExportImportConstants.EXPORT_METADATA;
 import static org.projectnessie.versioned.transfer.ExportImportConstants.HEADS_AND_FORKS;
 import static org.projectnessie.versioned.transfer.ExportImportConstants.REPOSITORY_DESCRIPTION;
-
 import java.io.IOException;
 import java.io.InputStream;
 import org.immutables.value.Value;
@@ -41,131 +40,117 @@ import tools.jackson.databind.json.JsonMapper;
 @Value.Immutable
 public abstract class NessieImporter {
 
-  public static NessieImporter.Builder builder() {
-    return ImmutableNessieImporter.builder();
-  }
-
-  @SuppressWarnings("UnusedReturnValue")
-  public interface Builder {
-    /** Specify the {@code Persist} to use. */
-    Builder persist(Persist persist);
-
-    Builder referenceLogic(ReferenceLogic referenceLogic);
-
-    Builder repositoryLogic(RepositoryLogic repositoryLogic);
-
-    Builder indexesLogic(IndexesLogic indexesLogic);
-
-    /** Optional, specify a custom {@link ObjectMapper}. */
-    Builder objectMapper(ObjectMapper objectMapper);
-
-    /** Optional, specify a custom {@link StoreWorker}. */
-    Builder storeWorker(StoreWorker storeWorker);
-
-    /**
-     * Optional, specify the number of commit log entries to be written at once, defaults to {@value
-     * ExportImportConstants#DEFAULT_COMMIT_BATCH_SIZE}.
-     */
-    Builder commitBatchSize(int commitBatchSize);
-
-    /**
-     * Optional, specify the number of content attachments to be written at once, defaults to
-     * {@value ExportImportConstants#DEFAULT_ATTACHMENT_BATCH_SIZE}.
-     */
-    Builder attachmentBatchSize(int attachmentBatchSize);
-
-    Builder progressListener(ProgressListener progressListener);
-
-    Builder importFileSupplier(ImportFileSupplier importFileSupplier);
-
-    NessieImporter build();
-  }
-
-  abstract Persist persist();
-
-  @Value.Default
-  ReferenceLogic referenceLogic() {
-    return Logics.referenceLogic(persist());
-  }
-
-  @Value.Default
-  RepositoryLogic repositoryLogic() {
-    return Logics.repositoryLogic(persist());
-  }
-
-  @Value.Default
-  IndexesLogic indexesLogic() {
-    return Logics.indexesLogic(persist());
-  }
-
-  @Value.Default
-  int commitBatchSize() {
-    return DEFAULT_COMMIT_BATCH_SIZE;
-  }
-
-  @Value.Default
-  int attachmentBatchSize() {
-    return DEFAULT_ATTACHMENT_BATCH_SIZE;
-  }
-
-  @Value.Default
-  StoreWorker storeWorker() {
-    return DefaultStoreWorker.instance();
-  }
-
-  @Value.Default
-  ObjectMapper objectMapper() {
-    return JsonMapper.shared();
-  }
-
-  @Value.Default
-  ProgressListener progressListener() {
-    return (x, y) -> {};
-  }
-
-  abstract ImportFileSupplier importFileSupplier();
-
-  @SuppressWarnings("resource")
-  public RepositoryDescriptionProto loadRepositoryDescription() throws IOException {
-    try (InputStream input = importFileSupplier().newFileInput(REPOSITORY_DESCRIPTION)) {
-      return RepositoryDescriptionProto.parseFrom(input);
+    public static NessieImporter.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @SuppressWarnings("resource")
-  public HeadsAndForks loadHeadsAndForks() throws IOException {
-    try (InputStream input = importFileSupplier().newFileInput(HEADS_AND_FORKS)) {
-      return HeadsAndForks.parseFrom(input);
+    @SuppressWarnings("UnusedReturnValue")
+    public interface Builder {
+
+        /**
+         * Specify the {@code Persist} to use.
+         */
+        Builder persist(Persist persist);
+
+        Builder referenceLogic(ReferenceLogic referenceLogic);
+
+        Builder repositoryLogic(RepositoryLogic repositoryLogic);
+
+        Builder indexesLogic(IndexesLogic indexesLogic);
+
+        /**
+         * Optional, specify a custom {@link ObjectMapper}.
+         */
+        Builder objectMapper(ObjectMapper objectMapper);
+
+        /**
+         * Optional, specify a custom {@link StoreWorker}.
+         */
+        Builder storeWorker(StoreWorker storeWorker);
+
+        /**
+         * Optional, specify the number of commit log entries to be written at once, defaults to {@value
+         * ExportImportConstants#DEFAULT_COMMIT_BATCH_SIZE}.
+         */
+        Builder commitBatchSize(int commitBatchSize);
+
+        /**
+         * Optional, specify the number of content attachments to be written at once, defaults to
+         * {@value ExportImportConstants#DEFAULT_ATTACHMENT_BATCH_SIZE}.
+         */
+        Builder attachmentBatchSize(int attachmentBatchSize);
+
+        Builder progressListener(ProgressListener progressListener);
+
+        Builder importFileSupplier(ImportFileSupplier importFileSupplier);
+
+        NessieImporter build();
     }
-  }
 
-  public ImportResult importNessieRepository() throws IOException {
-    // Need to load the export metadata here and not in `ExportCommon`, because the export meta
-    // is needed to choose the import implementation.
+    abstract Persist persist();
 
-    progressListener().progress(ProgressEvent.STARTED);
-
-    progressListener().progress(ProgressEvent.START_META);
-    ExportMeta exportMeta = loadExportMeta();
-    progressListener().progress(ProgressEvent.END_META, exportMeta);
-
-    return switch (exportMeta.getVersion()) {
-      case V1 -> new ImportPersistV1(exportMeta, this).importRepo();
-      case V2, V3 -> new ImportPersistV23(exportMeta, this).importRepo();
-      default ->
-          throw new IllegalStateException(
-              String.format(
-                  "This Nessie version does not support importing a %s (%d) export",
-                  exportMeta.getVersion().name(), exportMeta.getVersionValue()));
-    };
-  }
-
-  @SuppressWarnings("resource")
-  private ExportMeta loadExportMeta() throws IOException {
-    ExportMeta exportMeta;
-    try (InputStream input = importFileSupplier().newFileInput(EXPORT_METADATA)) {
-      exportMeta = ExportMeta.parseFrom(input);
+    @Value.Default
+    ReferenceLogic referenceLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return exportMeta;
-  }
+
+    @Value.Default
+    RepositoryLogic repositoryLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    IndexesLogic indexesLogic() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int commitBatchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    int attachmentBatchSize() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    StoreWorker storeWorker() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    ObjectMapper objectMapper() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Value.Default
+    ProgressListener progressListener() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    abstract ImportFileSupplier importFileSupplier();
+
+    @SuppressWarnings("resource")
+    public RepositoryDescriptionProto loadRepositoryDescription() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("resource")
+    public HeadsAndForks loadHeadsAndForks() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public ImportResult importNessieRepository() throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("resource")
+    private ExportMeta loadExportMeta() throws IOException {
+        ExportMeta exportMeta;
+        try (InputStream input = importFileSupplier().newFileInput(EXPORT_METADATA)) {
+            exportMeta = ExportMeta.parseFrom(input);
+        }
+        return exportMeta;
+    }
 }

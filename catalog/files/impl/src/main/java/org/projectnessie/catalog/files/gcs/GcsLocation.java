@@ -17,44 +17,36 @@ package org.projectnessie.catalog.files.gcs;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Objects.requireNonNull;
-
 import org.projectnessie.storage.uri.StorageUri;
 
 public final class GcsLocation {
-  private final String bucket;
-  private final String path;
 
-  private GcsLocation(String bucket, String path) {
-    this.bucket = requireNonNull(bucket, "bucket argument missing");
-    this.path = requireNonNull(path, "path argument missing");
-  }
+    private final String bucket;
 
-  public static GcsLocation gcsLocation(String bucket, String path) {
-    return new GcsLocation(bucket, path);
-  }
+    private final String path;
 
-  public static GcsLocation gcsLocation(StorageUri location) {
-    checkArgument(location != null, "Invalid location: null");
-    String scheme = location.scheme();
-    checkArgument(isGcsScheme(scheme), "Invalid GCS scheme: %s", location);
+    private GcsLocation(String bucket, String path) {
+        this.bucket = requireNonNull(bucket, "bucket argument missing");
+        this.path = requireNonNull(path, "path argument missing");
+    }
 
-    String bucket = location.authority();
+    public static GcsLocation gcsLocation(String bucket, String path) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    String path = location.path();
-    path = path == null ? "" : path.startsWith("/") ? path.substring(1) : path;
+    public static GcsLocation gcsLocation(StorageUri location) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return new GcsLocation(bucket, path);
-  }
+    public String bucket() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String bucket() {
-    return bucket;
-  }
+    public String path() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public String path() {
-    return path;
-  }
-
-  public static boolean isGcsScheme(String scheme) {
-    return "gs".equals(scheme);
-  }
+    public static boolean isGcsScheme(String scheme) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

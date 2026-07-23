@@ -26,14 +26,15 @@ import org.projectnessie.quarkus.config.QuarkusSecretsConfig.ExternalSecretsMana
 @Dependent
 @SecretsManagerType(ExternalSecretsManagerType.VAULT)
 public class VaultSecretsManagerBuilder implements SecretsManagerBuilder {
-  @Inject VaultKVSecretReactiveEngine engine;
 
-  @Inject QuarkusSecretsConfig secretsConfig;
+    @Inject
+    VaultKVSecretReactiveEngine engine;
 
-  @Override
-  public SecretsManager buildManager() {
-    String prefix =
-        secretsConfig.path().map(String::trim).map(p -> p.endsWith("/") ? p : p + "/").orElse("");
-    return new VaultSecretsManager(engine, prefix, secretsConfig.getSecretTimeout());
-  }
+    @Inject
+    QuarkusSecretsConfig secretsConfig;
+
+    @Override
+    public SecretsManager buildManager() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

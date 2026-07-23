@@ -23,21 +23,14 @@ import org.projectnessie.model.Reference;
 
 final class CombinedGetReference extends BaseGetReferenceBuilder {
 
-  private final TreeApi treeApi;
+    private final TreeApi treeApi;
 
-  CombinedGetReference(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
-
-  @Override
-  public Reference get() throws NessieNotFoundException {
-    try {
-      return treeApi
-          .getReferenceByName(
-              GetReferenceParams.builder().ref(refName).fetchOption(fetchOption).build())
-          .getReference();
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    CombinedGetReference(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
-  }
+
+    @Override
+    public Reference get() throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

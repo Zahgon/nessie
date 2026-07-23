@@ -18,7 +18,6 @@ package org.projectnessie.versioned.storage.mongodb.serializers;
 import static org.projectnessie.versioned.storage.common.objtypes.UniqueIdObj.uniqueId;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToBytes;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.bytesToBinary;
-
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.projectnessie.versioned.storage.common.objtypes.UniqueIdObj;
@@ -27,34 +26,29 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class UniqueIdObjSerializer implements ObjSerializer<UniqueIdObj> {
 
-  public static final UniqueIdObjSerializer INSTANCE = new UniqueIdObjSerializer();
+    public static final UniqueIdObjSerializer INSTANCE = new UniqueIdObjSerializer();
 
-  private static final String COL_UNIQUE = "u";
+    private static final String COL_UNIQUE = "u";
 
-  static final String COL_UNIQUE_SPACE = "s";
-  static final String COL_UNIQUE_VALUE = "v";
+    static final String COL_UNIQUE_SPACE = "s";
 
-  private UniqueIdObjSerializer() {}
+    static final String COL_UNIQUE_VALUE = "v";
 
-  @Override
-  public String fieldName() {
-    return COL_UNIQUE;
-  }
+    private UniqueIdObjSerializer() {
+    }
 
-  @Override
-  public void objToDoc(
-      UniqueIdObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    doc.put(COL_UNIQUE_SPACE, obj.space());
-    doc.put(COL_UNIQUE_VALUE, bytesToBinary(obj.value()));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UniqueIdObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    return uniqueId(
-        id,
-        referenced,
-        doc.getString(COL_UNIQUE_SPACE),
-        binaryToBytes(doc.get(COL_UNIQUE_VALUE, Binary.class)));
-  }
+    @Override
+    public void objToDoc(UniqueIdObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public UniqueIdObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

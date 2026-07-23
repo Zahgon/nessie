@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.common.objtypes;
 
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.INDEX_SEGMENTS;
 import static org.projectnessie.versioned.storage.common.persist.ObjIdHasher.objIdHasher;
-
 import jakarta.annotation.Nonnull;
 import jakarta.annotation.Nullable;
 import java.util.List;
@@ -29,33 +28,31 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 @Value.Immutable
 public interface IndexSegmentsObj extends Obj {
 
-  @Override
-  default ObjType type() {
-    return INDEX_SEGMENTS;
-  }
+    @Override
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Nullable
-  ObjId id();
+    @Override
+    @Value.Parameter(order = 1)
+    @Nullable
+    ObjId id();
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Value.Auxiliary
-  long referenced();
+    @Override
+    @Value.Parameter(order = 1)
+    @Value.Auxiliary
+    long referenced();
 
-  @Value.Parameter(order = 2)
-  List<IndexStripe> stripes();
+    @Value.Parameter(order = 2)
+    List<IndexStripe> stripes();
 
-  @Nonnull
-  static IndexSegmentsObj indexSegments(
-      @Nullable ObjId id, long referenced, @Nonnull List<IndexStripe> stripes) {
-    return ImmutableIndexSegmentsObj.of(id, referenced, stripes);
-  }
+    @Nonnull
+    static IndexSegmentsObj indexSegments(@Nullable ObjId id, long referenced, @Nonnull List<IndexStripe> stripes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nonnull
-  static IndexSegmentsObj indexSegments(@Nonnull List<IndexStripe> stripes) {
-    return indexSegments(
-        objIdHasher(INDEX_SEGMENTS).hashCollection(stripes).generate(), 0L, stripes);
-  }
+    @Nonnull
+    static IndexSegmentsObj indexSegments(@Nonnull List<IndexStripe> stripes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

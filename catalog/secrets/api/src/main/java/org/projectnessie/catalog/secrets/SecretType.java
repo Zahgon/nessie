@@ -19,39 +19,44 @@ import static org.projectnessie.catalog.secrets.BasicCredentials.basicCredential
 import static org.projectnessie.catalog.secrets.KeySecret.keySecret;
 import static org.projectnessie.catalog.secrets.SecretJsonParser.parseOrSingle;
 import static org.projectnessie.catalog.secrets.TokenSecret.tokenSecret;
-
 import java.util.Map;
 
 public enum SecretType {
-  BASIC() {
-    @Override
-    public Secret fromValueMap(Map<String, String> value) {
-      return basicCredentials(value);
-    }
-  },
-  KEY() {
-    @Override
-    public Secret fromValueMap(Map<String, String> value) {
-      return keySecret(value);
-    }
 
-    @Override
+    BASIC {
+
+        @Override
+        public Secret fromValueMap(Map<String, String> value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , KEY {
+
+        @Override
+        public Secret fromValueMap(Map<String, String> value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public Secret parse(String string) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    , EXPIRING_TOKEN {
+
+        @Override
+        public Secret fromValueMap(Map<String, String> value) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+    ;
+
+    /**
+     * Construct a {@link Secret} instance from its map representation.
+     */
+    public abstract Secret fromValueMap(Map<String, String> value);
+
     public Secret parse(String string) {
-      return keySecret(string);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  },
-  EXPIRING_TOKEN() {
-    @Override
-    public Secret fromValueMap(Map<String, String> value) {
-      return tokenSecret(value);
-    }
-  },
-  ;
-
-  /** Construct a {@link Secret} instance from its map representation. */
-  public abstract Secret fromValueMap(Map<String, String> value);
-
-  public Secret parse(String string) {
-    return fromValueMap(parseOrSingle(string));
-  }
 }

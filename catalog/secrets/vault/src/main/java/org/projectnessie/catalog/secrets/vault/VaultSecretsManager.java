@@ -23,34 +23,25 @@ import java.util.Map;
 import org.projectnessie.catalog.secrets.AbstractMapBasedSecretsManager;
 
 public class VaultSecretsManager extends AbstractMapBasedSecretsManager {
-  private final VaultKVSecretReactiveEngine secretEngine;
-  private final String prefix;
-  private final Duration getSecretTimeout;
 
-  public VaultSecretsManager(
-      VaultKVSecretReactiveEngine secretEngine, String prefix, Duration getSecretTimeout) {
-    this.secretEngine = secretEngine;
-    this.prefix = prefix;
-    this.getSecretTimeout = getSecretTimeout;
-  }
+    private final VaultKVSecretReactiveEngine secretEngine;
 
-  @Override
-  public Map<String, String> resolveSecret(@Nonnull String name) {
-    return secretEngine
-        .readSecret(path(name))
-        .onFailure(
-            e -> {
-              if (!(e instanceof VaultClientException ex)) {
-                return false;
-              }
-              return 404 == ex.getStatus();
-            })
-        .recoverWithNull()
-        .await()
-        .atMost(getSecretTimeout);
-  }
+    private final String prefix;
 
-  private String path(String name) {
-    return prefix + name.replace('.', '/');
-  }
+    private final Duration getSecretTimeout;
+
+    public VaultSecretsManager(VaultKVSecretReactiveEngine secretEngine, String prefix, Duration getSecretTimeout) {
+        this.secretEngine = secretEngine;
+        this.prefix = prefix;
+        this.getSecretTimeout = getSecretTimeout;
+    }
+
+    @Override
+    public Map<String, String> resolveSecret(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private String path(String name) {
+        return prefix + name.replace('.', '/');
+    }
 }

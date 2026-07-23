@@ -22,13 +22,14 @@ import org.projectnessie.versioned.storage.common.persist.ObjId;
 
 @Value.Immutable
 public interface SuppliedCommitIndex {
-  @Value.Parameter(order = 1)
-  ObjId pointer();
 
-  @Value.Parameter(order = 2)
-  StoreIndex<CommitOp> index();
+    @Value.Parameter(order = 1)
+    ObjId pointer();
 
-  static SuppliedCommitIndex suppliedCommitIndex(ObjId pointer, StoreIndex<CommitOp> index) {
-    return ImmutableSuppliedCommitIndex.of(pointer, index);
-  }
+    @Value.Parameter(order = 2)
+    StoreIndex<CommitOp> index();
+
+    static SuppliedCommitIndex suppliedCommitIndex(ObjId pointer, StoreIndex<CommitOp> index) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

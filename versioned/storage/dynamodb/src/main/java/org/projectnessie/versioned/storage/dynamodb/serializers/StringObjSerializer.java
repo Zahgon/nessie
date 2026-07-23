@@ -22,7 +22,6 @@ import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.attribu
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.bytesAttribute;
 import static org.projectnessie.versioned.storage.dynamodb.DynamoDBSerde.objIdsAttribute;
 import static software.amazon.awssdk.services.dynamodb.model.AttributeValue.fromS;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -34,54 +33,35 @@ import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
 
 public class StringObjSerializer implements ObjSerializer<StringObj> {
 
-  public static final StringObjSerializer INSTANCE = new StringObjSerializer();
+    public static final StringObjSerializer INSTANCE = new StringObjSerializer();
 
-  private static final String COL_STRING = "s";
+    private static final String COL_STRING = "s";
 
-  private static final String COL_STRING_CONTENT_TYPE = "y";
-  private static final String COL_STRING_COMPRESSION = "c";
-  private static final String COL_STRING_FILENAME = "f";
-  private static final String COL_STRING_PREDECESSORS = "p";
-  private static final String COL_STRING_TEXT = "t";
+    private static final String COL_STRING_CONTENT_TYPE = "y";
 
-  private StringObjSerializer() {}
+    private static final String COL_STRING_COMPRESSION = "c";
 
-  @Override
-  public String attributeName() {
-    return COL_STRING;
-  }
+    private static final String COL_STRING_FILENAME = "f";
 
-  @Override
-  public void toMap(
-      StringObj obj,
-      Map<String, AttributeValue> i,
-      int incrementalIndexSize,
-      int maxSerializedIndexSize) {
-    String s = obj.contentType();
-    if (s != null && !s.isEmpty()) {
-      i.put(COL_STRING_CONTENT_TYPE, fromS(s));
+    private static final String COL_STRING_PREDECESSORS = "p";
+
+    private static final String COL_STRING_TEXT = "t";
+
+    private StringObjSerializer() {
     }
-    i.put(COL_STRING_COMPRESSION, fromS(obj.compression().name()));
-    s = obj.filename();
-    if (s != null && !s.isEmpty()) {
-      i.put(COL_STRING_FILENAME, fromS(s));
-    }
-    objIdsAttribute(i, COL_STRING_PREDECESSORS, obj.predecessors());
-    bytesAttribute(i, COL_STRING_TEXT, obj.text());
-  }
 
-  @Override
-  public StringObj fromMap(
-      ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
-    List<ObjId> predecessors = new ArrayList<>();
-    attributeToObjIds(i, COL_STRING_PREDECESSORS, predecessors::add);
-    return stringData(
-        id,
-        referenced,
-        attributeToString(i, COL_STRING_CONTENT_TYPE),
-        Compression.valueOf(attributeToString(i, COL_STRING_COMPRESSION)),
-        attributeToString(i, COL_STRING_FILENAME),
-        predecessors,
-        attributeToBytes(i, COL_STRING_TEXT));
-  }
+    @Override
+    public String attributeName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void toMap(StringObj obj, Map<String, AttributeValue> i, int incrementalIndexSize, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StringObj fromMap(ObjId id, ObjType type, long referenced, Map<String, AttributeValue> i, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

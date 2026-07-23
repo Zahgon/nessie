@@ -31,50 +31,50 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableIcebergUpdateTableRequest.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableIcebergUpdateTableRequest.class)
 @JsonNaming(PropertyNamingStrategies.KebabCaseStrategy.class)
-@tools.jackson.databind.annotation.JsonNaming(
-    tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
+@tools.jackson.databind.annotation.JsonNaming(tools.jackson.databind.PropertyNamingStrategies.KebabCaseStrategy.class)
 @JsonIgnoreProperties(ignoreUnknown = true)
 public interface IcebergUpdateTableRequest extends IcebergUpdateEntityRequest {
 
-  static Builder builder() {
-    return ImmutableIcebergUpdateTableRequest.builder();
-  }
+    static Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @SuppressWarnings("unused")
-  interface Builder {
-    @CanIgnoreReturnValue
-    Builder from(IcebergUpdateTableRequest instance);
+    @SuppressWarnings("unused")
+    interface Builder {
 
-    @CanIgnoreReturnValue
-    Builder addRequirement(IcebergUpdateRequirement element);
+        @CanIgnoreReturnValue
+        Builder from(IcebergUpdateTableRequest instance);
 
-    @CanIgnoreReturnValue
-    Builder addRequirements(IcebergUpdateRequirement... elements);
+        @CanIgnoreReturnValue
+        Builder addRequirement(IcebergUpdateRequirement element);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder requirements(Iterable<? extends IcebergUpdateRequirement> elements);
+        @CanIgnoreReturnValue
+        Builder addRequirements(IcebergUpdateRequirement... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllRequirements(Iterable<? extends IcebergUpdateRequirement> elements);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder requirements(Iterable<? extends IcebergUpdateRequirement> elements);
 
-    @CanIgnoreReturnValue
-    Builder addUpdate(IcebergMetadataUpdate element);
+        @CanIgnoreReturnValue
+        Builder addAllRequirements(Iterable<? extends IcebergUpdateRequirement> elements);
 
-    @CanIgnoreReturnValue
-    Builder addUpdates(IcebergMetadataUpdate... elements);
+        @CanIgnoreReturnValue
+        Builder addUpdate(IcebergMetadataUpdate element);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder updates(Iterable<? extends IcebergMetadataUpdate> elements);
+        @CanIgnoreReturnValue
+        Builder addUpdates(IcebergMetadataUpdate... elements);
 
-    @CanIgnoreReturnValue
-    Builder addAllUpdates(Iterable<? extends IcebergMetadataUpdate> elements);
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder updates(Iterable<? extends IcebergMetadataUpdate> elements);
 
-    @CanIgnoreReturnValue
-    @JsonProperty
-    Builder identifier(IcebergTableIdentifier identifier);
+        @CanIgnoreReturnValue
+        Builder addAllUpdates(Iterable<? extends IcebergMetadataUpdate> elements);
 
-    IcebergUpdateTableRequest build();
-  }
+        @CanIgnoreReturnValue
+        @JsonProperty
+        Builder identifier(IcebergTableIdentifier identifier);
+
+        IcebergUpdateTableRequest build();
+    }
 }

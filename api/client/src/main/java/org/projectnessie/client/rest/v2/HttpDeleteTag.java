@@ -20,15 +20,15 @@ import org.projectnessie.client.http.HttpClient;
 import org.projectnessie.model.Reference;
 import org.projectnessie.model.Tag;
 
-final class HttpDeleteTag extends BaseHttpDeleteReference<Tag, DeleteTagBuilder>
-    implements DeleteTagBuilder {
-  HttpDeleteTag(HttpClient client) {
-    super(client);
-    refType(Reference.ReferenceType.TAG);
-  }
+final class HttpDeleteTag extends BaseHttpDeleteReference<Tag, DeleteTagBuilder> implements DeleteTagBuilder {
 
-  @Override
-  public DeleteTagBuilder tagName(String tagName) {
-    return refName(tagName);
-  }
+    HttpDeleteTag(HttpClient client) {
+        super(client);
+        refType(Reference.ReferenceType.TAG);
+    }
+
+    @Override
+    public DeleteTagBuilder tagName(String tagName) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

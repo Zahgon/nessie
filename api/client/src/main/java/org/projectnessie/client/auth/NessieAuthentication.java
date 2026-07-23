@@ -28,16 +28,16 @@ import org.projectnessie.client.http.HttpAuthentication;
  */
 public interface NessieAuthentication extends AutoCloseable {
 
-  default void start() {
-    // no-op
-  }
+    default void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  default void close() {
-    // no-op
-  }
+    @Override
+    default void close() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default NessieAuthentication copy() {
-    return this;
-  }
+    default NessieAuthentication copy() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

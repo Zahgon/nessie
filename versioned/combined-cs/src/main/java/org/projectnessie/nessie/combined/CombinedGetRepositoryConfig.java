@@ -16,7 +16,6 @@
 package org.projectnessie.nessie.combined;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,31 +25,22 @@ import org.projectnessie.model.RepositoryConfig;
 import org.projectnessie.model.RepositoryConfigResponse;
 
 final class CombinedGetRepositoryConfig implements GetRepositoryConfigBuilder {
-  private final ConfigApi configApi;
 
-  private final Set<RepositoryConfig.Type> types = new HashSet<>();
+    private final ConfigApi configApi;
 
-  CombinedGetRepositoryConfig(ConfigApi configApi) {
-    this.configApi = configApi;
-  }
+    private final Set<RepositoryConfig.Type> types = new HashSet<>();
 
-  @Override
-  public GetRepositoryConfigBuilder type(RepositoryConfig.Type type) {
-    this.types.add(requireNonNull(type, "repository config type is null"));
-    return this;
-  }
-
-  @Override
-  public RepositoryConfigResponse get() {
-    if (types.isEmpty()) {
-      throw new IllegalStateException("repository config types to retrieve must be set");
+    CombinedGetRepositoryConfig(ConfigApi configApi) {
+        this.configApi = configApi;
     }
 
-    try {
-      return configApi.getRepositoryConfig(
-          types.stream().map(RepositoryConfig.Type::name).collect(Collectors.toList()));
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    @Override
+    public GetRepositoryConfigBuilder type(RepositoryConfig.Type type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    @Override
+    public RepositoryConfigResponse get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

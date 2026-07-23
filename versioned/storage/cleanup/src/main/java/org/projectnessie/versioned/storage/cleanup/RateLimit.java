@@ -18,33 +18,11 @@ package org.projectnessie.versioned.storage.cleanup;
 import com.google.common.util.concurrent.RateLimiter;
 
 public interface RateLimit {
-  void acquire();
 
-  @SuppressWarnings("UnstableApiUsage")
-  static RateLimit create(int ratePerSecond) {
-    if (ratePerSecond <= 0) {
-      return new RateLimit() {
-        @Override
-        public void acquire() {}
+    void acquire();
 
-        @Override
-        public String toString() {
-          return "unlimited";
-        }
-      };
+    @SuppressWarnings("UnstableApiUsage")
+    static RateLimit create(int ratePerSecond) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return new RateLimit() {
-      final RateLimiter limiter = RateLimiter.create(ratePerSecond);
-
-      @Override
-      public void acquire() {
-        limiter.acquire();
-      }
-
-      @Override
-      public String toString() {
-        return "up to " + ratePerSecond;
-      }
-    };
-  }
 }

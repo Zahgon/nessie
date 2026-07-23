@@ -16,7 +16,6 @@
 package org.projectnessie.services.rest;
 
 import static org.projectnessie.services.rest.RestApiContext.NESSIE_V2;
-
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -41,46 +40,38 @@ import org.projectnessie.services.config.ServerConfig;
 import org.projectnessie.services.impl.ConfigApiImpl;
 import org.projectnessie.versioned.VersionStore;
 
-/** REST endpoint to retrieve server settings. */
+/**
+ * REST endpoint to retrieve server settings.
+ */
 @RequestScoped
 @Path("api/v2/config")
 public class RestV2ConfigResource implements HttpConfigApi {
 
-  private final ConfigApiImpl config;
+    private final ConfigApiImpl config;
 
-  // Mandated by CDI 2.0
-  public RestV2ConfigResource() {
-    this(null, null, null, null);
-  }
+    // Mandated by CDI 2.0
+    public RestV2ConfigResource() {
+        this(null, null, null, null);
+    }
 
-  @Inject
-  public RestV2ConfigResource(
-      ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
-    this.config = new ConfigApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
-  }
+    @Inject
+    public RestV2ConfigResource(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        this.config = new ConfigApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
+    }
 
-  @Override
-  @JsonView(Views.V2.class)
-  public NessieConfiguration getConfig() {
-    return config.getConfig();
-  }
+    @Override
+    @JsonView(Views.V2.class)
+    public NessieConfiguration getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public RepositoryConfigResponse getRepositoryConfig(List<String> repositoryConfigTypes) {
-    Set<RepositoryConfig.Type> types =
-        repositoryConfigTypes.stream()
-            .map(RepositoryConfigTypes::forName)
-            .collect(Collectors.toSet());
-    return ImmutableRepositoryConfigResponse.builder()
-        .addAllConfigs(config.getRepositoryConfig(types))
-        .build();
-  }
+    @Override
+    public RepositoryConfigResponse getRepositoryConfig(List<String> repositoryConfigTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public UpdateRepositoryConfigResponse updateRepositoryConfig(
-      UpdateRepositoryConfigRequest repositoryConfigUpdate) throws NessieConflictException {
-    return ImmutableUpdateRepositoryConfigResponse.builder()
-        .previous(config.updateRepositoryConfig(repositoryConfigUpdate.getConfig()))
-        .build();
-  }
+    @Override
+    public UpdateRepositoryConfigResponse updateRepositoryConfig(UpdateRepositoryConfigRequest repositoryConfigUpdate) throws NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

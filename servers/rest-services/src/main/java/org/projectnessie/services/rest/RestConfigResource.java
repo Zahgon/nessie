@@ -16,7 +16,6 @@
 package org.projectnessie.services.rest;
 
 import static org.projectnessie.services.rest.RestApiContext.NESSIE_V1;
-
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -31,27 +30,28 @@ import org.projectnessie.services.impl.ConfigApiImpl;
 import org.projectnessie.services.spi.ConfigService;
 import org.projectnessie.versioned.VersionStore;
 
-/** REST endpoint to retrieve server settings. */
+/**
+ * REST endpoint to retrieve server settings.
+ */
 @RequestScoped
 @Path("api/v1/config")
 public class RestConfigResource implements HttpConfigApi {
 
-  private final ConfigService configService;
+    private final ConfigService configService;
 
-  // Mandated by CDI 2.0
-  public RestConfigResource() {
-    this(null, null, null, null);
-  }
+    // Mandated by CDI 2.0
+    public RestConfigResource() {
+        this(null, null, null, null);
+    }
 
-  @Inject
-  public RestConfigResource(
-      ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
-    this.configService = new ConfigApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
-  }
+    @Inject
+    public RestConfigResource(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext) {
+        this.configService = new ConfigApiImpl(config, store, authorizer, accessContext, NESSIE_V1);
+    }
 
-  @Override
-  @JsonView(Views.V1.class)
-  public NessieConfiguration getConfig() {
-    return configService.getConfig();
-  }
+    @Override
+    @JsonView(Views.V1.class)
+    public NessieConfiguration getConfig() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

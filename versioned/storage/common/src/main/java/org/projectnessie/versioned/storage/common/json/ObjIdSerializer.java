@@ -23,13 +23,12 @@ import tools.jackson.databind.ser.std.StdSerializer;
 
 public class ObjIdSerializer extends StdSerializer<ObjId> {
 
-  public ObjIdSerializer() {
-    super(ObjId.class);
-  }
+    public ObjIdSerializer() {
+        super(ObjId.class);
+    }
 
-  @Override
-  public void serialize(ObjId value, JsonGenerator gen, SerializationContext provider)
-      throws JacksonException {
-    gen.writeBinary(value.asByteArray());
-  }
+    @Override
+    public void serialize(ObjId value, JsonGenerator gen, SerializationContext provider) throws JacksonException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

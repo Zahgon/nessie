@@ -19,59 +19,59 @@ import java.time.Duration;
 
 abstract class DelegatingEventDelivery extends RetriableEventDelivery {
 
-  private final RetriableEventDelivery delegate;
+    private final RetriableEventDelivery delegate;
 
-  DelegatingEventDelivery(RetriableEventDelivery delegate) {
-    this.delegate = delegate;
-  }
+    DelegatingEventDelivery(RetriableEventDelivery delegate) {
+        this.delegate = delegate;
+    }
 
-  @Override
-  public void start() {
-    delegate.start();
-  }
+    @Override
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError) {
-    delegate.startAttempt(currentAttempt, nextDelay, previousError);
-  }
+    @Override
+    void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void tryDeliver(int currentAttempt) {
-    delegate.tryDeliver(currentAttempt);
-  }
+    @Override
+    void tryDeliver(int currentAttempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void deliverySuccessful(int lastAttempt) {
-    delegate.deliverySuccessful(lastAttempt);
-  }
+    @Override
+    void deliverySuccessful(int lastAttempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void deliveryFailed(int lastAttempt, Throwable error) {
-    delegate.deliveryFailed(lastAttempt, error);
-  }
+    @Override
+    void deliveryFailed(int lastAttempt, Throwable error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void deliveryRejected() {
-    delegate.deliveryRejected();
-  }
+    @Override
+    void deliveryRejected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void attemptFailed(int lastAttempt, Duration nextDelay, Throwable error) {
-    delegate.attemptFailed(lastAttempt, nextDelay, error);
-  }
+    @Override
+    void attemptFailed(int lastAttempt, Duration nextDelay, Throwable error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError) {
-    delegate.scheduleRetry(lastAttempt, nextDelay, lastError);
-  }
+    @Override
+    void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  final RetriableEventDelivery getSelf() {
-    return delegate.getSelf();
-  }
+    @Override
+    final RetriableEventDelivery getSelf() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  final void setSelf(RetriableEventDelivery self) {
-    delegate.setSelf(self);
-  }
+    @Override
+    final void setSelf(RetriableEventDelivery self) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

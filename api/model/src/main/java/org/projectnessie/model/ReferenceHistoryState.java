@@ -22,41 +22,29 @@ import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.immutables.value.Value;
 
-@Schema(
-    type = SchemaType.OBJECT,
-    title = "ReferenceHistoryState",
-    description =
-        "Describes the consistency status of a commit within a `ReferenceHistoryResponse` object.\n"
-            + "\n"
-            + "Possible values of the `CommitConsistency` enum:\n"
-            + "- `NOT_CHECKED` means: Consistency was not checked.\n"
-            + "- `COMMIT_CONSISTENT` means: The commit object, its index information and all reachable content is present.\n"
-            + "- `COMMIT_CONTENT_INCONSISTENT` means: The commit object is present and its index is accessible, but "
-            + "some content reachable from the commit is not present.\n"
-            + "- `COMMIT_INCONSISTENT` means: The commit is inconsistent in a way that makes it impossible to access "
-            + "the commit, for example if the commit object itself or its index information is missing.")
+@Schema(type = SchemaType.OBJECT, title = "ReferenceHistoryState", description = "Describes the consistency status of a commit within a `ReferenceHistoryResponse` object.\n" + "\n" + "Possible values of the `CommitConsistency` enum:\n" + "- `NOT_CHECKED` means: Consistency was not checked.\n" + "- `COMMIT_CONSISTENT` means: The commit object, its index information and all reachable content is present.\n" + "- `COMMIT_CONTENT_INCONSISTENT` means: The commit object is present and its index is accessible, but " + "some content reachable from the commit is not present.\n" + "- `COMMIT_INCONSISTENT` means: The commit is inconsistent in a way that makes it impossible to access " + "the commit, for example if the commit object itself or its index information is missing.")
 @Value.Immutable
 @JsonSerialize(as = ImmutableReferenceHistoryState.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableReferenceHistoryState.class)
 @JsonDeserialize(as = ImmutableReferenceHistoryState.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableReferenceHistoryState.class)
 public interface ReferenceHistoryState {
-  @Schema(description = "Nessie commit ID.")
-  @Value.Parameter(order = 1)
-  String commitHash();
 
-  @Schema(description = "Consistency status of the commit.")
-  @Value.Parameter(order = 2)
-  CommitConsistency commitConsistency();
+    @Schema(description = "Nessie commit ID.")
+    @Value.Parameter(order = 1)
+    String commitHash();
 
-  @Schema(description = "Meta information from the commit, if available.")
-  @Value.Parameter(order = 3)
-  @Nullable
-  @jakarta.annotation.Nullable
-  CommitMeta meta();
+    @Schema(description = "Consistency status of the commit.")
+    @Value.Parameter(order = 2)
+    CommitConsistency commitConsistency();
 
-  static ReferenceHistoryState referenceHistoryElement(
-      String commitHash, CommitConsistency commitConsistency, CommitMeta meta) {
-    return ImmutableReferenceHistoryState.of(commitHash, commitConsistency, meta);
-  }
+    @Schema(description = "Meta information from the commit, if available.")
+    @Value.Parameter(order = 3)
+    @Nullable
+    @jakarta.annotation.Nullable
+    CommitMeta meta();
+
+    static ReferenceHistoryState referenceHistoryElement(String commitHash, CommitConsistency commitConsistency, CommitMeta meta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

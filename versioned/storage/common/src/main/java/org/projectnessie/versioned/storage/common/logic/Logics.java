@@ -18,29 +18,31 @@ package org.projectnessie.versioned.storage.common.logic;
 import org.projectnessie.versioned.storage.common.persist.Persist;
 
 public final class Logics {
-  private Logics() {}
 
-  public static ReferenceLogic referenceLogic(Persist persist) {
-    return new ReferenceLogicImpl(persist);
-  }
+    private Logics() {
+    }
 
-  public static CommitLogic commitLogic(Persist persist) {
-    return new CommitLogicImpl(persist);
-  }
+    public static ReferenceLogic referenceLogic(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static RepositoryLogic repositoryLogic(Persist persist) {
-    return new RepositoryLogicImpl(persist);
-  }
+    public static CommitLogic commitLogic(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static IndexesLogic indexesLogic(Persist persist) {
-    return new IndexesLogicImpl(persist);
-  }
+    public static RepositoryLogic repositoryLogic(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static StringLogic stringLogic(Persist persist) {
-    return new StringLogicImpl(persist);
-  }
+    public static IndexesLogic indexesLogic(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static ConsistencyLogic consistencyLogic(Persist persist) {
-    return new ConsistencyLogicImpl(persist);
-  }
+    public static StringLogic stringLogic(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public static ConsistencyLogic consistencyLogic(Persist persist) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

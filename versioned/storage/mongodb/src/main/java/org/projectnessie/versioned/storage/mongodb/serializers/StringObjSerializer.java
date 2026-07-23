@@ -20,7 +20,6 @@ import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToB
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.binaryToObjIds;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.bytesToBinary;
 import static org.projectnessie.versioned.storage.mongodb.MongoDBSerde.objIdsToDoc;
-
 import org.bson.Document;
 import org.bson.types.Binary;
 import org.projectnessie.versioned.storage.common.objtypes.Compression;
@@ -30,49 +29,35 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 
 public class StringObjSerializer implements ObjSerializer<StringObj> {
 
-  public static final StringObjSerializer INSTANCE = new StringObjSerializer();
+    public static final StringObjSerializer INSTANCE = new StringObjSerializer();
 
-  private static final String COL_STRING = "s";
+    private static final String COL_STRING = "s";
 
-  private static final String COL_STRING_CONTENT_TYPE = "y";
-  private static final String COL_STRING_COMPRESSION = "c";
-  private static final String COL_STRING_FILENAME = "f";
-  private static final String COL_STRING_PREDECESSORS = "p";
-  private static final String COL_STRING_TEXT = "t";
+    private static final String COL_STRING_CONTENT_TYPE = "y";
 
-  private StringObjSerializer() {}
+    private static final String COL_STRING_COMPRESSION = "c";
 
-  @Override
-  public String fieldName() {
-    return COL_STRING;
-  }
+    private static final String COL_STRING_FILENAME = "f";
 
-  @Override
-  public void objToDoc(
-      StringObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
-    String s = obj.contentType();
-    if (s != null && !s.isEmpty()) {
-      doc.put(COL_STRING_CONTENT_TYPE, s);
+    private static final String COL_STRING_PREDECESSORS = "p";
+
+    private static final String COL_STRING_TEXT = "t";
+
+    private StringObjSerializer() {
     }
-    doc.put(COL_STRING_COMPRESSION, obj.compression().name());
-    s = obj.filename();
-    if (s != null && !s.isEmpty()) {
-      doc.put(COL_STRING_FILENAME, s);
-    }
-    objIdsToDoc(doc, COL_STRING_PREDECESSORS, obj.predecessors());
-    doc.put(COL_STRING_TEXT, bytesToBinary(obj.text()));
-  }
 
-  @Override
-  public StringObj docToObj(
-      ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
-    return stringData(
-        id,
-        referenced,
-        doc.getString(COL_STRING_CONTENT_TYPE),
-        Compression.valueOf(doc.getString(COL_STRING_COMPRESSION)),
-        doc.getString(COL_STRING_FILENAME),
-        binaryToObjIds(doc.getList(COL_STRING_PREDECESSORS, Binary.class)),
-        binaryToBytes(doc.get(COL_STRING_TEXT, Binary.class)));
-  }
+    @Override
+    public String fieldName() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void objToDoc(StringObj obj, Document doc, int incrementalIndexLimit, int maxSerializedIndexSize) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public StringObj docToObj(ObjId id, ObjType type, long referenced, Document doc, String versionToken) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

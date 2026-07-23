@@ -21,27 +21,28 @@ import org.projectnessie.nessie.cli.grammar.Node;
 
 @Value.Immutable
 public interface DropReferenceCommandSpec extends RefWithTypeCommandSpec, CatalogAware {
-  @Override
-  default CommandType commandType() {
-    return CommandType.DROP_REFERENCE;
-  }
 
-  @Nullable
-  @Override
-  String getInCatalog();
+    @Override
+    default CommandType commandType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Nullable
-  @Override
-  @Value.Default
-  default Node sourceNode() {
-    return RefWithTypeCommandSpec.super.sourceNode();
-  }
+    @Nullable
+    @Override
+    String getInCatalog();
 
-  @Override
-  String getRefType();
+    @Nullable
+    @Override
+    @Value.Default
+    default Node sourceNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  String getRef();
+    @Override
+    String getRefType();
 
-  boolean isConditional();
+    @Override
+    String getRef();
+
+    boolean isConditional();
 }

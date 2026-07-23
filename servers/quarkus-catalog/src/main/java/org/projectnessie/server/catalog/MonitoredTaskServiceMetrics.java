@@ -21,114 +21,175 @@ import org.projectnessie.nessie.tasks.service.impl.TaskServiceMetrics;
 
 @Singleton
 public class MonitoredTaskServiceMetrics implements TaskServiceMetrics {
-  private static final String PREFIX = "nessie.tasks";
 
-  @Override
-  @Counted(PREFIX)
-  public void startNewTaskController() {}
+    private static final String PREFIX = "nessie.tasks";
 
-  @Override
-  public void taskAttempt() {}
+    @Override
+    @Counted(PREFIX)
+    public void startNewTaskController() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskAttemptFinalSuccess() {}
+    @Override
+    public void taskAttempt() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskAttemptFinalFailure() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskAttemptFinalSuccess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskAttemptRunning() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskAttemptFinalFailure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskAttemptErrorRetry() {}
+    @Override
+    public void taskAttemptRunning() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskAttemptRecover() {}
+    @Override
+    public void taskAttemptErrorRetry() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskCreation() {}
+    @Override
+    public void taskAttemptRecover() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskCreationRace() {}
+    @Override
+    public void taskCreation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskCreationUnhandled() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskCreationRace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskAttemptUnhandled() {}
+    @Override
+    public void taskCreationUnhandled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskRetryStateChangeSucceeded() {}
+    @Override
+    public void taskAttemptUnhandled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskRetryStateChangeRace() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskRetryStateChangeSucceeded() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecution() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskRetryStateChangeRace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecutionFinished() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecution() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecutionResult() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecutionFinished() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecutionResultRace() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecutionResult() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecutionRetryableError() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecutionResultRace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecutionFailure() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecutionRetryableError() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskExecutionFailureRace() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecutionFailure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskExecutionUnhandled() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskExecutionFailureRace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskLossDetected() {}
+    @Override
+    public void taskExecutionUnhandled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskLostReassigned() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskLossDetected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskLostReassignRace() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskLostReassigned() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskUpdateRunningState() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskLostReassignRace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskRunningStateUpdated() {}
+    @Override
+    public void taskUpdateRunningState() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskRunningStateUpdateRace() {}
+    @Override
+    public void taskRunningStateUpdated() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public void taskRunningStateUpdateNoLongerRunning() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskRunningStateUpdateRace() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskHasFinalFailure() {}
+    @Override
+    public void taskRunningStateUpdateNoLongerRunning() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Counted(PREFIX)
-  public void taskHasFinalSuccess() {}
+    @Override
+    @Counted(PREFIX)
+    public void taskHasFinalFailure() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Counted(PREFIX)
+    public void taskHasFinalSuccess() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

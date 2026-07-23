@@ -19,7 +19,6 @@ import static java.util.Collections.emptyMap;
 import static java.util.Spliterators.spliteratorUnknownSize;
 import static org.projectnessie.versioned.storage.common.logic.CommitLogQuery.commitLogQuery;
 import static org.projectnessie.versioned.storage.common.logic.ReferencesQuery.referencesQuery;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -54,180 +53,103 @@ import tools.jackson.core.JacksonException;
 
 final class ExportPersist extends ExportCommon {
 
-  private final List<Reference> references = new ArrayList<>();
+    private final List<Reference> references = new ArrayList<>();
 
-  ExportPersist(
-      ExportFileSupplier exportFiles, NessieExporter exporter, ExportVersion exportVersion) {
-    super(exportFiles, exporter, exportVersion);
-  }
-
-  @Override
-  void prepare(ExportContext exportContext) {
-    // Load reference info before processing commits to make sure exported ref HEADs are included
-    // in the commit data even if HEADs advances during export (new commits during export).
-    exporter.referenceLogic().queryReferences(referencesQuery()).forEachRemaining(references::add);
-  }
-
-  @Override
-  HeadsAndForks exportCommits(ExportContext exportContext) {
-
-    HeadsAndForkPoints headsAndForkPoints;
-    try (Batcher<CommitObj> commitObjBatcher =
-        new Batcher<>(
-            exporter.commitBatchSize(), commits -> mapCommitObjs(commits, exportContext))) {
-      headsAndForkPoints =
-          exporter.fullScan()
-              ? scanDatabase(commitObjBatcher::add)
-              : scanAllReferences(commitObjBatcher::add);
+    ExportPersist(ExportFileSupplier exportFiles, NessieExporter exporter, ExportVersion exportVersion) {
+        super(exportFiles, exporter, exportVersion);
     }
 
-    HeadsAndForks.Builder hf =
-        HeadsAndForks.newBuilder()
-            .setScanStartedAtInMicros(headsAndForkPoints.getScanStartedAtInMicros());
-    headsAndForkPoints.getHeads().forEach(h -> hf.addHeads(h.asBytes()));
-    headsAndForkPoints.getForkPoints().forEach(h -> hf.addForkPoints(h.asBytes()));
-    return hf.build();
-  }
+    @Override
+    void prepare(ExportContext exportContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private HeadsAndForkPoints scanAllReferences(Consumer<CommitObj> commitHandler) {
-    IdentifyHeadsAndForkPoints identify =
-        new IdentifyHeadsAndForkPoints(
-            exporter.expectedCommitCount(), exporter.persist().config().currentTimeMicros());
+    @Override
+    HeadsAndForks exportCommits(ExportContext exportContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    references.forEach(
-        ref -> {
-          Deque<ObjId> commitsToProcess = new ArrayDeque<>();
-          commitsToProcess.offerFirst(ref.pointer());
-          while (!commitsToProcess.isEmpty()) {
-            ObjId id = commitsToProcess.removeFirst();
-            if (identify.isCommitNew(id)) {
-              Iterator<CommitObj> commitIter = exporter.commitLogic().commitLog(commitLogQuery(id));
-              while (commitIter.hasNext()) {
-                CommitObj commit = commitIter.next();
-                if (!identify.handleCommit(commit)) {
-                  break;
+    private HeadsAndForkPoints scanAllReferences(Consumer<CommitObj> commitHandler) {
+        IdentifyHeadsAndForkPoints identify = new IdentifyHeadsAndForkPoints(exporter.expectedCommitCount(), exporter.persist().config().currentTimeMicros());
+        references.forEach(ref -> {
+            Deque<ObjId> commitsToProcess = new ArrayDeque<>();
+            commitsToProcess.offerFirst(ref.pointer());
+            while (!commitsToProcess.isEmpty()) {
+                ObjId id = commitsToProcess.removeFirst();
+                if (identify.isCommitNew(id)) {
+                    Iterator<CommitObj> commitIter = exporter.commitLogic().commitLog(commitLogQuery(id));
+                    while (commitIter.hasNext()) {
+                        CommitObj commit = commitIter.next();
+                        if (!identify.handleCommit(commit)) {
+                            break;
+                        }
+                        commitHandler.accept(commit);
+                        for (ObjId parentId : commit.secondaryParents()) {
+                            if (identify.isCommitNew(parentId)) {
+                                commitsToProcess.addLast(parentId);
+                            }
+                        }
+                    }
                 }
-                commitHandler.accept(commit);
-                for (ObjId parentId : commit.secondaryParents()) {
-                  if (identify.isCommitNew(parentId)) {
-                    commitsToProcess.addLast(parentId);
-                  }
-                }
-              }
             }
-          }
         });
-
-    return identify.finish();
-  }
-
-  private HeadsAndForkPoints scanDatabase(Consumer<CommitObj> commitHandler) {
-    return exporter
-        .commitLogic()
-        .identifyAllHeadsAndForkPoints(exporter.expectedCommitCount(), commitHandler);
-  }
-
-  @Override
-  void exportReferences(ExportContext exportContext) {
-    for (Reference reference : references) {
-      handleGenericObjs(transferRelatedObjects.referenceRelatedObjects(reference));
-
-      ObjId extendedInfoObj = reference.extendedInfoObj();
-      Ref.Builder refBuilder =
-          Ref.newBuilder().setName(reference.name()).setPointer(reference.pointer().asBytes());
-      if (extendedInfoObj != null) {
-        refBuilder.setExtendedInfoObj(extendedInfoObj.asBytes());
-      }
-      refBuilder.setCreatedAtMicros(reference.createdAtMicros());
-      exportContext.writeRef(refBuilder.build());
-      exporter.progressListener().progress(ProgressEvent.NAMED_REFERENCE_WRITTEN);
+        return identify.finish();
     }
-  }
 
-  private void mapCommitObjs(List<CommitObj> commitObjs, ExportContext exportContext) {
-    Map<ObjId, Obj> objs = fetchReferencedObjs(commitObjs);
-
-    for (CommitObj c : commitObjs) {
-      Commit commit = mapCommitObj(c, objs);
-      exportContext.writeCommit(commit);
-
-      handleGenericObjs(transferRelatedObjects.commitRelatedObjects(c));
-
-      exporter.progressListener().progress(ProgressEvent.COMMIT_WRITTEN);
+    private HeadsAndForkPoints scanDatabase(Consumer<CommitObj> commitHandler) {
+        return exporter.commitLogic().identifyAllHeadsAndForkPoints(exporter.expectedCommitCount(), commitHandler);
     }
-  }
 
-  private Map<ObjId, Obj> fetchReferencedObjs(List<CommitObj> commitObjs) {
-    try {
-      ObjId[] valueIds =
-          commitObjs.stream()
-              .flatMap(
-                  c ->
-                      StreamSupport.stream(
-                              spliteratorUnknownSize(
-                                  exporter.indexesLogic().commitOperations(c).iterator(), 0),
-                              false)
-                          .map(op -> op.content().value())
-                          .filter(Objects::nonNull))
-              .distinct()
-              .toArray(ObjId[]::new);
-
-      return valueIds.length > 0
-          ? Arrays.stream(exporter.persist().fetchObjs(valueIds))
-              .filter(Objects::nonNull)
-              .collect(Collectors.toMap(Obj::id, Function.identity()))
-          : emptyMap();
-    } catch (ObjNotFoundException e) {
-      throw new RuntimeException(e);
+    @Override
+    void exportReferences(ExportContext exportContext) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  private Commit mapCommitObj(CommitObj c, Map<ObjId, Obj> objs) {
-    Commit.Builder b =
-        Commit.newBuilder()
-            .setCommitId(c.id().asBytes())
-            .setParentCommitId(c.tail().get(0).asBytes())
-            .setMessage(c.message())
-            .setCommitSequence(c.seq())
-            .setCreatedTimeMicros(c.created());
+    private void mapCommitObjs(List<CommitObj> commitObjs, ExportContext exportContext) {
+        Map<ObjId, Obj> objs = fetchReferencedObjs(commitObjs);
+        for (CommitObj c : commitObjs) {
+            Commit commit = mapCommitObj(c, objs);
+            exportContext.writeCommit(commit);
+            handleGenericObjs(transferRelatedObjects.commitRelatedObjects(c));
+            exporter.progressListener().progress(ProgressEvent.COMMIT_WRITTEN);
+        }
+    }
 
-    c.headers()
-        .keySet()
-        .forEach(h -> b.addHeadersBuilder().setName(h).addAllValues(c.headers().getAll(h)));
-    c.secondaryParents().forEach(p -> b.addAdditionalParents(p.asBytes()));
-    exporter
-        .indexesLogic()
-        .commitOperations(c)
-        .forEach(
-            op -> {
-              CommitOp content = op.content();
-              Operation.Builder opBuilder = b.addOperationsBuilder().setPayload(content.payload());
+    private Map<ObjId, Obj> fetchReferencedObjs(List<CommitObj> commitObjs) {
+        try {
+            ObjId[] valueIds = commitObjs.stream().flatMap(c -> StreamSupport.stream(spliteratorUnknownSize(exporter.indexesLogic().commitOperations(c).iterator(), 0), false).map(op -> op.content().value()).filter(Objects::nonNull)).distinct().toArray(ObjId[]::new);
+            return valueIds.length > 0 ? Arrays.stream(exporter.persist().fetchObjs(valueIds)).filter(Objects::nonNull).collect(Collectors.toMap(Obj::id, Function.identity())) : emptyMap();
+        } catch (ObjNotFoundException e) {
+            throw new RuntimeException(e);
+        }
+    }
 
-              opBuilder.addContentKey(op.key().rawString());
-
-              ObjId valueId = content.value();
-              if (valueId != null) {
+    private Commit mapCommitObj(CommitObj c, Map<ObjId, Obj> objs) {
+        Commit.Builder b = Commit.newBuilder().setCommitId(c.id().asBytes()).setParentCommitId(c.tail().get(0).asBytes()).setMessage(c.message()).setCommitSequence(c.seq()).setCreatedTimeMicros(c.created());
+        c.headers().keySet().forEach(h -> b.addHeadersBuilder().setName(h).addAllValues(c.headers().getAll(h)));
+        c.secondaryParents().forEach(p -> b.addAdditionalParents(p.asBytes()));
+        exporter.indexesLogic().commitOperations(c).forEach(op -> {
+            CommitOp content = op.content();
+            Operation.Builder opBuilder = b.addOperationsBuilder().setPayload(content.payload());
+            opBuilder.addContentKey(op.key().rawString());
+            ObjId valueId = content.value();
+            if (valueId != null) {
                 try {
-                  ContentValueObj value = (ContentValueObj) objs.get(valueId);
-                  Content modelContent =
-                      exporter.storeWorker().valueFromStore((byte) content.payload(), value.data());
-                  byte[] modelContentBytes =
-                      exporter.objectMapper().writeValueAsBytes(modelContent);
-                  opBuilder
-                      .setContentId(value.contentId())
-                      .setValue(ByteString.copyFrom(modelContentBytes));
-
-                  handleGenericObjs(transferRelatedObjects.contentRelatedObjects(modelContent));
+                    ContentValueObj value = (ContentValueObj) objs.get(valueId);
+                    Content modelContent = exporter.storeWorker().valueFromStore((byte) content.payload(), value.data());
+                    byte[] modelContentBytes = exporter.objectMapper().writeValueAsBytes(modelContent);
+                    opBuilder.setContentId(value.contentId()).setValue(ByteString.copyFrom(modelContentBytes));
+                    handleGenericObjs(transferRelatedObjects.contentRelatedObjects(modelContent));
                 } catch (JacksonException e) {
-                  throw new RuntimeException(e);
+                    throw new RuntimeException(e);
                 }
-              }
-              if (content.action().exists()) {
+            }
+            if (content.action().exists()) {
                 opBuilder.setOperationType(OperationType.Put);
-              } else {
+            } else {
                 opBuilder.setOperationType(OperationType.Delete);
-              }
-            });
-    return b.build();
-  }
+            }
+        });
+        return b.build();
+    }
 }

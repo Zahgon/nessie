@@ -24,25 +24,20 @@ import org.projectnessie.model.CommitResponse;
 import org.projectnessie.model.Reference;
 
 final class CombinedCommitMultipleOperations extends BaseCommitMultipleOperationsBuilder {
-  private final TreeApi treeApi;
 
-  CombinedCommitMultipleOperations(TreeApi treeApi) {
-    this.treeApi = treeApi;
-  }
+    private final TreeApi treeApi;
 
-  @Override
-  public Branch commit() throws NessieNotFoundException, NessieConflictException {
-    return commitWithResponse().getTargetBranch();
-  }
-
-  @Override
-  public CommitResponse commitWithResponse()
-      throws NessieNotFoundException, NessieConflictException {
-    try {
-      return treeApi.commitMultipleOperations(
-          Reference.toPathString(branchName, hash), operations.build());
-    } catch (RuntimeException e) {
-      throw CombinedClientImpl.maybeWrapException(e);
+    CombinedCommitMultipleOperations(TreeApi treeApi) {
+        this.treeApi = treeApi;
     }
-  }
+
+    @Override
+    public Branch commit() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public CommitResponse commitWithResponse() throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -21,31 +21,23 @@ import org.projectnessie.server.store.proto.ObjectTypes;
 
 public final class DeltaLakeTableSerializer extends BaseSerializer<DeltaLakeTable> {
 
-  @Override
-  public Content.Type contentType() {
-    return Content.Type.DELTA_LAKE_TABLE;
-  }
-
-  @Override
-  public int payload() {
-    return 2;
-  }
-
-  @Override
-  protected void toStoreOnRefState(DeltaLakeTable content, ObjectTypes.Content.Builder builder) {
-    ObjectTypes.DeltaLakeTable.Builder table =
-        ObjectTypes.DeltaLakeTable.newBuilder()
-            .addAllMetadataLocationHistory(content.getMetadataLocationHistory())
-            .addAllCheckpointLocationHistory(content.getCheckpointLocationHistory());
-    String lastCheckpoint = content.getLastCheckpoint();
-    if (lastCheckpoint != null) {
-      table.setLastCheckpoint(lastCheckpoint);
+    @Override
+    public Content.Type contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    builder.setDeltaLakeTable(table);
-  }
 
-  @Override
-  protected DeltaLakeTable valueFromStore(ObjectTypes.Content content) {
-    return valueFromStoreDeltaLakeTable(content);
-  }
+    @Override
+    public int payload() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected void toStoreOnRefState(DeltaLakeTable content, ObjectTypes.Content.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected DeltaLakeTable valueFromStore(ObjectTypes.Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

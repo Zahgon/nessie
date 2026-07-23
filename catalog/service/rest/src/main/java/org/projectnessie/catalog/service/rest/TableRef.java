@@ -47,20 +47,21 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
  */
 @NessieImmutable
 public interface TableRef {
-  @Value.Parameter(order = 1)
-  ContentKey contentKey();
 
-  @Value.Parameter(order = 2)
-  @Nullable
-  @jakarta.annotation.Nullable
-  ParsedReference reference();
+    @Value.Parameter(order = 1)
+    ContentKey contentKey();
 
-  @Value.Parameter(order = 4)
-  @Nullable
-  @jakarta.annotation.Nullable
-  String warehouse();
+    @Value.Parameter(order = 2)
+    @Nullable
+    @jakarta.annotation.Nullable
+    ParsedReference reference();
 
-  static TableRef tableRef(ContentKey contentKey, ParsedReference reference, String warehouse) {
-    return ImmutableTableRef.of(contentKey, reference, warehouse);
-  }
+    @Value.Parameter(order = 4)
+    @Nullable
+    @jakarta.annotation.Nullable
+    String warehouse();
+
+    static TableRef tableRef(ContentKey contentKey, ParsedReference reference, String warehouse) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

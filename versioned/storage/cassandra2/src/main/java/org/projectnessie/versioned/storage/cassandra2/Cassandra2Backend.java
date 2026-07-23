@@ -46,7 +46,6 @@ import static org.projectnessie.versioned.storage.cassandra2.Cassandra2Constants
 import static org.projectnessie.versioned.storage.cassandra2.Cassandra2Constants.SELECT_BATCH_SIZE;
 import static org.projectnessie.versioned.storage.cassandra2.Cassandra2Constants.TABLE_OBJS;
 import static org.projectnessie.versioned.storage.cassandra2.Cassandra2Constants.TABLE_REFS;
-
 import com.datastax.oss.driver.api.core.AllNodesFailedException;
 import com.datastax.oss.driver.api.core.CqlSession;
 import com.datastax.oss.driver.api.core.DriverException;
@@ -91,438 +90,247 @@ import org.projectnessie.versioned.storage.common.persist.PersistFactory;
 
 public final class Cassandra2Backend implements Backend {
 
-  private final Cassandra2BackendConfig config;
-  private final boolean closeClient;
+    private final Cassandra2BackendConfig config;
 
-  private final Map<String, PreparedStatement> statements = new ConcurrentHashMap<>();
-  private final CqlSession session;
+    private final boolean closeClient;
 
-  public Cassandra2Backend(Cassandra2BackendConfig config, boolean closeClient) {
-    this.config = config;
-    this.session = requireNonNull(config.client());
-    this.closeClient = closeClient;
-  }
+    private final Map<String, PreparedStatement> statements = new ConcurrentHashMap<>();
 
-  <K, R> BatchedQuery<K, R> newBatchedQuery(
-      Function<List<K>, CompletionStage<AsyncResultSet>> queryBuilder,
-      Function<Row, R> rowToResult,
-      Function<R, K> idExtractor,
-      int results,
-      Class<? extends R> elementType) {
-    return new BatchedQueryImpl<>(queryBuilder, rowToResult, idExtractor, results, elementType);
-  }
+    private final CqlSession session;
 
-  interface BatchedQuery<K, R> extends AutoCloseable {
-    void add(K key, int index);
-
-    R[] finish();
-
-    @Override
-    void close();
-  }
-
-  private static final class BatchedQueryImpl<K, R> implements BatchedQuery<K, R> {
-
-    private static final AtomicLong ID_GEN = new AtomicLong();
-    private static final long BATCH_TIMEOUT_MILLIS = SECONDS.toMillis(30);
-    private final long id;
-    private final Function<List<K>, CompletionStage<AsyncResultSet>> queryBuilder;
-    private final List<K> keys = new ArrayList<>();
-    private final Semaphore permits = new Semaphore(MAX_CONCURRENT_BATCH_READS);
-    private final Function<Row, R> rowToResult;
-    private final Function<R, K> idExtractor;
-    private final Object2IntHashMap<K> idToIndex;
-    private final AtomicReferenceArray<R> result;
-    private final Class<? extends R> elementType;
-    private volatile Throwable failure;
-    private volatile int queryCount;
-    private volatile int queriesCompleted;
-    // A "hard", long timeout that's reset for every new submitted query.
-    private volatile long timeoutAt;
-
-    BatchedQueryImpl(
-        Function<List<K>, CompletionStage<AsyncResultSet>> queryBuilder,
-        Function<Row, R> rowToResult,
-        Function<R, K> idExtractor,
-        int results,
-        Class<? extends R> elementType) {
-      this.idToIndex = new Object2IntHashMap<>(results * 2, Hashing.DEFAULT_LOAD_FACTOR, -1);
-      this.result = new AtomicReferenceArray<>(results);
-      this.elementType = elementType;
-      this.rowToResult = rowToResult;
-      this.idExtractor = idExtractor;
-      this.queryBuilder = queryBuilder;
-      this.id = ID_GEN.incrementAndGet();
-      setNewTimeout();
+    public Cassandra2Backend(Cassandra2BackendConfig config, boolean closeClient) {
+        this.config = config;
+        this.session = requireNonNull(config.client());
+        this.closeClient = closeClient;
     }
 
-    private void setNewTimeout() {
-      this.timeoutAt = System.currentTimeMillis() + BATCH_TIMEOUT_MILLIS;
+    <K, R> BatchedQuery<K, R> newBatchedQuery(Function<List<K>, CompletionStage<AsyncResultSet>> queryBuilder, Function<Row, R> rowToResult, Function<R, K> idExtractor, int results, Class<? extends R> elementType) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    @Override
-    public void add(K key, int index) {
-      idToIndex.put(key, index);
-      keys.add(key);
-      if (keys.size() == SELECT_BATCH_SIZE) {
-        flush();
-      }
+    interface BatchedQuery<K, R> extends AutoCloseable {
+
+        void add(K key, int index);
+
+        R[] finish();
+
+        @Override
+        void close();
     }
 
-    private void noteException(Throwable ex) {
-      synchronized (this) {
-        Throwable curr = failure;
-        if (curr != null) {
-          curr.addSuppressed(ex);
-        } else {
-          failure = ex;
+    private static final class BatchedQueryImpl<K, R> implements BatchedQuery<K, R> {
+
+        private static final AtomicLong ID_GEN = new AtomicLong();
+
+        private static final long BATCH_TIMEOUT_MILLIS = SECONDS.toMillis(30);
+
+        private final long id;
+
+        private final Function<List<K>, CompletionStage<AsyncResultSet>> queryBuilder;
+
+        private final List<K> keys = new ArrayList<>();
+
+        private final Semaphore permits = new Semaphore(MAX_CONCURRENT_BATCH_READS);
+
+        private final Function<Row, R> rowToResult;
+
+        private final Function<R, K> idExtractor;
+
+        private final Object2IntHashMap<K> idToIndex;
+
+        private final AtomicReferenceArray<R> result;
+
+        private final Class<? extends R> elementType;
+
+        private volatile Throwable failure;
+
+        private volatile int queryCount;
+
+        private volatile int queriesCompleted;
+
+        // A "hard", long timeout that's reset for every new submitted query.
+        private volatile long timeoutAt;
+
+        BatchedQueryImpl(Function<List<K>, CompletionStage<AsyncResultSet>> queryBuilder, Function<Row, R> rowToResult, Function<R, K> idExtractor, int results, Class<? extends R> elementType) {
+            this.idToIndex = new Object2IntHashMap<>(results * 2, Hashing.DEFAULT_LOAD_FACTOR, -1);
+            this.result = new AtomicReferenceArray<>(results);
+            this.elementType = elementType;
+            this.rowToResult = rowToResult;
+            this.idExtractor = idExtractor;
+            this.queryBuilder = queryBuilder;
+            this.id = ID_GEN.incrementAndGet();
+            setNewTimeout();
         }
-      }
+
+        private void setNewTimeout() {
+            this.timeoutAt = System.currentTimeMillis() + BATCH_TIMEOUT_MILLIS;
+        }
+
+        @Override
+        public void add(K key, int index) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private void noteException(Throwable ex) {
+            synchronized (this) {
+                Throwable curr = failure;
+                if (curr != null) {
+                    curr.addSuppressed(ex);
+                } else {
+                    failure = ex;
+                }
+            }
+        }
+
+        private void flush() {
+            if (keys.isEmpty()) {
+                return;
+            }
+            List<K> batchKeys = new ArrayList<>(keys);
+            keys.clear();
+            synchronized (this) {
+                queryCount++;
+            }
+            Consumer<CompletionStage<AsyncResultSet>> terminate = query -> {
+                // Remove the completed query from the queue, so another query can be submitted
+                permits.release();
+                // Increment the number of completed queries and notify the "driver"
+                synchronized (this) {
+                    queriesCompleted++;
+                    this.notify();
+                }
+            };
+            CompletionStage<AsyncResultSet> query = queryBuilder.apply(batchKeys);
+            BiFunction<AsyncResultSet, Throwable, ?> pageHandler = new BiFunction<>() {
+
+                @Override
+                public Object apply(AsyncResultSet rs, Throwable ex) {
+                    throw new UnsupportedOperationException("STUB: not implemented");
+                }
+            };
+            try {
+                permits.acquire();
+                setNewTimeout();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+            query.handleAsync(pageHandler);
+        }
+
+        @Override
+        public void close() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public R[] finish() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private R[] resultToArray() {
+            int l = result.length();
+            @SuppressWarnings("unchecked")
+            R[] r = (R[]) Array.newInstance(elementType, l);
+            for (int i = 0; i < l; i++) {
+                r[i] = result.get(i);
+            }
+            return r;
+        }
     }
 
-    private void flush() {
-      if (keys.isEmpty()) {
-        return;
-      }
+    @Nonnull
+    BoundStatement buildStatement(String cql, boolean idempotent, Object... values) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      List<K> batchKeys = new ArrayList<>(keys);
-      keys.clear();
+    @Nonnull
+    BoundStatementBuilder newBoundStatementBuilder(String cql, boolean idempotent) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      synchronized (this) {
-        queryCount++;
-      }
+    boolean executeCas(BoundStatement stmt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      Consumer<CompletionStage<AsyncResultSet>> terminate =
-          query -> {
-            // Remove the completed query from the queue, so another query can be submitted
-            permits.release();
-            // Increment the number of completed queries and notify the "driver"
-            synchronized (this) {
-              queriesCompleted++;
-              this.notify();
-            }
-          };
+    ResultSet execute(BoundStatement stmt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      CompletionStage<AsyncResultSet> query = queryBuilder.apply(batchKeys);
+    CompletionStage<AsyncResultSet> executeAsync(BoundStatement stmt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      BiFunction<AsyncResultSet, Throwable, ?> pageHandler =
-          new BiFunction<>() {
-            @Override
-            public Object apply(AsyncResultSet rs, Throwable ex) {
-              if (ex != null) {
-                noteException(ex);
-                terminate.accept(query);
-              } else {
-                try {
-                  for (Row row : rs.currentPage()) {
-                    R resultItem = rowToResult.apply(row);
-                    if (resultItem != null) {
-                      K id = idExtractor.apply(resultItem);
-                      int i = idToIndex.getValue(id);
-                      if (i != -1) {
-                        result.set(i, resultItem);
-                      }
-                    }
-                  }
+    static RuntimeException unhandledException(DriverException e) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-                  if (rs.hasMorePages()) {
-                    rs.fetchNextPage().handleAsync(this);
-                  } else {
-                    terminate.accept(query);
-                  }
+    private static boolean isUnknownOperationResult(DriverException e) {
+        return e instanceof QueryConsistencyException || e instanceof DriverTimeoutException;
+    }
 
-                } catch (Throwable t) {
-                  noteException(t);
-                  terminate.accept(query);
-                }
-              }
-              return null;
-            }
-          };
-
-      try {
-        permits.acquire();
-        setNewTimeout();
-      } catch (InterruptedException e) {
-        throw new RuntimeException(e);
-      }
-
-      query.handleAsync(pageHandler);
+    @Override
+    @Nonnull
+    public PersistFactory createFactory() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-      finish();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public R[] finish() {
-      flush();
+    public Optional<String> setupSchema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-      while (true) {
-        synchronized (this) {
-          // If a failure happened, there's not much that can be done, just re-throw
-          Throwable f = failure;
-          if (f != null) {
-            if (f instanceof RuntimeException re) {
-              throw re;
+    private void createTableIfNotExists(KeyspaceMetadata meta, String tableName, String createTable, Set<CqlColumn> expectedColumns, List<CqlColumn> expectedPrimaryKey) {
+        Optional<TableMetadata> table = meta.getTable(tableName);
+        createTable = format(createTable, meta.getName());
+        if (table.isPresent()) {
+            checkState(checkPrimaryKey(table.get(), expectedPrimaryKey), "Expected primary key columns %s do not match existing primary key columns %s for table '%s'. DDL template:\n%s", expectedPrimaryKey.stream().map(col -> entry(col.name(), col.type().dataType())).collect(toImmutableMap(Entry::getKey, Entry::getValue)), table.get().getPartitionKey().stream().map(col -> entry(col.getName(), col.getType())).collect(toImmutableMap(Entry::getKey, Entry::getValue)), tableName, createTable);
+            List<String> missingColumns = checkColumns(table.get(), expectedColumns);
+            if (!missingColumns.isEmpty()) {
+                throw new IllegalStateException(format("The database table %s is missing mandatory columns %s.%nFound columns : %s%nExpected columns : %s%nDDL template:\n%s", tableName, sortedColumnNames(missingColumns), sortedColumnNames(table.get().getColumns().keySet()), sortedColumnNames(expectedColumns), createTable));
             }
-            throw new RuntimeException(f);
-          } else if (queriesCompleted == queryCount) {
-            // No failure, all queries completed.
-            break;
-          }
-
-          // Such a timeout should really never happen, it indicates a bug in the code above.
-          checkState(
-              System.currentTimeMillis() < timeoutAt,
-              "Batched Cassandra queries bcq%s timed out: completed: %s, queries: %s",
-              id,
-              queriesCompleted,
-              queryCount);
-
-          try {
-            this.wait(10);
-          } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-          }
+            // Existing table looks compatible
+            return;
         }
-      }
-
-      return resultToArray();
+        SimpleStatement stmt = SimpleStatement.builder(createTable).setTimeout(config.ddlTimeout()).build();
+        session.execute(stmt);
     }
 
-    private R[] resultToArray() {
-      int l = result.length();
-      @SuppressWarnings("unchecked")
-      R[] r = (R[]) Array.newInstance(elementType, l);
-      for (int i = 0; i < l; i++) {
-        r[i] = result.get(i);
-      }
-      return r;
-    }
-  }
-
-  @Nonnull
-  BoundStatement buildStatement(String cql, boolean idempotent, Object... values) {
-    PreparedStatement prepared =
-        statements.computeIfAbsent(cql, c -> session.prepare(format(c, config.keyspace())));
-    return prepared
-        .boundStatementBuilder(values)
-        .setTimeout(config.dmlTimeout())
-        .setConsistencyLevel(LOCAL_QUORUM)
-        .setSerialConsistencyLevel(LOCAL_SERIAL)
-        .setIdempotence(idempotent)
-        .build();
-  }
-
-  @Nonnull
-  BoundStatementBuilder newBoundStatementBuilder(String cql, boolean idempotent) {
-    PreparedStatement prepared =
-        statements.computeIfAbsent(cql, c -> session.prepare(format(c, config.keyspace())));
-    return prepared.boundStatementBuilder().setIdempotence(idempotent);
-  }
-
-  boolean executeCas(BoundStatement stmt) {
-    try {
-      ResultSet rs = session.execute(stmt);
-      return rs.wasApplied();
-    } catch (DriverException e) {
-      throw unhandledException(e);
-    }
-  }
-
-  ResultSet execute(BoundStatement stmt) {
-    try {
-      return session.execute(stmt);
-    } catch (DriverException e) {
-      throw unhandledException(e);
-    }
-  }
-
-  CompletionStage<AsyncResultSet> executeAsync(BoundStatement stmt) {
-    return session.executeAsync(stmt);
-  }
-
-  static RuntimeException unhandledException(DriverException e) {
-    if (isUnknownOperationResult(e)) {
-      return new UnknownOperationResultException(e);
-    } else if (e instanceof AllNodesFailedException all) {
-      if (all.getAllErrors().values().stream()
-          .flatMap(List::stream)
-          .filter(DriverException.class::isInstance)
-          .map(DriverException.class::cast)
-          .anyMatch(Cassandra2Backend::isUnknownOperationResult)) {
-        return new UnknownOperationResultException(e);
-      }
-    }
-    return e;
-  }
-
-  private static boolean isUnknownOperationResult(DriverException e) {
-    return e instanceof QueryConsistencyException || e instanceof DriverTimeoutException;
-  }
-
-  @Override
-  @Nonnull
-  public PersistFactory createFactory() {
-    return new Cassandra2PersistFactory(this);
-  }
-
-  @Override
-  public void close() {
-    if (closeClient) {
-      session.close();
-    }
-  }
-
-  @Override
-  public Optional<String> setupSchema() {
-    Metadata metadata = session.getMetadata();
-    Optional<KeyspaceMetadata> keyspace = metadata.getKeyspace(config.keyspace());
-
-    checkState(
-        keyspace.isPresent(),
-        "Cassandra Keyspace '%s' must exist, but does not exist.",
-        config.keyspace());
-
-    createTableIfNotExists(
-        keyspace.get(),
-        TABLE_REFS,
-        CREATE_TABLE_REFS,
-        Stream.of(
-                COL_REPO_ID,
-                COL_REFS_NAME,
-                COL_REFS_POINTER,
-                COL_REFS_DELETED,
-                COL_REFS_CREATED_AT,
-                COL_REFS_EXTENDED_INFO,
-                COL_REFS_PREVIOUS)
-            .collect(toImmutableSet()),
-        List.of(COL_REPO_ID, COL_REFS_NAME));
-    createTableIfNotExists(
-        keyspace.get(),
-        TABLE_OBJS,
-        CREATE_TABLE_OBJS,
-        Stream.of(COL_REPO_ID, COL_OBJ_ID, COL_OBJ_TYPE, COL_OBJ_VERS, COL_OBJ_VALUE)
-            .collect(toImmutableSet()),
-        List.of(COL_REPO_ID, COL_OBJ_ID));
-    return Optional.of(
-        "keyspace: "
-            + config.keyspace()
-            + " DDL timeout: "
-            + config.ddlTimeout()
-            + " DML timeout: "
-            + config.dmlTimeout());
-  }
-
-  private void createTableIfNotExists(
-      KeyspaceMetadata meta,
-      String tableName,
-      String createTable,
-      Set<CqlColumn> expectedColumns,
-      List<CqlColumn> expectedPrimaryKey) {
-
-    Optional<TableMetadata> table = meta.getTable(tableName);
-
-    createTable = format(createTable, meta.getName());
-
-    if (table.isPresent()) {
-
-      checkState(
-          checkPrimaryKey(table.get(), expectedPrimaryKey),
-          "Expected primary key columns %s do not match existing primary key columns %s for table '%s'. DDL template:\n%s",
-          expectedPrimaryKey.stream()
-              .map(col -> entry(col.name(), col.type().dataType()))
-              .collect(toImmutableMap(Entry::getKey, Entry::getValue)),
-          table.get().getPartitionKey().stream()
-              .map(col -> entry(col.getName(), col.getType()))
-              .collect(toImmutableMap(Entry::getKey, Entry::getValue)),
-          tableName,
-          createTable);
-
-      List<String> missingColumns = checkColumns(table.get(), expectedColumns);
-      if (!missingColumns.isEmpty()) {
-        throw new IllegalStateException(
-            format(
-                "The database table %s is missing mandatory columns %s.%nFound columns : %s%nExpected columns : %s%nDDL template:\n%s",
-                tableName,
-                sortedColumnNames(missingColumns),
-                sortedColumnNames(table.get().getColumns().keySet()),
-                sortedColumnNames(expectedColumns),
-                createTable));
-      }
-
-      // Existing table looks compatible
-      return;
+    private static String sortedColumnNames(Collection<?> input) {
+        return input.stream().map(Object::toString).sorted().collect(Collectors.joining(","));
     }
 
-    SimpleStatement stmt =
-        SimpleStatement.builder(createTable).setTimeout(config.ddlTimeout()).build();
-    session.execute(stmt);
-  }
-
-  private static String sortedColumnNames(Collection<?> input) {
-    return input.stream().map(Object::toString).sorted().collect(Collectors.joining(","));
-  }
-
-  private boolean checkPrimaryKey(TableMetadata table, List<CqlColumn> expectedPrimaryKey) {
-    List<ColumnMetadata> partitionKey = table.getPartitionKey();
-    if (partitionKey.size() == expectedPrimaryKey.size()) {
-      for (int i = 0; i < partitionKey.size(); i++) {
-        ColumnMetadata column = partitionKey.get(i);
-        CqlColumn expectedColumn = expectedPrimaryKey.get(i);
-        if (!column.getName().asInternal().equals(expectedColumn.name())
-            || !column.getType().equals(expectedColumn.type().dataType())) {
-          return false;
+    private boolean checkPrimaryKey(TableMetadata table, List<CqlColumn> expectedPrimaryKey) {
+        List<ColumnMetadata> partitionKey = table.getPartitionKey();
+        if (partitionKey.size() == expectedPrimaryKey.size()) {
+            for (int i = 0; i < partitionKey.size(); i++) {
+                ColumnMetadata column = partitionKey.get(i);
+                CqlColumn expectedColumn = expectedPrimaryKey.get(i);
+                if (!column.getName().asInternal().equals(expectedColumn.name()) || !column.getType().equals(expectedColumn.type().dataType())) {
+                    return false;
+                }
+            }
+            return true;
         }
-      }
-      return true;
-    }
-    return false;
-  }
-
-  private List<String> checkColumns(TableMetadata table, Set<CqlColumn> expectedColumns) {
-    List<String> missing = new ArrayList<>();
-    for (CqlColumn expectedColumn : expectedColumns) {
-      if (table.getColumn(expectedColumn.name()).isEmpty()) {
-        missing.add(expectedColumn.name());
-      }
-    }
-    return missing;
-  }
-
-  @Override
-  public void eraseRepositories(Set<String> repositoryIds) {
-    if (repositoryIds == null || repositoryIds.isEmpty()) {
-      return;
+        return false;
     }
 
-    ArrayList<String> repoIdList = new ArrayList<>(repositoryIds);
-
-    try (LimitedConcurrentRequests requests =
-        new LimitedConcurrentRequests(MAX_CONCURRENT_DELETES)) {
-      for (Row row : execute(buildStatement(ERASE_REFS_SCAN, true, repoIdList))) {
-        String repoId = row.getString(0);
-        String ref = row.getString(1);
-        requests.submitted(executeAsync(buildStatement(ERASE_REF, true, repoId, ref)));
-      }
-
-      for (Row row : execute(buildStatement(ERASE_OBJS_SCAN, true, repoIdList))) {
-        String repoId = row.getString(0);
-        ByteBuffer objId = row.getByteBuffer(1);
-        requests.submitted(executeAsync(buildStatement(ERASE_OBJ, true, repoId, objId)));
-      }
+    private List<String> checkColumns(TableMetadata table, Set<CqlColumn> expectedColumns) {
+        List<String> missing = new ArrayList<>();
+        for (CqlColumn expectedColumn : expectedColumns) {
+            if (table.getColumn(expectedColumn.name()).isEmpty()) {
+                missing.add(expectedColumn.name());
+            }
+        }
+        return missing;
     }
-    // We must ensure that the system clock advances a little, so that C*'s next write-timestamp
-    // does not collide with the write-timestamps of the DELETE statements above. Otherwise, the
-    // above DELETEs will silently "overrule" a following INSERT/UPDATE statement. In C*, if a
-    // DELETE and another INSERT/UPDATE have the same write-timestamp, the DELETE wins. This makes
-    // Nessie tests fail on machines that are "fast enough".
-    try {
-      Thread.sleep(2L);
-    } catch (InterruptedException e) {
-      Thread.currentThread().interrupt();
+
+    @Override
+    public void eraseRepositories(Set<String> repositoryIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 }

@@ -24,20 +24,13 @@ import org.projectnessie.catalog.secrets.SecretsProvider;
 
 public final class CachingSecrets {
 
-  private final CachingSecretsBackend backend;
+    private final CachingSecretsBackend backend;
 
-  public CachingSecrets(CachingSecretsBackend backend) {
-    this.backend = backend;
-  }
+    public CachingSecrets(CachingSecretsBackend backend) {
+        this.backend = backend;
+    }
 
-  public SecretsProvider forRepository(String repositoryId, SecretsProvider secretsProvider) {
-    return new SecretsProvider() {
-      @Override
-      public <S extends Secret> Optional<S> getSecret(
-          @Nonnull URI name, @Nonnull SecretType secretType, @Nonnull Class<S> secretJavaType) {
-        return backend.resolveSecret(
-            repositoryId, secretsProvider, name, secretType, secretJavaType);
-      }
-    };
-  }
+    public SecretsProvider forRepository(String repositoryId, SecretsProvider secretsProvider) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

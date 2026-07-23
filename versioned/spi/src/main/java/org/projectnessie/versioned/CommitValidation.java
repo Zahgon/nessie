@@ -21,29 +21,29 @@ import org.projectnessie.model.IdentifiedContentKey;
 
 @Value.Immutable
 public interface CommitValidation {
-  List<CommitOperation> operations();
 
-  static ImmutableCommitValidation.Builder builder() {
-    return ImmutableCommitValidation.builder();
-  }
+    List<CommitOperation> operations();
 
-  @Value.Immutable
-  interface CommitOperation {
-    @Value.Parameter(order = 1)
-    IdentifiedContentKey identifiedKey();
-
-    @Value.Parameter(order = 2)
-    CommitOperationType operationType();
-
-    static CommitOperation commitOperation(
-        IdentifiedContentKey identifiedKey, CommitOperationType commitcommitOperationType) {
-      return ImmutableCommitOperation.of(identifiedKey, commitcommitOperationType);
+    static ImmutableCommitValidation.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  enum CommitOperationType {
-    CREATE,
-    UPDATE,
-    DELETE
-  }
+    @Value.Immutable
+    interface CommitOperation {
+
+        @Value.Parameter(order = 1)
+        IdentifiedContentKey identifiedKey();
+
+        @Value.Parameter(order = 2)
+        CommitOperationType operationType();
+
+        static CommitOperation commitOperation(IdentifiedContentKey identifiedKey, CommitOperationType commitcommitOperationType) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+    }
+
+    enum CommitOperationType {
+
+        CREATE, UPDATE, DELETE
+    }
 }

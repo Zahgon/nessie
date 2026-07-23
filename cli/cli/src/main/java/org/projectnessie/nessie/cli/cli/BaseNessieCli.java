@@ -22,7 +22,6 @@ import static org.jline.utils.AttributedStyle.CYAN;
 import static org.jline.utils.AttributedStyle.GREEN;
 import static org.jline.utils.AttributedStyle.RED;
 import static org.jline.utils.AttributedStyle.YELLOW;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.PrintWriter;
@@ -46,161 +45,109 @@ import org.projectnessie.nessie.cli.grammar.Token;
 
 public abstract class BaseNessieCli {
 
-  public static final AttributedStyle STYLE_ERROR = AttributedStyle.DEFAULT.foreground(RED);
-  public static final AttributedStyle STYLE_FAIL = AttributedStyle.DEFAULT.bold().foreground(RED);
-  public static final AttributedStyle STYLE_FAINT = AttributedStyle.DEFAULT.faint();
-  public static final AttributedStyle STYLE_YELLOW = AttributedStyle.DEFAULT.foreground(YELLOW);
-  public static final AttributedStyle STYLE_GREEN = AttributedStyle.DEFAULT.foreground(GREEN);
-  public static final AttributedStyle STYLE_BLUE = AttributedStyle.DEFAULT.foreground(BLUE);
-  public static final AttributedStyle STYLE_SUCCESS = AttributedStyle.DEFAULT.foreground(GREEN);
-  public static final AttributedStyle STYLE_BOLD = AttributedStyle.DEFAULT.italic().bold();
-  public static final AttributedStyle STYLE_KEY = AttributedStyle.BOLD;
-  public static final AttributedStyle STYLE_COMMAND_NAME = AttributedStyle.BOLD;
-  public static final AttributedStyle STYLE_INFO = AttributedStyle.DEFAULT.foreground(CYAN);
-  public static final AttributedStyle STYLE_ITALIC_BOLD = AttributedStyle.DEFAULT.italic().bold();
-  public static final AttributedStyle STYLE_UNDERLINE_BOLD =
-      AttributedStyle.DEFAULT.underline().bold();
-  public static final AttributedStyle STYLE_HEADING = STYLE_UNDERLINE_BOLD;
+    public static final AttributedStyle STYLE_ERROR = AttributedStyle.DEFAULT.foreground(RED);
 
-  private Integer exitWithCode;
-  private NessieApiV2 nessieApi;
-  private RESTCatalog icebergClient;
-  private Reference currentReference;
-  private Terminal terminal;
+    public static final AttributedStyle STYLE_FAIL = AttributedStyle.DEFAULT.bold().foreground(RED);
 
-  public Integer getExitWithCode() {
-    return exitWithCode;
-  }
+    public static final AttributedStyle STYLE_FAINT = AttributedStyle.DEFAULT.faint();
 
-  public void setExitWithCode(int exitCode) {
-    exitWithCode = exitCode;
-  }
+    public static final AttributedStyle STYLE_YELLOW = AttributedStyle.DEFAULT.foreground(YELLOW);
 
-  public void setTerminal(Terminal terminal) {
-    this.terminal = terminal;
-  }
+    public static final AttributedStyle STYLE_GREEN = AttributedStyle.DEFAULT.foreground(GREEN);
 
-  public PrintWriter writer() {
-    return terminal.writer();
-  }
+    public static final AttributedStyle STYLE_BLUE = AttributedStyle.DEFAULT.foreground(BLUE);
 
-  public void exitRepl(int exitCode) {
-    exitWithCode = exitCode;
-  }
+    public static final AttributedStyle STYLE_SUCCESS = AttributedStyle.DEFAULT.foreground(GREEN);
 
-  public Terminal terminal() {
-    return terminal;
-  }
+    public static final AttributedStyle STYLE_BOLD = AttributedStyle.DEFAULT.italic().bold();
 
-  public boolean dumbTerminal() {
-    String type = terminal.getType();
-    return type != null && type.startsWith(Terminal.TYPE_DUMB);
-  }
+    public static final AttributedStyle STYLE_KEY = AttributedStyle.BOLD;
 
-  public void setCurrentReference(Reference currentReference) {
-    this.currentReference = currentReference;
+    public static final AttributedStyle STYLE_COMMAND_NAME = AttributedStyle.BOLD;
 
-    if (icebergClient != null) {
-      try {
-        String icebergRestPrefix = URLEncoder.encode(currentReference.getName(), UTF_8);
+    public static final AttributedStyle STYLE_INFO = AttributedStyle.DEFAULT.foreground(CYAN);
 
-        Field sessionCatalogField = icebergClient.getClass().getDeclaredField("sessionCatalog");
-        sessionCatalogField.setAccessible(true);
-        RESTSessionCatalog sessionCatalog =
-            (RESTSessionCatalog) sessionCatalogField.get(icebergClient);
+    public static final AttributedStyle STYLE_ITALIC_BOLD = AttributedStyle.DEFAULT.italic().bold();
 
-        Field pathsField = sessionCatalog.getClass().getDeclaredField("paths");
-        pathsField.setAccessible(true);
-        ResourcePaths paths =
-            ResourcePaths.forCatalogProperties(Map.of("prefix", icebergRestPrefix));
-        pathsField.set(sessionCatalog, paths);
+    public static final AttributedStyle STYLE_UNDERLINE_BOLD = AttributedStyle.DEFAULT.underline().bold();
 
-      } catch (IllegalAccessException | NoSuchFieldException e) {
-        throw new RuntimeException(e);
-      }
+    public static final AttributedStyle STYLE_HEADING = STYLE_UNDERLINE_BOLD;
+
+    private Integer exitWithCode;
+
+    private NessieApiV2 nessieApi;
+
+    private RESTCatalog icebergClient;
+
+    private Reference currentReference;
+
+    private Terminal terminal;
+
+    public Integer getExitWithCode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public Reference getCurrentReference() {
-    if (nessieApi == null) {
-      throw new NotConnectedException();
+    public void setExitWithCode(int exitCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return currentReference;
-  }
 
-  public void connected(NessieApiV2 nessieApi, RESTCatalog icebergClient) {
-    if (this.nessieApi != null) {
-      try {
-        this.nessieApi.close();
-      } catch (Exception e) {
-        @SuppressWarnings("resource")
-        PrintWriter writer = writer();
-        writer.println(
-            new AttributedStringBuilder()
-                .append("Failed to close the existing client: ")
-                .append(e.toString(), STYLE_ERROR));
-      }
+    public void setTerminal(Terminal terminal) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    if (this.icebergClient != null) {
-      try {
-        this.icebergClient.close();
-      } catch (Exception e) {
-        @SuppressWarnings("resource")
-        PrintWriter writer = writer();
-        writer.println(
-            new AttributedStringBuilder()
-                .append("Failed to close the existing client: ")
-                .append(e.toString(), STYLE_ERROR));
-      }
+
+    public PrintWriter writer() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    this.nessieApi = nessieApi;
-    this.icebergClient = icebergClient;
-  }
 
-  public Optional<NessieApiV2> nessieApi() {
-    return Optional.ofNullable(nessieApi);
-  }
-
-  public NessieApiV2 mandatoryNessieApi() {
-    if (nessieApi == null) {
-      throw new NotConnectedException();
+    public void exitRepl(int exitCode) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return nessieApi;
-  }
 
-  public Optional<RESTCatalog> icebergClient() {
-    return Optional.ofNullable(icebergClient);
-  }
-
-  public RESTCatalog mandatoryIcebergClient() {
-    if (icebergClient == null) {
-      throw new NotConnectedException();
+    public Terminal terminal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return icebergClient;
-  }
 
-  public NessieCliParser newParserForSource(String source) {
-    NessieCliLexer lexer = new NessieCliLexer(source);
-    NessieCliParser parser = new NessieCliParser(lexer);
-    parser.deactivateTokenType(Token.TokenType.IN);
-    return parser;
-  }
-
-  public void verifyAnyConnected() {
-    if (nessieApi == null && icebergClient == null) {
-      throw new NotConnectedException();
+    public boolean dumbTerminal() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  public String readResource(String resource) {
-    URL url = NessieCliImpl.class.getResource(resource);
-    try (InputStream in =
-        requireNonNull(url, "Could not open resource from classpath " + resource)
-            .openConnection()
-            .getInputStream()) {
-      return new String(in.readAllBytes(), UTF_8);
-    } catch (IOException e) {
-      throw new UncheckedIOException(e);
+    public void setCurrentReference(Reference currentReference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
+
+    public Reference getCurrentReference() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void connected(NessieApiV2 nessieApi, RESTCatalog icebergClient) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Optional<NessieApiV2> nessieApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public NessieApiV2 mandatoryNessieApi() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public Optional<RESTCatalog> icebergClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public RESTCatalog mandatoryIcebergClient() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public NessieCliParser newParserForSource(String source) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void verifyAnyConnected() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public String readResource(String resource) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

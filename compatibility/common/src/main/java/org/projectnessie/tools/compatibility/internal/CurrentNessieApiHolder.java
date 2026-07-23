@@ -18,16 +18,16 @@ package org.projectnessie.tools.compatibility.internal;
 import org.projectnessie.client.api.NessieApi;
 
 final class CurrentNessieApiHolder extends AbstractNessieApiHolder {
-  private final NessieApi apiInstance;
 
-  CurrentNessieApiHolder(ClientKey clientKey) {
-    super(clientKey);
-    this.apiInstance =
-        (NessieApi) createNessieClient(Thread.currentThread().getContextClassLoader(), clientKey);
-  }
+    private final NessieApi apiInstance;
 
-  @Override
-  public NessieApi getApiInstance() {
-    return apiInstance;
-  }
+    CurrentNessieApiHolder(ClientKey clientKey) {
+        super(clientKey);
+        this.apiInstance = (NessieApi) createNessieClient(Thread.currentThread().getContextClassLoader(), clientKey);
+    }
+
+    @Override
+    public NessieApi getApiInstance() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

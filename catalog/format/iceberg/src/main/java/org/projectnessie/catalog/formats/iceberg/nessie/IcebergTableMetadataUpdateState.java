@@ -17,7 +17,6 @@ package org.projectnessie.catalog.formats.iceberg.nessie;
 
 import static java.time.Instant.now;
 import static java.util.Collections.emptyMap;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -48,125 +47,113 @@ import org.projectnessie.model.ContentKey;
  * </ul>
  */
 public class IcebergTableMetadataUpdateState {
-  private final NessieTableSnapshot.Builder builder;
-  private final ContentKey key;
-  private final boolean tableExists;
 
-  private NessieTableSnapshot snapshot;
-  private int lastAddedSchemaId = -1;
-  private int lastAddedSpecId = -1;
-  private int lastAddedOrderId = -1;
-  private final List<IcebergSnapshot> addedSnapshots = new ArrayList<>();
-  private final Set<Integer> addedSchemaIds = new HashSet<>();
-  private final Set<Integer> addedSpecIds = new HashSet<>();
-  private final Set<Integer> addedOrderIds = new HashSet<>();
-  private final Set<CatalogOps> catalogOps = EnumSet.noneOf(CatalogOps.class);
+    private final NessieTableSnapshot.Builder builder;
 
-  public IcebergTableMetadataUpdateState(
-      NessieTableSnapshot snapshot, ContentKey key, boolean tableExists) {
-    this.snapshot = snapshot;
-    this.builder = NessieTableSnapshot.builder().from(snapshot);
-    this.key = key;
-    this.tableExists = tableExists;
-  }
+    private final ContentKey key;
 
-  public NessieTableSnapshot.Builder builder() {
-    return builder;
-  }
+    private final boolean tableExists;
 
-  public void addCatalogOp(CatalogOps op) {
-    catalogOps.add(op);
-  }
+    private NessieTableSnapshot snapshot;
 
-  public Set<CatalogOps> catalogOps() {
-    return catalogOps;
-  }
+    private int lastAddedSchemaId = -1;
 
-  public NessieTableSnapshot snapshot() {
-    return snapshot;
-  }
+    private int lastAddedSpecId = -1;
 
-  public List<IcebergSnapshot> addedSnapshots() {
-    return addedSnapshots;
-  }
+    private int lastAddedOrderId = -1;
 
-  public void snapshotAdded(IcebergSnapshot snapshot) {
-    addedSnapshots.add(snapshot);
-  }
+    private final List<IcebergSnapshot> addedSnapshots = new ArrayList<>();
 
-  public int lastAddedSchemaId() {
-    return lastAddedSchemaId;
-  }
+    private final Set<Integer> addedSchemaIds = new HashSet<>();
 
-  public void schemaAdded(int schemaId) {
-    if (schemaId >= 0) {
-      addedSchemaIds.add(schemaId);
+    private final Set<Integer> addedSpecIds = new HashSet<>();
+
+    private final Set<Integer> addedOrderIds = new HashSet<>();
+
+    private final Set<CatalogOps> catalogOps = EnumSet.noneOf(CatalogOps.class);
+
+    public IcebergTableMetadataUpdateState(NessieTableSnapshot snapshot, ContentKey key, boolean tableExists) {
+        this.snapshot = snapshot;
+        this.builder = NessieTableSnapshot.builder().from(snapshot);
+        this.key = key;
+        this.tableExists = tableExists;
     }
-    lastAddedSchemaId = schemaId;
-  }
 
-  public boolean isAddedSchema(int schemaId) {
-    return addedSchemaIds.contains(schemaId);
-  }
-
-  public int lastAddedSpecId() {
-    return lastAddedSpecId;
-  }
-
-  public void specAdded(int specId) {
-    if (specId >= 0) {
-      addedSpecIds.add(specId);
+    public NessieTableSnapshot.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    lastAddedSpecId = specId;
-  }
 
-  public boolean isAddedSpec(int specId) {
-    return addedSpecIds.contains(specId);
-  }
-
-  public int lastAddedOrderId() {
-    return lastAddedOrderId;
-  }
-
-  public void sortOrderAdded(int orderId) {
-    if (orderId >= 0) {
-      addedOrderIds.add(orderId);
+    public void addCatalogOp(CatalogOps op) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    lastAddedOrderId = orderId;
-  }
 
-  public boolean isAddedOrder(int orderId) {
-    return addedOrderIds.contains(orderId);
-  }
-
-  public IcebergTableMetadataUpdateState checkRequirements(
-      List<IcebergUpdateRequirement> requirements) {
-    for (IcebergUpdateRequirement requirement : requirements) {
-      requirement.checkForTable(snapshot, tableExists, key);
+    public Set<CatalogOps> catalogOps() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  public IcebergTableMetadataUpdateState applyUpdates(List<IcebergMetadataUpdate> updates) {
-    Instant now = now();
-    for (IcebergMetadataUpdate update : updates) {
-      update.applyToTable(this);
-      snapshot = builder.lastUpdatedTimestamp(now).build();
+    public NessieTableSnapshot snapshot() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return this;
-  }
 
-  private Map<Integer, Integer> remappedFieldIds;
-
-  public void remappedFields(Map<Integer, Integer> remappedFieldIds) {
-    this.remappedFieldIds = remappedFieldIds;
-  }
-
-  public int mapFieldId(int sourceId, NessieId schemaId) {
-    Map<Integer, Integer> map = remappedFieldIds;
-    if (map == null) {
-      map = emptyMap();
+    public List<IcebergSnapshot> addedSnapshots() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return map.getOrDefault(sourceId, sourceId);
-  }
+
+    public void snapshotAdded(IcebergSnapshot snapshot) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int lastAddedSchemaId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void schemaAdded(int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAddedSchema(int schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int lastAddedSpecId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void specAdded(int specId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAddedSpec(int specId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int lastAddedOrderId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public void sortOrderAdded(int orderId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public boolean isAddedOrder(int orderId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public IcebergTableMetadataUpdateState checkRequirements(List<IcebergUpdateRequirement> requirements) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public IcebergTableMetadataUpdateState applyUpdates(List<IcebergMetadataUpdate> updates) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private Map<Integer, Integer> remappedFieldIds;
+
+    public void remappedFields(Map<Integer, Integer> remappedFieldIds) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    public int mapFieldId(int sourceId, NessieId schemaId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

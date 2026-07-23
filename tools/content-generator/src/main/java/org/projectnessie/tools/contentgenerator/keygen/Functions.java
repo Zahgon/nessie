@@ -17,7 +17,6 @@ package org.projectnessie.tools.contentgenerator.keygen;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.UUID.nameUUIDFromBytes;
-
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -27,186 +26,156 @@ import org.projectnessie.tools.contentgenerator.keygen.KeyGenerator.Func;
 
 public final class Functions {
 
-  private Functions() {}
-
-  public static FuncGenerator resolveFunction(String function) {
-    FuncGenerator generator = FUNCTIONS.get(function.toLowerCase(Locale.ROOT));
-    if (generator == null) {
-      throw new IllegalArgumentException("Unknown function '" + function + "'");
+    private Functions() {
     }
-    return generator;
-  }
 
-  static final Map<String, FuncGenerator> FUNCTIONS = new HashMap<>();
+    public static FuncGenerator resolveFunction(String function) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static {
-    FUNCTIONS.put("uuid", params -> new UuidFunc());
-    FUNCTIONS.put(
-        "int",
-        params -> {
-          long bound = FuncGenerator.longParam(params);
-          return new IntFunc(bound);
+    static final Map<String, FuncGenerator> FUNCTIONS = new HashMap<>();
+
+    static {
+        FUNCTIONS.put("uuid", params -> new UuidFunc());
+        FUNCTIONS.put("int", params -> {
+            long bound = FuncGenerator.longParam(params);
+            return new IntFunc(bound);
         });
-    FUNCTIONS.put(
-        "string",
-        params -> {
-          int len = FuncGenerator.intParam(params);
-          return new StringFunc(len);
+        FUNCTIONS.put("string", params -> {
+            int len = FuncGenerator.intParam(params);
+            return new StringFunc(len);
         });
-    FUNCTIONS.put(
-        "seq",
-        params -> {
-          int offset = FuncGenerator.intParam(params);
-          return new SeqFunc(offset);
+        FUNCTIONS.put("seq", params -> {
+            int offset = FuncGenerator.intParam(params);
+            return new SeqFunc(offset);
         });
-    FUNCTIONS.put(
-        "prob",
-        params -> {
-          double prob = FuncGenerator.doubleParam(params);
-          Func func = FuncGenerator.funcParam(params);
-          return new ProbFunc(prob, func);
+        FUNCTIONS.put("prob", params -> {
+            double prob = FuncGenerator.doubleParam(params);
+            Func func = FuncGenerator.funcParam(params);
+            return new ProbFunc(prob, func);
         });
-    FUNCTIONS.put(
-        "every",
-        params -> {
-          int seq = FuncGenerator.intParam(params);
-          Func func = FuncGenerator.funcParam(params);
-          return new EveryFunc(seq, func);
+        FUNCTIONS.put("every", params -> {
+            int seq = FuncGenerator.intParam(params);
+            Func func = FuncGenerator.funcParam(params);
+            return new EveryFunc(seq, func);
         });
-  }
-
-  @FunctionalInterface
-  public interface FuncGenerator {
-    Func generate(Queue<String> params);
-
-    static double doubleParam(Queue<String> params) {
-      return Double.parseDouble(params.remove());
     }
 
-    static int intParam(Queue<String> params) {
-      return Integer.parseInt(params.remove());
+    @FunctionalInterface
+    public interface FuncGenerator {
+
+        Func generate(Queue<String> params);
+
+        static double doubleParam(Queue<String> params) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static int intParam(Queue<String> params) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static long longParam(Queue<String> params) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        static Func funcParam(Queue<String> params) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    static long longParam(Queue<String> params) {
-      return Long.parseLong(params.remove());
+    static final class UuidFunc implements Func {
+
+        UuidFunc() {
+        }
+
+        @Override
+        public void apply(Random random, StringBuilder target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    static Func funcParam(Queue<String> params) {
-      String name = params.remove();
-      return resolveFunction(name).generate(params);
-    }
-  }
+    static final class IntFunc implements Func {
 
-  static final class UuidFunc implements Func {
-    UuidFunc() {}
+        private final long bound;
 
-    @Override
-    public void apply(Random random, StringBuilder target) {
-      byte[] uuid = new byte[16];
-      random.nextBytes(uuid);
-      target.append(nameUUIDFromBytes(uuid));
-    }
-  }
+        IntFunc(long bound) {
+            checkArgument(bound > 0, "Bound for random must be positive");
+            this.bound = bound;
+        }
 
-  static final class IntFunc implements Func {
-    private final long bound;
-
-    IntFunc(long bound) {
-      checkArgument(bound > 0, "Bound for random must be positive");
-      this.bound = bound;
+        @Override
+        public void apply(Random random, StringBuilder target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public void apply(Random random, StringBuilder target) {
-      long v = (random.nextLong() & Long.MAX_VALUE) % bound;
-      target.append(v);
-    }
-  }
+    static final class StringFunc implements Func {
 
-  static final class StringFunc implements Func {
-    private final int len;
+        private final int len;
 
-    private static final char[] CHARS =
-        ("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "abcdefghijklmnopqrstuvwxyz" + "0123456789" + " ._-")
-            .toCharArray();
+        private static final char[] CHARS = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ" + "abcdefghijklmnopqrstuvwxyz" + "0123456789" + " ._-").toCharArray();
 
-    StringFunc(int len) {
-      this.len = len;
+        StringFunc(int len) {
+            this.len = len;
+        }
+
+        @Override
+        public void apply(Random random, StringBuilder target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public void apply(Random random, StringBuilder target) {
-      for (int i = 0; i < len; i++) {
-        char c = CHARS[random.nextInt(CHARS.length)];
-        target.append(c);
-      }
-    }
-  }
+    static final class SeqFunc implements Func {
 
-  static final class SeqFunc implements Func {
-    private int num;
+        private int num;
 
-    SeqFunc(int offset) {
-      this.num = offset;
+        SeqFunc(int offset) {
+            this.num = offset;
+        }
+
+        @Override
+        public void apply(Random random, StringBuilder target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public void apply(Random random, StringBuilder target) {
-      target.append(num);
-      num++;
-    }
-  }
+    static final class EveryFunc implements Func {
 
-  static final class EveryFunc implements Func {
-    private final int seq;
-    private final Func delegate;
-    private int num;
-    private String current;
+        private final int seq;
 
-    EveryFunc(int seq, Func delegate) {
-      this.seq = this.num = seq;
-      this.delegate = delegate;
-    }
+        private final Func delegate;
 
-    @Override
-    public void apply(Random random, StringBuilder target) {
-      if (num >= seq) {
-        current = null;
-      }
-      if (current == null) {
-        StringBuilder sb = new StringBuilder();
-        delegate.apply(random, sb);
-        current = sb.toString();
-        num = 1;
-      } else {
-        num++;
-      }
-      target.append(current);
-    }
-  }
+        private int num;
 
-  static final class ProbFunc implements Func {
-    private final double prob;
-    private final Func delegate;
-    private String current;
+        private String current;
 
-    ProbFunc(double prob, Func delegate) {
-      this.prob = prob;
-      this.delegate = delegate;
+        EveryFunc(int seq, Func delegate) {
+            this.seq = this.num = seq;
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void apply(Random random, StringBuilder target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    public void apply(Random random, StringBuilder target) {
-      double v = random.nextDouble();
-      if (v < prob) {
-        current = null;
-      }
-      if (current == null) {
-        StringBuilder sb = new StringBuilder();
-        delegate.apply(random, sb);
-        current = sb.toString();
-      }
-      target.append(current);
+    static final class ProbFunc implements Func {
+
+        private final double prob;
+
+        private final Func delegate;
+
+        private String current;
+
+        ProbFunc(double prob, Func delegate) {
+            this.prob = prob;
+            this.delegate = delegate;
+        }
+
+        @Override
+        public void apply(Random random, StringBuilder target) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-  }
 }

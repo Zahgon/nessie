@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.common.objtypes;
 
 import static org.projectnessie.versioned.storage.common.objtypes.StandardObjType.UNIQUE;
 import static org.projectnessie.versioned.storage.common.persist.ObjIdHasher.objIdHasher;
-
 import jakarta.annotation.Nullable;
 import java.nio.ByteBuffer;
 import java.util.UUID;
@@ -35,58 +34,51 @@ import org.projectnessie.versioned.storage.common.persist.ObjType;
 @Value.Immutable
 public interface UniqueIdObj extends Obj {
 
-  @Override
-  default ObjType type() {
-    return UNIQUE;
-  }
+    @Override
+    default ObjType type() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Nullable
-  ObjId id();
+    @Override
+    @Value.Parameter(order = 1)
+    @Nullable
+    ObjId id();
 
-  @Override
-  @Value.Parameter(order = 1)
-  @Value.Auxiliary
-  long referenced();
+    @Override
+    @Value.Parameter(order = 1)
+    @Value.Auxiliary
+    long referenced();
 
-  /** The "ID space", for example {@code content-id}. */
-  @Value.Parameter(order = 2)
-  String space();
+    /**
+     * The "ID space", for example {@code content-id}.
+     */
+    @Value.Parameter(order = 2)
+    String space();
 
-  /** The value of the ID within the {@link #space()}. */
-  @Value.Parameter(order = 3)
-  ByteString value();
+    /**
+     * The value of the ID within the {@link #space()}.
+     */
+    @Value.Parameter(order = 3)
+    ByteString value();
 
-  @Value.NonAttribute
-  default UUID valueAsUUID() {
-    ByteBuffer buffer = value().asReadOnlyByteBuffer();
-    long msb = buffer.getLong();
-    long lsb = buffer.getLong();
-    return new UUID(msb, lsb);
-  }
+    @Value.NonAttribute
+    default UUID valueAsUUID() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static UniqueIdObj uniqueId(ObjId id, long referenced, String space, ByteString value) {
-    return ImmutableUniqueIdObj.of(id, referenced, space, value);
-  }
+    static UniqueIdObj uniqueId(ObjId id, long referenced, String space, ByteString value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static UniqueIdObj uniqueId(String space, ByteString value) {
-    return uniqueId(
-        objIdHasher(UNIQUE).hash(space).hash(value.asReadOnlyByteBuffer()).generate(),
-        0L,
-        space,
-        value);
-  }
+    static UniqueIdObj uniqueId(String space, ByteString value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static UniqueIdObj uniqueId(String space, UUID value) {
-    return uniqueId(space, uuidToBytes(value));
-  }
+    static UniqueIdObj uniqueId(String space, UUID value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  static ByteString uuidToBytes(UUID value) {
-    ByteBuffer buffer = ByteBuffer.allocate(16);
-    buffer.putLong(value.getMostSignificantBits());
-    buffer.putLong(value.getLeastSignificantBits());
-    buffer.flip();
-    return UnsafeByteOperations.unsafeWrap(buffer);
-  }
+    static ByteString uuidToBytes(UUID value) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

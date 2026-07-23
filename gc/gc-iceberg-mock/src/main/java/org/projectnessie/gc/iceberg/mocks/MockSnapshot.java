@@ -17,7 +17,6 @@ package org.projectnessie.gc.iceberg.mocks;
 
 import static org.projectnessie.gc.iceberg.mocks.IcebergFileIOMocking.dataFileBase;
 import static org.projectnessie.gc.iceberg.mocks.IcebergFileIOMocking.manifestFileLocation;
-
 import jakarta.annotation.Nullable;
 import java.util.stream.Stream;
 import org.apache.iceberg.io.OutputFile;
@@ -29,75 +28,56 @@ import tools.jackson.databind.node.ObjectNode;
 @Value.Immutable
 public abstract class MockSnapshot {
 
-  @Value.Lazy
-  public JsonNode jsonNode() {
-    ObjectNode node = new ObjectNode(JsonNodeFactory.instance);
-    node.put("sequence-number", sequenceNumber())
-        .put("snapshot-id", snapshotId())
-        .put("timestamp-ms", timestampMs());
-    summary(node.putObject("summary"));
-    if (manifestListLocation() != null) {
-      node.put("manifest-list", manifestListLocation());
+    @Value.Lazy
+    public JsonNode jsonNode() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    node.putArray("manifests");
-    return node;
-  }
 
-  @Nullable
-  public abstract String manifestListLocation();
+    @Nullable
+    public abstract String manifestListLocation();
 
-  @Value.Default
-  public long sequenceNumber() {
-    return 0L;
-  }
+    @Value.Default
+    public long sequenceNumber() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public long snapshotId() {
-    return 0L;
-  }
+    @Value.Default
+    public long snapshotId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public long timestampMs() {
-    return 0L;
-  }
+    @Value.Default
+    public long timestampMs() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public String summaryOperation() {
-    return "snapshot-operation";
-  }
+    @Value.Default
+    public String summaryOperation() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  private void summary(ObjectNode summary) {
-    summary.put("operation", summaryOperation());
-  }
+    private void summary(ObjectNode summary) {
+        summary.put("operation", summaryOperation());
+    }
 
-  @Value.Default
-  public MockPartitionSpec partitionSpec() {
-    return MockPartitionSpec.DEFAULT_EMPTY;
-  }
+    @Value.Default
+    public MockPartitionSpec partitionSpec() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Value.Default
-  public MockSchema schema() {
-    return MockSchema.DEFAULT_EMPTY;
-  }
+    @Value.Default
+    public MockSchema schema() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public abstract String tableUuid();
+    public abstract String tableUuid();
 
-  @Value.Auxiliary
-  public Stream<MockManifestFile> manifestFiles() {
-    return Stream.of(
-        ImmutableMockManifestFile.builder()
-            .path(manifestFileLocation(tableUuid(), snapshotId(), 0))
-            .addedFilesCount(1)
-            .addedRowsCount(1L)
-            .snapshotId(snapshotId())
-            .partitionSpecId(partitionSpec().specId())
-            .baseDataFilePath(dataFileBase(tableUuid(), snapshotId(), 0))
-            .build());
-  }
+    @Value.Auxiliary
+    public Stream<MockManifestFile> manifestFiles() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public void generateManifestList(OutputFile output) {
-    ImmutableMockManifestList.Builder manifestList = ImmutableMockManifestList.builder();
-    manifestFiles().forEach(manifestList::addManifestFiles);
-    manifestList.build().write(output, snapshotId(), -1L, 0L);
-  }
+    public void generateManifestList(OutputFile output) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

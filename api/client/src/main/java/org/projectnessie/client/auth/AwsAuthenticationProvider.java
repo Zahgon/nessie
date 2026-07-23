@@ -45,118 +45,77 @@ import software.amazon.awssdk.regions.Region;
  */
 public class AwsAuthenticationProvider implements NessieAuthenticationProvider {
 
-  public static final String AUTH_TYPE_VALUE = "AWS";
+    public static final String AUTH_TYPE_VALUE = "AWS";
 
-  public static HttpAuthentication create(Region region) {
-    return create(region, null);
-  }
-
-  public static HttpAuthentication create(Region region, String profile) {
-    return new AwsAuthentication(region, profile);
-  }
-
-  @Override
-  public String getAuthTypeValue() {
-    return AUTH_TYPE_VALUE;
-  }
-
-  @Override
-  public HttpAuthentication build(Function<String, String> parameters) {
-    String regionName = parameters.apply(NessieConfigConstants.CONF_NESSIE_AWS_REGION);
-    if (regionName == null) {
-      regionName = Region.US_WEST_2.toString();
+    public static HttpAuthentication create(Region region) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    Region region = awsRegion(regionName);
-
-    String profile = parameters.apply(NessieConfigConstants.CONF_NESSIE_AWS_PROFILE);
-
-    return create(region, profile);
-  }
-
-  private static Region awsRegion(String regionName) {
-    return Region.regions().stream()
-        .filter(r -> r.toString().equalsIgnoreCase(regionName))
-        .findFirst()
-        .orElseThrow(
-            () -> new IllegalArgumentException(String.format("Unknown region '%s'.", regionName)));
-  }
-
-  private static class AwsAuthentication implements HttpAuthentication {
-    private final Region region;
-    private final AwsCredentialsProvider awsCredentialsProvider;
-    private final ObjectMapper objectMapper;
-
-    private AwsAuthentication(Region region, String profile) {
-      this.region = region;
-
-      DefaultCredentialsProvider.Builder provider = DefaultCredentialsProvider.builder();
-      if (profile != null) {
-        provider.profileName(profile);
-      }
-
-      this.awsCredentialsProvider = provider.build();
-      this.objectMapper =
-          new ObjectMapper()
-              .disable(SerializationFeature.INDENT_OUTPUT)
-              .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
+    public static HttpAuthentication create(Region region, String profile) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void applyToHttpClient(HttpClient.Builder client) {
-      client.addRequestFilter(this::applyToHttpRequest);
+    public String getAuthTypeValue() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
-    public void applyToHttpRequest(RequestContext context) {
-      SdkHttpFullRequest request =
-          prepareRequest(context.getUri(), context.getMethod(), context.getBody());
-      AwsCredentials identity = awsCredentialsProvider.resolveCredentials();
-      String signingName = "execute-api";
-      SdkHttpRequest modReq =
-          AwsV4HttpSigner.create()
-              .sign(
-                  b -> {
-                    b.request(request)
-                        .identity(identity)
-                        .putProperty(AwsV4HttpSigner.REGION_NAME, region.id())
-                        .putProperty(AwsV4HttpSigner.SERVICE_SIGNING_NAME, signingName);
-                    request.contentStreamProvider().ifPresent(b::payload);
-                  })
-              .request();
-      for (Map.Entry<String, List<String>> entry : modReq.headers().entrySet()) {
-        if (context.containsHeader(entry.getKey())) {
-          continue;
-        }
-        entry.getValue().forEach(a -> context.putHeader(entry.getKey(), a));
-      }
+    public HttpAuthentication build(Function<String, String> parameters) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    private SdkHttpFullRequest prepareRequest(
-        URI uri, HttpClient.Method method, Optional<Object> entity) {
-      try {
-        SdkHttpFullRequest.Builder builder =
-            SdkHttpFullRequest.builder().uri(uri).method(SdkHttpMethod.fromValue(method.name()));
-
-        String query = uri.getQuery();
-        if (query != null) {
-          Arrays.stream(query.split("&"))
-              .map(s -> s.split("="))
-              .forEach(s -> builder.putRawQueryParameter(s[0], s[1]));
-        }
-
-        if (entity.isPresent()) {
-          try {
-            byte[] bytes = objectMapper.writeValueAsBytes(entity.get());
-            builder.contentStreamProvider(() -> new ByteArrayInputStream(bytes));
-          } catch (Throwable t) {
-            throw new RuntimeException(t);
-          }
-        }
-        return builder.build();
-      } catch (Throwable t) {
-        throw new RuntimeException(t);
-      }
+    private static Region awsRegion(String regionName) {
+        return Region.regions().stream().filter(r -> r.toString().equalsIgnoreCase(regionName)).findFirst().orElseThrow(() -> new IllegalArgumentException(String.format("Unknown region '%s'.", regionName)));
     }
-  }
+
+    private static class AwsAuthentication implements HttpAuthentication {
+
+        private final Region region;
+
+        private final AwsCredentialsProvider awsCredentialsProvider;
+
+        private final ObjectMapper objectMapper;
+
+        private AwsAuthentication(Region region, String profile) {
+            this.region = region;
+            DefaultCredentialsProvider.Builder provider = DefaultCredentialsProvider.builder();
+            if (profile != null) {
+                provider.profileName(profile);
+            }
+            this.awsCredentialsProvider = provider.build();
+            this.objectMapper = new ObjectMapper().disable(SerializationFeature.INDENT_OUTPUT).disable(SerializationFeature.FAIL_ON_EMPTY_BEANS);
+        }
+
+        @Override
+        public void applyToHttpClient(HttpClient.Builder client) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public void applyToHttpRequest(RequestContext context) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private SdkHttpFullRequest prepareRequest(URI uri, HttpClient.Method method, Optional<Object> entity) {
+            try {
+                SdkHttpFullRequest.Builder builder = SdkHttpFullRequest.builder().uri(uri).method(SdkHttpMethod.fromValue(method.name()));
+                String query = uri.getQuery();
+                if (query != null) {
+                    Arrays.stream(query.split("&")).map(s -> s.split("=")).forEach(s -> builder.putRawQueryParameter(s[0], s[1]));
+                }
+                if (entity.isPresent()) {
+                    try {
+                        byte[] bytes = objectMapper.writeValueAsBytes(entity.get());
+                        builder.contentStreamProvider(() -> new ByteArrayInputStream(bytes));
+                    } catch (Throwable t) {
+                        throw new RuntimeException(t);
+                    }
+                }
+                return builder.build();
+            } catch (Throwable t) {
+                throw new RuntimeException(t);
+            }
+        }
+    }
 }

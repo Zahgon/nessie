@@ -34,128 +34,26 @@ import java.util.function.Consumer;
 
 public final class BigTableClientsFactory {
 
-  public static BigtableDataClient createDataClient(
-      String projectId,
-      BigTableClientsConfig config,
-      @Nullable CredentialsProvider credentialsProvider)
-      throws IOException {
-
-    if (config.enableTelemetry()) {
-      enableOpenCensus();
+    public static BigtableDataClient createDataClient(String projectId, BigTableClientsConfig config, @Nullable CredentialsProvider credentialsProvider) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    BigtableDataSettings.Builder dataSettings =
-        (config.emulatorHost().isPresent()
-            ? BigtableDataSettings.newBuilderForEmulator(
-                    config.emulatorHost().get(), config.emulatorPort())
-                .setCredentialsProvider(NoCredentialsProvider.create())
-            : BigtableDataSettings.newBuilder().setCredentialsProvider(credentialsProvider));
-    dataSettings.setProjectId(projectId).setInstanceId(config.instanceId());
-    config.appProfileId().ifPresent(dataSettings::setAppProfileId);
-    config.mtlsEndpoint().ifPresent(dataSettings.stubSettings()::setMtlsEndpoint);
-    config.quotaProjectId().ifPresent(dataSettings.stubSettings()::setQuotaProjectId);
-    config.endpoint().ifPresent(dataSettings.stubSettings()::setEndpoint);
-
-    ChannelPoolSettings defaultPoolSettings = ChannelPoolSettings.builder().build();
-
-    ChannelPoolSettings poolSettings =
-        ChannelPoolSettings.builder()
-            .setMinChannelCount(
-                config.minChannelCount().orElse(defaultPoolSettings.getMinChannelCount()))
-            .setMaxChannelCount(
-                config.maxChannelCount().orElse(defaultPoolSettings.getMaxChannelCount()))
-            .setInitialChannelCount(
-                config.initialChannelCount().orElse(defaultPoolSettings.getInitialChannelCount()))
-            .setMinRpcsPerChannel(
-                config.minRpcsPerChannel().orElse(defaultPoolSettings.getMinRpcsPerChannel()))
-            .setMaxRpcsPerChannel(
-                config.maxRpcsPerChannel().orElse(defaultPoolSettings.getMaxRpcsPerChannel()))
-            .setPreemptiveRefreshEnabled(true)
-            .build();
-
-    EnhancedBigtableStubSettings.Builder stubSettings = dataSettings.stubSettings();
-
-    for (RetrySettings.Builder retrySettings :
-        List.of(
-            stubSettings.readRowSettings().retrySettings(),
-            stubSettings.readRowsSettings().retrySettings(),
-            stubSettings.bulkReadRowsSettings().retrySettings(),
-            stubSettings.mutateRowSettings().retrySettings(),
-            stubSettings.bulkMutateRowsSettings().retrySettings(),
-            stubSettings.readChangeStreamSettings().retrySettings())) {
-      configureDuration(config.totalTimeout(), retrySettings::setTotalTimeout);
-      configureDuration(config.initialRpcTimeout(), retrySettings::setInitialRpcTimeout);
-      configureDuration(config.maxRpcTimeout(), retrySettings::setMaxRpcTimeout);
-      config.rpcTimeoutMultiplier().ifPresent(retrySettings::setRpcTimeoutMultiplier);
-      configureDuration(config.initialRetryDelay(), retrySettings::setInitialRetryDelay);
-      configureDuration(config.maxRetryDelay(), retrySettings::setMaxRetryDelay);
-      config.retryDelayMultiplier().ifPresent(retrySettings::setRetryDelayMultiplier);
-      config.maxAttempts().ifPresent(retrySettings::setMaxAttempts);
+    // OpenCensus is deprecated in BT for removal
+    @SuppressWarnings("deprecation")
+    private static void enableOpenCensus() {
+        BigtableDataSettings.enableOpenCensusStats();
+        BigtableDataSettings.enableGfeOpenCensusStats();
     }
 
-    InstantiatingGrpcChannelProvider transportChannelProvider =
-        (InstantiatingGrpcChannelProvider) stubSettings.getTransportChannelProvider();
-    InstantiatingGrpcChannelProvider.Builder transportChannelProviderBuilder =
-        transportChannelProvider.toBuilder();
-    stubSettings.setTransportChannelProvider(
-        transportChannelProviderBuilder.setChannelPoolSettings(poolSettings).build());
+    public static void applyCommonDataClientSettings(BigtableDataSettings.Builder settings) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    applyCommonDataClientSettings(dataSettings);
+    public static BigtableTableAdminClient createTableAdminClient(String projectId, BigTableClientsConfig config, @Nullable CredentialsProvider credentialsProvider) throws IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-    return BigtableDataClient.create(dataSettings.build());
-  }
-
-  // OpenCensus is deprecated in BT for removal
-  @SuppressWarnings("deprecation")
-  private static void enableOpenCensus() {
-    BigtableDataSettings.enableOpenCensusStats();
-    BigtableDataSettings.enableGfeOpenCensusStats();
-  }
-
-  /**
-   * Apply settings that are relevant to both production and test usage. Also called from test
-   * factories.
-   */
-  public static void applyCommonDataClientSettings(BigtableDataSettings.Builder settings) {
-    EnhancedBigtableStubSettings.Builder stubSettings = settings.stubSettings();
-
-    stubSettings
-        .bulkMutateRowsSettings()
-        .setBatchingSettings(
-            stubSettings.bulkMutateRowsSettings().getBatchingSettings().toBuilder()
-                .setElementCountThreshold((long) BigTableConstants.MAX_BULK_MUTATIONS)
-                .build());
-
-    stubSettings
-        .bulkReadRowsSettings()
-        .setBatchingSettings(
-            stubSettings.bulkReadRowsSettings().getBatchingSettings().toBuilder()
-                .setElementCountThreshold((long) BigTableConstants.MAX_BULK_READS)
-                .build());
-  }
-
-  public static BigtableTableAdminClient createTableAdminClient(
-      String projectId,
-      BigTableClientsConfig config,
-      @Nullable CredentialsProvider credentialsProvider)
-      throws IOException {
-
-    BigtableTableAdminSettings.Builder adminSettings =
-        config.emulatorHost().isPresent()
-            ? BigtableTableAdminSettings.newBuilderForEmulator(
-                    config.emulatorHost().get(), config.emulatorPort())
-                .setCredentialsProvider(NoCredentialsProvider.create())
-            : BigtableTableAdminSettings.newBuilder().setCredentialsProvider(credentialsProvider);
-    adminSettings.setProjectId(projectId).setInstanceId(config.instanceId());
-    config.mtlsEndpoint().ifPresent(adminSettings.stubSettings()::setMtlsEndpoint);
-    config.quotaProjectId().ifPresent(adminSettings.stubSettings()::setQuotaProjectId);
-    config.endpoint().ifPresent(adminSettings.stubSettings()::setEndpoint);
-
-    return BigtableTableAdminClient.create(adminSettings.build());
-  }
-
-  private static void configureDuration(
-      Optional<Duration> config, Consumer<org.threeten.bp.Duration> configurable) {
-    config.map(Duration::toMillis).map(org.threeten.bp.Duration::ofMillis).ifPresent(configurable);
-  }
+    private static void configureDuration(Optional<Duration> config, Consumer<org.threeten.bp.Duration> configurable) {
+        config.map(Duration::toMillis).map(org.threeten.bp.Duration::ofMillis).ifPresent(configurable);
+    }
 }

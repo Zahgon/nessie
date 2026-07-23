@@ -31,26 +31,27 @@ import org.projectnessie.nessie.immutables.NessieImmutable;
 @JsonDeserialize(as = ImmutableServiceConfig.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableServiceConfig.class)
 public interface ServiceConfig {
-  /**
-   * Nessie tries to verify the connectivity to the object stores configured for each warehouse and
-   * exposes this information as a readiness check. It is recommended to leave this setting enabled.
-   */
-  @ConfigItem(section = "error-handling")
-  @WithName("object-stores.health-check.enabled")
-  @WithDefault("true")
-  boolean objectStoresHealthCheck();
 
-  /**
-   * Advanced property. The time interval after which a request is retried when storage I/O responds
-   * with some "retry later" response.
-   */
-  @ConfigPropertyName("throttled-retry-after")
-  @ConfigItem(section = "error-handling")
-  @WithName("error-handling.throttled-retry-after")
-  @WithDefault("PT10S")
-  Optional<Duration> retryAfterThrottled();
+    /**
+     * Nessie tries to verify the connectivity to the object stores configured for each warehouse and
+     * exposes this information as a readiness check. It is recommended to leave this setting enabled.
+     */
+    @ConfigItem(section = "error-handling")
+    @WithName("object-stores.health-check.enabled")
+    @WithDefault("true")
+    boolean objectStoresHealthCheck();
 
-  default Duration effectiveRetryAfterThrottled() {
-    return retryAfterThrottled().orElse(Duration.ofSeconds(10));
-  }
+    /**
+     * Advanced property. The time interval after which a request is retried when storage I/O responds
+     * with some "retry later" response.
+     */
+    @ConfigPropertyName("throttled-retry-after")
+    @ConfigItem(section = "error-handling")
+    @WithName("error-handling.throttled-retry-after")
+    @WithDefault("PT10S")
+    Optional<Duration> retryAfterThrottled();
+
+    default Duration effectiveRetryAfterThrottled() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

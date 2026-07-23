@@ -21,9 +21,9 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface Jdbc2BackendConfig extends Jdbc2BackendBaseConfig {
 
-  DataSource dataSource();
+    DataSource dataSource();
 
-  static ImmutableJdbc2BackendConfig.Builder builder() {
-    return ImmutableJdbc2BackendConfig.builder();
-  }
+    static ImmutableJdbc2BackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

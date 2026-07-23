@@ -25,53 +25,24 @@ import org.projectnessie.model.DiffResponse;
 import org.projectnessie.model.Reference;
 
 final class HttpGetDiff extends BaseGetDiffBuilder<DiffParams> {
-  private final HttpClient client;
-  private final HttpApiV2 api;
 
-  HttpGetDiff(HttpClient client, HttpApiV2 api) {
-    super(DiffParams::forNextPage);
-    this.client = client;
-    this.api = api;
-  }
+    private final HttpClient client;
 
-  @Override
-  protected DiffParams params() {
-    return DiffParams.builder()
-        .fromRef(Reference.toPathString(fromRefName, fromHashOnRef))
-        .toRef(Reference.toPathString(toRefName, toHashOnRef))
-        .maxRecords(maxRecords)
-        .minKey(minKey)
-        .maxKey(maxKey)
-        .prefixKey(prefixKey)
-        .filter(filter)
-        .requestedKeys(keys)
-        .build();
-  }
+    private final HttpApiV2 api;
 
-  @Override
-  public DiffResponse get(DiffParams params) throws NessieNotFoundException {
-    HttpRequest req =
-        client
-            .newRequest()
-            .path("trees/{from}/diff/{to}")
-            .resolveTemplate("from", params.getFromRef())
-            .resolveTemplate("to", params.getToRef())
-            .queryParam("max-records", params.maxRecords())
-            .queryParam("page-token", params.pageToken())
-            .queryParam("filter", params.getFilter());
-    params.getRequestedKeys().forEach(k -> req.queryParam("key", api.toPathString(k)));
-    ContentKey k = params.minKey();
-    if (k != null) {
-      req.queryParam("min-key", api.toPathString(k));
+    HttpGetDiff(HttpClient client, HttpApiV2 api) {
+        super(DiffParams::forNextPage);
+        this.client = client;
+        this.api = api;
     }
-    k = params.maxKey();
-    if (k != null) {
-      req.queryParam("max-key", api.toPathString(k));
+
+    @Override
+    protected DiffParams params() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    k = params.prefixKey();
-    if (k != null) {
-      req.queryParam("prefix-key", api.toPathString(k));
+
+    @Override
+    public DiffResponse get(DiffParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return req.unwrap(NessieNotFoundException.class).get().readEntity(DiffResponse.class);
-  }
 }

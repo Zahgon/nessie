@@ -16,7 +16,6 @@
 package org.projectnessie.versioned.transfer.related;
 
 import static java.util.Collections.emptySet;
-
 import java.util.Set;
 import org.projectnessie.model.Content;
 import org.projectnessie.versioned.storage.common.objtypes.CommitObj;
@@ -31,19 +30,20 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
  * other words: it is fine to return IDs that do not exist.
  */
 public interface TransferRelatedObjects {
-  default Set<ObjId> repositoryRelatedObjects() {
-    return emptySet();
-  }
 
-  default Set<ObjId> commitRelatedObjects(CommitObj commitObj) {
-    return emptySet();
-  }
+    default Set<ObjId> repositoryRelatedObjects() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default Set<ObjId> contentRelatedObjects(Content content) {
-    return emptySet();
-  }
+    default Set<ObjId> commitRelatedObjects(CommitObj commitObj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  default Set<ObjId> referenceRelatedObjects(Reference reference) {
-    return emptySet();
-  }
+    default Set<ObjId> contentRelatedObjects(Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    default Set<ObjId> referenceRelatedObjects(Reference reference) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -17,7 +17,6 @@ package org.projectnessie.nessie.cli.commands;
 
 import static java.lang.String.format;
 import static org.projectnessie.nessie.cli.cli.BaseNessieCli.STYLE_FAINT;
-
 import java.util.List;
 import java.util.stream.Stream;
 import org.jline.utils.AttributedStringBuilder;
@@ -28,54 +27,27 @@ import org.projectnessie.nessie.cli.grammar.Node;
 import org.projectnessie.nessie.cli.grammar.Token;
 
 public class ListContentsCommand extends NessieListingCommand<ListContentsCommandSpec> {
-  public ListContentsCommand() {}
 
-  @Override
-  protected Stream<String> executeListing(BaseNessieCli cli, ListContentsCommandSpec spec)
-      throws Exception {
-
-    String filter = null;
-    if (spec.getFilter() != null) {
-      filter = spec.getFilter();
-    } else {
-      if (spec.getStartsWith() != null) {
-        filter = format("entry.encodedKey.startsWith('%s')", spec.getStartsWith());
-      }
-      if (spec.getContains() != null) {
-        String f = format("entry.encodedKey.contains('%s')", spec.getContains());
-        filter = filter == null ? f : format("(%s && %s)", filter, f);
-      }
+    public ListContentsCommand() {
     }
 
-    @SuppressWarnings("resource")
-    GetEntriesBuilder entries = applyReference(cli, spec, cli.mandatoryNessieApi().getEntries());
-
-    if (filter != null) {
-      entries.filter(filter);
+    @Override
+    protected Stream<String> executeListing(BaseNessieCli cli, ListContentsCommandSpec spec) throws Exception {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    return entries.stream()
-        .map(
-            e ->
-                new AttributedStringBuilder()
-                    .append(format("%15s ", e.getType()), STYLE_FAINT)
-                    .append(e.getName().toString())
-                    .toAnsi(cli.terminal()));
-  }
+    @Override
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String name() {
-    return Token.TokenType.LIST + " " + Token.TokenType.CONTENTS;
-  }
+    @Override
+    public String description() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  public String description() {
-    return "List contents.";
-  }
-
-  @Override
-  public List<List<Node.NodeType>> matchesNodeTypes() {
-    return List.of(
-        List.of(Token.TokenType.LIST), List.of(Token.TokenType.LIST, Token.TokenType.CONTENTS));
-  }
+    @Override
+    public List<List<Node.NodeType>> matchesNodeTypes() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

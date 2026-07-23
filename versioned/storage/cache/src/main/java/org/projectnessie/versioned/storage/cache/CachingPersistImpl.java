@@ -17,7 +17,6 @@ package org.projectnessie.versioned.storage.cache;
 
 import static org.projectnessie.versioned.storage.cache.CacheBackend.NON_EXISTENT_REFERENCE_SENTINEL;
 import static org.projectnessie.versioned.storage.cache.CacheBackend.NOT_FOUND_OBJ_SENTINEL;
-
 import jakarta.annotation.Nonnull;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
@@ -39,500 +38,301 @@ import org.projectnessie.versioned.storage.common.persist.Reference;
 
 class CachingPersistImpl implements Persist {
 
-  final Persist persist;
-  final ObjCache cache;
+    final Persist persist;
 
-  CachingPersistImpl(Persist persist, ObjCache cache) {
-    this.persist = persist;
-    this.cache = cache;
-  }
+    final ObjCache cache;
 
-  @Override
-  @Nonnull
-  @SuppressWarnings("ReferenceEquality")
-  public Obj fetchObj(@Nonnull ObjId id) throws ObjNotFoundException {
-    Obj o = cache.get(id);
-    if (o != null) {
-      if (o != NOT_FOUND_OBJ_SENTINEL) {
-        return o;
-      }
-      throw new ObjNotFoundException(id);
-    }
-    try {
-      o = persist.fetchObj(id);
-      cache.putLocal(o);
-      return o;
-    } catch (ObjNotFoundException e) {
-      cache.remove(id);
-      throw e;
-    }
-  }
-
-  @Override
-  @SuppressWarnings("ReferenceEquality")
-  public Obj getImmediate(@Nonnull ObjId id) {
-    Obj o = cache.get(id);
-    if (o == NOT_FOUND_OBJ_SENTINEL) {
-      return null;
-    }
-    return o;
-  }
-
-  @Override
-  @Nonnull
-  @SuppressWarnings("ReferenceEquality")
-  public <T extends Obj> T fetchTypedObj(
-      @Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
-    Obj o = cache.get(id);
-    if (o == NOT_FOUND_OBJ_SENTINEL) {
-      throw new ObjNotFoundException(id);
-    }
-    if (o != null) {
-      if (type != null && !type.equals(o.type())) {
-        throw new ObjNotFoundException(id);
-      }
-    } else {
-      try {
-        o = persist.fetchTypedObj(id, type, typeClass);
-        cache.putLocal(o);
-      } catch (ObjNotFoundException e) {
-        cache.putReferenceNegative(id, type);
-        throw e;
-      }
-    }
-    @SuppressWarnings("unchecked")
-    T r = (T) o;
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  @SuppressWarnings("ReferenceEquality")
-  public ObjType fetchObjType(@Nonnull ObjId id) throws ObjNotFoundException {
-    Obj o = cache.get(id);
-    if (o == NOT_FOUND_OBJ_SENTINEL) {
-      throw new ObjNotFoundException(id);
-    }
-    if (o != null) {
-      return o.type();
-    }
-    // 'fetchObjType' is used to validate the object-type for objects that are not available.
-    // It's not worth to eagerly fetch the whole object and add it to the cache.
-    return persist.fetchObjType(id);
-  }
-
-  @Override
-  @Nonnull
-  public Obj[] fetchObjs(@Nonnull ObjId[] ids) throws ObjNotFoundException {
-    Obj[] r = new Obj[ids.length];
-
-    ObjId[] backendIds = fetchObjsPre(ids, r, null, Obj.class);
-
-    if (backendIds == null) {
-      return r;
+    CachingPersistImpl(Persist persist, ObjCache cache) {
+        this.persist = persist;
+        this.cache = cache;
     }
 
-    Obj[] backendResult = persist.fetchObjs(backendIds);
-    return fetchObjsPost(backendIds, backendResult, r, null);
-  }
-
-  @Nonnull
-  @Override
-  public <T extends Obj> T[] fetchTypedObjs(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
-    @SuppressWarnings("unchecked")
-    T[] r = (T[]) Array.newInstance(typeClass, ids.length);
-
-    ObjId[] backendIds = fetchObjsPre(ids, r, type, typeClass);
-
-    if (backendIds != null) {
-      T[] backendResult = persist.fetchTypedObjsIfExist(backendIds, type, typeClass);
-      r = fetchObjsPost(backendIds, backendResult, r, type);
+    @Override
+    @Nonnull
+    @SuppressWarnings("ReferenceEquality")
+    public Obj fetchObj(@Nonnull ObjId id) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    List<ObjId> notFound = null;
-    for (int i = 0; i < ids.length; i++) {
-      ObjId id = ids[i];
-      if (r[i] == null && id != null) {
-        if (notFound == null) {
-          notFound = new ArrayList<>();
+    @Override
+    @SuppressWarnings("ReferenceEquality")
+    public Obj getImmediate(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    @SuppressWarnings("ReferenceEquality")
+    public <T extends Obj> T fetchTypedObj(@Nonnull ObjId id, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    @SuppressWarnings("ReferenceEquality")
+    public ObjType fetchObjType(@Nonnull ObjId id) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Obj[] fetchObjs(@Nonnull ObjId[] ids) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Nonnull
+    @Override
+    public <T extends Obj> T[] fetchTypedObjs(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) throws ObjNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public <T extends Obj> T[] fetchTypedObjsIfExist(@Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("ReferenceEquality")
+    private <T extends Obj> ObjId[] fetchObjsPre(ObjId[] ids, T[] r, ObjType type, @SuppressWarnings("unused") @Nonnull Class<T> typeClass) {
+        ObjId[] backendIds = null;
+        for (int i = 0; i < ids.length; i++) {
+            ObjId id = ids[i];
+            if (id == null) {
+                continue;
+            }
+            Obj o = cache.get(id);
+            if (o != null) {
+                if (o != NOT_FOUND_OBJ_SENTINEL && (type == null || type.equals(o.type()))) {
+                    @SuppressWarnings("unchecked")
+                    T typed = (T) o;
+                    r[i] = typed;
+                }
+            } else {
+                if (backendIds == null) {
+                    backendIds = new ObjId[ids.length];
+                }
+                backendIds[i] = id;
+            }
         }
-        notFound.add(id);
-      }
-    }
-    if (notFound != null) {
-      throw new ObjNotFoundException(notFound);
+        return backendIds;
     }
 
-    return r;
-  }
-
-  @Override
-  public <T extends Obj> T[] fetchTypedObjsIfExist(
-      @Nonnull ObjId[] ids, ObjType type, @Nonnull Class<T> typeClass) {
-    @SuppressWarnings("unchecked")
-    T[] r = (T[]) Array.newInstance(typeClass, ids.length);
-
-    ObjId[] backendIds = fetchObjsPre(ids, r, type, typeClass);
-
-    if (backendIds == null) {
-      return r;
-    }
-
-    T[] backendResult = persist.fetchTypedObjsIfExist(backendIds, type, typeClass);
-    return fetchObjsPost(backendIds, backendResult, r, type);
-  }
-
-  @SuppressWarnings("ReferenceEquality")
-  private <T extends Obj> ObjId[] fetchObjsPre(
-      ObjId[] ids, T[] r, ObjType type, @SuppressWarnings("unused") @Nonnull Class<T> typeClass) {
-    ObjId[] backendIds = null;
-    for (int i = 0; i < ids.length; i++) {
-      ObjId id = ids[i];
-      if (id == null) {
-        continue;
-      }
-      Obj o = cache.get(id);
-      if (o != null) {
-        if (o != NOT_FOUND_OBJ_SENTINEL && (type == null || type.equals(o.type()))) {
-          @SuppressWarnings("unchecked")
-          T typed = (T) o;
-          r[i] = typed;
+    private <T extends Obj> T[] fetchObjsPost(ObjId[] backendIds, T[] backendResult, T[] r, ObjType type) {
+        for (int i = 0; i < backendResult.length; i++) {
+            ObjId id = backendIds[i];
+            if (id != null) {
+                T o = backendResult[i];
+                if (o != null) {
+                    r[i] = o;
+                    cache.putLocal(o);
+                } else {
+                    cache.putReferenceNegative(id, type);
+                }
+            }
         }
-      } else {
-        if (backendIds == null) {
-          backendIds = new ObjId[ids.length];
-        }
-        backendIds[i] = id;
-      }
+        return r;
     }
-    return backendIds;
-  }
 
-  private <T extends Obj> T[] fetchObjsPost(
-      ObjId[] backendIds, T[] backendResult, T[] r, ObjType type) {
-    for (int i = 0; i < backendResult.length; i++) {
-      ObjId id = backendIds[i];
-      if (id != null) {
-        T o = backendResult[i];
-        if (o != null) {
-          r[i] = o;
-          cache.putLocal(o);
+    @Override
+    @Nonnull
+    public Obj[] fetchObjsIfExist(@Nonnull ObjId[] ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deleteObj(@Nonnull ObjId id) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void deleteObjs(@Nonnull ObjId[] ids) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteWithReferenced(@Nonnull Obj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean deleteConditional(@Nonnull UpdateableObj obj) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue) throws ObjTooLargeException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void erase() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // plain delegates...
+    @Override
+    public int hardObjectSizeLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int effectiveIndexSegmentSizeLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public int effectiveIncrementalIndexSizeLimit() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public StoreConfig config() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public String name() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    // References
+    @Override
+    @Nonnull
+    public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference markReferenceAsDeleted(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public void purgeReference(@Nonnull Reference reference) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer) throws RefNotFoundException, RefConditionFailedException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Reference fetchReference(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public Reference fetchReferenceForUpdate(@Nonnull String name) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("ReferenceEquality")
+    private Reference fetchReferenceInternal(@Nonnull String name, boolean bypassCache) {
+        Reference r = null;
+        if (!bypassCache) {
+            r = cache.getReference(name);
+            if (r == NON_EXISTENT_REFERENCE_SENTINEL) {
+                return null;
+            }
+        }
+        if (r == null) {
+            r = persist.fetchReferenceForUpdate(name);
+            if (r == null) {
+                cache.putReferenceNegative(name);
+            } else {
+                cache.putReferenceLocal(r);
+            }
+        }
+        return r;
+    }
+
+    @Override
+    @Nonnull
+    public Reference[] fetchReferences(@Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    @Nonnull
+    public Reference[] fetchReferencesForUpdate(@Nonnull String[] names) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @SuppressWarnings("ReferenceEquality")
+    private Reference[] fetchReferencesInternal(@Nonnull String[] names, boolean bypassCache) {
+        Reference[] r = new Reference[names.length];
+        String[] backend = null;
+        if (!bypassCache) {
+            for (int i = 0; i < names.length; i++) {
+                String name = names[i];
+                if (name != null) {
+                    Reference cr = cache.getReference(name);
+                    if (cr != null) {
+                        if (cr != NON_EXISTENT_REFERENCE_SENTINEL) {
+                            r[i] = cr;
+                        }
+                    } else {
+                        if (backend == null) {
+                            backend = new String[names.length];
+                        }
+                        backend[i] = name;
+                    }
+                }
+            }
         } else {
-          cache.putReferenceNegative(id, type);
+            backend = names;
         }
-      }
-    }
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  public Obj[] fetchObjsIfExist(@Nonnull ObjId[] ids) {
-    Obj[] r = new Obj[ids.length];
-
-    ObjId[] backendIds = fetchObjsPre(ids, r, null, Obj.class);
-
-    if (backendIds == null) {
-      return r;
-    }
-
-    Obj[] backendResult = persist.fetchObjsIfExist(backendIds);
-    return fetchObjsPost(backendIds, backendResult, r, null);
-  }
-
-  @Override
-  public boolean storeObj(@Nonnull Obj obj, boolean ignoreSoftSizeRestrictions)
-      throws ObjTooLargeException {
-    if (persist.storeObj(obj, ignoreSoftSizeRestrictions)) {
-      cache.put(obj);
-      return true;
-    }
-    return false;
-  }
-
-  @Override
-  @Nonnull
-  public boolean[] storeObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    boolean[] stored = persist.storeObjs(objs);
-    for (int i = 0; i < stored.length; i++) {
-      if (stored[i]) {
-        cache.put(objs[i]);
-      }
-    }
-    return stored;
-  }
-
-  @Override
-  public void upsertObj(@Nonnull Obj obj) throws ObjTooLargeException {
-    try {
-      persist.upsertObj(obj);
-    } finally {
-      cache.remove(obj.id());
-    }
-  }
-
-  @Override
-  public void upsertObjs(@Nonnull Obj[] objs) throws ObjTooLargeException {
-    try {
-      persist.upsertObjs(objs);
-    } finally {
-      for (Obj obj : objs) {
-        if (obj != null) {
-          cache.remove(obj.id());
-        }
-      }
-    }
-  }
-
-  @Override
-  public void deleteObj(@Nonnull ObjId id) {
-    try {
-      persist.deleteObj(id);
-    } finally {
-      cache.remove(id);
-    }
-  }
-
-  @Override
-  public void deleteObjs(@Nonnull ObjId[] ids) {
-    try {
-      persist.deleteObjs(ids);
-    } finally {
-      for (ObjId id : ids) {
-        if (id != null) {
-          cache.remove(id);
-        }
-      }
-    }
-  }
-
-  @Override
-  public boolean deleteWithReferenced(@Nonnull Obj obj) {
-    try {
-      return persist.deleteWithReferenced(obj);
-    } finally {
-      cache.remove(obj.id());
-    }
-  }
-
-  @Override
-  public boolean deleteConditional(@Nonnull UpdateableObj obj) {
-    try {
-      return persist.deleteConditional(obj);
-    } finally {
-      cache.remove(obj.id());
-    }
-  }
-
-  @Override
-  public boolean updateConditional(@Nonnull UpdateableObj expected, @Nonnull UpdateableObj newValue)
-      throws ObjTooLargeException {
-    if (persist.updateConditional(expected, newValue)) {
-      cache.put(newValue);
-      return true;
-    } else {
-      cache.remove(expected.id());
-      return false;
-    }
-  }
-
-  @Override
-  public void erase() {
-    try {
-      persist.erase();
-    } finally {
-      cache.clear();
-    }
-  }
-
-  @Override
-  @Nonnull
-  public CloseableIterator<Obj> scanAllObjects(@Nonnull Set<ObjType> returnedObjTypes) {
-    return persist.scanAllObjects(returnedObjTypes);
-  }
-
-  // plain delegates...
-
-  @Override
-  public int hardObjectSizeLimit() {
-    return persist.hardObjectSizeLimit();
-  }
-
-  @Override
-  public int effectiveIndexSegmentSizeLimit() {
-    return persist.effectiveIndexSegmentSizeLimit();
-  }
-
-  @Override
-  public int effectiveIncrementalIndexSizeLimit() {
-    return persist.effectiveIncrementalIndexSizeLimit();
-  }
-
-  @Override
-  @Nonnull
-  public StoreConfig config() {
-    return persist.config();
-  }
-
-  @Override
-  @Nonnull
-  public String name() {
-    return persist.name();
-  }
-
-  // References
-
-  @Override
-  @Nonnull
-  public Reference addReference(@Nonnull Reference reference) throws RefAlreadyExistsException {
-    Reference r = null;
-    try {
-      r = persist.addReference(reference);
-      return r;
-    } finally {
-      if (r != null) {
-        cache.putReference(r);
-      } else {
-        cache.removeReference(reference.name());
-      }
-    }
-  }
-
-  @Override
-  @Nonnull
-  public Reference markReferenceAsDeleted(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    Reference r = null;
-    try {
-      r = persist.markReferenceAsDeleted(reference);
-      return r;
-    } finally {
-      if (r != null) {
-        cache.putReference(r);
-      } else {
-        cache.removeReference(reference.name());
-      }
-    }
-  }
-
-  @Override
-  public void purgeReference(@Nonnull Reference reference)
-      throws RefNotFoundException, RefConditionFailedException {
-    try {
-      persist.purgeReference(reference);
-    } finally {
-      cache.removeReference(reference.name());
-    }
-  }
-
-  @Override
-  @Nonnull
-  public Reference updateReferencePointer(@Nonnull Reference reference, @Nonnull ObjId newPointer)
-      throws RefNotFoundException, RefConditionFailedException {
-    Reference r = null;
-    try {
-      r = persist.updateReferencePointer(reference, newPointer);
-      return r;
-    } finally {
-      if (r != null) {
-        cache.putReference(r);
-      } else {
-        cache.removeReference(reference.name());
-      }
-    }
-  }
-
-  @Override
-  public Reference fetchReference(@Nonnull String name) {
-    return fetchReferenceInternal(name, false);
-  }
-
-  @Override
-  public Reference fetchReferenceForUpdate(@Nonnull String name) {
-    return fetchReferenceInternal(name, true);
-  }
-
-  @SuppressWarnings("ReferenceEquality")
-  private Reference fetchReferenceInternal(@Nonnull String name, boolean bypassCache) {
-    Reference r = null;
-    if (!bypassCache) {
-      r = cache.getReference(name);
-      if (r == NON_EXISTENT_REFERENCE_SENTINEL) {
-        return null;
-      }
-    }
-
-    if (r == null) {
-      r = persist.fetchReferenceForUpdate(name);
-      if (r == null) {
-        cache.putReferenceNegative(name);
-      } else {
-        cache.putReferenceLocal(r);
-      }
-    }
-    return r;
-  }
-
-  @Override
-  @Nonnull
-  public Reference[] fetchReferences(@Nonnull String[] names) {
-    return fetchReferencesInternal(names, false);
-  }
-
-  @Override
-  @Nonnull
-  public Reference[] fetchReferencesForUpdate(@Nonnull String[] names) {
-    return fetchReferencesInternal(names, true);
-  }
-
-  @SuppressWarnings("ReferenceEquality")
-  private Reference[] fetchReferencesInternal(@Nonnull String[] names, boolean bypassCache) {
-    Reference[] r = new Reference[names.length];
-
-    String[] backend = null;
-    if (!bypassCache) {
-      for (int i = 0; i < names.length; i++) {
-        String name = names[i];
-        if (name != null) {
-          Reference cr = cache.getReference(name);
-          if (cr != null) {
-            if (cr != NON_EXISTENT_REFERENCE_SENTINEL) {
-              r[i] = cr;
+        if (backend != null) {
+            Reference[] br = persist.fetchReferencesForUpdate(backend);
+            for (int i = 0; i < br.length; i++) {
+                String name = backend[i];
+                if (name != null) {
+                    Reference ref = br[i];
+                    if (ref != null) {
+                        r[i] = ref;
+                        cache.putReferenceLocal(ref);
+                    } else {
+                        cache.putReferenceNegative(name);
+                    }
+                }
             }
-          } else {
-            if (backend == null) {
-              backend = new String[names.length];
-            }
-            backend[i] = name;
-          }
         }
-      }
-    } else {
-      backend = names;
+        return r;
     }
 
-    if (backend != null) {
-      Reference[] br = persist.fetchReferencesForUpdate(backend);
-      for (int i = 0; i < br.length; i++) {
-        String name = backend[i];
-        if (name != null) {
-          Reference ref = br[i];
-          if (ref != null) {
-            r[i] = ref;
-            cache.putReferenceLocal(ref);
-          } else {
-            cache.putReferenceNegative(name);
-          }
-        }
-      }
+    @Override
+    public boolean isCaching() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
-    return r;
-  }
-
-  @Override
-  public boolean isCaching() {
-    return true;
-  }
 }

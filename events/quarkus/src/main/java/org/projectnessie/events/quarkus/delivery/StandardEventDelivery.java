@@ -27,74 +27,59 @@ import org.projectnessie.events.spi.EventSubscriber;
  */
 class StandardEventDelivery extends RetriableEventDelivery {
 
-  private final Event event;
-  private final EventSubscriber subscriber;
-  private final QuarkusEventConfig.RetryConfig config;
-  private final Vertx vertx;
-  private RetriableEventDelivery self = this;
+    private final Event event;
 
-  StandardEventDelivery(
-      Event event, EventSubscriber subscriber, QuarkusEventConfig.RetryConfig config, Vertx vertx) {
-    this.event = event;
-    this.subscriber = subscriber;
-    this.config = config;
-    this.vertx = vertx;
-  }
+    private final EventSubscriber subscriber;
 
-  @Override
-  public void start() {
-    if (subscriber.accepts(event)) {
-      self.startAttempt(1, config.getInitialDelay(), null);
-    } else {
-      self.deliveryRejected();
+    private final QuarkusEventConfig.RetryConfig config;
+
+    private final Vertx vertx;
+
+    private RetriableEventDelivery self = this;
+
+    StandardEventDelivery(Event event, EventSubscriber subscriber, QuarkusEventConfig.RetryConfig config, Vertx vertx) {
+        this.event = event;
+        this.subscriber = subscriber;
+        this.config = config;
+        this.vertx = vertx;
     }
-  }
 
-  @Override
-  void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError) {
-    try {
-      self.tryDeliver(currentAttempt);
-      self.deliverySuccessful(currentAttempt);
-    } catch (Exception e) {
-      self.attemptFailed(currentAttempt, nextDelay, addSuppressed(e, previousError));
+    @Override
+    public void start() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  void tryDeliver(int currentAttempt) {
-    subscriber.onEvent(event);
-  }
-
-  @Override
-  void attemptFailed(int lastAttempt, Duration nextDelay, Throwable error) {
-    if (lastAttempt < config.getMaxAttempts()) {
-      self.scheduleRetry(lastAttempt, nextDelay, error);
-    } else {
-      self.deliveryFailed(lastAttempt, error);
+    @Override
+    void startAttempt(int currentAttempt, Duration nextDelay, Throwable previousError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-  }
 
-  @Override
-  void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError) {
-    vertx.setTimer(
-        nextDelay.toMillis(),
-        id -> self.startAttempt(lastAttempt + 1, config.getNextDelay(nextDelay), lastError));
-  }
-
-  @Override
-  final void setSelf(RetriableEventDelivery self) {
-    this.self = self;
-  }
-
-  @Override
-  final RetriableEventDelivery getSelf() {
-    return self;
-  }
-
-  static Throwable addSuppressed(Throwable current, Throwable previous) {
-    if (previous != null) {
-      current.addSuppressed(previous);
+    @Override
+    void tryDeliver(int currentAttempt) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    return current;
-  }
+
+    @Override
+    void attemptFailed(int lastAttempt, Duration nextDelay, Throwable error) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    void scheduleRetry(int lastAttempt, Duration nextDelay, Throwable lastError) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    final void setSelf(RetriableEventDelivery self) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    final RetriableEventDelivery getSelf() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    static Throwable addSuppressed(Throwable current, Throwable previous) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

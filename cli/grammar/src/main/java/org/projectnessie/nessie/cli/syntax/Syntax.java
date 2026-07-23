@@ -37,61 +37,45 @@ import org.congocc.parser.tree.RegexpStringLiteral;
 import org.congocc.parser.tree.Terminal;
 
 public class Syntax {
-  private final Grammar grammar;
-  private final Map<String, String> stringLiterals;
-  private final String level;
 
-  /** Intentionally hard coded and short so that lines on the website do not break. */
-  private static final int SPLIT_LINE_LENGTH = 60;
+    private final Grammar grammar;
 
-  public Syntax(Path grammarFile, Map<String, String> preprocessorSymbols) throws IOException {
-    this.grammar = new Grammar(null, "java", 17, false, preprocessorSymbols);
-    this.level = "    ";
+    private final Map<String, String> stringLiterals;
 
-    grammar.parse(grammarFile, true);
+    private final String level;
 
-    grammar.doSanityChecks();
-    grammar.generateLexer();
+    /**
+     * Intentionally hard coded and short so that lines on the website do not break.
+     */
+    private static final int SPLIT_LINE_LENGTH = 60;
 
-    LexerData lexerData = grammar.getLexerData();
-    stringLiterals = new HashMap<>();
-    for (RegularExpression orderedNamedToken : lexerData.getOrderedNamedTokens()) {
-      if (orderedNamedToken instanceof RegexpStringLiteral regexpStringLiteral) {
-        String literalString = regexpStringLiteral.getLiteralString();
-        if (literalString != null) {
-          stringLiterals.put(
-              regexpStringLiteral.getLabel(), regexpStringLiteral.getLiteralString());
+    public Syntax(Path grammarFile, Map<String, String> preprocessorSymbols) throws IOException {
+        this.grammar = new Grammar(null, "java", 17, false, preprocessorSymbols);
+        this.level = "    ";
+        grammar.parse(grammarFile, true);
+        grammar.doSanityChecks();
+        grammar.generateLexer();
+        LexerData lexerData = grammar.getLexerData();
+        stringLiterals = new HashMap<>();
+        for (RegularExpression orderedNamedToken : lexerData.getOrderedNamedTokens()) {
+            if (orderedNamedToken instanceof RegexpStringLiteral regexpStringLiteral) {
+                String literalString = regexpStringLiteral.getLiteralString();
+                if (literalString != null) {
+                    stringLiterals.put(regexpStringLiteral.getLabel(), regexpStringLiteral.getLiteralString());
+                }
+            }
         }
-      }
-    }
-  }
-
-  public Grammar getGrammar() {
-    return grammar;
-  }
-
-  public void print(BNFProduction production, SyntaxPrinter syntaxPrinter) {
-    Node prod = production;
-
-    // Skip leading 'Identifier : '
-    for (int i = 0; i < production.size(); i++) {
-      if (production.get(i) instanceof Operator
-          && ((Operator) production.get(i)).getType() == Token.TokenType.COLON) {
-        prod = new BaseNode();
-        for (i++; i < production.size(); i++) {
-          prod.add(production.get(i));
-        }
-        break;
-      }
     }
 
-    Coll root = new Coll("", "");
-    root.collectFrom(prod);
-    root.maybeSplit();
-    root.print(syntaxPrinter);
-  }
+    public Grammar getGrammar() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /*
+    public void print(BNFProduction production, SyntaxPrinter syntaxPrinter) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    /*
    * The following is a full refactor of the first variant, which produced too many line breaks
    * and indention was not always correct or at least misleading.
    *
@@ -101,276 +85,113 @@ public class Syntax {
    * Then calculate the rendered length in "characters", if that's above the hard coded limit,
    * then break the first inner collection into multiple lines, keeping adjacent keywords together.
    */
+    abstract static class Obj {
 
-  abstract static class Obj {
-    abstract void print(SyntaxPrinter syntaxPrinter);
+        abstract void print(SyntaxPrinter syntaxPrinter);
 
-    abstract int length();
-  }
-
-  static class Newline extends Obj {
-    final Coll coll;
-    final String indent;
-
-    Newline(Coll coll, String indent) {
-      this.coll = coll;
-      this.indent = indent;
+        abstract int length();
     }
 
-    @Override
-    int length() {
-      throw new UnsupportedOperationException();
+    static class Newline extends Obj {
+
+        final Coll coll;
+
+        final String indent;
+
+        Newline(Coll coll, String indent) {
+            this.coll = coll;
+            this.indent = indent;
+        }
+
+        @Override
+        int length() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        void print(SyntaxPrinter syntaxPrinter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    @Override
-    void print(SyntaxPrinter syntaxPrinter) {
-      syntaxPrinter.newline(indent);
-      boolean needSpace = false;
-      for (String s : coll.pre) {
-        if (needSpace) {
-          syntaxPrinter.space();
-        }
-        syntaxPrinter.write(SyntaxPrinter.Type.PRE, s);
-        needSpace = true;
-      }
+    class Coll extends Obj {
 
-      boolean didNewline = false;
-      for (Obj obj : coll.children) {
-        if (obj instanceof Element element && element.type == SyntaxPrinter.Type.SEP) {
-          didNewline = true;
-          syntaxPrinter.newline(indent);
-          needSpace = false;
-        }
-        if (needSpace) {
-          syntaxPrinter.space();
-        }
-        obj.print(syntaxPrinter);
-        needSpace = true;
-      }
+        final List<Obj> children = new ArrayList<>();
 
-      if (didNewline) {
-        syntaxPrinter.newline(indent);
-        needSpace = false;
-      }
-      for (int i = coll.post.size() - 1; i >= 0; i--) {
-        if (needSpace) {
-          syntaxPrinter.space();
-        }
-        syntaxPrinter.write(SyntaxPrinter.Type.POST, coll.post.get(i));
-        needSpace = true;
-      }
-    }
+        final List<String> pre = new ArrayList<>();
 
-    @Override
-    public String toString() {
-      return "Newline{coll=" + coll + ", indent='" + indent + "'}";
-    }
-  }
+        final List<String> post = new ArrayList<>();
 
-  class Coll extends Obj {
-    final List<Obj> children = new ArrayList<>();
-    final List<String> pre = new ArrayList<>();
-    final List<String> post = new ArrayList<>();
-
-    Coll(String pre, String post) {
-      if (!pre.isEmpty()) {
-        this.pre.add(pre);
-      }
-      if (!post.isEmpty()) {
-        this.post.add(post);
-      }
-    }
-
-    @Override
-    void print(SyntaxPrinter syntaxPrinter) {
-      boolean needSpace = false;
-      for (String s : this.pre) {
-        if (needSpace) {
-          syntaxPrinter.space();
-        }
-        syntaxPrinter.write(SyntaxPrinter.Type.PRE, s);
-        needSpace = true;
-      }
-      for (Obj obj : children) {
-        if (needSpace) {
-          syntaxPrinter.space();
-        }
-        obj.print(syntaxPrinter);
-        needSpace = true;
-      }
-      for (int i = this.post.size() - 1; i >= 0; i--) {
-        syntaxPrinter.space();
-        syntaxPrinter.write(SyntaxPrinter.Type.POST, this.post.get(i));
-      }
-    }
-
-    @Override
-    int length() {
-      int l = 0;
-      boolean needSpace = false;
-      for (String s : this.pre) {
-        if (needSpace) {
-          l++;
-        }
-        l += s.length();
-        needSpace = true;
-      }
-      for (Obj obj : children) {
-        if (needSpace) {
-          l++;
-        }
-        l += obj.length();
-        needSpace = true;
-      }
-      for (int i = this.post.size() - 1; i >= 0; i--) {
-        l++;
-        l += this.post.get(i).length();
-      }
-      return l;
-    }
-
-    void maybeSplit() {
-      int len = length();
-      if (len < SPLIT_LINE_LENGTH) {
-        return;
-      }
-
-      // Puts child `Coll` elements and sequences of `Element`s onto separate lines.
-      List<Obj> prev = new ArrayList<>(children);
-      children.clear();
-
-      boolean hadNewline = false;
-      Coll line = null;
-      for (Obj obj : prev) {
-        if (obj instanceof Coll coll) {
-          if (line != null) {
-            children.add(new Newline(line, level));
-            line = null;
-          }
-          children.add(new Newline(coll, level));
-          hadNewline = true;
-        } else {
-          if (hadNewline) {
-            if (line == null) {
-              line = new Coll("", "");
+        Coll(String pre, String post) {
+            if (!pre.isEmpty()) {
+                this.pre.add(pre);
             }
-            line.children.add(obj);
-          } else {
-            children.add(obj);
-          }
+            if (!post.isEmpty()) {
+                this.post.add(post);
+            }
         }
-      }
-      if (line != null) {
-        children.add(new Newline(line, level));
-      }
-    }
 
-    void collectFrom(Node prod) {
-      for (Node node : prod.children()) {
-        if (node instanceof Terminal terminal) {
-          String label = terminal.getLabel();
-          maybeAdd(SyntaxPrinter.Type.TERMINAL, stringLiterals.get(label));
-        } else if (node instanceof NonTerminal nonTerminal) {
-          maybeAdd(SyntaxPrinter.Type.NON_TERMINAL, nonTerminal.getName());
-        } else if (node instanceof Identifier identifier) {
-          maybeAdd(SyntaxPrinter.Type.IDENTIFIER, identifier.toString());
-        } else if (node instanceof Operator operator) {
-          String source = operator.getSource();
-          if ("|".equals(source)) {
-            children.add(new Element(SyntaxPrinter.Type.SEP, source));
-          }
-        } else if (node instanceof Delimiter) {
-          // ignore
-        } else if (node instanceof Expansion expansion) {
-          Coll coll = null;
-          switch (expansion.getSimpleName()) {
-            case "ZeroOrOne" -> coll = new Coll("[", "]");
-            case "ZeroOrMore" -> coll = new Coll("{", "}");
-            case "ExpansionWithParentheses" -> coll = new Coll("(", ")");
-            case "ExpansionSequence", "ExpansionChoice" -> coll = new Coll("", "");
-            default -> {}
-          }
-          if (coll != null) {
-            coll.collectFrom(node);
-            children.add(coll);
-          }
+        @Override
+        void print(SyntaxPrinter syntaxPrinter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
 
-      // inline all `Coll` elements that have no 'pre' + 'post'
-      List<Obj> prev = new ArrayList<>(children);
-      children.clear();
-      for (Obj ch : prev) {
-        if (ch instanceof Coll coll) {
-          if (coll.noPrePost()) {
-            children.addAll(coll.children);
-          } else {
-            children.add(ch);
-          }
-        } else {
-          children.add(ch);
+        @Override
+        int length() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-      }
 
-      // inline all directly nested `Coll` elements with 'size == 1' and combine 'pre' + 'post'
-      while (children.size() == 1) {
-        Obj ch = children.get(0);
-        if (ch instanceof Coll coll) {
-          if (coll.children.size() == 1) {
-            this.pre.addAll(coll.pre);
-            this.post.addAll(coll.post);
-            this.children.clear();
-            this.children.addAll(coll.children);
-            continue;
-          } else if (coll.noPrePost()) {
-            this.children.clear();
-            this.children.addAll(coll.children);
-            continue;
-          }
+        void maybeSplit() {
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-        break;
-      }
+
+        void collectFrom(Node prod) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        private boolean noPrePost() {
+            return this.pre.isEmpty() && this.post.isEmpty();
+        }
+
+        void maybeAdd(SyntaxPrinter.Type type, String str) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
+
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
 
-    private boolean noPrePost() {
-      return this.pre.isEmpty() && this.post.isEmpty();
-    }
+    static class Element extends Obj {
 
-    void maybeAdd(SyntaxPrinter.Type type, String str) {
-      if (str == null || str.isEmpty()) {
-        return;
-      }
-      children.add(new Element(type, str));
-    }
+        final SyntaxPrinter.Type type;
 
-    @Override
-    public String toString() {
-      return "Coll{children=" + children + ", pre=" + pre + ", post=" + post + '}';
-    }
-  }
+        final String text;
 
-  static class Element extends Obj {
-    final SyntaxPrinter.Type type;
-    final String text;
+        public Element(SyntaxPrinter.Type type, String text) {
+            this.type = type;
+            this.text = text;
+        }
 
-    public Element(SyntaxPrinter.Type type, String text) {
-      this.type = type;
-      this.text = text;
-    }
+        @Override
+        void print(SyntaxPrinter syntaxPrinter) {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    void print(SyntaxPrinter syntaxPrinter) {
-      syntaxPrinter.write(type, text);
-    }
+        @Override
+        int length() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
 
-    @Override
-    int length() {
-      return text.length();
+        @Override
+        public String toString() {
+            throw new UnsupportedOperationException("STUB: not implemented");
+        }
     }
-
-    @Override
-    public String toString() {
-      return "Element{type=" + type + ", text='" + text + '\'' + '}';
-    }
-  }
 }

@@ -16,7 +16,6 @@
 package org.projectnessie.client.rest.v2;
 
 import static java.util.Objects.requireNonNull;
-
 import java.util.HashSet;
 import java.util.Set;
 import org.projectnessie.client.api.GetRepositoryConfigBuilder;
@@ -26,28 +25,22 @@ import org.projectnessie.model.RepositoryConfig;
 import org.projectnessie.model.RepositoryConfigResponse;
 
 final class HttpGetRepositoryConfig implements GetRepositoryConfigBuilder {
-  private final HttpClient client;
 
-  private final Set<RepositoryConfig.Type> types = new HashSet<>();
+    private final HttpClient client;
 
-  HttpGetRepositoryConfig(HttpClient client) {
-    this.client = client;
-  }
+    private final Set<RepositoryConfig.Type> types = new HashSet<>();
 
-  @Override
-  public GetRepositoryConfigBuilder type(RepositoryConfig.Type type) {
-    this.types.add(requireNonNull(type, "repository config type is null"));
-    return this;
-  }
-
-  @Override
-  public RepositoryConfigResponse get() {
-    if (types.isEmpty()) {
-      throw new IllegalStateException("repository config types to retrieve must be set");
+    HttpGetRepositoryConfig(HttpClient client) {
+        this.client = client;
     }
 
-    HttpRequest req = client.newRequest().path("config/repository");
-    types.stream().map(RepositoryConfig.Type::name).forEach(t -> req.queryParam("type", t));
-    return req.get().readEntity(RepositoryConfigResponse.class);
-  }
+    @Override
+    public GetRepositoryConfigBuilder type(RepositoryConfig.Type type) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    public RepositoryConfigResponse get() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

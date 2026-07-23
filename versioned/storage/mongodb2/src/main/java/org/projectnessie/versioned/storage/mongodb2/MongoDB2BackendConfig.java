@@ -21,9 +21,9 @@ import org.immutables.value.Value;
 @Value.Immutable
 public interface MongoDB2BackendConfig extends MongoDB2BackendBaseConfig {
 
-  MongoClient client();
+    MongoClient client();
 
-  static ImmutableMongoDB2BackendConfig.Builder builder() {
-    return ImmutableMongoDB2BackendConfig.builder();
-  }
+    static ImmutableMongoDB2BackendConfig.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

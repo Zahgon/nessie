@@ -43,16 +43,7 @@ import org.projectnessie.model.ser.Views;
  * existing table). always pass the last known version of {@link IcebergTable} as the expected-value
  * within the put-operation.
  */
-@Schema(
-    type = SchemaType.OBJECT,
-    title = "Iceberg table state",
-    description =
-        "Represents the state of an Iceberg table in Nessie. An Iceberg table is globally "
-            + "identified via its unique 'Content.id'.\n"
-            + "\n"
-            + "A Nessie commit-operation, performed via 'TreeApi.commitMultipleOperations',"
-            + "for Iceberg consists of a 'Operation.Put' with an 'IcebergTable' as in the 'content' "
-            + "field and the previous value of 'IcebergTable' in the 'expectedContent' field.")
+@Schema(type = SchemaType.OBJECT, title = "Iceberg table state", description = "Represents the state of an Iceberg table in Nessie. An Iceberg table is globally " + "identified via its unique 'Content.id'.\n" + "\n" + "A Nessie commit-operation, performed via 'TreeApi.commitMultipleOperations'," + "for Iceberg consists of a 'Operation.Put' with an 'IcebergTable' as in the 'content' " + "field and the previous value of 'IcebergTable' in the 'expectedContent' field.")
 @Value.Immutable
 @JsonSerialize(as = ImmutableIcebergTable.class)
 @tools.jackson.databind.annotation.JsonSerialize(as = ImmutableIcebergTable.class)
@@ -61,82 +52,69 @@ import org.projectnessie.model.ser.Views;
 @JsonTypeName("ICEBERG_TABLE")
 public abstract class IcebergTable extends IcebergContent {
 
-  /**
-   * Location where Iceberg stored its {@code TableMetadata} file. The location depends on the
-   * (implementation of) Iceberg's {@code FileIO} configured for the particular Iceberg table.
-   */
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  @NotBlank
-  @jakarta.validation.constraints.NotBlank
-  @Override
-  public abstract String getMetadataLocation();
+    /**
+     * Location where Iceberg stored its {@code TableMetadata} file. The location depends on the
+     * (implementation of) Iceberg's {@code FileIO} configured for the particular Iceberg table.
+     */
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    @NotBlank
+    @jakarta.validation.constraints.NotBlank
+    @Override
+    public abstract String getMetadataLocation();
 
-  /** Corresponds to Iceberg's {@code currentSnapshotId}. */
-  public abstract long getSnapshotId();
+    /**
+     * Corresponds to Iceberg's {@code currentSnapshotId}.
+     */
+    public abstract long getSnapshotId();
 
-  @Value.NonAttribute
-  @JsonIgnore
-  @Override
-  public long getVersionId() {
-    return getSnapshotId();
-  }
+    @Value.NonAttribute
+    @JsonIgnore
+    @Override
+    public long getVersionId() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  /** Corresponds to Iceberg's {@code currentSchemaId}. */
-  public abstract int getSchemaId();
+    /**
+     * Corresponds to Iceberg's {@code currentSchemaId}.
+     */
+    public abstract int getSchemaId();
 
-  /** Corresponds to Iceberg's {@code defaultSpecId}. */
-  public abstract int getSpecId();
+    /**
+     * Corresponds to Iceberg's {@code defaultSpecId}.
+     */
+    public abstract int getSpecId();
 
-  /** Corresponds to Iceberg's {@code defaultSortOrderId}. */
-  public abstract int getSortOrderId();
+    /**
+     * Corresponds to Iceberg's {@code defaultSortOrderId}.
+     */
+    public abstract int getSortOrderId();
 
-  @Override
-  public Type getType() {
-    return Type.ICEBERG_TABLE;
-  }
+    @Override
+    public Type getType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Deprecated
-  @Nullable
-  @jakarta.annotation.Nullable
-  @JsonInclude(Include.NON_NULL)
-  @JsonView(Views.V1.class)
-  // Left here in case an old Nessie client sends this piece of information.
-  // To be removed when API v1 gets removed.
-  public abstract Map<String, Object> getMetadata();
+    @Deprecated
+    @Nullable
+    @jakarta.annotation.Nullable
+    @JsonInclude(Include.NON_NULL)
+    @JsonView(Views.V1.class)
+    public abstract // To be removed when API v1 gets removed.
+    Map<String, Object> getMetadata();
 
-  @Override
-  public abstract IcebergTable withId(String id);
+    @Override
+    public abstract IcebergTable withId(String id);
 
-  public static ImmutableIcebergTable.Builder builder() {
-    return ImmutableIcebergTable.builder();
-  }
+    public static ImmutableIcebergTable.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static IcebergTable of(
-      String metadataLocation, long snapshotId, int schemaId, int specId, int sortOrderId) {
-    return builder()
-        .metadataLocation(metadataLocation)
-        .snapshotId(snapshotId)
-        .schemaId(schemaId)
-        .specId(specId)
-        .sortOrderId(sortOrderId)
-        .build();
-  }
+    public static IcebergTable of(String metadataLocation, long snapshotId, int schemaId, int specId, int sortOrderId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  public static IcebergTable of(
-      String metadataLocation,
-      long snapshotId,
-      int schemaId,
-      int specId,
-      int sortOrderId,
-      String contentId) {
-    return builder()
-        .metadataLocation(metadataLocation)
-        .snapshotId(snapshotId)
-        .schemaId(schemaId)
-        .specId(specId)
-        .sortOrderId(sortOrderId)
-        .id(contentId)
-        .build();
-  }
+    public static IcebergTable of(String metadataLocation, long snapshotId, int schemaId, int specId, int sortOrderId, String contentId) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

@@ -21,41 +21,24 @@ import org.projectnessie.server.store.proto.ObjectTypes;
 
 public final class IcebergViewSerializer extends BaseSerializer<IcebergView> {
 
-  @Override
-  public Content.Type contentType() {
-    return Content.Type.ICEBERG_VIEW;
-  }
-
-  @Override
-  public int payload() {
-    return 3;
-  }
-
-  @Override
-  @SuppressWarnings("deprecation")
-  protected void toStoreOnRefState(IcebergView view, ObjectTypes.Content.Builder builder) {
-    ObjectTypes.IcebergViewState.Builder stateBuilder =
-        ObjectTypes.IcebergViewState.newBuilder()
-            .setVersionId(view.getVersionId())
-            .setSchemaId(view.getSchemaId());
-    String dialect = view.getDialect();
-    String sqlText = view.getSqlText();
-    String metadataLocation = view.getMetadataLocation();
-    if (dialect != null) {
-      stateBuilder.setDialect(dialect);
-    }
-    if (sqlText != null) {
-      stateBuilder.setSqlText(sqlText);
-    }
-    if (metadataLocation != null) {
-      stateBuilder.setMetadataLocation(metadataLocation);
+    @Override
+    public Content.Type contentType() {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    builder.setIcebergViewState(stateBuilder);
-  }
+    @Override
+    public int payload() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-  @Override
-  protected IcebergView valueFromStore(ObjectTypes.Content content) {
-    return valueFromStoreIcebergView(content);
-  }
+    @Override
+    @SuppressWarnings("deprecation")
+    protected void toStoreOnRefState(IcebergView view, ObjectTypes.Content.Builder builder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @Override
+    protected IcebergView valueFromStore(ObjectTypes.Content content) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

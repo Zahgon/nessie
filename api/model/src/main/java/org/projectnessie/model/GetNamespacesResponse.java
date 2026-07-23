@@ -30,20 +30,22 @@ import org.projectnessie.model.ser.Views;
 @JsonDeserialize(as = ImmutableGetNamespacesResponse.class)
 @tools.jackson.databind.annotation.JsonDeserialize(as = ImmutableGetNamespacesResponse.class)
 public interface GetNamespacesResponse {
-  @NotNull
-  @jakarta.validation.constraints.NotNull
-  List<Namespace> getNamespaces();
 
-  /**
-   * The effective reference (for example a branch or tag) including the commit ID from which the
-   * namespaces were fetched. Cannot be null when using REST API v2.
-   */
-  @JsonView(Views.V2.class)
-  @Nullable // Only nullable in V1
-  @jakarta.annotation.Nullable
-  Reference getEffectiveReference();
+    @NotNull
+    @jakarta.validation.constraints.NotNull
+    List<Namespace> getNamespaces();
 
-  static ImmutableGetNamespacesResponse.Builder builder() {
-    return ImmutableGetNamespacesResponse.builder();
-  }
+    /**
+     * The effective reference (for example a branch or tag) including the commit ID from which the
+     * namespaces were fetched. Cannot be null when using REST API v2.
+     */
+    @JsonView(Views.V2.class)
+    // Only nullable in V1
+    @Nullable
+    @jakarta.annotation.Nullable
+    Reference getEffectiveReference();
+
+    static ImmutableGetNamespacesResponse.Builder builder() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

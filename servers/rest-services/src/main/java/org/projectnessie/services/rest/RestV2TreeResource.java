@@ -23,7 +23,6 @@ import static org.projectnessie.services.rest.common.RestCommon.updateCommitMeta
 import static org.projectnessie.services.spi.TreeService.MAX_COMMIT_LOG_ENTRIES;
 import static org.projectnessie.versioned.RequestMeta.API_READ;
 import static org.projectnessie.versioned.RequestMeta.API_WRITE;
-
 import com.fasterxml.jackson.annotation.JsonView;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
@@ -82,384 +81,155 @@ import org.projectnessie.services.spi.PagedCountingResponseHandler;
 import org.projectnessie.services.spi.TreeService;
 import org.projectnessie.versioned.VersionStore;
 
-/** REST endpoint for the tree-API. */
+/**
+ * REST endpoint for the tree-API.
+ */
 @RequestScoped
 @Path("api/v2/trees")
 public class RestV2TreeResource implements HttpTreeApi {
 
-  private final ConfigService configService;
-  private final TreeService treeService;
-  private final ContentService contentService;
-  private final DiffService diffService;
-  private final HttpHeaders httpHeaders;
+    private final ConfigService configService;
 
-  // Mandated by CDI 2.0
-  public RestV2TreeResource() {
-    this(null, null, null, null, null);
-  }
+    private final TreeService treeService;
 
-  @Inject
-  public RestV2TreeResource(
-      ServerConfig config,
-      VersionStore store,
-      Authorizer authorizer,
-      AccessContext accessContext,
-      HttpHeaders httpHeaders) {
-    this.configService = new ConfigApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
-    this.treeService = new TreeApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
-    this.contentService = new ContentApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
-    this.diffService = new DiffApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
-    this.httpHeaders = httpHeaders;
-  }
+    private final ContentService contentService;
 
-  private ParsedReference parseRefPathString(String refPathString) {
-    return parseRefPathString(refPathString, Reference.ReferenceType.BRANCH);
-  }
+    private final DiffService diffService;
 
-  private ParsedReference parseRefPathString(
-      String refPathString, Reference.ReferenceType referenceType) {
-    return resolveReferencePathElement(
-        refPathString, referenceType, () -> configService.getConfig().getDefaultBranch());
-  }
+    private final HttpHeaders httpHeaders;
 
-  private TreeService tree() {
-    return treeService;
-  }
-
-  private DiffService diff() {
-    return diffService;
-  }
-
-  private ContentService content() {
-    return contentService;
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public ReferencesResponse getAllReferences(ReferencesParams params) {
-    Integer maxRecords = params.maxRecords();
-    return tree()
-        .getAllReferences(
-            params.fetchOption(),
-            params.filter(),
-            params.pageToken(),
-            new PagedCountingResponseHandler<>(maxRecords) {
-              final ImmutableReferencesResponse.Builder builder = ReferencesResponse.builder();
-
-              @Override
-              public ReferencesResponse build() {
-                return builder.build();
-              }
-
-              @Override
-              protected boolean doAddEntry(Reference entry) {
-                builder.addReferences(entry);
-                return true;
-              }
-
-              @Override
-              public void hasMore(String pagingToken) {
-                builder.isHasMore(true).token(pagingToken);
-              }
-            });
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public SingleReferenceResponse createReference(String name, String type, Reference reference)
-      throws NessieNotFoundException, NessieConflictException {
-
-    Reference.ReferenceType referenceType = parseReferenceType(type);
-    checkArgument(referenceType != null, "Mandatory reference type missing");
-
-    String fromRefName = null;
-    String fromHash = null;
-    if (reference != null) {
-      fromRefName = reference.getName();
-      fromHash = reference.getHash();
+    // Mandated by CDI 2.0
+    public RestV2TreeResource() {
+        this(null, null, null, null, null);
     }
 
-    Reference created = tree().createReference(name, referenceType, fromHash, fromRefName);
-    return SingleReferenceResponse.builder().reference(created).build();
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public SingleReferenceResponse getReferenceByName(GetReferenceParams params)
-      throws NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(params.getRef());
-    checkArgument(
-        reference.hashWithRelativeSpec() == null,
-        "Hashes are not allowed when fetching a reference by name");
-    return SingleReferenceResponse.builder()
-        .reference(tree().getReferenceByName(reference.name(), params.fetchOption()))
-        .build();
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public ReferenceHistoryResponse getReferenceHistory(ReferenceHistoryParams params)
-      throws NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(params.getRef());
-    checkArgument(
-        reference.hashWithRelativeSpec() == null,
-        "Hashes are not allowed when fetching a reference history");
-    return tree().getReferenceHistory(reference.name(), params.headCommitsToScan());
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public EntriesResponse getEntries(String ref, EntriesParams params)
-      throws NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(ref);
-    Integer maxRecords = params.maxRecords();
-    ImmutableEntriesResponse.Builder builder = EntriesResponse.builder();
-    return tree()
-        .getEntries(
-            reference.name(),
-            reference.hashWithRelativeSpec(),
-            null,
-            params.filter(),
-            params.pageToken(),
-            params.withContent(),
-            new PagedCountingResponseHandler<>(maxRecords) {
-              @Override
-              public EntriesResponse build() {
-                return builder.build();
-              }
-
-              @Override
-              protected boolean doAddEntry(EntriesResponse.Entry entry) {
-                builder.addEntries(entry);
-                return true;
-              }
-
-              @Override
-              public void hasMore(String pagingToken) {
-                builder.isHasMore(true).token(pagingToken);
-              }
-            },
-            h -> builder.effectiveReference(toReference(h)),
-            params.minKey(),
-            params.maxKey(),
-            params.prefixKey(),
-            params.getRequestedKeys());
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public LogResponse getCommitLog(String ref, CommitLogParams params)
-      throws NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(ref);
-    Integer maxRecords = params.maxRecords();
-    return tree()
-        .getCommitLog(
-            reference.name(),
-            params.fetchOption(),
-            params.startHash(),
-            reference.hashWithRelativeSpec(),
-            params.filter(),
-            params.pageToken(),
-            new PagedCountingResponseHandler<>(maxRecords, MAX_COMMIT_LOG_ENTRIES) {
-              final ImmutableLogResponse.Builder builder = ImmutableLogResponse.builder();
-
-              @Override
-              public LogResponse build() {
-                return builder.build();
-              }
-
-              @Override
-              protected boolean doAddEntry(LogEntry entry) {
-                builder.addLogEntries(entry);
-                return true;
-              }
-
-              @Override
-              public void hasMore(String pagingToken) {
-                builder.isHasMore(true).token(pagingToken);
-              }
-            });
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public DiffResponse getDiff(DiffParams params) throws NessieNotFoundException {
-    Integer maxRecords = params.maxRecords();
-    ParsedReference from = parseRefPathString(params.getFromRef());
-    ParsedReference to = parseRefPathString(params.getToRef());
-    ImmutableDiffResponse.Builder builder = DiffResponse.builder();
-    return diff()
-        .getDiff(
-            from.name(),
-            from.hashWithRelativeSpec(),
-            to.name(),
-            to.hashWithRelativeSpec(),
-            params.pageToken(),
-            new PagedCountingResponseHandler<>(maxRecords) {
-              @Override
-              public DiffResponse build() {
-                return builder.build();
-              }
-
-              @Override
-              protected boolean doAddEntry(DiffEntry entry) {
-                builder.addDiffs(entry);
-                return true;
-              }
-
-              @Override
-              public void hasMore(String pagingToken) {
-                builder.isHasMore(true).token(pagingToken);
-              }
-            },
-            h -> builder.effectiveFromReference(toReference(h)),
-            h -> builder.effectiveToReference(toReference(h)),
-            params.minKey(),
-            params.maxKey(),
-            params.prefixKey(),
-            params.getRequestedKeys(),
-            params.getFilter());
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public SingleReferenceResponse assignReference(String type, String ref, Reference assignTo)
-      throws NessieNotFoundException, NessieConflictException {
-    ParsedReference reference = parseRefPathString(ref, parseReferenceType(type));
-    Reference updated =
-        tree()
-            .assignReference(
-                reference.type(), reference.name(), reference.hashWithRelativeSpec(), assignTo);
-    return SingleReferenceResponse.builder().reference(updated).build();
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public SingleReferenceResponse deleteReference(String type, String ref)
-      throws NessieConflictException, NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(ref, parseReferenceType(type));
-    Reference deleted =
-        tree()
-            .deleteReference(reference.type(), reference.name(), reference.hashWithRelativeSpec());
-    return SingleReferenceResponse.builder().reference(deleted).build();
-  }
-
-  private static Reference.ReferenceType parseReferenceType(String type) {
-    if (type == null) {
-      return null;
+    @Inject
+    public RestV2TreeResource(ServerConfig config, VersionStore store, Authorizer authorizer, AccessContext accessContext, HttpHeaders httpHeaders) {
+        this.configService = new ConfigApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
+        this.treeService = new TreeApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
+        this.contentService = new ContentApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
+        this.diffService = new DiffApiImpl(config, store, authorizer, accessContext, NESSIE_V2);
+        this.httpHeaders = httpHeaders;
     }
-    return Reference.ReferenceType.valueOf(type.toUpperCase(Locale.ROOT));
-  }
 
-  @JsonView(Views.V2.class)
-  @Override
-  public ContentResponse getContent(
-      ContentKey key, String ref, boolean withDocumentation, boolean forWrite)
-      throws NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(ref);
-    return content()
-        .getContent(
-            key, reference.name(), reference.hashWithRelativeSpec(), withDocumentation, API_READ);
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public GetMultipleContentsResponse getSeveralContents(
-      String ref, List<String> keys, boolean withDocumentation, boolean forWrite)
-      throws NessieNotFoundException {
-    ImmutableGetMultipleContentsRequest.Builder request = GetMultipleContentsRequest.builder();
-    keys.forEach(k -> request.addRequestedKeys(ContentKey.fromPathString(k)));
-    return getMultipleContents(ref, request.build(), withDocumentation, forWrite);
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public GetMultipleContentsResponse getMultipleContents(
-      String ref, GetMultipleContentsRequest request, boolean withDocumentation, boolean forWrite)
-      throws NessieNotFoundException {
-    ParsedReference reference = parseRefPathString(ref);
-    return content()
-        .getMultipleContents(
-            reference.name(),
-            reference.hashWithRelativeSpec(),
-            request.getRequestedKeys(),
-            withDocumentation,
-            API_READ);
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public MergeResponse transplantCommitsIntoBranch(String branch, Transplant transplant)
-      throws NessieNotFoundException, NessieConflictException {
-    ParsedReference ref = parseRefPathString(branch);
-
-    String msg = transplant.getMessage();
-    CommitMeta meta = commitMeta(CommitMeta.builder().message(msg == null ? "" : msg)).build();
-
-    return tree()
-        .transplantCommitsIntoBranch(
-            ref.name(),
-            ref.hashWithRelativeSpec(),
-            meta,
-            transplant.getHashesToTransplant(),
-            transplant.getFromRefName(),
-            transplant.getKeyMergeModes(),
-            transplant.getDefaultKeyMergeMode(),
-            transplant.isDryRun(),
-            transplant.isFetchAdditionalInfo(),
-            transplant.isReturnConflictAsResult());
-  }
-
-  @JsonView(Views.V2.class)
-  @Override
-  public MergeResponse mergeRefIntoBranch(String branch, Merge merge)
-      throws NessieNotFoundException, NessieConflictException {
-    ParsedReference ref = parseRefPathString(branch);
-
-    @SuppressWarnings("deprecation")
-    String msg = merge.getMessage();
-
-    ImmutableCommitMeta.Builder meta = CommitMeta.builder();
-    CommitMeta commitMeta = merge.getCommitMeta();
-    if (commitMeta != null) {
-      meta.from(commitMeta);
-      if (commitMeta.getMessage().isEmpty() && msg != null) {
-        meta.message(msg);
-      }
-    } else {
-      meta.message(msg == null ? "" : msg);
+    private ParsedReference parseRefPathString(String refPathString) {
+        return parseRefPathString(refPathString, Reference.ReferenceType.BRANCH);
     }
-    commitMeta(meta);
 
-    return tree()
-        .mergeRefIntoBranch(
-            ref.name(),
-            ref.hashWithRelativeSpec(),
-            merge.getFromRefName(),
-            merge.getFromHash(),
-            meta.build(),
-            merge.getKeyMergeModes(),
-            merge.getDefaultKeyMergeMode(),
-            merge.isDryRun(),
-            merge.isFetchAdditionalInfo(),
-            merge.isReturnConflictAsResult());
-  }
+    private ParsedReference parseRefPathString(String refPathString, Reference.ReferenceType referenceType) {
+        return resolveReferencePathElement(refPathString, referenceType, () -> configService.getConfig().getDefaultBranch());
+    }
 
-  @JsonView(Views.V2.class)
-  @Override
-  public CommitResponse commitMultipleOperations(String branch, Operations operations)
-      throws NessieNotFoundException, NessieConflictException {
-    ImmutableOperations.Builder ops =
-        ImmutableOperations.builder()
-            .from(operations)
-            .commitMeta(commitMeta(CommitMeta.builder().from(operations.getCommitMeta())).build());
+    private TreeService tree() {
+        return treeService;
+    }
 
-    ParsedReference ref = parseRefPathString(branch);
-    return tree()
-        .commitMultipleOperations(ref.name(), ref.hashWithRelativeSpec(), ops.build(), API_WRITE);
-  }
+    private DiffService diff() {
+        return diffService;
+    }
 
-  CommitMeta.Builder commitMeta(CommitMeta.Builder commitMeta) {
-    return updateCommitMeta(commitMeta, httpHeaders);
-  }
+    private ContentService content() {
+        return contentService;
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public ReferencesResponse getAllReferences(ReferencesParams params) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public SingleReferenceResponse createReference(String name, String type, Reference reference) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public SingleReferenceResponse getReferenceByName(GetReferenceParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public ReferenceHistoryResponse getReferenceHistory(ReferenceHistoryParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public EntriesResponse getEntries(String ref, EntriesParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public LogResponse getCommitLog(String ref, CommitLogParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public DiffResponse getDiff(DiffParams params) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public SingleReferenceResponse assignReference(String type, String ref, Reference assignTo) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public SingleReferenceResponse deleteReference(String type, String ref) throws NessieConflictException, NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    private static Reference.ReferenceType parseReferenceType(String type) {
+        if (type == null) {
+            return null;
+        }
+        return Reference.ReferenceType.valueOf(type.toUpperCase(Locale.ROOT));
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public ContentResponse getContent(ContentKey key, String ref, boolean withDocumentation, boolean forWrite) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public GetMultipleContentsResponse getSeveralContents(String ref, List<String> keys, boolean withDocumentation, boolean forWrite) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public GetMultipleContentsResponse getMultipleContents(String ref, GetMultipleContentsRequest request, boolean withDocumentation, boolean forWrite) throws NessieNotFoundException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public MergeResponse transplantCommitsIntoBranch(String branch, Transplant transplant) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public MergeResponse mergeRefIntoBranch(String branch, Merge merge) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    @JsonView(Views.V2.class)
+    @Override
+    public CommitResponse commitMultipleOperations(String branch, Operations operations) throws NessieNotFoundException, NessieConflictException {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
+
+    CommitMeta.Builder commitMeta(CommitMeta.Builder commitMeta) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }
